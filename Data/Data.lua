@@ -624,7 +624,7 @@ Data.WEAPON_HAND_ORDER = { "MAIN", "OFF" }
     When Missing (0), or minutes left. No Off: the category has its own
     switch. 3 minutes is about the length of a boss fight.
 ]]
-Data.BUFF_DUTY_ROW_SHOW_CHOICES = { 0, 10, 5, 3 }
+Data.BUFF_DUTY_ROW_SHOW_CHOICES = { 10, 5, 3, 1, 0 }
 Data.BUFF_DUTY_ROW_SHOW_DEFAULT = 3
 
 -- The items any class can use, in panel order.
@@ -652,3 +652,7 @@ Data.BUFF_DUTY_FAVOR_MAX = 5
 Data.BUFF_DUTY_ICON_SIZE = 20
 -- Sized to the text rather than the buttons.
 Data.BUFF_DUTY_LABEL_ICON_SIZE = 16
+-- Every line under a heading sits this far in, so the list reads as a list. The maintainer's number.
+Data.BUFF_DUTY_ROW_INDENT = 4
+-- Refresh Under 50%: your target's buff is offered again at half its time. The maintainer's number.
+Data.BUFF_DUTY_TARGET_REFRESH_FRACTION = 0.5

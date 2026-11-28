@@ -36,16 +36,19 @@ local MAX_NAME_WIDTH = 256
 local NAME_STEP = 16
 local NAME_GAP = Layout.NAME_GAP
 local MAIN_GRID = Layout.MAIN_GRID
-local FOLD_INDENT = Layout.FOLD_INDENT
-local MEMBER_INDENT = 0
+local FOLD_SIZE = Layout.FOLD_SIZE
+-- Every line under a heading, a member's too; a pet sits 16 in from its owner.
+local MEMBER_INDENT = Data.BUFF_DUTY_ROW_INDENT
 local PARTIES_PER_ROW = 2
 local COLUMN_GAP = 16
-local PET_INDENT = 16
+local PET_INDENT = MEMBER_INDENT + 16
 --[[
     The window is laid out by Menu-Kit's numbers (Style Guide → WINDOWS):
     Kit.WINDOW_EDGE from the plate to the text on every side, the body from
-    Kit.WINDOW_BODY_TOP, every line a Kit.ROW_HEIGHT row, a Kit.WINDOW_SPACER
-    between groups, and the Options line as Kit.PlaceOptionsLine sets it.
+    Kit.WINDOW_BODY_TOP, every line a Kit.ROW_HEIGHT row, and the Options
+    line as Kit.PlaceOptionsLine sets it. Groups sit edge to edge, with no
+    spacer between them: the maintainer's pick, their gold headings set them
+    apart.
 ]]
 local EDGE = Kit.WINDOW_EDGE
 local CLOSE_SIZE = Kit.WINDOW_HEADER_HEIGHT
@@ -194,8 +197,8 @@ function ns.RenderBuffDuty(sections, otherBuffs)
 		local top, partyRows = {}, {}
 		local parties = 0
 		local nameWidth = MIN_NAME_WIDTH
-		-- Once any line has a menu, every line's icons end before the arrow's column.
-		local anyMenu = false
+		-- Once any line has a menu or a fold button, every line's icons end before the arrow's column.
+		local anyMenu, anyFold = false, false
 		local partyBuffsPlaced = #otherBuffs == 0
 		local castRanks
 		local function AddPartyBuffs()
@@ -208,7 +211,6 @@ function ns.RenderBuffDuty(sections, otherBuffs)
 				partyBuffs = otherBuffs,
 				grid = PARTY_BUFFS_GRID,
 				header = true,
-				sectionEnd = true,
 			}
 			nameWidth = math.max(nameWidth, labelWidth)
 		end
@@ -262,20 +264,12 @@ function ns.RenderBuffDuty(sections, otherBuffs)
 			for _, row in ipairs(section.rows) do
 				TagSection(row.icons, not section.party and section.label or nil)
 			end
-			-- A raid group's name sits past its fold glyph.
-			local head = Measure(
-				GetColor("TITLE") .. section.label .. "|r",
-				section.foldable and FOLD_INDENT or 0,
-				section.icons,
-				grid,
-				true,
-				section
-			)
+			local head = Measure(GetColor("TITLE") .. section.label .. "|r", 0, section.icons, grid, true, section)
 			if section.foldable then
 				head.fold = { subgroup = section.subgroup, folded = section.folded or false }
+				anyFold = true
 			end
 			for _, row in ipairs(section.rows) do
-				-- A row can set its own indent: the weapon hands sit flush with their header.
 				Measure(
 					row.label,
 					row.indent or (row.pet and PET_INDENT or MEMBER_INDENT),
@@ -285,7 +279,6 @@ function ns.RenderBuffDuty(sections, otherBuffs)
 					row
 				)
 			end
-			lines[#lines].sectionEnd = true
 		end
 		if not partyBuffsPlaced then
 			AddPartyBuffs()
@@ -314,22 +307,31 @@ function ns.RenderBuffDuty(sections, otherBuffs)
 			end
 			return ColumnWidth(line.grid) + missing
 		end
+		--[[
+		    The right end of every column is the arrow's room, which a group's
+		    fold button shares: an arrow's width, or the button's when wider.
+		    Each party column keeps its own, so a raid group's button ends its
+		    column as the arrows end the window.
+		]]
+		local arrowWidth = anyMenu and math.ceil(footer.arrow:GetStringWidth()) or 0
+		local rightColumn = (anyMenu or anyFold) and math.max(arrowWidth, anyFold and FOLD_SIZE or 0) + ICON_GAP or 0
+		local function PartyWidth()
+			return ColumnWidth(MAIN_GRID) + rightColumn
+		end
 		local function ContentWidth()
 			local width = 0
 			for _, line in ipairs(top) do
-				width = math.max(width, LineWidth(line))
+				width = math.max(width, LineWidth(line) + rightColumn)
 			end
-			local partyWidth = ColumnWidth(MAIN_GRID)
 			local partyColumns = math.min(parties, PARTIES_PER_ROW)
 			if partyColumns > 0 then
-				width = math.max(width, (partyColumns - 1) * (partyWidth + COLUMN_GAP) + partyWidth)
+				width = math.max(width, (partyColumns - 1) * (PartyWidth() + COLUMN_GAP) + PartyWidth())
 			end
 			return width
 		end
 
 		-- Never narrower than the title plus the close button; a large font widens the name column to fit.
-		local arrowSpace = anyMenu and math.ceil(footer.arrow:GetStringWidth()) + ICON_GAP or 0
-		local minWidth = math.ceil(title:GetStringWidth()) + TITLE_CLOSE_GAP + CLOSE_SIZE - arrowSpace
+		local minWidth = math.ceil(title:GetStringWidth()) + TITLE_CLOSE_GAP + CLOSE_SIZE
 		local width = ContentWidth()
 		if width < minWidth then
 			nameWidth = SnapUp(nameWidth + (minWidth - width), NAME_STEP)
@@ -341,32 +343,42 @@ function ns.RenderBuffDuty(sections, otherBuffs)
 		    party. held.nameWidth is set before this, so rounding never builds on
 		    itself.
 		]]
-		local windowWidth = Kit.WindowWidth(width + arrowSpace)
+		local windowWidth = Kit.WindowWidth(width)
 		if math.min(parties, PARTIES_PER_ROW) <= 1 then
-			nameWidth = nameWidth + (windowWidth - EDGE * 2 - arrowSpace - width)
+			nameWidth = nameWidth + (windowWidth - EDGE * 2 - width)
 			width = ContentWidth()
 		end
 
 		-- Every line's icons end before the arrow column, so they line up and each arrow ends where Options' does.
-		local right = windowWidth - EDGE - arrowSpace
-		local y, bottom =
-			PlaceLines(top, EDGE, right, -Kit.WINDOW_BODY_TOP, nameWidth, offsetsByGrid, iconWidths, anyMenu)
-		local partyWidth = ColumnWidth(MAIN_GRID)
+		local edge = windowWidth - EDGE
+		local y = PlaceLines(
+			top,
+			EDGE,
+			edge - rightColumn,
+			edge,
+			-Kit.WINDOW_BODY_TOP,
+			nameWidth,
+			offsetsByGrid,
+			iconWidths,
+			anyMenu
+		)
+		local partyWidth = PartyWidth()
+		local spare = windowWidth - EDGE * 2 - width
 		for _, partyRow in ipairs(partyRows) do
 			local nextY = y
 			for index, lines in ipairs(partyRow) do
-				-- The rounding's extra width widens the gap, so the last party's icons end at the right edge too.
-				local x = EDGE + (index - 1) * (partyWidth + COLUMN_GAP + right - EDGE - width)
-				local partyY, partyBottom =
-					PlaceLines(lines, x, x + partyWidth, y, nameWidth, offsetsByGrid, iconWidths)
+				-- The rounding's extra width widens the gap, so the last party ends at the right edge too.
+				local x = EDGE + (index - 1) * (partyWidth + COLUMN_GAP + spare)
+				local columnEdge = x + partyWidth
+				local partyY =
+					PlaceLines(lines, x, columnEdge - rightColumn, columnEdge, y, nameWidth, offsetsByGrid, iconWidths)
 				nextY = math.min(nextY, partyY)
-				bottom = math.min(bottom, partyBottom)
 			end
 			y = nextY
 		end
 
 		-- The foot: a spacer, the separator and the Options line, then the key hint a spacer under it.
-		y = Kit.PlaceOptionsLine(footer, footerDivider, bottom)
+		y = Kit.PlaceOptionsLine(footer, footerDivider, y)
 		if showKeyHint then
 			y = y - Kit.WINDOW_SPACER
 			keyHint:SetWidth(windowWidth - EDGE * 2)
@@ -457,7 +469,7 @@ end
 function ns.ApplyBuffDutyOpacity(preview)
 	local plate = content and content.menuKitPlate
 	if plate then
-		local percent = preview or ns.db.global.buffWindow.windowOpacity or 80
+		local percent = preview or ns.db.global.buffWindow.windowOpacity or 40
 		plate:SetAlpha(math.max(0, math.min(100, percent)) / 100)
 	end
 end

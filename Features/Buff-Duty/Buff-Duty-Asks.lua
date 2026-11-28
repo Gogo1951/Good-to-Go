@@ -59,6 +59,34 @@ local function LevelAllows(entry, level)
 	return level >= lowest.level
 end
 
+--[[
+    What the rank they'd put on you gives: their highest learned by their
+    level (the top one at an unknown level) that you're not too low for. nil
+    when there is none, or its amount isn't known.
+]]
+local function BestAmount(entry, level)
+	local known = ns.IsPlain(level) and level and level > 0
+	local ranks = {}
+	for index = #entry.ranks, 1, -1 do
+		local rank = entry.ranks[index]
+		if not known or level >= rank.level then
+			ranks[#ranks + 1] = rank
+		end
+	end
+	local rank = BuffDuty.RankFor({ ranks = ranks }, UnitLevel("player"))
+	return rank and rank.amount
+end
+
+-- Asked after ReadAuras("player"): a rival buff you carry that's at least as strong leaves them nothing to give.
+local function Outranked(entry, level)
+	local rival = entry.row.rivals and BuffDuty.RivalStrength(entry.row.rivals)
+	if not rival then
+		return false
+	end
+	local best = BestAmount(entry, level)
+	return best ~= nil and rival >= best
+end
+
 -- Shaped like a castable buff for Wants and Has; empty ranks, so any version counts by time left.
 local function Candidates(class, level)
 	local audience = ns.db.global.buffWindow.audience
@@ -105,7 +133,8 @@ function BuffDuty.TargetAskRow(class, short)
 	if not (ns.IsPlain(guid) and guid and ns.IsPlain(fullName) and fullName) then
 		return nil
 	end
-	local candidates = Candidates(class, UnitLevel("target"))
+	local level = UnitLevel("target")
+	local candidates = Candidates(class, level)
 	if not candidates[1] then
 		return nil
 	end
@@ -130,7 +159,7 @@ function BuffDuty.TargetAskRow(class, short)
 			and BuffDuty.Wants(buff, playerClass, role)
 		then
 			local has, expires, duration = BuffDuty.Has(buff, "player")
-			if not has then
+			if not has and not Outranked(entry, level) then
 				if family then
 					picked[family] = true
 				end

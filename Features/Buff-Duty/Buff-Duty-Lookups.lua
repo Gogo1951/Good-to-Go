@@ -76,7 +76,7 @@ function BuffDuty.BuildLookup()
 		local ranks, ids, rankLevels = {}, {}, {}
 		for _, rank in ipairs(row.single) do
 			if C_Spell.DoesSpellExist(rank[1]) then
-				ranks[#ranks + 1] = { id = rank[1], level = rank[2] }
+				ranks[#ranks + 1] = { id = rank[1], level = rank[2], amount = rank[3] }
 				ids[#ids + 1] = rank[1]
 				rankLevels[rank[1]] = rank[2]
 			end

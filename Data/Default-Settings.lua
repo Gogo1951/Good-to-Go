@@ -400,8 +400,8 @@ AddDefaults("global", {
 		},
 		locked = false,
 		hideInCombat = true,
-		-- Background only, in percent; 80 is the menus' own plate.
-		windowOpacity = 80,
+		-- Background only, in percent; the menus' own plate is 80.
+		windowOpacity = 40,
 		-- Minutes left under which a buff counts as missing.
 		refreshMinutes = 3,
 		--[[
@@ -455,6 +455,8 @@ AddDefaults("global", {
 		targetNPCs = true,
 		-- askTargetMessage has no default here, like askMessage below.
 		askTarget = true,
+		-- Offers your target a buff again at half its time, rather than at Refresh Under.
+		targetRefreshHalf = true,
 		-- Off holds buffs back from PvP-flagged players while you aren't flagged, since buffing them flags you.
 		buffPvPFlagged = false,
 		-- By item id. Unset reads as on, so food picked up later is offered.

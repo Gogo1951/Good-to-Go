@@ -59,6 +59,8 @@ end
 function BuffDuty.BuildSections()
 	BuffDuty.refreshSeconds = ns.db.global.buffWindow.refreshMinutes * 60
 	BuffDuty.inShadowform = InShadowform()
+	-- Set only while your target is read; cleared here too, in case a build failed partway.
+	BuffDuty.refreshFraction = nil
 	local sections = {}
 	BuffDuty.AddSelfSection(sections)
 	BuffDuty.AddOutsiderSections(sections)

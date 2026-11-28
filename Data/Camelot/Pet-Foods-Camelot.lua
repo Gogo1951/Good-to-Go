@@ -4,6 +4,9 @@ local _, ns = ...
 ns.PET_FOOD_DATA = {
 	-- Meat
 	[5051] = { 1, 1, 1, { 862 } }, -- Dig Rat
+	[11409] = { 1, 1, 503, nil }, -- Bear Flank
+	[11410] = { 1, 1, 578, nil }, -- Savage Bear Claw
+	[11414] = { 1, 1, 1828, nil }, -- Grizzled Mane
 	[117] = { 5, 1, 1, nil }, -- Tough Jerky
 	[769] = { 5, 1, 3, { 86, 317, 95162 } }, -- Chunk of Boar Meat
 	[2672] = { 5, 1, 4, nil }, -- Stringy Wolf Meat
@@ -69,6 +72,7 @@ ns.PET_FOOD_DATA = {
 	[6303] = { 5, 2, 1, nil }, -- Raw Slitherskin Mackerel
 	[5525] = { 10, 2, 20, nil }, -- Boiled Clams
 	[251525] = { 10, 2, 5, nil }, -- Savory Whimsyfin Delight
+	[2608] = { 10, 2, 63, nil }, -- Threshadon Ambergris
 	[2675] = { 13, 2, 11, nil }, -- Crawler Claw
 	[2674] = { 13, 2, 12, nil }, -- Crawler Meat
 	[5503] = { 14, 2, 16, nil }, -- Clam Meat
@@ -175,6 +179,7 @@ ns.PET_FOOD_DATA = {
 	[4604] = { 5, 6, 1, nil }, -- Forest Mushroom Cap
 	[267474] = { 5, 6, 1, nil }, -- Galeswept Forestshroom
 	[4605] = { 15, 6, 6, nil }, -- Red-speckled Mushroom
+	[5569] = { 20, 6, 203, nil }, -- Seaweed
 	[4606] = { 25, 6, 25, nil }, -- Spongy Morel
 	[4607] = { 35, 6, 50, nil }, -- Delicious Cave Mold
 	[4608] = { 45, 6, 100, nil }, -- Raw Black Truffle
@@ -198,7 +203,7 @@ Notes
 	- Roasted Quail's level-1 copy (287963) carries the original's row, which Validate Data confirmed on build 1.60.1.70450.
 	- Season of Discovery items are left out even though this client knows many of their IDs (any ID of 200000 or more that the Classic Era tables also hold): they live only in Data/Discovery/. Where a table would otherwise pick one up, a deliberately-absent line in the table says so.
 	- Deviate Fish (6522) and Scorpid Surprise (5473) carry a pet diet on this client and have a source (fished from Deviate pools; cooked), so they are rows here. Savory Deviate Delight (6657) and Dragonbreath Chili (12217) are left out: they are cooked for what they do to the player, so Feed Pet would waste them. Items with ItemPetFoodID 7 (Pound of Flesh, Chunk of Flesh, Rabbit's Foot and the like) are left out because no pet family's PetFoodMask on this client eats that diet.
-	- Items this client gives a pet diet that are neither food nor meat are not rows: the fishing reagents Oily Blackmouth (6358), Firefin Snapper (6359) and Stonescale Eel (13422), and vendor junk such as Bear Flank (11409), Savage Bear Claw (11410), Grizzled Mane (11414), Threshadon Ambergris (2608) and Seaweed (5569). Feed Pet takes the cheapest food first, so it would spend the reagents before ordinary food; the junk isn't settled either way. Truskis' Cheesecake Slice (287416) is left out: no spell makes it and QuestieDB lists no source for it.
+	- Feed Pet never feeds an item that is a crafting reagent or part of a quest (the maintainer's rule, 2026-11-27). So the fishing reagents Oily Blackmouth (6358), Firefin Snapper (6359) and Stonescale Eel (13422) are left out even though this client gives them a pet diet: they make Blackmouth Oil, Fire Oil and Stonescale Oil (SpellReagents, wago.tools build 1.60.1.71139). The vendor junk this client gives a pet diet, Bear Flank (11409), Savage Bear Claw (11410), Grizzled Mane (11414), Threshadon Ambergris (2608) and Seaweed (5569), are rows: no spell takes them as a reagent on that build, and neither QuestieDB's Classic nor Forever quest table lists them as an objective. Their item level, diet and sell price come from ItemSparse and Item on the same build. Truskis' Cheesecake Slice (287416) is left out: no spell makes it and QuestieDB lists no source for it.
 
 SQL (CMaNGOS)
 	Database not recorded.

@@ -1855,6 +1855,10 @@ L["BUFF_DUTY_TARGET_ENABLE_DESCRIPTION"] =
 L["BUFF_DUTY_TARGET_NPCS"] = "Incluir PNJ"
 L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
 	"También muestra a un PNJ amistoso que tengas como objetivo, como el soldado herido de una misión, con los beneficios que puedes darle."
+-- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
+L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "Renovar con menos del 50 %"
+L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
+	"Vuelve a ofrecer un beneficio a tu objetivo cuando le queda la mitad de su duración. Desactivado, sigue Renovar con menos de."
 -- Under Your Target: an Ask row of the buffs of theirs you're missing, whispered for on a click or Cast Next Buff.
 L["BUFF_DUTY_ASK_TARGET"] = "Pedir beneficios a tu objetivo"
 L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"] =
@@ -1957,6 +1961,8 @@ L["BUFF_DUTY_WELL_FED_DESCRIPTION_FORMAT"] =
 -- The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
 -- SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
 L["BUFF_DUTY_SCROLLS"] = "Pergaminos"
+-- The heading over Well Fed, Scrolls, Flasks & Elixirs and Other Buffs in the window.
+L["BUFF_DUTY_CONSUMABLES"] = "Consumibles"
 L["BUFF_DUTY_SCROLL_TYPES"] = "Tipos de pergamino"
 L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] =
 	"Los pergaminos que llevas, ofrecidos en la ventana cuando te falta su beneficio."
@@ -2045,6 +2051,8 @@ L["BUFF_DUTY_SELF_FORM_PICK"] = "Forma"
 L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] =
 	"Elige la forma que te ofrece la ventana mientras no estés en ella. Ninguna nunca te cambia de forma."
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "Otros jugadores"
+-- The Options menu's group over Refresh Under and Group Buffs.
+L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "Grupo o banda"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] =
 	"Ofrece %s en la ventana cuando te falta su beneficio. Desactivado lo omite."
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.

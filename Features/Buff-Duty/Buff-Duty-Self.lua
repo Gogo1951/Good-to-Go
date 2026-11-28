@@ -1,4 +1,5 @@
 local _, ns = ...
+local Data = ns.Data
 local L = ns.L
 
 local BuffDuty = ns.BuffDuty
@@ -151,7 +152,8 @@ end
 
 --[[
     Self-Buffs keeps a line per type under its heading, as Weapon Buffs keeps
-    one per hand, each type with its own settings (BuffDuty.SelfTypeRow).
+    one per hand, each type with its own settings (BuffDuty.SelfTypeRow). The
+    heading's arrow opens them; the lines hold only their buttons.
 ]]
 local function SelfTypeRows(byType)
 	local rows = {}
@@ -163,8 +165,7 @@ local function SelfTypeRows(byType)
 			label = BuffDuty.SelfTypeName(selfType),
 			icons = TagRow(icons, row),
 			grid = "self_type_" .. selfType,
-			indent = 0,
-			menu = "self:" .. selfType,
+			indent = Data.BUFF_DUTY_ROW_INDENT,
 			selfType = selfType,
 		}
 	end
@@ -247,26 +248,40 @@ function BuffDuty.AddSelfSection(sections)
 		end
 	end
 
-	local function AddSection(label, list, row, rows)
-		if list[1] or (rows and rows[1]) or missing[row] then
+	-- Each heading's arrow opens the menu of its lines (Buff-Duty-Options-Menu.lua's "heading:" keys).
+	local function AddSection(label, rows, heading)
+		if rows[1] then
 			sections[#sections + 1] = {
 				kind = "self",
 				label = label,
+				icons = {},
+				rows = rows,
+				menu = "heading:" .. heading,
+			}
+		end
+	end
+	AddSection(L["BUFF_DUTY_SELF_HEADER"], SelfTypeRows(byType), "self")
+	for _, hand in ipairs(weapons) do
+		TagRow(hand.icons, "weapons")
+	end
+	AddSection(L["BUFF_DUTY_WEAPON_PANEL_HEADER"], weapons, "weapons")
+
+	-- Well Fed, Scrolls, Flasks & Elixirs and Other Buffs: a line each under Consumables, each on its own grid.
+	local consumables = {}
+	local function AddConsumable(label, list, row)
+		if list[1] or missing[row] then
+			consumables[#consumables + 1] = {
+				label = label,
 				icons = TagRow(list, row),
-				rows = rows or {},
 				grid = "self_" .. row,
-				menu = not rows and row or nil,
+				indent = Data.BUFF_DUTY_ROW_INDENT,
 				missing = missing[row] or nil,
 			}
 		end
 	end
-	AddSection(L["BUFF_DUTY_SELF_HEADER"], {}, "self", SelfTypeRows(byType))
-	AddSection(BuffDuty.WellFedLabel(), food, "food")
-	for _, hand in ipairs(weapons) do
-		TagRow(hand.icons, "weapons")
-	end
-	AddSection(L["BUFF_DUTY_WEAPON_PANEL_HEADER"], {}, "weapons", weapons)
-	AddSection(L["BUFF_DUTY_SCROLLS"], scrolls, "scrolls")
-	AddSection(L["BUFF_DUTY_ROW_ELIXIRS"], elixirs, "elixirs")
-	AddSection(L["BUFF_DUTY_ROW_OTHER"], other, "other")
+	AddConsumable(BuffDuty.WellFedLabel(), food, "food")
+	AddConsumable(L["BUFF_DUTY_SCROLLS"], scrolls, "scrolls")
+	AddConsumable(L["BUFF_DUTY_ROW_ELIXIRS"], elixirs, "elixirs")
+	AddConsumable(L["BUFF_DUTY_ROW_OTHER"], other, "other")
+	AddSection(L["BUFF_DUTY_CONSUMABLES"], consumables, "consumables")
 end
