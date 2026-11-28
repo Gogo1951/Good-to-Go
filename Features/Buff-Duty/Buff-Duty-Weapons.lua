@@ -294,23 +294,20 @@ function BuffDuty.AddWeaponRows(rows)
 					specs[#specs + 1] = WeaponIcon(hand, pick)
 				end
 			end
-			local menu = "weapons:" .. hand.hand
 			if specs[1] then
 				SortWeaponIcons(specs)
 				rows[#rows + 1] = {
 					label = WeaponRowLabel(hand),
 					icons = specs,
 					grid = "weapon" .. hand.hand,
-					indent = 0,
-					menu = menu,
+					indent = Data.BUFF_DUTY_ROW_INDENT,
 				}
 			elseif BuffDuty.RowOut("weapons") and HandMissing(hand, worn, subclass) then
 				rows[#rows + 1] = {
 					label = WeaponRowLabel(hand),
 					icons = {},
 					grid = "weapon" .. hand.hand,
-					indent = 0,
-					menu = menu,
+					indent = Data.BUFF_DUTY_ROW_INDENT,
 					missing = true,
 				}
 			end

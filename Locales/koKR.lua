@@ -1882,6 +1882,10 @@ L["BUFF_DUTY_TARGET_ENABLE_DESCRIPTION"] =
 L["BUFF_DUTY_TARGET_NPCS"] = "NPC 포함"
 L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
 	"대상으로 잡은 우호적 NPC(예: 퀘스트의 부상병)도 당신이 줄 수 있는 버프와 함께 보여 줍니다."
+-- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
+L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "50% 미만 시 갱신"
+L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
+	"대상의 버프가 지속시간의 절반만 남으면 다시 제안합니다. 끄면 갱신 기준 시간을 따릅니다."
 -- Under Your Target: an Ask row of the buffs of theirs you're missing, whispered for on a click or Cast Next Buff.
 L["BUFF_DUTY_ASK_TARGET"] = "대상에게 버프 요청"
 L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"] =
@@ -1983,6 +1987,8 @@ L["BUFF_DUTY_WELL_FED_DESCRIPTION_FORMAT"] =
 -- The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
 -- SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
 L["BUFF_DUTY_SCROLLS"] = "두루마리"
+-- The heading over Well Fed, Scrolls, Flasks & Elixirs and Other Buffs in the window.
+L["BUFF_DUTY_CONSUMABLES"] = "소모품"
 L["BUFF_DUTY_SCROLL_TYPES"] = "두루마리 종류"
 L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] =
 	"가지고 있는 두루마리를 버프가 없을 때 창에 표시합니다."
@@ -2074,6 +2080,8 @@ L["BUFF_DUTY_SELF_FORM_PICK"] = "변신"
 L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] =
 	"변신하지 않은 동안 창에서 제안할 변신을 고릅니다. 없음은 절대 변신시키지 않습니다."
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "다른 플레이어"
+-- The Options menu's group over Refresh Under and Group Buffs.
+L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "파티 또는 공격대"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] =
 	"버프가 없을 때 창에서 %s을(를) 제안합니다. 끄면 건너뜁니다."
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.

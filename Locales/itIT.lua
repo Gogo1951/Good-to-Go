@@ -1865,6 +1865,10 @@ L["BUFF_DUTY_TARGET_ENABLE_DESCRIPTION"] =
 L["BUFF_DUTY_TARGET_NPCS"] = "Includi PNG"
 L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
 	"Elenca anche un PNG amico che hai come bersaglio, come il soldato ferito di una missione, con i potenziamenti che puoi lanciargli."
+-- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
+L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "Rinnova sotto il 50%"
+L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
+	"Offre di nuovo un potenziamento al tuo bersaglio quando gli resta metà della sua durata. Disattivato, segue Rinnova sotto."
 -- Under Your Target: an Ask row of the buffs of theirs you're missing, whispered for on a click or Cast Next Buff.
 L["BUFF_DUTY_ASK_TARGET"] = "Chiedi potenziamenti al tuo bersaglio"
 L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"] =
@@ -1967,6 +1971,8 @@ L["BUFF_DUTY_WELL_FED_DESCRIPTION_FORMAT"] =
 -- The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
 -- SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
 L["BUFF_DUTY_SCROLLS"] = "Pergamene"
+-- The heading over Well Fed, Scrolls, Flasks & Elixirs and Other Buffs in the window.
+L["BUFF_DUTY_CONSUMABLES"] = "Consumabili"
 L["BUFF_DUTY_SCROLL_TYPES"] = "Tipi di pergamena"
 L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] =
 	"Le pergamene che hai con te, offerte nella finestra quando ti manca il loro potenziamento."
@@ -2055,6 +2061,8 @@ L["BUFF_DUTY_SELF_FORM_PICK"] = "Forma"
 L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] =
 	"Sceglie la forma che la finestra ti offre finché non sei in essa. Nessuna non ti trasforma mai."
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "Altri giocatori"
+-- The Options menu's group over Refresh Under and Group Buffs.
+L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "Gruppo o incursione"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] =
 	"Offre %s nella finestra quando ti manca il suo potenziamento. Disattivato, viene saltato."
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.

@@ -1951,6 +1951,10 @@ L["BUFF_DUTY_TARGET_ENABLE_DESCRIPTION"] =
 L["BUFF_DUTY_TARGET_NPCS"] = "Включать НИП"
 L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
 	"Также показывает дружественного НИП в цели, например раненого солдата из задания, с баффами, которые вы можете ему дать."
+-- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
+L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "Обновлять, если осталось меньше 50%"
+L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
+	"Снова предлагает бафф вашей цели, когда остаётся половина его времени. Если выключено, действует «Обновлять, если осталось меньше»."
 -- Under Your Target: an Ask row of the buffs of theirs you're missing, whispered for on a click or Cast Next Buff.
 L["BUFF_DUTY_ASK_TARGET"] = "Просить баффы у цели"
 L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"] =
@@ -2054,6 +2058,8 @@ L["BUFF_DUTY_WELL_FED_DESCRIPTION_FORMAT"] =
 -- The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
 -- SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
 L["BUFF_DUTY_SCROLLS"] = "Свитки"
+-- The heading over Well Fed, Scrolls, Flasks & Elixirs and Other Buffs in the window.
+L["BUFF_DUTY_CONSUMABLES"] = "Расходуемые предметы"
 L["BUFF_DUTY_SCROLL_TYPES"] = "Типы свитков"
 L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] =
 	"Свитки из ваших сумок, предлагаемые в окне, когда у вас нет их баффа."
@@ -2147,6 +2153,8 @@ L["BUFF_DUTY_SELF_FORM_PICK"] = "Облик"
 L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] =
 	"Выбирает облик, который окно предлагает, пока вы не в нём. «Нет» никогда не меняет облик."
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "Другие игроки"
+-- The Options menu's group over Refresh Under and Group Buffs.
+L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "Группа или рейд"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] =
 	"Предлагает %s в окне, когда у вас нет его баффа. Если выключено, пропускается."
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.

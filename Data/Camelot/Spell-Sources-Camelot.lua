@@ -19,7 +19,7 @@ ns.EXTRA_SPELL_SOURCES = {
 	[982] = { "QUEST", 10 }, -- Revive Pet
 
 	-- Mage
-	[28272] = { "QUEST", 60 }, -- Polymorph (Pig)
+	[28272] = { "BOOK", 60 }, -- Polymorph (Pig)
 
 	-- Paladin
 	[7328] = { "QUEST", 12 }, -- Redemption
@@ -81,8 +81,8 @@ Notes
 	- Keyed by the entry's first ID, the one the tab lists.
 	- source is QUEST (a class quest teaches it), TRAINER (the class trainer, though the trainer rows leave it out, mostly forms and spells a quest unlocks), BOOK (an item teaches it) or TALENT (a talent with no trainer ranks).
 	- level is the level the quest, trainer or book asks for. A TALENT row has none: the tab reads the talent's tier from the client's talent tree.
-	- Checked against CMaNGOS classic-db: a QUEST row is a quest's reward (quest_template RewSpell and RewSpellCast, through the teaching spell's Learn Spell effect), a TRAINER row is on its trainer lists (npc_trainer, npc_trainer_template), and a BOOK row an item's learn spell (item_template). level is the quest's MinLevel, the trainer's reqlevel or the item's RequiredLevel. Warrior's Taunt and Sunder Armor come with the Defensive Stance quest (Path of Defense), and Intercept with Berserker Stance's (The Affray). Polymorph (Pig) is the reward of Fragmented Magic.
-	- Teleport: Moonglade has no trainer, quest or item in CMaNGOS; it stays TRAINER, where Wowhead's comments put it, until a client check confirms it.
+	- Checked against CMaNGOS classic-db: a QUEST row is a quest's reward (quest_template RewSpell and RewSpellCast, through the teaching spell's Learn Spell effect), a TRAINER row is on its trainer lists (npc_trainer, npc_trainer_template), and a BOOK row an item's learn spell (item_template). level is the quest's MinLevel, the trainer's reqlevel or the item's RequiredLevel. Warrior's Taunt and Sunder Armor come with the Defensive Stance quest (Path of Defense), and Intercept with Berserker Stance's (The Affray). Polymorph (Pig) is taught by a rare book, the Tome of Polymorph: Pig, per the maintainer.
+	- Teleport: Moonglade is taught by every druid trainer, per the maintainer, though CMaNGOS has no trainer row for it.
 	- An extraSpells entry missing here shows with no source: WoW Forever's own spells (Templar's Bulwark, Swift Judgement, Light's Vigil, Venom, Wrack, Bane of Havoc, Spearing Strike), whose source isn't known yet.
 	- Copied from Data/Vanilla/, less Summon Dreadsteed, which this client's class lists don't have.
 

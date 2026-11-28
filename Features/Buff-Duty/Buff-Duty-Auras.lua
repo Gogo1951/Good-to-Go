@@ -201,7 +201,9 @@ end
     however much is left. Another of your own exclusive family on the unit
     counts as had: casting would replace yours, not add to it. Thorns counts
     as had while an Imp is out: its Fire Shield takes Thorns' place, shown or
-    not.
+    not. While BuffDuty.refreshFraction is set (your target, with Refresh
+    Under 50% on), a buff counts as had until it's down to that share of its
+    time.
 ]]
 local function Has(buff, unit)
 	if buff.yieldsToImp and BuffDuty.ImpOut() then
@@ -247,7 +249,12 @@ local function Has(buff, unit)
 				counts = not (best and level and level < best.level)
 			end
 			if counts then
-				if expires == 0 or auraDurations[id] <= threshold or expires - now >= threshold then
+				local fraction = BuffDuty.refreshFraction
+				if fraction then
+					if expires == 0 or expires - now >= auraDurations[id] * fraction then
+						return true
+					end
+				elseif expires == 0 or auraDurations[id] <= threshold or expires - now >= threshold then
 					return true
 				end
 				if not lowExpires or expires > lowExpires then
@@ -266,6 +273,21 @@ local function Has(buff, unit)
 	return false, lowExpires, lowDuration
 end
 BuffDuty.Has = Has
+
+--[[
+    Asked after ReadAuras(unit): the strongest rival carried, by the data's
+    amount, which measures it as the buff's ranks are measured. The aura's own
+    points sum every effect, which a rival with several doesn't share.
+]]
+function BuffDuty.RivalStrength(rivals)
+	local strongest
+	for id, amount in pairs(rivals or {}) do
+		if auraExpires[id] and (not strongest or amount > strongest) then
+			strongest = amount
+		end
+	end
+	return strongest
+end
 
 -- Asked after ReadAuras(unit): any version, however little is left or whoever cast it.
 function BuffDuty.Carries(buff)

@@ -187,6 +187,57 @@ local function SelfTypeEntries()
 	return entries
 end
 
+--------------------------------------------------------------------------------
+-- A Heading's Menu
+--------------------------------------------------------------------------------
+
+-- A line naming a category, opening its menu: white, then the arrow (Style Guide → MENUS → Rows).
+local function CategoryLine(label, submenu)
+	return { kind = "value", left = label, leftColor = "TEXT", submenu = submenu }
+end
+
+-- Off the window's Self-Buffs heading: each of your class's types, A to Z, on or off.
+local function SelfHeadingEntries()
+	local entries = {}
+	local category = BuffDuty.PlayerSelfCategory()
+	for _, selfType in ipairs(category and BuffDuty.SelfTypes(category) or {}) do
+		entries[#entries + 1] = CategoryLine(selfType.name, "cat:self:" .. selfType.id)
+	end
+	if not entries[1] then
+		entries[1] = { kind = "note", left = L["BUFF_DUTY_MENU_NO_SPELLS"] }
+	end
+	return entries
+end
+
+-- Off the Weapon Buffs heading: each hand your class is offered.
+local function WeaponHeadingEntries()
+	local entries = {}
+	local _, playerClass = UnitClass("player")
+	for _, hand in ipairs(ns.BUFF_DUTY_WEAPON_HANDS and ns.BUFF_DUTY_WEAPON_HANDS[playerClass] or {}) do
+		entries[#entries + 1] = CategoryLine(ns.WEAPON_HAND_LABELS[hand], "cat:weapons:" .. hand)
+	end
+	return entries
+end
+
+local CONSUMABLE_ROWS = { "food", "scrolls", "elixirs", "other" }
+
+-- Off the Consumables heading: Well Fed, Scrolls, Flasks & Elixirs and Other Buffs.
+local function ConsumableHeadingEntries()
+	local entries = {}
+	for _, row in ipairs(CONSUMABLE_ROWS) do
+		if BuffDuty.RowExists(row) then
+			entries[#entries + 1] = CategoryLine(CategoryName(row), "cat:" .. row)
+		end
+	end
+	return entries
+end
+
+local HEADING_ENTRIES = {
+	self = SelfHeadingEntries,
+	weapons = WeaponHeadingEntries,
+	consumables = ConsumableHeadingEntries,
+}
+
 -- The window offers the best food left on, so turning one off hands its place to the next.
 local function AddFoodRows(entries)
 	SectionHeader(entries, L["BUFF_DUTY_MENU_IN_YOUR_BAGS"])
@@ -532,7 +583,84 @@ local function TargetEntries()
 	return {
 		SettingToggle("targetNPCs", L["BUFF_DUTY_TARGET_NPCS"], L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"]),
 		SettingToggle("askTarget", L["BUFF_DUTY_ASK_TARGET"], L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"]),
+		SettingToggle(
+			"targetRefreshHalf",
+			L["BUFF_DUTY_TARGET_REFRESH_HALF"],
+			L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"]
+		),
 	}
+end
+
+-- The client's own duration string, so "3 Minutes" reads right in every locale.
+local function RefreshText(minutes)
+	return D_MINUTES:format(minutes)
+end
+
+local function RefreshEntries()
+	local entries = {}
+	local current = Settings().refreshMinutes
+	for _, minutes in ipairs(Data.BUFF_DUTY_REFRESH_CHOICES) do
+		entries[#entries + 1] = {
+			kind = "choice",
+			left = RefreshText(minutes),
+			selected = minutes == current,
+			onClick = function()
+				Settings().refreshMinutes = minutes
+			end,
+		}
+	end
+	return entries
+end
+
+local function AudienceText(value)
+	return L["BUFF_DUTY_AUDIENCE_" .. value]
+end
+
+-- Your class's group buffs, as the Group Buffs page lists them, each with who it's offered to.
+local function PlayerGroupBuffs()
+	local _, playerClass = UnitClass("player")
+	for _, category in ipairs(ns.buffDutyCategories or {}) do
+		if category.id == playerClass then
+			return ns.SortedEntries(category.entries)
+		end
+	end
+	return {}
+end
+
+local function GroupBuffEntries()
+	local entries = {}
+	local audience = Settings().audience
+	for _, entry in ipairs(PlayerGroupBuffs()) do
+		local value = audience[entry.key] or "OFF"
+		entries[#entries + 1] = {
+			kind = "value",
+			left = (" |T%s:0|t %s"):format(
+				C_Spell.GetSpellTexture(entry.ids[1]) or ns.QUESTION_MARK_ICON,
+				entry.spellName
+			),
+			right = AudienceText(value),
+			rightColor = value == "OFF" and "MUTED" or nil,
+			submenu = "audience:" .. entry.key,
+			tooltip = Tooltip(entry.spellName, L["BUFF_DUTY_AUDIENCE_DESCRIPTION"]:format(entry.spellName)),
+		}
+	end
+	return entries
+end
+
+local function AudienceEntries(key)
+	local entries = {}
+	local current = Settings().audience[key] or "OFF"
+	for _, value in ipairs(Data.BUFF_AUDIENCE_ORDER) do
+		entries[#entries + 1] = {
+			kind = "choice",
+			left = AudienceText(value),
+			selected = value == current,
+			onClick = function()
+				Settings().audience[key] = value
+			end,
+		}
+	end
+	return entries
 end
 
 local function OpacityText(percent)
@@ -585,6 +713,24 @@ local function OptionsEntries()
 	for _, row in ipairs(OTHER_PLAYERS) do
 		entries[#entries + 1] = SettingToggle(row[1], L[row[2]], L[row[3]], row[4])
 	end
+	-- Refresh Under and who gets each group buff; Count as Tanks stays on the Group Buffs page, a row per class.
+	SectionHeader(entries, L["BUFF_DUTY_MENU_PARTY_OR_RAID"])
+	entries[#entries + 1] = {
+		kind = "value",
+		left = L["BUFF_DUTY_REFRESH"],
+		leftColor = "TEXT",
+		right = RefreshText(Settings().refreshMinutes),
+		submenu = "refresh",
+		tooltip = Tooltip(L["BUFF_DUTY_REFRESH"], L["BUFF_DUTY_REFRESH_DESCRIPTION"]),
+	}
+	if PlayerGroupBuffs()[1] then
+		entries[#entries + 1] = {
+			kind = "value",
+			left = L["BUFF_DUTY_TRACKED_HEADER"],
+			leftColor = "TITLE",
+			submenu = "groupbuffs",
+		}
+	end
 	SectionHeader(entries, L["BUFF_DUTY_HEADER"])
 	entries[#entries + 1] = {
 		kind = "value",
@@ -613,7 +759,12 @@ end
 -- Menu
 --------------------------------------------------------------------------------
 
--- Keys: "options", "selftypes", "cat:<row>", "cat:weapons:<hand>", "cat:self:<type>", "when:<row>", "show:<row>", "target", "opacity".
+--[[
+    Keys: "options", "selftypes", "heading:<self|weapons|consumables>",
+    "cat:<row>", "cat:weapons:<hand>", "cat:self:<type>", "when:<row>",
+    "show:<row>", "target", "opacity", "refresh", "groupbuffs",
+    "audience:<buff key>".
+]]
 local function EntriesFor(key)
 	if key == "options" then
 		return OptionsEntries()
@@ -623,9 +774,17 @@ local function EntriesFor(key)
 		return TargetEntries()
 	elseif key == "opacity" then
 		return OpacityEntries()
+	elseif key == "refresh" then
+		return RefreshEntries()
+	elseif key == "groupbuffs" then
+		return GroupBuffEntries()
 	end
 	local kind, row, hand = strsplit(":", key)
-	if kind == "cat" then
+	if kind == "heading" then
+		return HEADING_ENTRIES[row] and HEADING_ENTRIES[row]() or {}
+	elseif kind == "audience" then
+		return AudienceEntries(key:sub(#"audience:" + 1))
+	elseif kind == "cat" then
 		return CategoryEntries(row, hand)
 	elseif kind == "when" then
 		return WhenEntries(row)
@@ -707,9 +866,9 @@ local function Open(owner, key)
 	Kit.OpenRowMenu(owner, menu)
 end
 
--- key is a Data.BUFF_DUTY_ROWS row, "weapons:<hand>" or "self:<type>".
-function ns.ShowBuffDutyMenu(owner, key)
-	Open(owner, "cat:" .. key)
+-- key is "heading:self", "heading:weapons" or "heading:consumables": the menu of a window heading's lines.
+function ns.ShowBuffDutyHeadingMenu(owner, key)
+	Open(owner, key)
 end
 
 function ns.ShowBuffDutyOptions(owner)

@@ -83,7 +83,7 @@ Notes
 	- source is QUEST (a class quest teaches it), TRAINER (the class trainer, though the trainer rows leave it out, mostly forms and spells a quest unlocks), BOOK (an item teaches it) or TALENT (a talent with no trainer ranks).
 	- level is the level the quest, trainer or book asks for. A TALENT row has none: the tab reads the talent's tier from the client's talent tree.
 	- Checked against CMaNGOS tbc-db: a QUEST row is a quest's reward (quest_template RewSpell and RewSpellCast, through the teaching spell's Learn Spell effect), a TRAINER row is on its trainer lists (npc_trainer, npc_trainer_template), and a BOOK row an item's learn spell (item_template). level is the quest's MinLevel, the trainer's reqlevel or the item's RequiredLevel. Warrior's Taunt and Sunder Armor come with the Defensive Stance quest (Path of Defense), and Intercept with Berserker Stance's (The Affray). tbc-db has no spell table to follow teaching spells through, so a quest that teaches through one was matched by its title, leaving out the quests it marks OLD (removed). Polymorph (Pig) is a book here, the Tome of Polymorph: Pig.
-	- Teleport: Moonglade has no trainer, quest or item in CMaNGOS; it stays TRAINER, where Wowhead's comments put it, until a client check confirms it.
+	- Teleport: Moonglade is taught by every druid trainer, per the maintainer, though CMaNGOS has no trainer row for it.
 	- An extraSpells entry missing here shows with no source.
 	- Copied from Data/Vanilla/, less Summon Dreadsteed, which this client's class lists don't have. Summon Warhorse is the trainer's at 30 here, as Summon Felsteed is in this client's trainer rows.
 

@@ -1,4 +1,5 @@
 local _, ns = ...
+local Data = ns.Data
 local L = ns.L
 
 --[[
@@ -250,8 +251,12 @@ end
 
 function BuffDuty.AddOutsiderSections(sections)
 	local listed = {}
-	-- Claimed in priority order, shown in reading order.
+	-- Claimed in priority order, shown in reading order. With Refresh Under 50% on, your target's buffs come back at half their time.
+	if ns.db.global.buffWindow.targetRefreshHalf then
+		BuffDuty.refreshFraction = Data.BUFF_DUTY_TARGET_REFRESH_FRACTION
+	end
 	local target = TargetSection(listed)
+	BuffDuty.refreshFraction = nil
 	local favor = FavorSection(listed)
 	-- Not a loop over { target, favor }: ipairs stops at the first nil, dropping Return the Favor after an empty Target.
 	sections[#sections + 1] = target

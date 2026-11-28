@@ -1826,6 +1826,10 @@ L["BUFF_DUTY_TARGET_ENABLE_DESCRIPTION"] =
 L["BUFF_DUTY_TARGET_NPCS"] = "包含NPC"
 L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
 	"同時列出你選取的友方NPC（例如任務中的受傷士兵），以及你可以為其施放的增益。"
+-- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
+L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "剩餘低於50%時補充"
+L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
+	"目標的增益剩餘一半時間時再次提供。關閉時依「剩餘低於此值時補充」。"
 -- Under Your Target: an Ask row of the buffs of theirs you're missing, whispered for on a click or Cast Next Buff.
 L["BUFF_DUTY_ASK_TARGET"] = "向你的目標請求增益"
 L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"] =
@@ -1926,6 +1930,8 @@ L["BUFF_DUTY_WELL_FED_DESCRIPTION_FORMAT"] =
 -- The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
 -- SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
 L["BUFF_DUTY_SCROLLS"] = "卷軸"
+-- The heading over Well Fed, Scrolls, Flasks & Elixirs and Other Buffs in the window.
+L["BUFF_DUTY_CONSUMABLES"] = "消耗品"
 L["BUFF_DUTY_SCROLL_TYPES"] = "卷軸類型"
 L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] = "你攜帶的卷軸，在你缺少其增益時顯示在視窗中。"
 L["BUFF_DUTY_SCROLLS_DESCRIPTION"] =
@@ -2011,6 +2017,8 @@ L["BUFF_DUTY_MENU_PICK_NONE"] = "無"
 L["BUFF_DUTY_SELF_FORM_PICK"] = "形態"
 L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] = "選擇你不在該形態時視窗提供的形態。無則永不變形。"
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "其他玩家"
+-- The Options menu's group over Refresh Under and Group Buffs.
+L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "隊伍或團隊"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] = "缺少其增益時在視窗中提供%s。關閉則略過。"
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.
 L["BUFF_DUTY_MENU_BUFF_FOOD"] = "增益食物"

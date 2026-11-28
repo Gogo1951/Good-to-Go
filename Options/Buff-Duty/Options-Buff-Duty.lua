@@ -250,6 +250,17 @@ function ns.BuildBuffDutyOptions()
 			targetNPCs = Kit.SubToggleRow(12.1, function()
 				return Hidden() or not Settings().targetEnabled
 			end, Toggle("targetNPCs", L["BUFF_DUTY_TARGET_NPCS"], L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"])),
+			targetRefreshHalf = Kit.SubToggleRow(
+				12.11,
+				function()
+					return Hidden() or not Settings().targetEnabled
+				end,
+				Toggle(
+					"targetRefreshHalf",
+					L["BUFF_DUTY_TARGET_REFRESH_HALF"],
+					L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"]
+				)
+			),
 			askTarget = Kit.SubToggleRow(12.12, function()
 				return Hidden() or not Settings().targetEnabled
 			end, Toggle("askTarget", L["BUFF_DUTY_ASK_TARGET"], L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"])),

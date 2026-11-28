@@ -32,19 +32,31 @@ end
 -- Folding
 --------------------------------------------------------------------------------
 
--- Kept until you leave the raid, so roster churn or the window hiding doesn't fold a group you opened.
+--[[
+    A raid's groups start folded and a party starts open. Kept until you
+    leave the raid, or the group for a party, so roster churn or the window
+    hiding doesn't undo a fold.
+]]
 local unfolded = {}
+local partyFolded = false
 
 function BuffDuty.ToggleGroupFold(subgroup)
 	if InCombatLockdown() then
 		return
 	end
-	unfolded[subgroup] = not unfolded[subgroup] or nil
+	if IsInRaid() then
+		unfolded[subgroup] = not unfolded[subgroup] or nil
+	else
+		partyFolded = not partyFolded
+	end
 	ns.RequestBuffDutyRefresh()
 end
 
 function BuffDuty.ResetGroupFolds()
 	wipe(unfolded)
+	if not IsInGroup() then
+		partyFolded = false
+	end
 end
 
 -- Stays on a folded group: bringing them back comes first.
@@ -235,12 +247,14 @@ function BuffDuty.AddGroupSections(sections)
 				local section = {
 					kind = "party",
 					subgroup = subgroup,
-					label = raid and GROUP_NUMBER:format(subgroup) or GROUP,
+					label = raid and GROUP_NUMBER:format(subgroup) or PARTY,
 					icons = icons,
 					rows = party.rows,
 					party = true,
 				}
-				if raid then
+				-- Solo, your pet's line stands alone: nothing to fold.
+				local folded = (raid and not unfolded[subgroup]) or (not raid and grouped and partyFolded)
+				if raid or folded then
 					for _, spec in ipairs(icons) do
 						spec.count = #spec.members
 						spec.needs = {}
@@ -249,7 +263,7 @@ function BuffDuty.AddGroupSections(sections)
 						end
 					end
 					section.foldable = true
-					if unfolded[subgroup] then
+					if not folded then
 						local chosen, covered = BuffDuty.GroupChoices(section)
 						section.icons = chosen
 						section.rows = UncoveredRows(party.rows, covered)
@@ -260,6 +274,8 @@ function BuffDuty.AddGroupSections(sections)
 						section.icons = FoldedIcons(chosen, party.rows)
 						section.rows = ResurrectionRows(party.rows)
 					end
+				elseif grouped then
+					section.foldable = true
 				end
 				sections[#sections + 1] = section
 			end

@@ -1821,6 +1821,10 @@ L["BUFF_DUTY_TARGET_ENABLE_DESCRIPTION"] =
 L["BUFF_DUTY_TARGET_NPCS"] = "Include NPCs"
 L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
 	"Also lists a friendly NPC you target, like a quest's wounded soldier, with the buffs you can give it."
+-- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
+L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "Refresh Under 50%"
+L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
+	"Offers your target a buff again once it's down to half its time. Off, it follows Refresh Under."
 -- Under Your Target: an Ask row of the buffs of theirs you're missing, whispered for on a click or Cast Next Buff.
 L["BUFF_DUTY_ASK_TARGET"] = "Ask Your Target for Buffs"
 L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"] =
@@ -1920,6 +1924,8 @@ L["BUFF_DUTY_WELL_FED_DESCRIPTION_FORMAT"] =
 -- The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
 -- SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
 L["BUFF_DUTY_SCROLLS"] = "Scrolls"
+-- The heading over Well Fed, Scrolls, Flasks & Elixirs and Other Buffs in the window.
+L["BUFF_DUTY_CONSUMABLES"] = "Consumables"
 L["BUFF_DUTY_SCROLL_TYPES"] = "Scroll Types"
 L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] = "Scrolls you carry, offered in the window when you're missing their buff."
 L["BUFF_DUTY_SCROLLS_DESCRIPTION"] =
@@ -2008,6 +2014,8 @@ L["BUFF_DUTY_SELF_FORM_PICK"] = "Form"
 L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] =
 	"Picks the form the window offers you while you're not in it. None never shifts you."
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "Other Players"
+-- The Options menu's group over Refresh Under and Group Buffs.
+L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "Party or Raid"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] = "Offers %s in the window when you're missing its buff. Off skips it."
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.
 L["BUFF_DUTY_MENU_BUFF_FOOD"] = "Buff Food"

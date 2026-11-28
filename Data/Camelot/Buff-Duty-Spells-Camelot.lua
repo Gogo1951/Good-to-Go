@@ -19,8 +19,19 @@ ns.BUFF_DUTY_SPELLS = {
 	-- Druid ---------------------------------------------------------------------
 	{
 		class = "DRUID",
-		single = { { 1126, 1 }, { 5232, 10 }, { 6756, 20 }, { 5234, 30 }, { 8907, 40 }, { 9884, 50 }, { 9885, 60 } },
+		single = {
+			{ 1126, 1, 34 },
+			{ 5232, 10, 88 },
+			{ 6756, 20, 142 },
+			{ 5234, 30, 203 },
+			{ 8907, 40, 263 },
+			{ 9884, 50, 324 },
+			{ 9885, 60, 385 },
+		},
 		group = { 21849, 21850 },
+		rivals = {
+			[1230653] = 308, -- Boosted Stats (a campfire's Enchanted Lute)
+		},
 		default = ALL,
 	}, -- Mark of the Wild
 	{
@@ -34,8 +45,11 @@ ns.BUFF_DUTY_SPELLS = {
 	-- Mage ----------------------------------------------------------------------
 	{
 		class = "MAGE",
-		single = { { 1459, 1 }, { 1460, 14 }, { 1461, 28 }, { 10156, 42 }, { 10157, 56 } },
+		single = { { 1459, 1, 2 }, { 1460, 14, 7 }, { 1461, 28, 15 }, { 10156, 42, 22 }, { 10157, 56, 31 } },
 		group = { 23028 },
+		rivals = {
+			[1229513] = 25, -- Boosted Intellect (a campfire's Incense Candle)
+		},
 		manaOnly = true,
 		default = ALL,
 	}, -- Arcane Intellect
@@ -52,15 +66,28 @@ ns.BUFF_DUTY_SPELLS = {
 	-- Paladin -------------------------------------------------------------------
 	{
 		class = "PALADIN",
-		single = { { 20217, 20 } },
+		single = { { 20217, 20, 10 } },
 		greater = { 25898 },
+		rivals = {
+			[1230098] = 8, -- Boosted Stats (a campfire's Fish Bowl)
+		},
 		exclusive = BLESSING,
 		default = ALL,
 	}, -- Blessing of Kings
 	{
 		class = "PALADIN",
-		single = { { 19742, 14 }, { 19850, 24 }, { 19852, 34 }, { 19853, 44 }, { 19854, 54 }, { 25290, 60 } },
+		single = {
+			{ 19742, 14, 12 },
+			{ 19850, 24, 18 },
+			{ 19852, 34, 24 },
+			{ 19853, 44, 30 },
+			{ 19854, 54, 36 },
+			{ 25290, 60, 40 },
+		},
 		greater = { 25894, 25918 },
+		rivals = {
+			[1230587] = 29, -- Boosted Mana Regeneration (a campfire's Mana Well)
+		},
 		exclusive = BLESSING,
 		manaOnly = true,
 		default = ALL,
@@ -68,15 +95,18 @@ ns.BUFF_DUTY_SPELLS = {
 	{
 		class = "PALADIN",
 		single = {
-			{ 19740, 4 },
-			{ 19834, 12 },
-			{ 19835, 22 },
-			{ 19836, 32 },
-			{ 19837, 42 },
-			{ 19838, 52 },
-			{ 25291, 60 },
+			{ 19740, 4, 14 },
+			{ 19834, 12, 25 },
+			{ 19835, 22, 40 },
+			{ 19836, 32, 61 },
+			{ 19837, 42, 83 },
+			{ 19838, 52, 112 },
+			{ 25291, 60, 133 },
 		},
 		greater = { 25782, 25916 },
+		rivals = {
+			[1230164] = 90, -- Boosted Attack Power (a campfire's Lodestone)
+		},
 		exclusive = BLESSING,
 		noCasters = true,
 		default = ALL,
@@ -84,15 +114,28 @@ ns.BUFF_DUTY_SPELLS = {
 	-- Priest --------------------------------------------------------------------
 	{
 		class = "PRIEST",
-		single = { { 1243, 1 }, { 1244, 12 }, { 1245, 24 }, { 2791, 36 }, { 10937, 48 }, { 10938, 60 } },
+		single = {
+			{ 1243, 1, 4 },
+			{ 1244, 12, 10 },
+			{ 1245, 24, 26 },
+			{ 2791, 36, 42 },
+			{ 10937, 48, 56 },
+			{ 10938, 60, 70 },
+		},
 		group = { 21562, 21564 },
+		rivals = {
+			[1230124] = 56, -- Boosted Stamina (a campfire's First Aid Kit)
+		},
 		default = ALL,
 		noShadowform = true,
 	}, -- Power Word: Fortitude
 	{
 		class = "PRIEST",
-		single = { { 14752, 30 }, { 14818, 40 }, { 14819, 50 }, { 27841, 60 } },
+		single = { { 14752, 30, 17 }, { 14818, 40, 23 }, { 14819, 50, 33 }, { 27841, 60, 40 } },
 		group = { 27681 },
+		rivals = {
+			[1229718] = 32, -- Boosted Spirit (a campfire's Faction Banner)
+		},
 		manaOnly = true,
 		talent = true,
 		default = ALL,
@@ -551,6 +594,9 @@ Notes
 	- single is every rank of the single-target buff, and group every rank of its party-wide version. A player counts as buffed by any rank of either, because each rank's aura carries its own ID.
 	- Each single-target rank carries the level it is learned at, because Classic doesn't pick a rank for the target: casting a rank on a player more than 10 levels below its learn level fails with "Target is too low level". The button casts the highest known rank the target can take, by its rank text ("Name(Rank 2)"), and offers nothing when even rank 1 is too high. Group versions always cast their highest rank, by name.
 	- The learn levels are the client's own, checked against the SPELL_LEVEL_LEARNED column of a Validate Data run from this client.
+	- rivals names buffs from elsewhere that take the class buff's place, with the amount each gives, and a single rank's third column is the amount that rank gives, measured the same way. A rival counts as the class buff cast by a higher-level player: one carried at least as strong as the best rank another player could put on you (their highest learned by their level, and one you're not too low for) means you aren't asked to that player for it (Ask Your Target). The rivals are a WoW Forever campfire's benefits (Camp Benefits, 1229741), each one the same kind of effect as the class buff it stands in for. On 2026-11-28 a player carrying the First Aid Kit asked a priest for Fortitude, and the priest's cast was refused with "more powerful spell active"; the rest follow the same pattern without an in-game check.
+	- The pairs, with amounts from SpellEffect's EffectBasePointsF on build 1.60.1.71139: First Aid Kit, Boosted Stamina (1230124) +56 Stamina, against Fortitude 4/10/26/42/56/70 (as Scrolls-Camelot.lua has them). Incense Candle, Boosted Intellect (1229513) +25 Intellect, against Arcane Intellect 2/7/15/22/31. Faction Banner, Boosted Spirit (1229718) +32 Spirit, against Divine Spirit 17/23/33/40. Enchanted Lute, Boosted Stats (1230653), which has Mark of the Wild's layout (armor, all attributes, all resistances), against Mark of the Wild by its armor, the one effect every rank has: 308 against 34/88/142/203/263/324/385 (its +13 attributes falls between the same two ranks, 11 and 14). Fish Bowl, Boosted Stats (1230098) +8% all stats, against Blessing of Kings' 10%, so Kings is always still asked for. Mana Well, Boosted Mana Regeneration (1230587) 29 mana every 5 seconds, against Blessing of Wisdom 12/18/24/30/36/40 (the same effect and period). Lodestone, Boosted Attack Power (1230164) +90 melee attack power, against Blessing of Might 14/25/40/61/83/112/133.
+	- Left without a pair: Sharpening Wheel (Extra Strength, 1230172, +34 Strength) and Camp Chair (Boosted Critical Chance, 1229519, +2% crit), whose matching class buffs (Strength of Earth Totem, Leader of the Pack) aren't buffs this table asks for.
 	- manaOnly drops the buff for classes with no mana (Data.NO_MANA_CLASSES), where Intellect and Spirit do nothing worth a reagent or a global cooldown.
 	- default is who the buff is offered to until the player picks: ALL, TANK, HEALER or OFF, from Data.BUFF_AUDIENCE in Data/Data.lua. The everyday raid buffs start on ALL (Kings, Wisdom and Might among them, since not every paladin has Kings), Thorns and Fear Ward on TANK, and the situational ones OFF. A player's own choice is never overwritten.
 	- selfDefault is when a group buff shows on the caster themselves, on the Self-Buffs panel, until the player picks: the window offers your own group buffs under Self Buffs, timed per buff, and leaves you off your party row. Without one it's 3 minutes for a buff that starts on ALL and OFF for the rest, from default. Thorns starts on MISSING (When Missing): it's short, and a druid keeps it up on themselves while soloing (issue #42).

@@ -1871,6 +1871,10 @@ L["BUFF_DUTY_TARGET_ENABLE_DESCRIPTION"] =
 L["BUFF_DUTY_TARGET_NPCS"] = "Inclure les PNJ"
 L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
 	"Liste aussi un PNJ amical que vous ciblez, comme le soldat blessé d'une quête, avec les améliorations que vous pouvez lui lancer."
+-- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
+L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "Renouveler sous 50 %"
+L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
+	"Propose de nouveau une amélioration à votre cible dès qu'il ne lui reste que la moitié de sa durée. Désactivé, suit Renouveler sous."
 -- Under Your Target: an Ask row of the buffs of theirs you're missing, whispered for on a click or Cast Next Buff.
 L["BUFF_DUTY_ASK_TARGET"] = "Demander des améliorations à votre cible"
 L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"] =
@@ -1973,6 +1977,8 @@ L["BUFF_DUTY_WELL_FED_DESCRIPTION_FORMAT"] =
 -- The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
 -- SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
 L["BUFF_DUTY_SCROLLS"] = "Parchemins"
+-- The heading over Well Fed, Scrolls, Flasks & Elixirs and Other Buffs in the window.
+L["BUFF_DUTY_CONSUMABLES"] = "Consommables"
 L["BUFF_DUTY_SCROLL_TYPES"] = "Types de parchemins"
 L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] =
 	"Les parchemins que vous transportez, proposés dans la fenêtre quand il vous manque leur amélioration."
@@ -2063,6 +2069,8 @@ L["BUFF_DUTY_SELF_FORM_PICK"] = "Forme"
 L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] =
 	"Choisit la forme que la fenêtre vous propose tant que vous n'y êtes pas. Aucune ne vous transforme jamais."
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "Autres joueurs"
+-- The Options menu's group over Refresh Under and Group Buffs.
+L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "Groupe ou raid"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] =
 	"Propose %s dans la fenêtre quand son amélioration vous manque. Désactivé, il est ignoré."
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.
