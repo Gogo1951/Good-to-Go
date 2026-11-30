@@ -5,6 +5,7 @@ local L = ns.L
 -- Each row is the same setting as on the settings pages, and every change ends in ns.RefreshBuffDuty as a page's does.
 
 local Kit = ns.MenuKit
+local LSM = LibStub("LibSharedMedia-3.0")
 local BuffDuty = ns.BuffDuty
 local GetItemCount = C_Item.GetItemCount
 
@@ -685,6 +686,47 @@ local function OpacityEntries()
 	return entries
 end
 
+-- The game's own font first, then every font registered through SharedMedia, by name; a hovered one previews as Opacity's does.
+local function FontEntries()
+	local entries = {}
+	local current = Settings().font or Data.BUFF_DUTY_FONT_DEFAULT
+	local function Add(name, label)
+		entries[#entries + 1] = {
+			kind = "choice",
+			left = label,
+			selected = name == current,
+			previewFont = name,
+			onClick = function()
+				Settings().font = name
+				ns.ApplyBuffDutyFont()
+			end,
+		}
+	end
+	Add(Data.BUFF_DUTY_FONT_DEFAULT, L["BUFF_DUTY_MENU_FONT_DEFAULT"])
+	for _, name in ipairs(LSM:List("font")) do
+		Add(name, name)
+	end
+	return entries
+end
+
+local function FontSizeEntries()
+	local entries = {}
+	local current = Settings().fontSize
+	for _, size in ipairs(Data.BUFF_DUTY_FONT_SIZE_CHOICES) do
+		entries[#entries + 1] = {
+			kind = "choice",
+			left = tostring(size),
+			selected = size == current,
+			previewSize = size,
+			onClick = function()
+				Settings().fontSize = size
+				ns.ApplyBuffDutyFont()
+			end,
+		}
+	end
+	return entries
+end
+
 -- { setting, label, description, submenu }, in the Buff Duty page's order.
 local OTHER_PLAYERS = {
 	{ "askOtherClasses", "BUFF_DUTY_ASK_OTHERS", "BUFF_DUTY_ASK_OTHERS_DESCRIPTION" },
@@ -739,6 +781,20 @@ local function OptionsEntries()
 		submenu = "opacity",
 		tooltip = Tooltip(L["BUFF_DUTY_MENU_OPACITY"], L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"]),
 	}
+	-- No name on the right: a row's right side is a number or a state word (Style Guide → MENUS).
+	entries[#entries + 1] = {
+		kind = "value",
+		left = L["BUFF_DUTY_MENU_FONT"],
+		submenu = "font",
+		tooltip = Tooltip(L["BUFF_DUTY_MENU_FONT"], L["BUFF_DUTY_MENU_FONT_DESCRIPTION"]),
+	}
+	entries[#entries + 1] = {
+		kind = "value",
+		left = L["BUFF_DUTY_MENU_FONT_SIZE"],
+		right = tostring(Settings().fontSize),
+		submenu = "fontsize",
+		tooltip = Tooltip(L["BUFF_DUTY_MENU_FONT_SIZE"], L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"]),
+	}
 	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = { kind = "separator" }
 	entries[#entries + 1] = {
@@ -762,7 +818,7 @@ end
 --[[
     Keys: "options", "selftypes", "heading:<self|weapons|consumables>",
     "cat:<row>", "cat:weapons:<hand>", "cat:self:<type>", "when:<row>",
-    "show:<row>", "target", "opacity", "refresh", "groupbuffs",
+    "show:<row>", "target", "opacity", "font", "fontsize", "refresh", "groupbuffs",
     "audience:<buff key>".
 ]]
 local function EntriesFor(key)
@@ -774,6 +830,10 @@ local function EntriesFor(key)
 		return TargetEntries()
 	elseif key == "opacity" then
 		return OpacityEntries()
+	elseif key == "font" then
+		return FontEntries()
+	elseif key == "fontsize" then
+		return FontSizeEntries()
 	elseif key == "refresh" then
 		return RefreshEntries()
 	elseif key == "groupbuffs" then
@@ -804,12 +864,17 @@ local flyouts = setmetatable({}, {
 	end,
 })
 
-local previewPanel
+local previewPanel, fontPreviewed
 
+-- A font change measures the window again, so the font goes back only where one was previewed.
 local function EndPreview()
 	if previewPanel then
 		previewPanel = nil
 		ns.ApplyBuffDutyOpacity()
+		if fontPreviewed then
+			fontPreviewed = false
+			ns.ApplyBuffDutyFont()
+		end
 	end
 end
 
@@ -817,6 +882,10 @@ local function OnEnterRow(row, entry)
 	if entry and entry.preview then
 		previewPanel = row:GetParent()
 		ns.ApplyBuffDutyOpacity(entry.preview)
+	elseif entry and (entry.previewFont or entry.previewSize) then
+		previewPanel = row:GetParent()
+		fontPreviewed = true
+		ns.ApplyBuffDutyFont(entry.previewFont, entry.previewSize)
 	else
 		EndPreview()
 	end
@@ -833,12 +902,16 @@ menu = Kit.CreateMenu({
 	afterChange = function()
 		previewPanel = nil
 		ns.ApplyBuffDutyOpacity()
+		if fontPreviewed then
+			fontPreviewed = false
+			ns.ApplyBuffDutyFont()
+		end
 		ns.RefreshBuffDuty()
 		menu:Refresh()
 	end,
 })
 
--- Sub-menus included, so each panel takes the opacity preview as the kit makes it.
+-- Sub-menus included, so each panel takes the opacity and font previews as the kit makes it.
 local KitRender = menu.Render
 function menu:Render()
 	KitRender(self)

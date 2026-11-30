@@ -84,8 +84,13 @@ local function KnownRanks(entry)
 		if ns.IsPlayerSpell(rank.id) then
 			local name = C_Spell.GetSpellName(rank.id)
 			if name then
-				known[#known + 1] =
-					{ id = rank.id, level = rank.level, name = name, castText = CastText(rank.id, name) }
+				known[#known + 1] = {
+					id = rank.id,
+					level = rank.level,
+					amount = rank.amount,
+					name = name,
+					castText = CastText(rank.id, name),
+				}
 			end
 		end
 	end
@@ -117,6 +122,7 @@ function BuffDuty.BuildBuffs()
 					noCasters = entry.row.noCasters,
 					pets = entry.row.pets,
 					yieldsToImp = entry.row.yieldsToImp,
+					rivals = entry.row.rivals,
 					noShadowform = entry.row.noShadowform,
 					exclusive = entry.row.exclusive,
 					ranks = ranks,
@@ -190,6 +196,7 @@ function BuffDuty.BuildBuffs()
 					rankLevels = entry.rankLevels,
 					exclusive = row.exclusive,
 					yieldsToImp = row.yieldsToImp,
+					rivals = row.rivals,
 					noShadowform = row.noShadowform,
 					ranks = ranks,
 					singleName = ranks[1].name,

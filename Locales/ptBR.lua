@@ -731,6 +731,12 @@ L["OPTIONS_USE_PET_BUFFS_DESCRIPTION_FORMAT"] =
 	'Adiciona comida de ajudante à sua macro de Comida quando falta o buff "%s" no seu ajudante, exceto em arenas.'
 -- The pet food toggles under this heading carry the client's own item names, so they have no keys here.
 L["OPTIONS_PET_BUFF_TYPES"] = "Incluir tipos de Comida de Ajudante na verificação"
+L["OPTIONS_CLASS_MACROS_HUNTER_FEED_PET_SUMMARY"] = "Escolha o que Alimentar Ajudante dá ao seu ajudante."
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS"] = "Evitar Reagentes de Profissão"
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION"] =
+	"Alimentar Ajudante ignora carne e peixe usados em culinária ou em profissões."
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION_FORMAT"] =
+	"Alimentar Ajudante ignora carne e peixe usados em culinária ou em profissões, como %s e %s."
 
 -- Explosives
 L["OPTIONS_EXPLOSIVES_HEADER"] = "Explosivos"
@@ -1388,6 +1394,17 @@ L["RESTOCKER_RESTOCKED_MANY"] = "%d pedidos de reabastecimento atendidos."
 ]]
 L["RESTOCKER_RESTOCKED_PARTIAL_ONE"] = "1 pedido de reabastecimento atendido em parte."
 L["RESTOCKER_RESTOCKED_PARTIAL_MANY"] = "%d pedidos de reabastecimento atendidos em parte."
+--[[
+    Follows the counts above on the same line: %s is what arrived, each item as
+    RESTOCKER_PURCHASED_ITEM and joined with LIST_PAIR_FORMAT or
+    LIST_LAST_FORMAT; the second %s is what it cost, in gold, silver and copper
+    coins. "Purchased [Item] x10, [Item] x12, and [Item] x1 for 9s 30c."
+]]
+L["RESTOCKER_PURCHASED"] = "Você comprou %s por %s."
+-- One item in RESTOCKER_PURCHASED: { item link, units that arrived }. Wordless, kept a key so a locale can reorder it.
+L["RESTOCKER_PURCHASED_ITEM"] = "%s x%d"
+-- Joins the summary's sentences into one chat line: { what comes before, next sentence }.
+L["RESTOCKER_SUMMARY_FORMAT"] = "%s %s"
 -- Printed after the counts above when the bags ran out of room before every order was bought.
 L["RESTOCKER_BAGS_FULL_PARTIAL"] = "Suas bolsas encheram antes de tudo ser comprado."
 -- Printed after the counts above when gold ran out before every order was bought, while the Gold Reserve is off or the purse started above it.
@@ -2028,6 +2045,13 @@ L["BUFF_DUTY_MENU_OPACITY"] = "Opacidade da janela"
 L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"] =
 	"Define o quanto o fundo da janela é opaco. O texto e os ícones sempre ficam nítidos."
 L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
+L["BUFF_DUTY_MENU_FONT"] = "Fonte"
+L["BUFF_DUTY_MENU_FONT_DESCRIPTION"] =
+	"Define a fonte do texto da janela. As fontes que outros addons compartilham pelo SharedMedia também aparecem."
+L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "Padrão do jogo"
+L["BUFF_DUTY_MENU_FONT_SIZE"] = "Tamanho da fonte"
+L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"] =
+	"Define o tamanho do texto da janela. Os números nos ícones mantêm o próprio tamanho."
 --[[
     The window's category menus, each opened by its category line's arrow:
     Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Show (how soon), Use

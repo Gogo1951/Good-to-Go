@@ -209,10 +209,16 @@ local function PurchaseMerchantItem(i, purchaseOrders, budget)
 				end
 				BuyMerchantItem(i, chunk)
 				budget.money = budget.money - cost
+				buyItem.spent = buyItem.spent + cost
 				unitsOrdered = unitsOrdered + chunk
 			end
 		end
 
+		-- The summary lists items in the order the vendor sold them.
+		if unitsOrdered > 0 and not buyItem.sequence then
+			budget.sequence = (budget.sequence or 0) + 1
+			buyItem.sequence = budget.sequence
+		end
 		buyItem.remaining = math.max(0, buyItem.remaining - unitsOrdered)
 		buyItem.bought = buyItem.bought + unitsOrdered
 	end
@@ -224,6 +230,7 @@ function NewPurchaseOrder(amount, itemID)
 		amount = amount,
 		remaining = amount,
 		bought = 0,
+		spent = 0,
 		itemID = itemID,
 		startCount = C_Item.GetItemCount(itemID, false, false) or 0,
 	}

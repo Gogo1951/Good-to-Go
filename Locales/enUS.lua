@@ -723,6 +723,12 @@ L["OPTIONS_USE_PET_BUFFS_DESCRIPTION_FORMAT"] =
 	'Adds pet food to your Food macro when your pet is missing "%s", except in arenas.'
 -- The pet food toggles under this heading carry the client's own item names, so they have no keys here.
 L["OPTIONS_PET_BUFF_TYPES"] = "Include Pet Food Types in Check"
+-- Avoid Crafting Reagents, in the Hunter section on Class Macros where only Feed Pet's row shows (WoW Forever). The format's %s are the client's names for Big Bear Meat, then Oily Blackmouth; the plain line shows until they load.
+L["OPTIONS_CLASS_MACROS_HUNTER_FEED_PET_SUMMARY"] = "Choose what Feed Pet gives your pet."
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS"] = "Avoid Crafting Reagents"
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION"] = "Feed Pet skips meat and fish used in cooking or crafting."
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION_FORMAT"] =
+	"Feed Pet skips meat and fish used in cooking or crafting, like %s and %s."
 
 -- Explosives
 L["OPTIONS_EXPLOSIVES_HEADER"] = "Explosives"
@@ -1362,6 +1368,17 @@ L["RESTOCKER_RESTOCKED_MANY"] = "%d restocking orders filled."
 ]]
 L["RESTOCKER_RESTOCKED_PARTIAL_ONE"] = "1 restocking order partly filled."
 L["RESTOCKER_RESTOCKED_PARTIAL_MANY"] = "%d restocking orders partly filled."
+--[[
+    Follows the counts above on the same line: %s is what arrived, each item as
+    RESTOCKER_PURCHASED_ITEM and joined with LIST_PAIR_FORMAT or
+    LIST_LAST_FORMAT; the second %s is what it cost, in gold, silver and copper
+    coins. "Purchased [Item] x10, [Item] x12, and [Item] x1 for 9s 30c."
+]]
+L["RESTOCKER_PURCHASED"] = "Purchased %s for %s."
+-- One item in RESTOCKER_PURCHASED: { item link, units that arrived }. Wordless, kept a key so a locale can reorder it.
+L["RESTOCKER_PURCHASED_ITEM"] = "%s x%d"
+-- Joins the summary's sentences into one chat line: { what comes before, next sentence }.
+L["RESTOCKER_SUMMARY_FORMAT"] = "%s %s"
 -- Printed after the counts above when the bags ran out of room before every order was bought.
 L["RESTOCKER_BAGS_FULL_PARTIAL"] = "Your bags filled up before everything was bought."
 -- Printed after the counts above when gold ran out before every order was bought, while the Gold Reserve is off or the purse started above it.
@@ -1987,6 +2004,14 @@ L["BUFF_DUTY_MENU_ALL_SETTINGS_DESCRIPTION"] =
 L["BUFF_DUTY_MENU_OPACITY"] = "Window Opacity"
 L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"] = "Sets how solid the window's background is. Text and icons always stay clear."
 L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
+-- The Options menu's Font and Font Size rows. Font's flyout lists Game Default, then SharedMedia's fonts by their own names; Font Size's lists bare numbers.
+L["BUFF_DUTY_MENU_FONT"] = "Font"
+L["BUFF_DUTY_MENU_FONT_DESCRIPTION"] =
+	"Sets the font of the window's text. Fonts other add-ons share through SharedMedia are listed too."
+L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "Game Default"
+L["BUFF_DUTY_MENU_FONT_SIZE"] = "Font Size"
+L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"] =
+	"Sets the size of the window's text. The numbers on the icons keep their own size."
 --[[
     The window's category menus, each opened by its category line's arrow:
     Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Show (how soon), Use

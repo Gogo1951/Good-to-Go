@@ -46,7 +46,15 @@ local function GetDruidReturnForm()
 	return key, nil, nil
 end
 
-local function BuildDruidMacroHelperBody(typeName, useIDs, stackIDs, formName, outOfCombatID, outOfCombatStealth)
+local function BuildDruidMacroHelperBody(
+	typeName,
+	useIDs,
+	stackIDs,
+	formName,
+	outOfCombatID,
+	outOfCombatStealth,
+	outOfCombatMoving
+)
 	local lines = {
 		"#showtooltip item:" .. useIDs[1],
 		"/run GtGFire(" .. useIDs[1] .. ")",
@@ -55,7 +63,7 @@ local function BuildDruidMacroHelperBody(typeName, useIDs, stackIDs, formName, o
 	if outOfCombatID then
 		lines[1] = ns.OutOfCombatTooltipLine(useIDs[1], outOfCombatID)
 		lines[2] = "/run GtGFire(" .. useIDs[1] .. "," .. outOfCombatID .. ")"
-		lines[3] = "/use [nocombat] item:" .. outOfCombatID
+		lines[3] = outOfCombatMoving and "/run GtGMoving()" or ("/use [nocombat] item:" .. outOfCombatID)
 		if outOfCombatStealth then
 			lines[#lines + 1] = "/cast [nocombat,nostealth] " .. outOfCombatStealth
 		end
@@ -98,7 +106,15 @@ end
     isn't learned. The key carries the form's spell ID, so learning Dire Bear
     Form rewrites a body that returns to Bear Form.
 ]]
-function ns.BuildDruidMacroOverride(typeName, itemID, rankedIDs, stackIDs, outOfCombatID, outOfCombatStealth)
+function ns.BuildDruidMacroOverride(
+	typeName,
+	itemID,
+	rankedIDs,
+	stackIDs,
+	outOfCombatID,
+	outOfCombatStealth,
+	outOfCombatMoving
+)
 	if not itemID then
 		return nil
 	end
@@ -116,10 +132,18 @@ function ns.BuildDruidMacroOverride(typeName, itemID, rankedIDs, stackIDs, outOf
 		useIDs = { itemID }
 	end
 
-	local body = BuildDruidMacroHelperBody(typeName, useIDs, stackIDs, formName, outOfCombatID, outOfCombatStealth)
+	local body = BuildDruidMacroHelperBody(
+		typeName,
+		useIDs,
+		stackIDs,
+		formName,
+		outOfCombatID,
+		outOfCombatStealth,
+		outOfCombatMoving
+	)
 	if not body and outOfCombatStealth then
 		outOfCombatStealth = nil
-		body = BuildDruidMacroHelperBody(typeName, useIDs, stackIDs, formName, outOfCombatID, nil)
+		body = BuildDruidMacroHelperBody(typeName, useIDs, stackIDs, formName, outOfCombatID, nil, outOfCombatMoving)
 	end
 	if not body and outOfCombatID then
 		outOfCombatID = nil
@@ -133,7 +157,11 @@ function ns.BuildDruidMacroOverride(typeName, itemID, rankedIDs, stackIDs, outOf
 		stateID = stateID .. "+HS:" .. table.concat(stackIDs, ",")
 	end
 	if outOfCombatID then
-		stateID = stateID .. "+OOC:" .. outOfCombatID .. (outOfCombatStealth and ":S" or "")
+		stateID = stateID
+			.. "+OOC:"
+			.. outOfCombatID
+			.. (outOfCombatStealth and ":S" or "")
+			.. (outOfCombatMoving and ":MV" or "")
 	end
 	return body, stateID
 end

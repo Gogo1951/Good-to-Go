@@ -34,12 +34,28 @@ ns.RegisterMacroType({
 	allowRestockLast = true,
 	-- A hybrid is better saved for the Food macro.
 	preferHybrid = false,
+	stillOnly = true,
 	conjure = function()
 		return ns.ResolveMageWaterOrFoodConjure(ns.CONJURE_SPELLS.MageCreateWater, "noConjureWater")
 	end,
 
+	-- Drunk on the move, the water is spent for nothing.
+	buildUseLine = function()
+		if ns.isPlayerMoving then
+			return "/run GtGMoving()"
+		end
+		return nil
+	end,
+
+	stateExtras = function(stateParts, itemID)
+		if itemID and ns.isPlayerMoving then
+			stateParts[#stateParts + 1] = "MV"
+		end
+	end,
+
+	-- Moving, nothing is drunk, so Shadowmeld would only hide the player.
 	appendBlock = function(itemID)
-		if not itemID then
+		if not itemID or ns.isPlayerMoving then
 			return nil
 		end
 		local spellName, flag = ShadowmeldDrinkingSpell()

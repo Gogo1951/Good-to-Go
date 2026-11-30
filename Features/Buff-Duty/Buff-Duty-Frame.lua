@@ -2,6 +2,7 @@ local _, ns = ...
 local Data = ns.Data
 local L = ns.L
 local Kit = ns.MenuKit
+local LSM = LibStub("LibSharedMedia-3.0")
 
 local GetColor = ns.GetColor
 local UpdateCooldowns = ns.UpdateBuffDutyCooldowns
@@ -60,6 +61,9 @@ local TITLE_CLOSE_GAP = 8
 
 local anchor, content, title, keyHint, footer, footerDivider
 
+-- The window's font as SetFont takes it, or nil for the game's own (GameFontHighlight).
+local windowFont
+
 -- Set when a drag is let go in combat, so ns.ApplyBuffDutySettings stops and saves it once combat ends.
 local stopPending = false
 local labels, usedLabels = {}, 0
@@ -81,6 +85,18 @@ local function SnapUp(value, step)
 end
 
 --------------------------------------------------------------------------------
+-- Font
+--------------------------------------------------------------------------------
+
+local function SetWindowFont(fontString)
+	if windowFont then
+		fontString:SetFont(windowFont.path, windowFont.size, windowFont.flags)
+	else
+		fontString:SetFontObject("GameFontHighlight")
+	end
+end
+
+--------------------------------------------------------------------------------
 -- Labels
 --------------------------------------------------------------------------------
 
@@ -89,6 +105,7 @@ local function AcquireLabel()
 	local label = labels[usedLabels]
 	if not label then
 		label = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		SetWindowFont(label)
 		label:SetJustifyH("LEFT")
 		label:SetWordWrap(false)
 		labels[usedLabels] = label
@@ -474,6 +491,49 @@ function ns.ApplyBuffDutyOpacity(preview)
 	end
 end
 
+--[[
+    The title, every name and heading, the Options line and the key hint take
+    the window's font; the icons' counts and cooldowns keep the game's. Both
+    settings at their defaults put back GameFontHighlight itself. previewFont
+    and previewSize show a choice unsaved. A new font measures every name
+    again at the next redraw, which waits for the end of combat.
+]]
+function ns.ApplyBuffDutyFont(previewFont, previewSize)
+	if not content then
+		return
+	end
+	local settings = ns.db.global.buffWindow
+	local name = previewFont or settings.font or Data.BUFF_DUTY_FONT_DEFAULT
+	local size = previewSize or settings.fontSize or Data.BUFF_DUTY_FONT_SIZE_DEFAULT
+	local path, defaultSize, flags = GameFontHighlight:GetFont()
+	if name == Data.BUFF_DUTY_FONT_DEFAULT and size == Data.BUFF_DUTY_FONT_SIZE_DEFAULT then
+		windowFont = nil
+	else
+		if name ~= Data.BUFF_DUTY_FONT_DEFAULT then
+			path = LSM:Fetch("font", name) or path
+		end
+		windowFont = { path = path, size = size or defaultSize, flags = flags }
+	end
+	SetWindowFont(title)
+	SetWindowFont(keyHint)
+	SetWindowFont(footer.left)
+	for _, label in ipairs(labels) do
+		SetWindowFont(label)
+	end
+	lastSignature = nil
+	ForgetHeldLayout()
+	if content:IsShown() then
+		ns.RequestBuffDutyRefresh()
+	end
+end
+
+-- A saved font from another add-on may register after this one loads; it shows once it does.
+LSM.RegisterCallback(ns, "LibSharedMedia_Registered", function(_, mediaType, key)
+	if mediaType == "font" and ns.db and key == ns.db.global.buffWindow.font then
+		ns.ApplyBuffDutyFont()
+	end
+end)
+
 --------------------------------------------------------------------------------
 -- Setup
 --------------------------------------------------------------------------------
@@ -524,7 +584,13 @@ function ns.CreateBuffDutyFrame()
 	    Closing goes through the redraw's own gate, so the next roster or aura
 	    change can't reopen it.
 	]]
-	title = Kit.AddWindowHeader(content, L["TAB_BUFF_DUTY"], ns.CloseBuffDuty)
+	local close
+	title, close = Kit.AddWindowHeader(content, L["TAB_BUFF_DUTY"], ns.CloseBuffDuty)
+	-- Centered on the close button's line, as the kit sets it, with no fixed height to clip a larger font.
+	local _, _, _, _, closeY = close:GetPoint(1)
+	title:ClearAllPoints()
+	title:SetPoint("LEFT", content, "TOPLEFT", Kit.WINDOW_EDGE, closeY)
+	title:SetHeight(0)
 
 	keyHint = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	keyHint:SetJustifyH("LEFT")
@@ -544,6 +610,7 @@ function ns.CreateBuffDutyFrame()
 	end
 	footer:SetScript("OnEnter", OpenOptions)
 	footer:SetScript("OnClick", OpenOptions)
+	ns.ApplyBuffDutyFont()
 
 	content:Hide()
 end

@@ -25,6 +25,37 @@ local function NoPetBuffFoods()
 	return next(ns.PET_BUFF_FOODS) == nil
 end
 
+-- Only WoW Forever's pet food data marks crafting reagents, so the row has nothing to do elsewhere.
+local NO_REAGENT_PET_FOODS = true
+for _, row in pairs(ns.PET_FOOD_DATA) do
+	if row[5] then
+		NO_REAGENT_PET_FOODS = false
+		break
+	end
+end
+
+local function NoReagentPetFoods()
+	return NO_REAGENT_PET_FOODS
+end
+
+--[[
+    Big Bear Meat and Oily Blackmouth, in the client's own language. C_Item.GetItemInfo
+    asks the server for an item it hasn't cached, so a later hover names them;
+    until then the hover text names no examples.
+]]
+local function PetFoodAvoidReagentsDescription()
+	local meatName = C_Item.GetItemInfo(3730)
+	local fishName = C_Item.GetItemInfo(6358)
+	if meatName and fishName then
+		return string.format(L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION_FORMAT"], meatName, fishName)
+	end
+	return L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION"]
+end
+
+local function NoHunterOptions()
+	return NoPetBuffFoods() and NO_REAGENT_PET_FOODS
+end
+
 local function PetBuffActive()
 	local settings = GetSettings()
 	return not NoPetBuffFoods() and settings and settings.usePetBuffFood
@@ -169,15 +200,29 @@ function ns.BuildClassMacrosOptions()
 			},
 		}),
 
-		spaceHunter0 = Spacer(20, NoPetBuffFoods),
+		spaceHunter0 = Spacer(20, NoHunterOptions),
 		headerHunter = Header(
 			L["OPTIONS_CLASS_HEADER_FORMAT"]:format(LOCALIZED_CLASS_NAMES_MALE.HUNTER),
 			21,
-			NoPetBuffFoods
+			NoHunterOptions
 		),
-		spaceHunter1 = Spacer(22, NoPetBuffFoods),
-		descHunter = Desc(GetColor("BODY") .. L["OPTIONS_CLASS_MACROS_HUNTER_SUMMARY"] .. "|r", 22.3, NoPetBuffFoods),
-		spaceHunter2 = Spacer(22.6, NoPetBuffFoods),
+		spaceHunter1 = Spacer(22, NoHunterOptions),
+		-- A client with pet buff foods keeps the Well Fed summary; one with only Feed Pet's row gets its own.
+		descHunter = Desc(
+			GetColor("BODY")
+				.. L[NoPetBuffFoods() and "OPTIONS_CLASS_MACROS_HUNTER_FEED_PET_SUMMARY" or "OPTIONS_CLASS_MACROS_HUNTER_SUMMARY"]
+				.. "|r",
+			22.3,
+			NoHunterOptions
+		),
+		spaceHunter2 = Spacer(22.6, NoHunterOptions),
+		togglePetFoodAvoidReagents = MacroOptions.Toggle(
+			"petFoodAvoidReagents",
+			L["OPTIONS_PET_FOOD_AVOID_REAGENTS"],
+			PetFoodAvoidReagentsDescription,
+			22.8,
+			NoReagentPetFoods
+		),
 		togglePetBuffs = {
 			type = "toggle",
 			name = L["OPTIONS_USE_PET_BUFFS"],

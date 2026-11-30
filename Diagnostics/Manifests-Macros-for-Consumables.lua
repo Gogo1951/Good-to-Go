@@ -970,7 +970,7 @@ local function AppendMacroWriting(lines)
 	)
 	-- One missing or taken over by another add-on makes that /run line error silently.
 	local callbacks = {}
-	for _, name in ipairs({ "GtGFire", "GtGTip", "GtGTipIf", "GtGNoItem", "GtGReplace" }) do
+	for _, name in ipairs({ "GtGFire", "GtGTip", "GtGTipIf", "GtGNoItem", "GtGReplace", "GtGMoving" }) do
 		callbacks[#callbacks + 1] = string.format("%s %s", name, YesNo(type(_G[name]) == "function"))
 	end
 	lines[#lines + 1] = "Macro callbacks defined: " .. table.concat(callbacks, ", ")
@@ -1197,6 +1197,17 @@ local function AppendChoices(lines)
 		YesNo(ns.ShouldTrackPetFood()),
 		tostring(ns.petBuffOverrideID)
 	)
+	local reagentFoods = 0
+	for _, row in pairs(ns.PET_FOOD_DATA or {}) do
+		if row[5] then
+			reagentFoods = reagentFoods + 1
+		end
+	end
+	lines[#lines + 1] = string.format(
+		"Feed Pet avoids crafting reagents: %s // reagent foods on this client: %d",
+		OnOff(profile.petFoodAvoidReagents),
+		reagentFoods
+	)
 	lines[#lines + 1] = string.format(
 		"Early re-application: %s (%s s)",
 		OnOff(profile.earlyReapply),
@@ -1326,7 +1337,7 @@ local function AppendPetFoods(lines)
 		return
 	end
 	for _, itemID in ipairs(foodIDs) do
-		local foodLevel, foodDiet, _, questIDs = unpack(ns.PET_FOOD_DATA[itemID])
+		local foodLevel, foodDiet, _, questIDs, isReagent = unpack(ns.PET_FOOD_DATA[itemID])
 		local held = false
 		for _, questID in ipairs(questIDs or {}) do
 			if questSet[questID] then
@@ -1336,6 +1347,8 @@ local function AppendPetFoods(lines)
 		local verdict
 		if ns.IsIgnored(itemID) then
 			verdict = "on the Ignore List"
+		elseif isReagent and ns.db.profile.petFoodAvoidReagents then
+			verdict = "a crafting reagent (Avoid Crafting Reagents is on)"
 		elseif not dietSet[foodDiet] then
 			verdict = "not in the pet's diet"
 		elseif petLevel - foodLevel > 10 then

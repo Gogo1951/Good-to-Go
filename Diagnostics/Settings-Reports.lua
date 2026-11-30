@@ -159,6 +159,15 @@ local function AppendBuffDutyLines(lines)
 		tostring(db.windowOpacity),
 		plate and string.format("%.2f", plate:GetAlpha()) or "(no background)"
 	)
+	-- Font and Font Size (ns.ApplyBuffDutyFont): "" is the game's own font; a name SharedMedia doesn't know yet falls back to its default.
+	local fontName = db.font or ""
+	local registered = fontName == "" or LibStub("LibSharedMedia-3.0"):IsValid("font", fontName)
+	lines[#lines + 1] = string.format(
+		"Buff Duty font: font=%s registered=%s fontSize=%s",
+		fontName == "" and "(game default)" or fontName,
+		tostring(registered),
+		tostring(db.fontSize)
+	)
 end
 
 -- A dragged window's saved anchor ({ point, relativePoint, xOffset, yOffset }), or where it opens until dragged.

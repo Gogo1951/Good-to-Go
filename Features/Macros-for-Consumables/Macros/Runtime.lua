@@ -118,6 +118,13 @@ function GtGReplace()
 	end
 end
 
+-- The game's own moving error, so a press on the move keeps its food or water. Silent in combat, where a potion body goes on.
+function GtGMoving()
+	if not UnitAffectingCombat("player") then
+		ns.ShowUIError(SPELL_FAILED_MOVING)
+	end
+end
+
 --[[
     MIGRATION (remove after 2026-12-08): the names these callbacks had before
     the GtG prefix. A macro body written under them can still be pressed before

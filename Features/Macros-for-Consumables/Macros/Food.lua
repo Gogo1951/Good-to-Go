@@ -22,6 +22,11 @@ local function StealthEatingSpell()
 	return nil
 end
 
+-- Food eaten on the move is spent for nothing. The pet-buff override feeds the pet, so it stays.
+local function EatingOnTheMove()
+	return ns.isPlayerMoving and not petBuffOverride
+end
+
 ns.RegisterMacroType({
 	typeName = "Food",
 
@@ -38,6 +43,7 @@ ns.RegisterMacroType({
 	allowConjuredFirst = true,
 	allowRestockLast = true,
 	preferHybrid = true,
+	stillOnly = true,
 	winnerExtras = function(winner, _, hyperlink)
 		winner.link = hyperlink
 	end,
@@ -59,12 +65,21 @@ ns.RegisterMacroType({
 		if petBuffOverride then
 			return "/use [@pet] item:" .. itemID
 		end
+		if EatingOnTheMove() then
+			return "/run GtGMoving()"
+		end
 		return nil
 	end,
 
-	-- Only on a body the player eats from: no food, or the pet-buff override, would stealth for nothing.
+	stateExtras = function(stateParts, itemID)
+		if itemID and EatingOnTheMove() then
+			stateParts[#stateParts + 1] = "MV"
+		end
+	end,
+
+	-- Only on a body the player eats from: no food, the pet-buff override or moving would stealth for nothing.
 	appendBlock = function(itemID)
-		if not itemID or petBuffOverride then
+		if not itemID or petBuffOverride or ns.isPlayerMoving then
 			return nil
 		end
 		local spellName, flag = StealthEatingSpell()

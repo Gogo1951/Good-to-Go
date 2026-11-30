@@ -722,6 +722,11 @@ L["OPTIONS_USE_PET_BUFFS_DESCRIPTION_FORMAT"] =
 	'當你的寵物缺少"%s"增益時，將寵物食物加入你的食物巨集，競技場中除外。'
 -- The pet food toggles under this heading carry the client's own item names, so they have no keys here.
 L["OPTIONS_PET_BUFF_TYPES"] = "在檢查中包含寵物食物類型"
+L["OPTIONS_CLASS_MACROS_HUNTER_FEED_PET_SUMMARY"] = "選擇餵養寵物給寵物吃什麼。"
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS"] = "避開製作材料"
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION"] = "餵養寵物會跳過烹飪或專業製作要用的肉和魚。"
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION_FORMAT"] =
+	"餵養寵物會跳過烹飪或專業製作要用的肉和魚，例如%s和%s。"
 
 -- Explosives
 L["OPTIONS_EXPLOSIVES_HEADER"] = "爆炸物"
@@ -1363,6 +1368,17 @@ L["RESTOCKER_RESTOCKED_MANY"] = "已完成 %d 項補貨訂單。"
 ]]
 L["RESTOCKER_RESTOCKED_PARTIAL_ONE"] = "有 1 項補貨訂單僅部分完成。"
 L["RESTOCKER_RESTOCKED_PARTIAL_MANY"] = "有 %d 項補貨訂單僅部分完成。"
+--[[
+    Follows the counts above on the same line: %s is what arrived, each item as
+    RESTOCKER_PURCHASED_ITEM and joined with LIST_PAIR_FORMAT or
+    LIST_LAST_FORMAT; the second %s is what it cost, in gold, silver and copper
+    coins. "Purchased [Item] x10, [Item] x12, and [Item] x1 for 9s 30c."
+]]
+L["RESTOCKER_PURCHASED"] = "購買了 %s，花費 %s。"
+-- One item in RESTOCKER_PURCHASED: { item link, units that arrived }. Wordless, kept a key so a locale can reorder it.
+L["RESTOCKER_PURCHASED_ITEM"] = "%s x%d"
+-- Joins the summary's sentences into one chat line: { what comes before, next sentence }.
+L["RESTOCKER_SUMMARY_FORMAT"] = "%s%s"
 -- Printed after the counts above when the bags ran out of room before every order was bought.
 L["RESTOCKER_BAGS_FULL_PARTIAL"] = "背包在全部購買完成前就已裝滿。"
 -- Printed after the counts above when gold ran out before every order was bought, while the Gold Reserve is off or the purse started above it.
@@ -1993,6 +2009,12 @@ L["BUFF_DUTY_MENU_ALL_SETTINGS_DESCRIPTION"] =
 L["BUFF_DUTY_MENU_OPACITY"] = "視窗不透明度"
 L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"] = "設定視窗背景的不透明度。文字和圖示始終清晰。"
 L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
+L["BUFF_DUTY_MENU_FONT"] = "字型"
+L["BUFF_DUTY_MENU_FONT_DESCRIPTION"] =
+	"設定視窗文字的字型。其他插件透過 SharedMedia 共享的字型也會列出。"
+L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "遊戲預設"
+L["BUFF_DUTY_MENU_FONT_SIZE"] = "字型大小"
+L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"] = "設定視窗文字的大小。圖示上的數字保持原有大小。"
 --[[
     The window's category menus, each opened by its category line's arrow:
     Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Show (how soon), Use

@@ -14,20 +14,38 @@ function ns.BuildOutOfGoldLine(settings, money)
 	return L["RESTOCKER_OUT_OF_GOLD"]
 end
 
--- The counts are of what arrived in the bags once the buys landed, not of what was sent.
-local function BuildRestockSummaryLines(ordersFilled, ordersPartlyFilled)
-	local lines = {}
+--[[
+    One line: the counts, then what arrived and its cost. "1 restocking order
+    filled. Purchased [Item] x10 for 9s 30c." Each order lists the units that
+    reached the bags, not the units sent.
+]]
+local function BuildRestockSummaryLine(ordersFilled, ordersPartlyFilled, purchased, cost)
+	local sentences = {}
 	if ordersFilled == 1 then
-		lines[#lines + 1] = L["RESTOCKER_RESTOCKED_ONE"]
+		sentences[#sentences + 1] = L["RESTOCKER_RESTOCKED_ONE"]
 	elseif ordersFilled > 1 then
-		lines[#lines + 1] = string.format(L["RESTOCKER_RESTOCKED_MANY"], ordersFilled)
+		sentences[#sentences + 1] = string.format(L["RESTOCKER_RESTOCKED_MANY"], ordersFilled)
 	end
 	if ordersPartlyFilled == 1 then
-		lines[#lines + 1] = L["RESTOCKER_RESTOCKED_PARTIAL_ONE"]
+		sentences[#sentences + 1] = L["RESTOCKER_RESTOCKED_PARTIAL_ONE"]
 	elseif ordersPartlyFilled > 1 then
-		lines[#lines + 1] = string.format(L["RESTOCKER_RESTOCKED_PARTIAL_MANY"], ordersPartlyFilled)
+		sentences[#sentences + 1] = string.format(L["RESTOCKER_RESTOCKED_PARTIAL_MANY"], ordersPartlyFilled)
 	end
-	return lines
+	if #purchased > 0 then
+		local items = ns.JoinNames(purchased)
+		sentences[#sentences + 1] = string.format(L["RESTOCKER_PURCHASED"], items, ns.CurrencyReplenish.Money(cost))
+	end
+	local line = sentences[1]
+	for i = 2, #sentences do
+		line = string.format(L["RESTOCKER_SUMMARY_FORMAT"], line, sentences[i])
+	end
+	return line
+end
+
+local function PurchasedItemText(order, units)
+	local itemInfo = ns.GetItemData(order.itemID)
+	local link = itemInfo and itemInfo.itemLink or string.format(L["LOADING_ITEM"], order.itemID)
+	return string.format(L["RESTOCKER_PURCHASED_ITEM"], link, units)
 end
 
 --------------------------------------------------------------------------------
@@ -45,6 +63,11 @@ local pendingRun
 
 local function OrderDelivered(order)
 	return math.max(0, (C_Item.GetItemCount(order.itemID, false, false) or 0) - order.startCount)
+end
+
+-- What was sent is priced per unit, so a buy the server turned away is not counted as spent.
+local function DeliveredCost(order, units)
+	return math.floor(order.spent * units / order.bought + 0.5)
 end
 
 local function AllBuysLanded(run)
@@ -67,20 +90,32 @@ local function ReportRun(run)
 	]]
 	local ordersFilled = 0
 	local ordersPartlyFilled = 0
+	local delivered = {}
 	for _, order in pairs(run.orders) do
-		local delivered = order.bought > 0 and OrderDelivered(order) or 0
-		if delivered > 0 then
-			if delivered >= order.amount then
+		local units = order.bought > 0 and math.min(OrderDelivered(order), order.bought) or 0
+		if units > 0 then
+			if OrderDelivered(order) >= order.amount then
 				ordersFilled = ordersFilled + 1
 			else
 				ordersPartlyFilled = ordersPartlyFilled + 1
 			end
+			delivered[#delivered + 1] = { order = order, units = units }
 		end
 	end
 
+	table.sort(delivered, function(a, b)
+		return (a.order.sequence or 0) < (b.order.sequence or 0)
+	end)
+	local purchased, cost = {}, 0
+	for _, entry in ipairs(delivered) do
+		purchased[#purchased + 1] = PurchasedItemText(entry.order, entry.units)
+		cost = cost + DeliveredCost(entry.order, entry.units)
+	end
+
 	-- This run only: what is still outstanding is the closing reminder's job, so the summary never repeats it.
-	for _, line in ipairs(BuildRestockSummaryLines(ordersFilled, ordersPartlyFilled)) do
-		ns:PrintMessage(line)
+	local summary = BuildRestockSummaryLine(ordersFilled, ordersPartlyFilled, purchased, cost)
+	if summary then
+		ns:PrintMessage(summary)
 	end
 
 	-- Silent unless gold actually turned a chunk away, so a vendor that stocks nothing on the list says nothing.

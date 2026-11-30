@@ -22,12 +22,16 @@ end
     One /stopmacro costs fewer bytes than a [combat] guard on each of up to six
     /use lines, and leaves those lines and their trim unchanged.
 ]]
-function ns.OutOfCombatBlock(outOfCombatID, stealthName, corpseName)
+function ns.OutOfCombatBlock(outOfCombatID, stealthName, corpseName, moving)
 	local block = ""
 	if corpseName then
 		block = "/cast [nocombat,dead] " .. corpseName .. "\n"
 	end
-	block = block .. "/use [nocombat] item:" .. outOfCombatID .. "\n"
+	if moving then
+		block = block .. "/run GtGMoving()\n"
+	else
+		block = block .. "/use [nocombat] item:" .. outOfCombatID .. "\n"
+	end
 	if stealthName then
 		block = block .. "/cast [nocombat,nostealth] " .. stealthName .. "\n"
 	end
@@ -134,6 +138,7 @@ end
     corpse/combat/lead casts, GtGFire, the out-of-combat block, the /use lines,
     stacked lines, then the appended line. Over the byte limit it rebuilds with
     one extra dropped at a time, conveniences before consumables.
+    outOfCombatMoving swaps the out-of-combat eat or drink for GtGMoving.
 ]]
 function ns.BuildStandardBody(
 	definition,
@@ -147,7 +152,8 @@ function ns.BuildStandardBody(
 	corpseCast,
 	outOfCombatCorpse,
 	leadCast,
-	combatCast
+	combatCast,
+	outOfCombatMoving
 )
 	local tooltipLine, actionBlock
 
@@ -159,7 +165,8 @@ function ns.BuildStandardBody(
 		actionHead = StateWriteLine(outOfCombatID)
 	end
 	if outOfCombatID then
-		actionHead = actionHead .. ns.OutOfCombatBlock(outOfCombatID, outOfCombatStealth, outOfCombatCorpse)
+		actionHead = actionHead
+			.. ns.OutOfCombatBlock(outOfCombatID, outOfCombatStealth, outOfCombatCorpse, outOfCombatMoving)
 	end
 
 	if itemID then
@@ -248,7 +255,8 @@ function ns.BuildStandardBody(
 			nil,
 			nil,
 			leadCast,
-			combatCast
+			combatCast,
+			outOfCombatMoving
 		)
 	end
 
@@ -295,7 +303,8 @@ function ns.BuildStandardBody(
 			nil,
 			nil,
 			leadCast,
-			combatCast
+			combatCast,
+			outOfCombatMoving
 		)
 	end
 	if #body > ns.MACRO_BODY_MAX_LENGTH and outOfCombatID then
@@ -352,11 +361,12 @@ end
 
 --[[
     Every input that affects the body MUST appear in the key, or macros go stale.
-      ITEMIDS(+HS:stackIDs)?(_C(_M:mid)?(_R:rid)?(_MR:key)?(_MM:key)?(_NI:key)?)?(_EX:mode)?(_SM|_SE)?(_OOC:id(:S)?(:CN)?)?(_CN)?(_RR)?(_RC)?
+      ITEMIDS(+HS:stackIDs)?(_C(_M:mid)?(_R:rid)?(_MR:key)?(_MM:key)?(_NI:key)?)?(_EX:mode|_MV)?(_SM|_SE)?(_OOC:id(:S)?(:CN)?(:MV)?)?(_CN)?(_RR)?(_RC)?
     ITEMIDS is the whole ranked list for multi-use types, so any fallback change
-    rewrites. +HS stacked healthstones; _EX Explosive's click layout; _SM/_SE
-    the Shadowmeld/Stealth Eating append; _OOC the potion's out-of-combat food
-    or water (:S stealth, :CN Cannibalize); _CN own Cannibalize; _RR Bandage's
+    rewrites. +HS stacked healthstones; _EX Explosive's click layout; _MV Food or
+    Water while moving; _SM/_SE the Shadowmeld/Stealth Eating append; _OOC the
+    potion's out-of-combat food or water (:S stealth, :CN Cannibalize, :MV
+    moving); _CN own Cannibalize; _RR Bandage's
     lead cast; _RC Food's combat cast. Overrides use their own prefix ("DMH:"),
     so a switch between them always rewrites.
 ]]
@@ -373,7 +383,8 @@ function ns.BuildStateKey(
 	corpseCast,
 	outOfCombatCorpse,
 	leadCast,
-	combatCast
+	combatCast,
+	outOfCombatMoving
 )
 	local itemKey = itemID and tostring(itemID) or "none"
 	if useIDs then
@@ -421,6 +432,7 @@ function ns.BuildStateKey(
 			.. outOfCombatID
 			.. (outOfCombatStealth and ":S" or "")
 			.. (outOfCombatCorpse and ":CN" or "")
+			.. (outOfCombatMoving and ":MV" or "")
 	end
 	if corpseCast then
 		stateParts[#stateParts + 1] = "CN"

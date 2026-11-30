@@ -1,62 +1,62 @@
 local _, ns = ...
 
--- [itemID] = { itemLevel, dietID, sellPrice, questIDs or nil }, -- Name
+-- [itemID] = { itemLevel, dietID, sellPrice, questIDs or nil, isReagent or nil }, -- Name
 ns.PET_FOOD_DATA = {
 	-- Meat
-	[5051] = { 1, 1, 1, { 862 } }, -- Dig Rat
+	[5051] = { 1, 1, 1, { 862 }, true }, -- Dig Rat
 	[11409] = { 1, 1, 503, nil }, -- Bear Flank
 	[11410] = { 1, 1, 578, nil }, -- Savage Bear Claw
 	[11414] = { 1, 1, 1828, nil }, -- Grizzled Mane
 	[117] = { 5, 1, 1, nil }, -- Tough Jerky
-	[769] = { 5, 1, 3, { 86, 317, 95162 } }, -- Chunk of Boar Meat
-	[2672] = { 5, 1, 4, nil }, -- Stringy Wolf Meat
+	[769] = { 5, 1, 3, { 86, 317, 95162 }, true }, -- Chunk of Boar Meat
+	[2672] = { 5, 1, 4, nil, true }, -- Stringy Wolf Meat
 	[252022] = { 5, 1, 1, nil }, -- Galestrider Jerky
 	[2679] = { 10, 1, 5, nil }, -- Charred Wolf Meat
-	[2886] = { 5, 1, 5, { 384 } }, -- Crag Boar Rib
-	[5465] = { 5, 1, 3, { 4161 } }, -- Small Spider Leg
+	[2886] = { 5, 1, 5, { 384 }, true }, -- Crag Boar Rib
+	[5465] = { 5, 1, 3, { 4161 }, true }, -- Small Spider Leg
 	[7097] = { 5, 1, 1, nil }, -- Leg Meat
 	[19223] = { 5, 1, 1, nil }, -- Darkmoon Dog
-	[729] = { 10, 1, 17, { 38 } }, -- Stringy Vulture Meat
-	[2673] = { 10, 1, 10, nil }, -- Coyote Meat
-	[5467] = { 10, 1, 7, nil }, -- Kodo Meat
-	[5469] = { 10, 1, 9, { 2178, 92553 } }, -- Strider Meat
+	[729] = { 10, 1, 17, { 38 }, true }, -- Stringy Vulture Meat
+	[2673] = { 10, 1, 10, nil, true }, -- Coyote Meat
+	[5467] = { 10, 1, 7, nil, true }, -- Kodo Meat
+	[5469] = { 10, 1, 9, { 2178, 92553 }, true }, -- Strider Meat
 	[5473] = { 10, 1, 10, nil }, -- Scorpid Surprise
-	[3173] = { 11, 1, 15, { 418 } }, -- Bear Meat
-	[723] = { 12, 1, 15, { 22 } }, -- Goretusk Liver
-	[2677] = { 14, 1, 15, nil }, -- Boar Ribs
-	[2924] = { 14, 1, 16, { 385 } }, -- Crocolisk Meat
-	[1081] = { 15, 1, 50, { 92 } }, -- Crisp Spider Meat
+	[3173] = { 11, 1, 15, { 418 }, true }, -- Bear Meat
+	[723] = { 12, 1, 15, { 22 }, true }, -- Goretusk Liver
+	[2677] = { 14, 1, 15, nil, true }, -- Boar Ribs
+	[2924] = { 14, 1, 16, { 385 }, true }, -- Crocolisk Meat
+	[1081] = { 15, 1, 50, { 92 }, true }, -- Crisp Spider Meat
 	[2287] = { 15, 1, 6, nil }, -- Haunch of Meat
 	[17119] = { 15, 1, 6, nil }, -- Deeprun Rat Kabob
 	[19304] = { 15, 1, 6, nil }, -- Spiced Beef Jerky
-	[1080] = { 15, 1, 78, { 92 } }, -- Tough Condor Meat
+	[1080] = { 15, 1, 78, { 92 }, true }, -- Tough Condor Meat
 	[18633] = { 15, 1, 6, nil }, -- Styleen's Sour Suckerpop
 	[252029] = { 15, 1, 30, nil }, -- Hippogryph Flank
 	[278117] = { 15, 1, 6, nil }, -- Hard Boiled Eggs
-	[1015] = { 19, 1, 24, { 90 } }, -- Lean Wolf Flank
+	[1015] = { 19, 1, 24, { 90 }, true }, -- Lean Wolf Flank
 	[5478] = { 25, 1, 70, nil }, -- Dig Rat Stew
-	[3730] = { 21, 1, 45, nil }, -- Big Bear Meat
-	[5470] = { 22, 1, 28, nil }, -- Thunder Lizard Tail
-	[3667] = { 23, 1, 25, nil }, -- Tender Crocolisk Meat
-	[3731] = { 23, 1, 55, nil }, -- Lion Meat
-	[5471] = { 23, 1, 30, nil }, -- Stag Meat
+	[3730] = { 21, 1, 45, nil, true }, -- Big Bear Meat
+	[5470] = { 22, 1, 28, nil, true }, -- Thunder Lizard Tail
+	[3667] = { 23, 1, 25, nil, true }, -- Tender Crocolisk Meat
+	[3731] = { 23, 1, 55, nil, true }, -- Lion Meat
+	[5471] = { 23, 1, 30, nil, true }, -- Stag Meat
 	[3770] = { 25, 1, 25, nil }, -- Mutton Chop
 	[19305] = { 25, 1, 25, nil }, -- Pickled Kodo Foot
 	[278121] = { 25, 1, 25, nil }, -- Smoked Sausage
-	[3712] = { 30, 1, 87, { 555, 7321 } }, -- Turtle Meat
-	[12037] = { 30, 1, 87, nil }, -- Mystery Meat
-	[12184] = { 30, 1, 87, nil }, -- Raptor Flesh
-	[12202] = { 30, 1, 87, nil }, -- Tiger Meat
-	[12203] = { 30, 1, 87, nil }, -- Red Wolf Meat
-	[3404] = { 35, 1, 181, { 703 } }, -- Buzzard Wing
+	[3712] = { 30, 1, 87, { 555, 7321 }, true }, -- Turtle Meat
+	[12037] = { 30, 1, 87, nil, true }, -- Mystery Meat
+	[12184] = { 30, 1, 87, nil, true }, -- Raptor Flesh
+	[12202] = { 30, 1, 87, nil, true }, -- Tiger Meat
+	[12203] = { 30, 1, 87, nil, true }, -- Red Wolf Meat
+	[3404] = { 35, 1, 181, { 703 }, true }, -- Buzzard Wing
 	[3771] = { 35, 1, 50, nil }, -- Wild Hog Shank
-	[12204] = { 35, 1, 112, nil }, -- Heavy Kodo Meat
+	[12204] = { 35, 1, 112, nil, true }, -- Heavy Kodo Meat
 	[19224] = { 35, 1, 50, nil }, -- Red Hot Wings
 	[17407] = { 35, 1, 50, nil }, -- Graccu's Homemade Meat Pie
 	[278118] = { 35, 1, 62, nil }, -- Rich Broth
-	[12205] = { 40, 1, 112, nil }, -- White Spider Meat
-	[12206] = { 40, 1, 112, nil }, -- Tender Crab Meat
-	[12208] = { 40, 1, 150, nil }, -- Tender Wolf Meat
+	[12205] = { 40, 1, 112, nil, true }, -- White Spider Meat
+	[12206] = { 40, 1, 112, nil, true }, -- Tender Crab Meat
+	[12208] = { 40, 1, 150, nil, true }, -- Tender Wolf Meat
 	[4599] = { 45, 1, 100, nil }, -- Cured Ham Steak
 	[19306] = { 45, 1, 100, nil }, -- Crunchy Frog
 	[17408] = { 45, 1, 100, nil }, -- Spicy Beefstick
@@ -64,51 +64,54 @@ ns.PET_FOOD_DATA = {
 	[8952] = { 55, 1, 200, nil }, -- Roasted Quail
 	[287963] = { 55, 1, 200, nil }, -- Roasted Quail
 	[11444] = { 55, 1, 200, nil }, -- Grim Guzzler Boar
-	[20424] = { 55, 1, 175, nil }, -- Sandworm Meat
+	[20424] = { 55, 1, 175, nil, true }, -- Sandworm Meat
 	[262433] = { 60, 1, 200, nil }, -- Ketharas' Hyjal Stew
 	-- Fish
 	[6299] = { 5, 2, 1, nil }, -- Sickly Looking Fish
-	[6291] = { 5, 2, 1, nil }, -- Raw Brilliant Smallfish
-	[6303] = { 5, 2, 1, nil }, -- Raw Slitherskin Mackerel
+	[6291] = { 5, 2, 1, nil, true }, -- Raw Brilliant Smallfish
+	[6303] = { 5, 2, 1, nil, true }, -- Raw Slitherskin Mackerel
 	[5525] = { 10, 2, 20, nil }, -- Boiled Clams
 	[251525] = { 10, 2, 5, nil }, -- Savory Whimsyfin Delight
 	[2608] = { 10, 2, 63, nil }, -- Threshadon Ambergris
-	[2675] = { 13, 2, 11, nil }, -- Crawler Claw
-	[2674] = { 13, 2, 12, nil }, -- Crawler Meat
-	[5503] = { 14, 2, 16, nil }, -- Clam Meat
+	[2675] = { 13, 2, 11, nil, true }, -- Crawler Claw
+	[2674] = { 13, 2, 12, nil, true }, -- Crawler Meat
+	[5503] = { 14, 2, 16, nil, true }, -- Clam Meat
 	[1326] = { 15, 2, 10, nil }, -- Sauteed Sunfish
-	[5468] = { 15, 2, 12, nil }, -- Soft Frenzy Flesh
-	[6289] = { 15, 2, 1, nil }, -- Raw Longjaw Mud Snapper
-	[6317] = { 15, 2, 2, nil }, -- Raw Loch Frenzy
-	[6361] = { 15, 2, 2, nil }, -- Raw Rainbow Fin Albacore
+	[5468] = { 15, 2, 12, nil, true }, -- Soft Frenzy Flesh
+	[6289] = { 15, 2, 1, nil, true }, -- Raw Longjaw Mud Snapper
+	[6317] = { 15, 2, 2, nil, true }, -- Raw Loch Frenzy
+	[6358] = { 15, 2, 4, nil, true }, -- Oily Blackmouth
+	[6361] = { 15, 2, 2, nil, true }, -- Raw Rainbow Fin Albacore
 	[6458] = { 15, 2, 1, nil }, -- Oil Covered Fish
-	[6522] = { 15, 2, 4, nil }, -- Deviate Fish
+	[6522] = { 15, 2, 4, nil, true }, -- Deviate Fish
 	[12238] = { 15, 2, 2, { 1141 } }, -- Darkshore Grouper
 	[5526] = { 15, 2, 75, nil }, -- Clam Chowder
-	[21071] = { 20, 2, 25, nil }, -- Raw Sagefish
-	[5504] = { 23, 2, 22, nil }, -- Tangy Clam Meat
-	[6308] = { 25, 2, 2, nil }, -- Raw Bristle Whisker Catfish
-	[4655] = { 35, 2, 71, nil }, -- Giant Clam Meat
-	[6362] = { 35, 2, 4, nil }, -- Raw Rockscale Cod
-	[8365] = { 35, 2, 4, nil }, -- Raw Mithril Head Trout
+	[21071] = { 20, 2, 25, nil, true }, -- Raw Sagefish
+	[5504] = { 23, 2, 22, nil, true }, -- Tangy Clam Meat
+	[6308] = { 25, 2, 2, nil, true }, -- Raw Bristle Whisker Catfish
+	[6359] = { 25, 2, 5, nil, true }, -- Firefin Snapper
+	[4655] = { 35, 2, 71, nil, true }, -- Giant Clam Meat
+	[6362] = { 35, 2, 4, nil, true }, -- Raw Rockscale Cod
+	[8365] = { 35, 2, 4, nil, true }, -- Raw Mithril Head Trout
 	[13546] = { 35, 2, 62, { 5386 } }, -- Bloodbelly Fish
-	[21153] = { 40, 2, 125, nil }, -- Raw Greater Sagefish
-	[4603] = { 45, 2, 4, nil }, -- Raw Spotted Yellowtail
-	[7974] = { 45, 2, 50, { 6610 } }, -- Zesty Clam Meat
-	[13754] = { 45, 2, 6, nil }, -- Raw Glossy Mightfish
-	[13755] = { 45, 2, 7, { 89228, 91610 } }, -- Raw Winter Squid
-	[13756] = { 45, 2, 9, nil }, -- Raw Summer Bass
-	[13758] = { 45, 2, 4, nil }, -- Raw Redgill
-	[13759] = { 45, 2, 10, nil }, -- Raw Nightfin Snapper
-	[13760] = { 45, 2, 10, nil }, -- Raw Sunscale Salmon
+	[21153] = { 40, 2, 125, nil, true }, -- Raw Greater Sagefish
+	[4603] = { 45, 2, 4, nil, true }, -- Raw Spotted Yellowtail
+	[7974] = { 45, 2, 50, { 6610 }, true }, -- Zesty Clam Meat
+	[13422] = { 45, 2, 10, nil, true }, -- Stonescale Eel
+	[13754] = { 45, 2, 6, nil, true }, -- Raw Glossy Mightfish
+	[13755] = { 45, 2, 7, { 89228, 91610 }, true }, -- Raw Winter Squid
+	[13756] = { 45, 2, 9, nil, true }, -- Raw Summer Bass
+	[13758] = { 45, 2, 4, nil, true }, -- Raw Redgill
+	[13759] = { 45, 2, 10, nil, true }, -- Raw Nightfin Snapper
+	[13760] = { 45, 2, 10, nil, true }, -- Raw Sunscale Salmon
 	[16766] = { 45, 2, 100, nil }, -- Undermine Clam Chowder
 	[21552] = { 45, 2, 5, nil }, -- Striped Yellowtail
 	[9681] = { 45, 2, 50, nil }, -- Grilled King Crawler Legs
-	[8959] = { 55, 2, 160, nil }, -- Raw Spinefin Halibut
-	[13888] = { 55, 2, 12, nil }, -- Darkclaw Lobster
-	[13889] = { 55, 2, 5, nil }, -- Raw Whitescale Salmon
-	[13893] = { 55, 2, 15, nil }, -- Large Raw Mightfish
-	[18255] = { 55, 2, 15, nil }, -- Runn Tum Tuber
+	[8959] = { 55, 2, 160, nil, true }, -- Raw Spinefin Halibut
+	[13888] = { 55, 2, 12, nil, true }, -- Darkclaw Lobster
+	[13889] = { 55, 2, 5, nil, true }, -- Raw Whitescale Salmon
+	[13893] = { 55, 2, 15, nil, true }, -- Large Raw Mightfish
+	[18255] = { 55, 2, 15, nil, true }, -- Runn Tum Tuber
 	[250081] = { 55, 2, 10, nil }, -- Clam Linguine
 	-- Bread
 	[4540] = { 5, 3, 1, nil }, -- Tough Hunk of Bread
@@ -148,7 +151,7 @@ ns.PET_FOOD_DATA = {
 	[3927] = { 45, 4, 150, nil }, -- Fine Aged Cheddar
 	[8932] = { 55, 4, 200, { 6610 } }, -- Alterac Swiss
 	-- Fruit
-	[4536] = { 5, 5, 1, { 91736 } }, -- Shiny Red Apple
+	[4536] = { 5, 5, 1, { 91736 }, true }, -- Shiny Red Apple
 	[4656] = { 5, 5, 1, nil }, -- Small Pumpkin
 	[5057] = { 5, 5, 1, nil }, -- Ripe Watermelon
 	[251917] = { 5, 5, 1, nil }, -- Falorne's Homemade Tart
@@ -171,14 +174,14 @@ ns.PET_FOOD_DATA = {
 	[12763] = { 55, 5, 200, nil }, -- Un'Goro Etherfruit
 	[16171] = { 55, 5, 200, nil }, -- Shinsollo
 	[22324] = { 55, 5, 200, nil }, -- Winter Kimchi
-	[249796] = { 55, 5, 150, nil }, -- Hyjal Berries
+	[249796] = { 55, 5, 150, nil, true }, -- Hyjal Berries
 	[260627] = { 55, 5, 200, nil }, -- Savory Shen'dralar Steak
 	[260628] = { 55, 5, 200, nil }, -- Stuffed Pumpkin
 	[278122] = { 55, 5, 200, nil }, -- Carrot Salad
 	-- Fungus
 	[4604] = { 5, 6, 1, nil }, -- Forest Mushroom Cap
 	[267474] = { 5, 6, 1, nil }, -- Galeswept Forestshroom
-	[4605] = { 15, 6, 6, nil }, -- Red-speckled Mushroom
+	[4605] = { 15, 6, 6, nil, true }, -- Red-speckled Mushroom
 	[5569] = { 20, 6, 203, nil }, -- Seaweed
 	[4606] = { 25, 6, 25, nil }, -- Spongy Morel
 	[4607] = { 35, 6, 50, nil }, -- Delicious Cave Mold
@@ -192,7 +195,7 @@ ns.PET_FOOD_DATA = {
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, WoW Forever 1.60.1.71139
+	2026-11-29, wago.tools, WoW Forever 1.60.1.71139
 
 Notes
 	- The foods a hunter's pet eats, for Feed Pet support (Features/Macros-for-Consumables/Macros/Tools-Hunters-Pet-Food.lua). Diet IDs follow ns.PET_DIET_MAP in Data/Data.lua: 1 Meat, 2 Fish, 3 Bread, 4 Cheese, 5 Fruit, 6 Fungus.
@@ -203,7 +206,8 @@ Notes
 	- Roasted Quail's level-1 copy (287963) carries the original's row, which Validate Data confirmed on build 1.60.1.70450.
 	- Season of Discovery items are left out even though this client knows many of their IDs (any ID of 200000 or more that the Classic Era tables also hold): they live only in Data/Discovery/. Where a table would otherwise pick one up, a deliberately-absent line in the table says so.
 	- Deviate Fish (6522) and Scorpid Surprise (5473) carry a pet diet on this client and have a source (fished from Deviate pools; cooked), so they are rows here. Savory Deviate Delight (6657) and Dragonbreath Chili (12217) are left out: they are cooked for what they do to the player, so Feed Pet would waste them. Items with ItemPetFoodID 7 (Pound of Flesh, Chunk of Flesh, Rabbit's Foot and the like) are left out because no pet family's PetFoodMask on this client eats that diet.
-	- Feed Pet never feeds an item that is a crafting reagent or part of a quest (the maintainer's rule, 2026-11-27). So the fishing reagents Oily Blackmouth (6358), Firefin Snapper (6359) and Stonescale Eel (13422) are left out even though this client gives them a pet diet: they make Blackmouth Oil, Fire Oil and Stonescale Oil (SpellReagents, wago.tools build 1.60.1.71139). The vendor junk this client gives a pet diet, Bear Flank (11409), Savage Bear Claw (11410), Grizzled Mane (11414), Threshadon Ambergris (2608) and Seaweed (5569), are rows: no spell takes them as a reagent on that build, and neither QuestieDB's Classic nor Forever quest table lists them as an objective. Their item level, diet and sell price come from ItemSparse and Item on the same build. Truskis' Cheesecake Slice (287416) is left out: no spell makes it and QuestieDB lists no source for it.
+	- isReagent is true for an item a profession recipe takes as a reagent (SpellReagents joined to SkillLineAbility, wago.tools build 1.60.1.71139): 65 cooking ingredients, from Big Bear Meat (3730) to Raw Redgill (13758), plus the fishing reagents Oily Blackmouth (6358), Firefin Snapper (6359) and Stonescale Eel (13422), which make Blackmouth Oil, Fire Oil and Stonescale Oil. Feed Pet skips these while Avoid Crafting Reagents is on, its default (the maintainer's call, 2026-11-29, issue #82); off, it feeds them. Before 2026-11-29 the three oil fish were left out of this table altogether. Recipes on spells that aren't a profession's are not counted: Tel'Abim Banana (4537) and Soft Banana Bread (4601) feed only Tame Groddoc Infant, Enriched Manna Biscuit (13724) only a plain Food spell, and Undermine Clam Chowder (16766) only Replace Supplies. Red-speckled Mushroom (4605) is counted: Enchanting's Mystic Mushroom takes it.
+	- Feed Pet never feeds an item that is part of a quest in the quest log (the maintainer's rule, 2026-11-27). The vendor junk this client gives a pet diet, Bear Flank (11409), Savage Bear Claw (11410), Grizzled Mane (11414), Threshadon Ambergris (2608) and Seaweed (5569), are rows with no isReagent: no spell takes them as a reagent on build 1.60.1.71139, and neither QuestieDB's Classic nor Forever quest table lists them as an objective. Their item level, diet and sell price come from ItemSparse and Item on the same build, as do the three oil fish's. Truskis' Cheesecake Slice (287416) is left out: no spell makes it and QuestieDB lists no source for it.
 
 SQL (CMaNGOS)
 	Database not recorded.
@@ -249,6 +253,9 @@ wago.tools
 	https://wago.tools/db2/SpellDuration?build=1.60.1.71139
 	https://wago.tools/db2/CreatureFamily?build=1.60.1.71139
 	https://wago.tools/db2/SpellReagents?build=1.60.1.71139
+	https://wago.tools/db2/SpellName?build=1.60.1.71139
+	https://wago.tools/db2/SkillLineAbility?build=1.60.1.71139
+	https://wago.tools/db2/SkillLine?build=1.60.1.71139
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Forever/foreverQuestDB.lua

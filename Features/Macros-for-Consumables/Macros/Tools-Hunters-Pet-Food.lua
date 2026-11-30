@@ -115,6 +115,9 @@ function ns.ScanPetFood()
 	]]
 	ns.PetFoodQuestsChanged()
 
+	local settings = ns.db and ns.db.profile
+	local avoidReagents = settings and settings.petFoodAvoidReagents
+
 	-- Raw bag counts skip the scanner's ignore filter, so check both lists here.
 	local characterIgnoreList = ns.GetIgnoreList() or {}
 	local globalIgnoreList = ns.GetGlobalIgnoreList() or {}
@@ -132,7 +135,11 @@ function ns.ScanPetFood()
 	for id, totalCount in pairs(ns.scannedItemCounts) do
 		local foodData = ns.PET_FOOD_DATA[id]
 
-		if foodData and not (characterIgnoreList[id] or globalIgnoreList[id]) then
+		if
+			foodData
+			and not (characterIgnoreList[id] or globalIgnoreList[id])
+			and not (avoidReagents and foodData[5])
+		then
 			local foodLevel = foodData[1]
 			local foodDiet = foodData[2]
 			local sellPrice = foodData[3]

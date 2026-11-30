@@ -42,6 +42,7 @@ ns.TRAINER_SPELLS = {
 		{ level = 22, id = 2090, requires = { 1430 } }, -- Rejuvenation
 		{ level = 22, id = 2908 }, -- Soothe Animal
 		{ level = 22, id = 5179, requires = { 5178 } }, -- Wrath
+		{ level = 24, id = 1328618, requires = { 768 } }, -- Ferocious Bite
 		{ level = 24, id = 1822, requires = { 768 } }, -- Rake
 		{ level = 24, id = 8939, requires = { 8938 } }, -- Regrowth
 		{ level = 24, id = 2782 }, -- Remove Curse
@@ -72,10 +73,12 @@ ns.TRAINER_SPELLS = {
 		{ level = 30, id = 783 }, -- Travel Form
 		{ level = 30, id = 5180, requires = { 5179 } }, -- Wrath
 		{ level = 32, id = 9490, requires = { 1735 } }, -- Demoralizing Roar
-		{ level = 32, id = 22568, requires = { 768 } }, -- Ferocious Bite
+		{ level = 32, id = 22568, requires = { 1328618 } }, -- Ferocious Bite
 		{ level = 32, id = 6778, requires = { 5189 } }, -- Healing Touch
+		{ level = 32, id = 1328829, requires = { 768 } }, -- Poised
 		{ level = 32, id = 6785, requires = { 768 } }, -- Ravage
 		{ level = 32, id = 5225, requires = { 768 } }, -- Track Humanoids
+		{ level = 34, id = 414647, talent = true }, -- Lacerate
 		{ level = 34, id = 8972, requires = { 6809 } }, -- Maul
 		{ level = 34, id = 8928, requires = { 8927 } }, -- Moonfire
 		{ level = 34, id = 1823, requires = { 1822 } }, -- Rake
@@ -110,7 +113,6 @@ ns.TRAINER_SPELLS = {
 		{ level = 40, id = 8918, requires = { 740 } }, -- Tranquility
 		{ level = 42, id = 9747, requires = { 9490 } }, -- Demoralizing Roar
 		{ level = 42, id = 9749, requires = { 778 } }, -- Faerie Fire
-		{ level = 42, id = 414644, requires = { 9634 } }, -- Lacerate
 		{ level = 42, id = 9745, requires = { 8972 } }, -- Maul
 		{ level = 42, id = 6787, requires = { 6785 } }, -- Ravage
 		{ level = 42, id = 9750, requires = { 8941 } }, -- Regrowth
@@ -135,7 +137,6 @@ ns.TRAINER_SPELLS = {
 		{ level = 48, id = 1237950, requires = { 1237949 } }, -- Revive
 		{ level = 50, id = 9888, requires = { 9758 } }, -- Healing Touch
 		{ level = 50, id = 17401, requires = { 16914 } }, -- Hurricane
-		{ level = 50, id = 1235826, requires = { 414644 } }, -- Lacerate
 		{ level = 50, id = 9884, requires = { 8907 } }, -- Mark of the Wild
 		{ level = 50, id = 9880, requires = { 9745 } }, -- Maul
 		{ level = 50, id = 9866, requires = { 6787 } }, -- Ravage
@@ -161,7 +162,6 @@ ns.TRAINER_SPELLS = {
 		{ level = 56, id = 9827, requires = { 9823 } }, -- Pounce
 		{ level = 58, id = 9853, requires = { 9852 } }, -- Entangling Roots
 		{ level = 58, id = 18658, requires = { 18657 } }, -- Hibernate
-		{ level = 58, id = 1235827, requires = { 1235826 } }, -- Lacerate
 		{ level = 58, id = 9881, requires = { 9880 } }, -- Maul
 		{ level = 58, id = 9835, requires = { 9834 } }, -- Moonfire
 		{ level = 58, id = 17329, requires = { 16813, 9853 } }, -- Nature's Grasp
@@ -373,6 +373,7 @@ ns.TRAINER_SPELLS = {
 		{ level = 34, id = 8492, requires = { 120 } }, -- Cone of Cold
 		{ level = 34, id = 6117 }, -- Mage Armor
 		{ level = 34, id = 8445, requires = { 8444 } }, -- Scorch
+		{ level = 36, id = 1326079, talent = true }, -- Arcane Wrath
 		{ level = 36, id = 11113, talent = true }, -- Blast Wave
 		{ level = 36, id = 8427, requires = { 6141 } }, -- Blizzard
 		{ level = 36, id = 8451, requires = { 8450 } }, -- Dampen Magic
@@ -666,7 +667,6 @@ ns.TRAINER_SPELLS = {
 		{ level = 30, id = 1277332, requires = { 1277331 }, race = 3 }, -- Chastise
 		{ level = 30, id = 1277634, requires = { 1277462 }, race = 7 }, -- Contingency Plan
 		{ level = 32, id = 552 }, -- Abolish Disease
-		{ level = 32, id = 401937, talent = true }, -- Binding Heal
 		{ level = 32, id = 9473, requires = { 9472 } }, -- Flash Heal
 		{ level = 32, id = 8131, requires = { 8129 } }, -- Mana Burn
 		{ level = 32, id = 6077, requires = { 6076 } }, -- Renew
@@ -808,6 +808,7 @@ ns.TRAINER_SPELLS = {
 		{ level = 16, id = 1804 }, -- Pick Lock
 		{ level = 18, id = 8676 }, -- Ambush
 		{ level = 18, id = 1777, requires = { 1776 } }, -- Gouge
+		{ level = 18, id = 1328825 }, -- Poised
 		{ level = 20, id = 2590, requires = { 2589 } }, -- Backstab
 		{ level = 20, id = 1943 }, -- Rupture
 		{ level = 20, id = 1785, requires = { 1784 } }, -- Stealth
@@ -817,6 +818,7 @@ ns.TRAINER_SPELLS = {
 		{ level = 22, id = 1856 }, -- Vanish
 		{ level = 24, id = 2836 }, -- Detect Traps
 		{ level = 24, id = 6762, requires = { 6761 } }, -- Eviscerate
+		{ level = 24, id = 1329283 }, -- Shank
 		{ level = 26, id = 8724, requires = { 8676 } }, -- Ambush
 		{ level = 26, id = 1833 }, -- Cheap Shot
 		{ level = 26, id = 8649, requires = { 8647 } }, -- Expose Armor
@@ -832,6 +834,7 @@ ns.TRAINER_SPELLS = {
 		{ level = 32, id = 8623, requires = { 6762 } }, -- Eviscerate
 		{ level = 32, id = 8629, requires = { 1777 } }, -- Gouge
 		{ level = 34, id = 8725, requires = { 8724 } }, -- Ambush
+		{ level = 34, id = 2094 }, -- Blind
 		{ level = 34, id = 8696, requires = { 2983 } }, -- Sprint
 		{ level = 36, id = 8721, requires = { 2591 } }, -- Backstab
 		{ level = 36, id = 8650, requires = { 8649 } }, -- Expose Armor
@@ -848,14 +851,17 @@ ns.TRAINER_SPELLS = {
 		{ level = 42, id = 1857, requires = { 1856 } }, -- Vanish
 		{ level = 44, id = 11279, requires = { 8721 } }, -- Backstab
 		{ level = 44, id = 11273, requires = { 8640 } }, -- Rupture
+		{ level = 44, id = 1329549, requires = { 1329283 } }, -- Shank
 		{ level = 46, id = 11197, requires = { 8650 } }, -- Expose Armor
 		{ level = 46, id = 11289, requires = { 8633 } }, -- Garrote
 		{ level = 46, id = 11285, requires = { 8629 } }, -- Gouge
 		{ level = 46, id = 11293, requires = { 8621 } }, -- Sinister Strike
+		{ level = 48, id = 1316709, talent = true }, -- Death Mark
 		{ level = 48, id = 11299, requires = { 8624 } }, -- Eviscerate
 		{ level = 48, id = 11297, requires = { 2070 } }, -- Sap
 		{ level = 50, id = 11268, requires = { 11267 } }, -- Ambush
 		{ level = 50, id = 8643, requires = { 408 } }, -- Kidney Shot
+		{ level = 50, id = 399956, talent = true }, -- Mutilate
 		{ level = 52, id = 11280, requires = { 11279 } }, -- Backstab
 		{ level = 52, id = 11303, requires = { 8637 } }, -- Feint
 		{ level = 52, id = 11274, requires = { 11273 } }, -- Rupture
@@ -1000,7 +1006,6 @@ ns.TRAINER_SPELLS = {
 		{ level = 48, id = 16190, talent = true }, -- Mana Tide Totem
 		{ level = 48, id = 10427, requires = { 6392 } }, -- Stoneclaw Totem
 		{ level = 50, id = 10462, requires = { 6377 } }, -- Healing Stream Totem
-		{ level = 50, id = 408490, talent = true }, -- Lava Burst
 		{ level = 50, id = 15207, requires = { 10392 } }, -- Lightning Bolt
 		{ level = 50, id = 408521, talent = true }, -- Riptide
 		{ level = 50, id = 10437, requires = { 6365 } }, -- Searing Totem
@@ -1277,7 +1282,7 @@ ns.TRAINER_SPELLS = {
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, WoW Forever 1.60.1.71139
+	2026-11-29, wago.tools, WoW Forever 1.60.1.71139
 
 Notes
 	- Every class spell this client's class trainers teach, one row per rank, so the spellbook page can list the spells a character hasn't learned yet. Features/Enhanced-Spellbook/Unlearned-Spells.lua shows only each spell's rank 1; the higher ranks keep the list in level order and let it tell rank 1 apart.
@@ -1286,10 +1291,12 @@ Notes
 	- requires is the spell the trainer wants first, usually the previous rank.
 	- faction and race mark rows only one faction or race can learn. A spell several races of the class learn, but not all of them, gets one row per race.
 	- talent marks the rank 1 of a talent whose higher ranks the trainer teaches, listed at the level of its first trainer rank so it shows until learned (Mortal Strike, Bloodthirst and Shield Slam at 48, where the client says 40). The talent's own trainer ranks are left out. Talents with no trainer ranks are in the class lists' extraSpells instead.
-	- Left out on purpose: starting spells, spells learned by quest or with a form (the class lists' extraSpells list these), passive and hidden spells, effects other spells fire, the hunter pet's abilities, which are the pet's spells rather than the hunter's (What's Training's lists have the hunter trainer's pet abilities among the hunter's rows; they're Data/Camelot/Pet-Abilities-Camelot.lua's rows instead), rogue poison recipes and the Poisons skill.
-	- The rows are What's Training's WoW Forever trainer lists (Data/LICENSE-Trainer-Data), made by tools/gen_trainer_data.py. Data/Vanilla/ and Data/TBC/ copied their rows from this folder.
+	- Left out on purpose: starting spells, spells learned by quest or with a form (the class lists' extraSpells list these), passive and hidden spells, effects other spells fire, the hunter pet's abilities, which are the pet's spells rather than the hunter's (What's Training's lists have the hunter trainer's pet abilities among the hunter's rows; they're Data/Camelot/Pet-Abilities-Camelot.lua's rows instead), rogue poison recipes and the Poisons skill. Blind stays: What's Training lists it as needing the Poisons skill, but it's a rogue spell, not a poison recipe.
+	- The rows are What's Training's WoW Forever trainer lists (Data/LICENSE-Trainer-Data), made by tools/gen_trainer_data.py. The 2026-11-29 update brought them up to What's Training's lists of 2026-11-26 by hand (Shank, Poised, Blind, Ferocious Bite's new rank 1, Lacerate as a talent, Arcane Wrath). Data/Vanilla/ and Data/TBC/ copied their rows from this folder.
 	- Shred (5221), Righteous Fury (25780) and Seal of Fury rank 3 (20163) take this client's learn level from SpellLevels on wago.tools, 20, 10 and 26, where What's Training's list had 22, 16 and 25; Validate Data's SPELL_LEVEL_LEARNED states them on this client.
-	- Left out because this client's Validate Data report says it doesn't have them: Blessing of Salvation, Blessing of Light and their Greater versions, and the Mutilate talent rank 1310706.
+	- Left out because this client's Validate Data report says it doesn't have them: Blessing of Salvation, Blessing of Light and their Greater versions.
+	- Left out because this client's SkillLineAbility has no row for them or their higher ranks, and What's Training dropped their trainer ranks on 2026-11-04: Binding Heal (401937) and Lava Burst (408490).
+	- Mutilate's talent row is 399956, the rank the trainer's rank 2 (1241582) builds on in SkillLineAbility. What's Training's list names 1310706, which this client's spell table no longer has. Death Mark (1316709, trainer ranks from 48) came in What's Training's 2026-11-04 WoW Forever update, after these rows were made.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query

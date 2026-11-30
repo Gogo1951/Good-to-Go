@@ -91,7 +91,7 @@
 ### Buff Duty's window settings live in its flyout
 
 - **Departs from:** MINIMAP MENU → Two Homes for Every Setting, the options panel is complete.
-- **Instead:** Buff Duty's Window Opacity and its choices to skip a buff food, scroll or elixir are set only in the Options flyout on its window.
+- **Instead:** Buff Duty's Window Opacity, Font, Font Size and its choices to skip a buff food, scroll or elixir are set only in the Options flyout on its window.
 - **Why:** They are about the window itself, so they are changed while looking at it.
 
 ### Escape leaves Buff Duty open

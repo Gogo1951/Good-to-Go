@@ -731,6 +731,12 @@ L["OPTIONS_USE_PET_BUFFS_DESCRIPTION_FORMAT"] =
 	'투기장을 제외하고, 소환수에게 "%s" 버프가 없을 때 음식 매크로에 소환수 음식을 추가합니다.'
 -- The pet food toggles under this heading carry the client's own item names, so they have no keys here.
 L["OPTIONS_PET_BUFF_TYPES"] = "확인할 소환수 음식 유형 포함"
+L["OPTIONS_CLASS_MACROS_HUNTER_FEED_PET_SUMMARY"] = "먹이 주기로 소환수에게 줄 음식을 고르세요."
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS"] = "제작 재료 피하기"
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION"] =
+	"먹이 주기가 요리나 제작에 쓰이는 고기와 생선을 건너뜁니다."
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION_FORMAT"] =
+	"먹이 주기가 %s, %s처럼 요리나 제작에 쓰이는 고기와 생선을 건너뜁니다."
 
 -- Explosives
 L["OPTIONS_EXPLOSIVES_HEADER"] = "폭발물"
@@ -1400,6 +1406,17 @@ L["RESTOCKER_RESTOCKED_MANY"] = "보충 주문 %d건을 완료했습니다."
 ]]
 L["RESTOCKER_RESTOCKED_PARTIAL_ONE"] = "보충 주문 1건을 일부만 채웠습니다."
 L["RESTOCKER_RESTOCKED_PARTIAL_MANY"] = "보충 주문 %d건을 일부만 채웠습니다."
+--[[
+    Follows the counts above on the same line: %s is what arrived, each item as
+    RESTOCKER_PURCHASED_ITEM and joined with LIST_PAIR_FORMAT or
+    LIST_LAST_FORMAT; the second %s is what it cost, in gold, silver and copper
+    coins. "Purchased [Item] x10, [Item] x12, and [Item] x1 for 9s 30c."
+]]
+L["RESTOCKER_PURCHASED"] = "%s을(를) %s에 구매했습니다."
+-- One item in RESTOCKER_PURCHASED: { item link, units that arrived }. Wordless, kept a key so a locale can reorder it.
+L["RESTOCKER_PURCHASED_ITEM"] = "%s x%d"
+-- Joins the summary's sentences into one chat line: { what comes before, next sentence }.
+L["RESTOCKER_SUMMARY_FORMAT"] = "%s %s"
 -- Printed after the counts above when the bags ran out of room before every order was bought.
 L["RESTOCKER_BAGS_FULL_PARTIAL"] = "모든 아이템을 구매하기 전에 가방이 가득 찼습니다."
 -- Printed after the counts above when gold ran out before every order was bought, while the Gold Reserve is off or the purse started above it.
@@ -2054,6 +2071,13 @@ L["BUFF_DUTY_MENU_OPACITY"] = "창 불투명도"
 L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"] =
 	"창 배경의 불투명도를 설정합니다. 글자와 아이콘은 항상 선명하게 유지됩니다."
 L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
+L["BUFF_DUTY_MENU_FONT"] = "글꼴"
+L["BUFF_DUTY_MENU_FONT_DESCRIPTION"] =
+	"창 글자의 글꼴을 설정합니다. 다른 애드온이 SharedMedia로 공유하는 글꼴도 표시됩니다."
+L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "게임 기본값"
+L["BUFF_DUTY_MENU_FONT_SIZE"] = "글꼴 크기"
+L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"] =
+	"창 글자의 크기를 설정합니다. 아이콘의 숫자는 원래 크기를 유지합니다."
 --[[
     The window's category menus, each opened by its category line's arrow:
     Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Show (how soon), Use
