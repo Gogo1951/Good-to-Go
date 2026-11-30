@@ -443,7 +443,8 @@ end
 --[[
     With nothing ready, the first refused one, so its own error ("Missing
     reagent") says why. An ask comes back fourth, beside the pick, so one
-    press both whispers and casts.
+    press both whispers and casts. Fifth, true when food was passed over
+    because the player is moving.
 ]]
 local function PickNext()
 	local db = ns.db and ns.db.global.buffWindow
@@ -459,7 +460,7 @@ local function PickNext()
 
 	local now = GetTime()
 	local candidates = Candidates(BuffDuty.BuildSections(), now)
-	local refused, waitingOn, flagged, askSpec
+	local refused, waitingOn, flagged, askSpec, movingFood
 	for _, spec in ipairs(candidates) do
 		local flaggedName = not spec.ask and BuffDuty.PvPFlaggedTarget(spec)
 		-- An ask waits only on that player's ask cooldown, not your range, mana or cooldowns.
@@ -470,6 +471,9 @@ local function PickNext()
 		elseif flaggedName then
 			-- Passed over so it can't hold up the rest; the press names them if nothing else is left.
 			flagged = flagged or flaggedName
+		elseif spec.wellFed and ns.isPlayerMoving then
+			-- Eaten on the move, the food is spent for nothing; the casts still go.
+			movingFood = true
 		elseif not Skipped(spec, now) and not HasCooldown(spec) then
 			local readiness = Readiness(spec)
 			if readiness ~= "cooldown" then
@@ -484,7 +488,7 @@ local function PickNext()
 			end
 		end
 	end
-	return refused, waitingOn, flagged, askSpec
+	return refused, waitingOn, flagged, askSpec, movingFood
 end
 
 BuffDuty.PickBuffKeySpec = PickNext

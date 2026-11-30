@@ -20,6 +20,8 @@ local _, ns = ...
       buildUseLine(id)        custom /use line(s); nil falls back to the standard block
       getStackIDs(best), stackTypeName  ids stacked below the main block, and their type
       outOfCombatTypeName     the type whose scanned pick this body uses out of combat
+      stillOnly               spent for nothing on the move: while moving, another body's
+                              out-of-combat line for it runs GtGMoving instead
       stealthSpell()          (name, flag) cast while eating or drinking, or nil
       corpseSpell(entry)      tried first on a dead target, falling through
       leadSpell(entry)        cast instead out of combat, then stop

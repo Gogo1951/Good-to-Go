@@ -80,14 +80,27 @@ local function OnIconPreClick(self, button, down)
 		end
 		return
 	end
+	-- Eaten on the move, the food is spent for nothing. Food is never eaten in combat, where attributes lock.
+	if self.spec.wellFed and ns.isPlayerMoving and not InCombatLockdown() then
+		ns.SetBuffButtonAttributes(self, nil)
+		self.heldForMoving = true
+		if not down then
+			ns.ShowUIError(SPELL_FAILED_MOVING)
+		end
+		return
+	end
 	if self.spec.confirmReplace then
 		ns.ExpectReplaceEnchant()
 	end
 	ns.NoteBuffCastAttempt(self.spec)
 end
 
--- Up half only: buttons register both up and down.
+-- The held food goes back after each half; the favor dismiss on the up half only, since buttons hear both.
 local function OnIconPostClick(self, button, down)
+	if self.heldForMoving and not InCombatLockdown() then
+		self.heldForMoving = nil
+		ns.SetBuffButtonAttributes(self, self.spec)
+	end
 	if button == "RightButton" and not down and self.spec and self.spec.favorGUID then
 		ns.DismissFavor(self.spec.favorGUID)
 	end

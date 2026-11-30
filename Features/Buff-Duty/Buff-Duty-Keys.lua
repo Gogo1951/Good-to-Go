@@ -145,20 +145,27 @@ end
     half remembers and notifies. The up half reuses the down half's pick.
 ]]
 local PRESS_REUSE_SECONDS = 1
-local downPick -- { at, spec, waitingOn, flagged, askSpec }: the down half's pick, until its up half
+local downPick -- { at, spec, waitingOn, flagged, askSpec, movingFood }: the down half's pick, until its up half
 
 local function PickForPress(down)
 	local now = GetTime()
 	local earlier = downPick
 	downPick = nil
 	if not down and earlier and now - earlier.at <= PRESS_REUSE_SECONDS then
-		return earlier.spec, earlier.waitingOn, earlier.flagged, earlier.askSpec
+		return earlier.spec, earlier.waitingOn, earlier.flagged, earlier.askSpec, earlier.movingFood
 	end
-	local spec, waitingOn, flagged, askSpec = BuffDuty.PickBuffKeySpec()
+	local spec, waitingOn, flagged, askSpec, movingFood = BuffDuty.PickBuffKeySpec()
 	if down then
-		downPick = { at = now, spec = spec, waitingOn = waitingOn, flagged = flagged, askSpec = askSpec }
+		downPick = {
+			at = now,
+			spec = spec,
+			waitingOn = waitingOn,
+			flagged = flagged,
+			askSpec = askSpec,
+			movingFood = movingFood,
+		}
 	end
-	return spec, waitingOn, flagged, askSpec
+	return spec, waitingOn, flagged, askSpec, movingFood
 end
 
 --[[
@@ -193,7 +200,7 @@ local function OnKeyPreClick(self, _, down)
 		self.lastSpec = nil
 		return
 	end
-	local spec, waitingOn, flagged, askSpec = PickForPress(down)
+	local spec, waitingOn, flagged, askSpec, movingFood = PickForPress(down)
 	ns.SetBuffButtonAttributes(self, spec)
 	self.lastSpec = spec
 	if not acting then
@@ -209,6 +216,8 @@ local function OnKeyPreClick(self, _, down)
 	elseif asked then
 		-- The whisper was the press: nothing left to cast, and no notice over it.
 		return
+	elseif movingFood then
+		ns.ShowUIError(SPELL_FAILED_MOVING)
 	elseif flagged then
 		ns:PrintMessage(L["BUFF_DUTY_PVP_FLAGGED"]:format(flagged))
 	elseif waitingOn then

@@ -125,6 +125,12 @@ local function OnEvent(event, ...)
 		return
 	end
 
+	-- Tracked in combat too, so the pass after the fight builds for the player's real state.
+	if event == "PLAYER_STARTED_MOVING" or event == "PLAYER_STOPPED_MOVING" then
+		ns.OnPlayerMovingChanged(event == "PLAYER_STARTED_MOVING")
+		return
+	end
+
 	-- A pet revived mid-fight must clear the dead-pet flag then.
 	if event == "UNIT_PET" then
 		ns.OnUnitPet(...)
@@ -292,6 +298,8 @@ local EVENTS = {
 	"PLAYER_LOGIN",
 	"PLAYER_LOGOUT",
 	"PLAYER_REGEN_ENABLED",
+	"PLAYER_STARTED_MOVING",
+	"PLAYER_STOPPED_MOVING",
 	"PLAYER_TARGET_CHANGED",
 	"PLAYER_UNGHOST",
 	"UI_ERROR_MESSAGE",

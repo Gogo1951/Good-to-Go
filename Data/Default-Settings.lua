@@ -72,6 +72,8 @@ ns.DATABASE_DEFAULTS = {
 			KiblersBits = true,
 			SporelingSnacks = true,
 		},
+		-- Avoid Crafting Reagents: Feed Pet skips foods a profession recipe takes. Only WoW Forever's data marks any.
+		petFoodAvoidReagents = true,
 		-- "atplayer" fires [@player] on left-click and the toss on right-click; "toss" swaps them.
 		explosivesClickMode = "atplayer",
 		enableDruidMacroHelper = false,
@@ -402,6 +404,9 @@ AddDefaults("global", {
 		hideInCombat = true,
 		-- Background only, in percent; the menus' own plate is 80.
 		windowOpacity = 40,
+		-- A SharedMedia font name, or "" for the game's own font; points for the window's text.
+		font = "",
+		fontSize = 12,
 		-- Minutes left under which a buff counts as missing.
 		refreshMinutes = 3,
 		--[[

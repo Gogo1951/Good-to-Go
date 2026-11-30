@@ -243,6 +243,7 @@ read_globals = {
 	"SPELL_FAILED_AURA_BOUNCED",
 	"SPELL_FAILED_BAD_IMPLICIT_TARGETS",
 	"SPELL_FAILED_BAD_TARGETS",
+	"SPELL_FAILED_MOVING",
 	"SPELL_FAILED_TARGET_IS_PLAYER_CONTROLLED",
 	"SPELL_FAILED_TARGET_NOT_IN_PARTY",
 	"SPELL_FAILED_TARGET_NOT_IN_RAID",
@@ -329,6 +330,7 @@ globals = {
 	"GtGTipIf",
 	"GtGNoItem",
 	"GtGReplace",
+	"GtGMoving",
 	-- MIGRATION (remove after 2026-12-08): the callbacks' names before the GtG prefix
 	"ConnoisseurFire",
 	"ConnoisseurTip",

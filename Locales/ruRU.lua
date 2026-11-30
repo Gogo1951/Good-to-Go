@@ -756,6 +756,13 @@ L["OPTIONS_USE_PET_BUFFS_DESCRIPTION_FORMAT"] =
 	'Добавляет еду для питомца в ваш макрос Еды, когда у питомца нет эффекта "%s", кроме как на аренах.'
 -- The pet food toggles under this heading carry the client's own item names, so they have no keys here.
 L["OPTIONS_PET_BUFF_TYPES"] = "Включить типы еды для питомцев в проверку"
+L["OPTIONS_CLASS_MACROS_HUNTER_FEED_PET_SUMMARY"] =
+	"Выберите, чем «Кормление питомца» кормит вашего питомца."
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS"] = "Не тратить материалы для ремесла"
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION"] =
+	"«Кормление питомца» пропускает мясо и рыбу, нужные для кулинарии или ремёсел."
+L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION_FORMAT"] =
+	"«Кормление питомца» пропускает мясо и рыбу, нужные для кулинарии или ремёсел, например %s и %s."
 
 -- Explosives
 L["OPTIONS_EXPLOSIVES_HEADER"] = "Взрывчатка"
@@ -1453,6 +1460,17 @@ L["RESTOCKER_RESTOCKED_MANY"] = "Выполнено заказов на попо
 L["RESTOCKER_RESTOCKED_PARTIAL_ONE"] = "1 заказ на пополнение выполнен частично."
 L["RESTOCKER_RESTOCKED_PARTIAL_MANY"] =
 	"Частично выполнено заказов на пополнение: %d."
+--[[
+    Follows the counts above on the same line: %s is what arrived, each item as
+    RESTOCKER_PURCHASED_ITEM and joined with LIST_PAIR_FORMAT or
+    LIST_LAST_FORMAT; the second %s is what it cost, in gold, silver and copper
+    coins. "Purchased [Item] x10, [Item] x12, and [Item] x1 for 9s 30c."
+]]
+L["RESTOCKER_PURCHASED"] = "Куплено: %s на сумму %s."
+-- One item in RESTOCKER_PURCHASED: { item link, units that arrived }. Wordless, kept a key so a locale can reorder it.
+L["RESTOCKER_PURCHASED_ITEM"] = "%s x%d"
+-- Joins the summary's sentences into one chat line: { what comes before, next sentence }.
+L["RESTOCKER_SUMMARY_FORMAT"] = "%s %s"
 -- Printed after the counts above when the bags ran out of room before every order was bought.
 L["RESTOCKER_BAGS_FULL_PARTIAL"] =
 	"Сумки заполнились раньше, чем удалось всё купить."
@@ -2126,6 +2144,13 @@ L["BUFF_DUTY_MENU_OPACITY"] = "Непрозрачность окна"
 L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"] =
 	"Задаёт, насколько непрозрачен фон окна. Текст и значки всегда остаются чёткими."
 L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
+L["BUFF_DUTY_MENU_FONT"] = "Шрифт"
+L["BUFF_DUTY_MENU_FONT_DESCRIPTION"] =
+	"Задаёт шрифт текста окна. Шрифты, которыми другие аддоны делятся через SharedMedia, тоже есть в списке."
+L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "Шрифт игры"
+L["BUFF_DUTY_MENU_FONT_SIZE"] = "Размер шрифта"
+L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"] =
+	"Задаёт размер текста окна. Числа на значках сохраняют свой размер."
 --[[
     The window's category menus, each opened by its category line's arrow:
     Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Show (how soon), Use

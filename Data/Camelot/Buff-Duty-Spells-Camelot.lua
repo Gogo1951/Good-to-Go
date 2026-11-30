@@ -127,7 +127,6 @@ ns.BUFF_DUTY_SPELLS = {
 			[1230124] = 56, -- Boosted Stamina (a campfire's First Aid Kit)
 		},
 		default = ALL,
-		noShadowform = true,
 	}, -- Power Word: Fortitude
 	{
 		class = "PRIEST",
@@ -139,7 +138,6 @@ ns.BUFF_DUTY_SPELLS = {
 		manaOnly = true,
 		talent = true,
 		default = ALL,
-		noShadowform = true,
 	}, -- Divine Spirit
 	{
 		class = "PRIEST",
@@ -152,7 +150,6 @@ ns.BUFF_DUTY_SPELLS = {
 		single = { { 6346, 20 } },
 		noAsk = true,
 		default = TANK,
-		noShadowform = true,
 	}, -- Fear Ward
 	-- Shaman --------------------------------------------------------------------
 	{
@@ -336,7 +333,6 @@ ns.BUFF_DUTY_SELF_SPELLS = {
 		class = "PRIEST",
 		ranks = { { 588, 12 }, { 7128, 20 }, { 602, 30 }, { 1006, 40 }, { 10951, 50 }, { 10952, 60 } },
 		default = 3,
-		noShadowform = true,
 	}, -- Inner Fire
 	{
 		class = "PRIEST",
@@ -594,7 +590,7 @@ Notes
 	- single is every rank of the single-target buff, and group every rank of its party-wide version. A player counts as buffed by any rank of either, because each rank's aura carries its own ID.
 	- Each single-target rank carries the level it is learned at, because Classic doesn't pick a rank for the target: casting a rank on a player more than 10 levels below its learn level fails with "Target is too low level". The button casts the highest known rank the target can take, by its rank text ("Name(Rank 2)"), and offers nothing when even rank 1 is too high. Group versions always cast their highest rank, by name.
 	- The learn levels are the client's own, checked against the SPELL_LEVEL_LEARNED column of a Validate Data run from this client.
-	- rivals names buffs from elsewhere that take the class buff's place, with the amount each gives, and a single rank's third column is the amount that rank gives, measured the same way. A rival counts as the class buff cast by a higher-level player: one carried at least as strong as the best rank another player could put on you (their highest learned by their level, and one you're not too low for) means you aren't asked to that player for it (Ask Your Target). The rivals are a WoW Forever campfire's benefits (Camp Benefits, 1229741), each one the same kind of effect as the class buff it stands in for. On 2026-11-28 a player carrying the First Aid Kit asked a priest for Fortitude, and the priest's cast was refused with "more powerful spell active"; the rest follow the same pattern without an in-game check.
+	- rivals names buffs from elsewhere that take the class buff's place, with the amount each gives, and a single rank's third column is the amount that rank gives, measured the same way. A rival counts as the class buff cast by a higher-level player: one carried at least as strong as the best rank another player could put on you (their highest learned by their level, and one you're not too low for) means you aren't asked to that player for it (Ask Your Target), and one at least as strong as the rank you'd cast on them means they aren't listed as needing yours. The rivals are a WoW Forever campfire's benefits (Camp Benefits, 1229741), each one the same kind of effect as the class buff it stands in for. On 2026-11-28 a player carrying the First Aid Kit asked a priest for Fortitude, and the priest's cast was refused with "more powerful spell active"; the rest follow the same pattern without an in-game check.
 	- The pairs, with amounts from SpellEffect's EffectBasePointsF on build 1.60.1.71139: First Aid Kit, Boosted Stamina (1230124) +56 Stamina, against Fortitude 4/10/26/42/56/70 (as Scrolls-Camelot.lua has them). Incense Candle, Boosted Intellect (1229513) +25 Intellect, against Arcane Intellect 2/7/15/22/31. Faction Banner, Boosted Spirit (1229718) +32 Spirit, against Divine Spirit 17/23/33/40. Enchanted Lute, Boosted Stats (1230653), which has Mark of the Wild's layout (armor, all attributes, all resistances), against Mark of the Wild by its armor, the one effect every rank has: 308 against 34/88/142/203/263/324/385 (its +13 attributes falls between the same two ranks, 11 and 14). Fish Bowl, Boosted Stats (1230098) +8% all stats, against Blessing of Kings' 10%, so Kings is always still asked for. Mana Well, Boosted Mana Regeneration (1230587) 29 mana every 5 seconds, against Blessing of Wisdom 12/18/24/30/36/40 (the same effect and period). Lodestone, Boosted Attack Power (1230164) +90 melee attack power, against Blessing of Might 14/25/40/61/83/112/133.
 	- Left without a pair: Sharpening Wheel (Extra Strength, 1230172, +34 Strength) and Camp Chair (Boosted Critical Chance, 1229519, +2% crit), whose matching class buffs (Strength of Earth Totem, Leader of the Pack) aren't buffs this table asks for.
 	- manaOnly drops the buff for classes with no mana (Data.NO_MANA_CLASSES), where Intellect and Spirit do nothing worth a reagent or a global cooldown.
@@ -608,8 +604,8 @@ Notes
 	- Talent buffs (Trueshot Aura, Shadowform, Demonic Sacrifice, Soul Link) carry the level their talent tier opens at, and a row only shows for a player who took the talent.
 	- auras names the buffs a cast leaves when they aren't the cast's own ID: Demonic Sacrifice leaves one of four, by the demon sacrificed (Burning Wish, Fel Stamina, Touch of Shadow, Fel Energy), and Soul Link's cast is a dummy that puts up 25228.
 	- Demonic Sacrifice and Soul Link share exclusive = WARLOCK_DEMON: a Soul Link warlock keeps a demon out, so with Soul Link up the sacrifice stops asking, and the other way round. Soul Link starts OFF, and needsPet keeps it from asking while there is no demon to link to.
-	- castLast puts a self buff after every other cast of yours on the Buff Key: Shadowform shuts out Holy spells, so it waits until Fortitude, Divine Spirit and the rest are out.
-	- noShadowform marks a Holy spell, which Shadowform shuts out: its icons stay hidden while you are in the form, and so does Resurrection.
+	- castLast puts a self buff after every other cast of yours on the Buff Key.
+	- noShadowform marks a spell Shadowform shuts out: its icons stay hidden while you are in the form. Unlike Era, this client lets a priest in Shadowform cast Power Word: Fortitude, Divine Spirit, Fear Ward and Inner Fire (a player's report and the maintainer, issue 86), so none of them carries the flag. Resurrection keeps it, by the maintainer's choice.
 	- ranks is every rank, with the level it is learned at; the row casts the highest one known. Where ranks change name (Frost Armor into Ice Armor, Demon Skin into Demon Armor) they share a row, since they are one line of the same buff.
 	- exclusive groups the self buffs only one of which can be up at a time (an armor, a paladin aura, an aspect, a shaman shield): with any one of yours up, the rest of its family stop asking. Turn on every one you might use, and the window offers them all only when none is up.
 	- default is when the self buff shows until the player picks: minutes left (3) to recast before it drops, MISSING for one with no timer (an aura or aspect is either up or not), or OFF. Battle Shout starts on MISSING too: it lasts three minutes on this client (Wowhead's WoW Forever page, spell 25289), so a three-minute or longer choice would ask the moment it's shouted. Every aspect but Hawk starts off: Cheetah and the rest are swapped in for a moment, and Hawk is the one to come back to. A player's own choice is never overwritten.

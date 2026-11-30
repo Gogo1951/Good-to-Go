@@ -645,6 +645,12 @@ Data.BUFF_DUTY_REFRESH_CHOICES = { 3, 5, 10 }
 -- Percent of a solid background.
 Data.BUFF_DUTY_OPACITY_CHOICES = { 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 }
 
+-- Points. Rows stay Kit.ROW_HEIGHT and icons 20, so 16 is the largest that still fits a row.
+Data.BUFF_DUTY_FONT_SIZE_CHOICES = { 10, 11, 12, 13, 14, 16 }
+Data.BUFF_DUTY_FONT_SIZE_DEFAULT = 12
+-- The saved font name that means the game's own font, as the window had before a font was picked.
+Data.BUFF_DUTY_FONT_DEFAULT = ""
+
 -- Seconds. Short on purpose: past a few seconds a stranger who buffed you has usually walked on.
 Data.BUFF_DUTY_FAVOR_CHOICES = { 20, 40, 60 }
 Data.BUFF_DUTY_FAVOR_MAX = 5

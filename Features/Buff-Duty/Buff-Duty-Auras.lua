@@ -203,7 +203,8 @@ end
     as had while an Imp is out: its Fire Shield takes Thorns' place, shown or
     not. While BuffDuty.refreshFraction is set (your target, with Refresh
     Under 50% on), a buff counts as had until it's down to that share of its
-    time.
+    time. A rival (a WoW Forever campfire perk) at least as strong as the rank
+    you'd cast on them counts as had: the game refuses to cast over it.
 ]]
 local function Has(buff, unit)
 	if buff.yieldsToImp and BuffDuty.ImpOut() then
@@ -213,6 +214,12 @@ local function Has(buff, unit)
 	-- A self buff carries its own time; every other buff uses the window's.
 	local threshold = buff.refreshSeconds or BuffDuty.refreshSeconds
 	local best = RankFor(buff, unit and UnitLevel(unit))
+	if best and best.amount and buff.rivals then
+		local rival = BuffDuty.RivalStrength(buff.rivals)
+		if rival and rival >= best.amount then
+			return true
+		end
+	end
 	local mine = (best and myStrengths[best.id]) or (buff.groupId and myStrengths[buff.groupId])
 	local bounce = auraGUID and bounced[auraGUID] and bounced[auraGUID][buff.key]
 	if bounce and bounce.others then
