@@ -19,14 +19,18 @@ local dirtyGUIDs = {}
 local generation = 0
 
 local function NewRecord()
-	return { expires = {}, durations = {}, strengths = {}, mine = {} }
+	return { expires = {}, durations = {}, strengths = {}, firsts = {}, mine = {} }
 end
 
 -- Read fresh every time: a unit whose GUID can't be read has no record to keep.
 local uncachedRecord = NewRecord()
 
-local auraExpires, auraDurations, auraStrengths, auraMine =
-	uncachedRecord.expires, uncachedRecord.durations, uncachedRecord.strengths, uncachedRecord.mine
+local auraExpires, auraDurations, auraStrengths, auraFirsts, auraMine =
+	uncachedRecord.expires,
+	uncachedRecord.durations,
+	uncachedRecord.strengths,
+	uncachedRecord.firsts,
+	uncachedRecord.mine
 
 -- A secret spell id skipped: a buff missing from that record may only be one we can't see.
 local auraUnreadable = false
@@ -66,6 +70,18 @@ local function AuraStrength(points)
 		total = total + value
 	end
 	return total > 0 and total or nil
+end
+
+-- The first effect's amount alone, where a rival's level shows (armor, on a Mark of the Wild layout).
+local function FirstPoints(points)
+	if not ns.IsPlain(points) or type(points) ~= "table" then
+		return nil
+	end
+	local value = points[1]
+	if ns.IsPlain(value) and type(value) == "number" and value > 0 then
+		return value
+	end
+	return nil
 end
 
 -- Nothing is dropped, so bounces are still known after a loading screen or a spell change.
@@ -131,8 +147,8 @@ function BuffDuty.ReadAuras(unit)
 			and record.dead == dead
 			and record.connected == connected
 		then
-			auraExpires, auraDurations, auraStrengths, auraMine =
-				record.expires, record.durations, record.strengths, record.mine
+			auraExpires, auraDurations, auraStrengths, auraFirsts, auraMine =
+				record.expires, record.durations, record.strengths, record.firsts, record.mine
 			auraUnreadable = record.unreadable or false
 			return
 		end
@@ -144,11 +160,12 @@ function BuffDuty.ReadAuras(unit)
 		dirtyGUIDs[guid] = nil
 	end
 
-	auraExpires, auraDurations, auraStrengths, auraMine =
-		record.expires, record.durations, record.strengths, record.mine
+	auraExpires, auraDurations, auraStrengths, auraFirsts, auraMine =
+		record.expires, record.durations, record.strengths, record.firsts, record.mine
 	wipe(auraExpires)
 	wipe(auraDurations)
 	wipe(auraStrengths)
+	wipe(auraFirsts)
 	wipe(auraMine)
 	record.unreadable = false
 	auraUnreadable = false
@@ -166,6 +183,7 @@ function BuffDuty.ReadAuras(unit)
 			auraDurations[data.spellId] = ns.IsPlain(duration) and duration or 0
 			local strength = AuraStrength(data.points)
 			auraStrengths[data.spellId] = strength
+			auraFirsts[data.spellId] = FirstPoints(data.points)
 			local source = data.sourceUnit
 			if ns.IsPlain(source) and source == "player" then
 				auraMine[data.spellId] = true
@@ -282,13 +300,16 @@ end
 BuffDuty.Has = Has
 
 --[[
-    Asked after ReadAuras(unit): the strongest rival carried, by the data's
-    amount, which measures it as the buff's ranks are measured. The aura's own
-    points sum every effect, which a rival with several doesn't share.
+    Asked after ReadAuras(unit): the strongest rival carried. A campfire perk
+    grows with the campfire's level under the one spell id, so the aura's own
+    first effect is read, measured as the buff's ranks are measured (the sum
+    of every effect isn't: the Lute's attributes and resistances would count).
+    The data's amount, the spell's base, stands in when the game hides it.
 ]]
 function BuffDuty.RivalStrength(rivals)
 	local strongest
-	for id, amount in pairs(rivals or {}) do
+	for id, listed in pairs(rivals or {}) do
+		local amount = auraFirsts[id] or listed
 		if auraExpires[id] and (not strongest or amount > strongest) then
 			strongest = amount
 		end

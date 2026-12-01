@@ -20,12 +20,12 @@ ns.FOOD_AND_WATER = {
 	[3726] = { 1, 0, 552, 0, 0, nil, nil, 15, 125, 20, 0 }, -- Big Bear Steak
 	[17404] = { 0, 0, 0, 0, 436, nil, nil, 5, 6, 20, 0 }, -- Blended Bean Brew
 	[13810] = { 1, 0, 1933, 0, 0, nil, nil, 45, 300, 20, 1 }, -- Blessed Sunfruit
-	-- Blessed Sunfruit Juice (13813) is deliberately absent; its Well Fed buff is still recognized via ns.WELL_FED_BUFF_IDS in Well-Fed-Buffs-Discovery.lua.
+	[13813] = { 0, 0, 0, 0, 4410, nil, nil, 45, 300, 20, 1 }, -- Blessed Sunfruit Juice
 	[3220] = { 1, 0, 243, 0, 0, nil, nil, 5, 40, 20, 0 }, -- Blood Sausage
 	[13546] = { 0, 0, 1392, 0, 0, nil, nil, 25, 62, 20, 0 }, -- Bloodbelly Fish
 	[20516] = { 1, 2, 0, 0, 0, nil, nil, 0, 0, 5, 1 }, -- Bobbing Apple
 	[5525] = { 1, 0, 243, 0, 0, nil, nil, 5, 20, 20, 0 }, -- Boiled Clams
-	-- Bottled Alterac Spring Water (19318) is deliberately absent; its Well Fed buff is still recognized via ns.WELL_FED_BUFF_IDS in Well-Fed-Buffs-Discovery.lua.
+	[19318] = { 0, 0, 0, 0, 4410, nil, nil, 55, 250, 20, 1 }, -- Bottled Alterac Spring Water
 	[1119] = { 0, 0, 552, 0, 0, nil, nil, 0, 50, 10, 0 }, -- Bottled Spirits
 	[19300] = { 0, 0, 0, 0, 1992, nil, nil, 35, 100, 20, 0 }, -- Bottled Winterspring Water
 	[6290] = { 0, 0, 61, 0, 0, nil, nil, 1, 1, 20, 0 }, -- Brilliant Smallfish
@@ -215,7 +215,6 @@ ns.FOOD_AND_WATER = {
 	[16171] = { 0, 0, 2148, 0, 0, nil, nil, 45, 200, 20, 0 }, -- Shinsollo
 	[4536] = { 0, 0, 61, 0, 0, nil, nil, 1, 1, 20, 0 }, -- Shiny Red Apple
 	[6299] = { 0, 0, 30, 0, 0, nil, nil, 1, 1, 20, 0 }, -- Sickly Looking Fish
-	-- Skullfish Soup (33825) is deliberately absent; an oddity of a buff drink we leave out of the running.
 	[240945] = { 0, 0, 61, 0, 0, nil, nil, 1, 3000, 20, 0 }, -- Slice of Carrie's Apple Pie
 	[787] = { 0, 0, 61, 0, 0, nil, nil, 1, 1, 20, 0 }, -- Slitherskin Mackerel
 	[4656] = { 0, 0, 61, 0, 0, nil, nil, 1, 1, 20, 0 }, -- Small Pumpkin
@@ -274,7 +273,7 @@ ns.FOOD_AND_WATER = {
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, Season of Discovery 1.15.9.70576
+	2026-12-01, wago.tools, Season of Discovery 1.15.9.70576
 
 Notes
 	- Every food and drink this client knows that restores health or mana while seated, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Food and Water macros and the buff-food choices.
@@ -284,7 +283,7 @@ Notes
 	- Arena (column 7) is a fixed per-item property: 1 = offered only inside a PvP Arena. 2 = a conjured item, so it also works inside an arena. Harvest Bread and Winter Veil Loaf say Conjured Item but carry no arena value, as on TBC, whose client doesn't flag them usable in arenas. Whether an item is actually offered is gated live on IsInInstance() at scan time (ns.CacheItemData and ns.ScanBags); no arena zone IDs are kept.
 	- Left out on purpose: Scorpid Surprise (5473) and Green Tea Leaf (1401), oddballs that share the food cooldown, and items that share it but restore nothing (alcohol, Deviate fish, holiday novelties, feasts that place a table).
 	- Green Garden Tea (17405) and Lapidis Tankard of Tidesippe (4696) are Classic Era foods the Classic Era report confirms, copied in. Season of Discovery's own foods (Pine Nut Butter, Jungle Durian, Drinkable Stratholme Holy Water, Darkclaw Bisque, Smoked Redgill, Prowler Steak, Filet o' Flank, Sunrise Omelette, Slice of Carrie's Apple Pie) came from the Classic Era tables on wago.tools (build 1.15.9.70003: the regen value times the duration over 5, rounded down), and the Season of Discovery report's tooltips confirm their amounts.
-	- Blessed Sunfruit Juice (13813) and Bottled Alterac Spring Water (19318) are left out; their Well Fed buffs are still recognized through ns.WELL_FED_BUFF_IDS.
+	- A drink that restores only mana keeps Buff Food 0 even when it gives a buff (Bottled Alterac Spring Water, Blessed Sunfruit Juice), so the Water macro ranks it by mana like any other water. The maintainer's call (2026-12-01): players who'd rather save one set it to Ignore. Its buff is still recognized through ns.WELL_FED_BUFF_IDS.
 	- Tasty Summer Treat (23175, an iCoke promotion) is left out: nothing drops, sells or rewards it in QuestieDB's Classic items or its Season of Discovery item base, and no spell makes it. So are the placeholders the client names Deprecated (761, 1267, 1268, 1321, 1649, 2071, 3773, 4418), Test Food (1165) and Winter Veil Cookie UNUSED (21238).
 	- Two items share the food cooldown but have no ItemSparse row, so no name, on this client: 19063 (its spell is the Enriched Manna Biscuit's) and 238640 (its spell has no effects). Neither is in QuestieDB's Classic items or its Season of Discovery item base. 19063 is likely unobtainable; 238640 is a Season of Discovery ID, whose source QuestieDB can't confirm either way, but its spell restores nothing. Both are left out.
 	- The family is every item whose use spell is in the food (11) or drink (59) cooldown category or restores health or mana while seated (auras 84 and 85); what that finds beyond these rows is named above, plus the stat brews and alcohol, Dragonbreath Chili, Toasted Smorc, the feasts, and flasks, elixirs and scrolls that restore mana over time but aren't eaten.
