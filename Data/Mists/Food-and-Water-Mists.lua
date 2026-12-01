@@ -17,10 +17,10 @@ ns.FOOD_AND_WATER = {
 	[62661] = { 1, 0, 96000, 0, 96000, nil, nil, 80, 500, 20, 0 }, -- Baked Rockfish
 	[13935] = { 0, 0, 2790, 0, 0, nil, nil, 45, 10, 20, 0 }, -- Baked Salmon
 	[4457] = { 1, 0, 950, 0, 0, nil, nil, 25, 300, 20, 0 }, -- Barbecued Buzzard Wing
-	[33030] = { 1, 0, 0, 0, 151, nil, nil, 1, 1, 20, 0 }, -- Barleybrew Clear
-	[33029] = { 1, 0, 0, 0, 835, nil, nil, 15, 12, 20, 0 }, -- Barleybrew Dark
-	[46400] = { 1, 0, 0, 0, 19200, nil, nil, 75, 260, 20, 0 }, -- Barleybrew Gold
-	[33028] = { 1, 0, 0, 0, 437, nil, nil, 5, 3, 20, 0 }, -- Barleybrew Light
+	[33030] = { 0, 0, 0, 0, 151, nil, nil, 1, 1, 20, 0 }, -- Barleybrew Clear
+	[33029] = { 0, 0, 0, 0, 835, nil, nil, 15, 12, 20, 0 }, -- Barleybrew Dark
+	[46400] = { 0, 0, 0, 0, 19200, nil, nil, 75, 260, 20, 0 }, -- Barleybrew Gold
+	[33028] = { 0, 0, 0, 0, 437, nil, nil, 5, 3, 20, 0 }, -- Barleybrew Light
 	[62665] = { 1, 0, 96000, 0, 96000, nil, nil, 80, 375, 20, 0 }, -- Basilisk Liverdog
 	[27636] = { 1, 0, 252, 0, 0, nil, nil, 5, 25, 20, 0 }, -- Bat Bites
 	[16166] = { 0, 0, 90, 0, 0, nil, nil, 1, 1, 20, 0 }, -- Bean Soup
@@ -49,17 +49,19 @@ ns.FOOD_AND_WATER = {
 	[81412] = { 1, 0, 100000, 0, 0, nil, nil, 90, 1300, 20, 0 }, -- Blanched Needle Mushrooms
 	[17404] = { 0, 0, 0, 0, 504, nil, nil, 5, 6, 20, 0 }, -- Blended Bean Brew
 	[13810] = { 1, 0, 1960, 0, 0, nil, nil, 45, 300, 20, 1 }, -- Blessed Sunfruit
+	[13813] = { 0, 0, 0, 0, 4410, nil, nil, 45, 300, 20, 1 }, -- Blessed Sunfruit Juice
 	[3220] = { 1, 0, 252, 0, 0, nil, nil, 5, 40, 20, 0 }, -- Blood Sausage
 	[13546] = { 0, 0, 1710, 0, 0, nil, nil, 35, 62, 20, 0 }, -- Bloodbelly Fish
 	[20516] = { 0, 3, 0, 3, 0, nil, nil, 0, 0, 20, 1 }, -- Bobbing Apple
 	[5525] = { 1, 0, 252, 0, 0, nil, nil, 5, 20, 20, 0 }, -- Boiled Clams
 	[81405] = { 1, 0, 66668, 0, 0, nil, nil, 85, 1200, 20, 0 }, -- Boiled Silkworm Pupa
 	[105702] = { 0, 0, 0, 0, 100000, nil, nil, 85, 1300, 20, 0 }, -- Boomer Brew
+	[19318] = { 0, 0, 0, 0, 4410, nil, nil, 55, 250, 20, 1 }, -- Bottled Alterac Spring Water
 	[19300] = { 0, 0, 0, 0, 2070, nil, nil, 35, 100, 20, 0 }, -- Bottled Winterspring Water
 	[38706] = { 0, 0, 22500, 0, 0, nil, nil, 75, 800, 20, 0 }, -- Bowels 'n' Brains
 	[74649] = { 1, 0, 100000, 0, 100000, nil, nil, 87, 1350, 20, 0 }, -- Braised Turtle
 	[105719] = { 1, 0, 100000, 0, 0, nil, nil, 90, 1300, 20, 0 }, -- Brew-Curried Whitefish
-	[34021] = { 1, 0, 0, 0, 1992, nil, nil, 35, 50, 20, 0 }, -- Brewdoo Magic
+	[34021] = { 0, 0, 0, 0, 1992, nil, nil, 35, 50, 20, 0 }, -- Brewdoo Magic
 	[49365] = { 0, 0, 0, 0, 504, nil, nil, 5, 85, 20, 4 }, -- Briaroot Brew
 	[6290] = { 0, 0, 90, 0, 0, nil, nil, 1, 1, 20, 0 }, -- Brilliant Smallfish
 	[35952] = { 0, 0, 22500, 0, 0, nil, nil, 75, 800, 20, 0 }, -- Briny Hardcheese
@@ -88,7 +90,7 @@ ns.FOOD_AND_WATER = {
 	[60375] = { 0, 0, 90, 0, 0, nil, nil, 0, 1, 20, 0 }, -- Cheery Cherry Pie
 	[67273] = { 0, 0, 2790, 0, 0, nil, nil, 45, 200, 20, 1 }, -- Chillwind Omelet
 	[42433] = { 0, 0, 18480, 0, 0, nil, nil, 70, 0, 20, 0 }, -- Chocolate Cake Slice
-	[46403] = { 1, 0, 0, 0, 19200, nil, nil, 75, 260, 20, 0 }, -- Chuganpug's Delight
+	[46403] = { 0, 0, 0, 0, 19200, nil, nil, 75, 260, 20, 0 }, -- Chuganpug's Delight
 	[74656] = { 1, 0, 100000, 0, 100000, nil, nil, 90, 1400, 20, 0 }, -- Chun Tian Spring Rolls
 	[30155] = { 1, 0, 4320, 0, 0, nil, nil, 55, 150, 20, 0 }, -- Clam Bar
 	[5526] = { 0, 0, 580, 0, 0, nil, nil, 15, 75, 20, 0 }, -- Clam Chowder
@@ -115,7 +117,7 @@ ns.FOOD_AND_WATER = {
 	[2684] = { 1, 0, 252, 0, 0, nil, nil, 5, 20, 20, 0 }, -- Coyote Steak
 	[2683] = { 1, 0, 252, 0, 0, nil, nil, 5, 25, 20, 0 }, -- Crab Cake
 	[104340] = { 1, 0, 100000, 0, 0, nil, nil, 90, 1300, 20, 0 }, -- Crazy Snake Noodles
-	[46401] = { 1, 0, 0, 0, 19200, nil, nil, 75, 260, 20, 0 }, -- Crimson Stripe
+	[46401] = { 0, 0, 0, 0, 19200, nil, nil, 75, 260, 20, 0 }, -- Crimson Stripe
 	[43087] = { 0, 0, 22500, 0, 0, nil, nil, 75, 0, 20, 0 }, -- Crisp Dalaran Apple
 	[12224] = { 1, 0, 165, 0, 0, nil, nil, 1, 10, 20, 0 }, -- Crispy Bat Wing
 	[81175] = { 0, 0, 66668, 0, 0, nil, nil, 85, 750, 20, 0 }, -- Crispy Dojani Eel
@@ -234,7 +236,7 @@ ns.FOOD_AND_WATER = {
 	[4539] = { 0, 0, 1625, 0, 0, nil, nil, 25, 50, 20, 0 }, -- Goldenbark Apple
 	[10841] = { 0, 0, 0, 0, 1404, nil, nil, 25, 85, 20, 0 }, -- Goldthorn Tea
 	[3666] = { 1, 0, 580, 0, 0, nil, nil, 15, 100, 20, 0 }, -- Gooey Spider Cake
-	[33034] = { 1, 0, 0, 0, 4200, nil, nil, 55, 100, 20, 0 }, -- Gordok Grog
+	[33034] = { 0, 0, 0, 0, 4200, nil, nil, 55, 100, 20, 0 }, -- Gordok Grog
 	[724] = { 1, 0, 252, 0, 0, nil, nil, 5, 25, 20, 0 }, -- Goretusk Liver Pie
 	[17407] = { 0, 0, 1625, 0, 0, nil, nil, 25, 50, 20, 0 }, -- Graccu's Homemade Meat Pie
 	[21215] = { 0, 5, 0, 5, 0, nil, nil, 40, 99, 20, 0 }, -- Graccu's Mince Meat Fruitcake
@@ -289,7 +291,7 @@ ns.FOOD_AND_WATER = {
 	[33452] = { 0, 0, 18480, 0, 0, nil, nil, 65, 425, 20, 0 }, -- Honey-Spiced Lichen
 	[34410] = { 1, 0, 7500, 0, 0, nil, nil, 65, 200, 20, 0 }, -- Honeyed Holiday Ham
 	[33445] = { 0, 0, 0, 0, 19200, nil, nil, 75, 550, 20, 0 }, -- Honeymint Tea
-	[34411] = { 1, 0, 0, 0, 7200, nil, nil, 65, 160, 20, 0 }, -- Hot Apple Cider
+	[34411] = { 0, 0, 0, 0, 7200, nil, nil, 65, 160, 20, 0 }, -- Hot Apple Cider
 	[33053] = { 0, 0, 7500, 0, 7200, nil, nil, 65, 200, 20, 0 }, -- Hot Buttered Trout
 	[3727] = { 1, 0, 580, 0, 0, nil, nil, 15, 125, 20, 0 }, -- Hot Lion Chops
 	[105721] = { 1, 0, 100000, 0, 100000, nil, nil, 90, 1300, 20, 0 }, -- Hot Papaya Milk
@@ -308,7 +310,7 @@ ns.FOOD_AND_WATER = {
 	[90659] = { 0, 0, 0, 0, 504, nil, nil, 5, 6, 20, 0 }, -- Jasmine Tea
 	[29412] = { 0, 0, 7500, 0, 0, nil, nil, 55, 280, 20, 0 }, -- Jessen's Special Slop
 	[35565] = { 1, 0, 2386, 0, 0, nil, nil, 45, 12, 20, 0 }, -- Juicy Bear Burger
-	[34020] = { 1, 0, 0, 0, 1344, nil, nil, 25, 25, 20, 0 }, -- Jungle River Water
+	[34020] = { 0, 0, 0, 0, 1344, nil, nil, 25, 25, 20, 0 }, -- Jungle River Water
 	[12212] = { 1, 0, 950, 0, 0, nil, nil, 25, 300, 20, 0 }, -- Jungle Stew
 	[5472] = { 1, 0, 165, 0, 0, nil, nil, 1, 10, 20, 0 }, -- Kaldorei Spider Kabob
 	[85504] = { 0, 0, 66668, 0, 0, nil, nil, 85, 375, 20, 0 }, -- Krasarang Fritters
@@ -326,7 +328,7 @@ ns.FOOD_AND_WATER = {
 	[6316] = { 0, 0, 252, 0, 0, nil, nil, 5, 3, 20, 0 }, -- Loch Frenzy Delight
 	[7806] = { 1, 0, 165, 0, 0, nil, nil, 1, 10, 20, 0 }, -- Lollipop
 	[20388] = { 0, 3, 0, 3, 0, nil, nil, 0, 0, 20, 1 }, -- Lollipop
-	[34018] = { 1, 0, 0, 0, 437, nil, nil, 5, 3, 20, 0 }, -- Long Stride Brew
+	[34018] = { 0, 0, 0, 0, 437, nil, nil, 5, 3, 20, 0 }, -- Long Stride Brew
 	[4592] = { 0, 0, 252, 0, 0, nil, nil, 5, 1, 20, 0 }, -- Longjaw Mud Snapper
 	[60377] = { 0, 0, 90, 0, 0, nil, nil, 0, 1, 20, 0 }, -- Lots 'o Meat Pie
 	[88532] = { 0, 0, 0, 0, 100000, nil, nil, 85, 0, 20, 0 }, -- Lotus Water
@@ -364,7 +366,7 @@ ns.FOOD_AND_WATER = {
 	[44750] = { 0, 0, 0, 0, 7200, nil, nil, 65, 320, 20, 0 }, -- Mountain Water
 	[57518] = { 0, 0, 580, 0, 0, nil, nil, 15, 25, 20, 1 }, -- Mr. Bubble's Shockingly Delicious Ice Cream
 	[60379] = { 0, 0, 90, 0, 0, nil, nil, 0, 1, 20, 0 }, -- Mud Pie
-	[33036] = { 1, 0, 0, 0, 7200, nil, nil, 65, 160, 20, 0 }, -- Mudder's Milk
+	[33036] = { 0, 0, 0, 0, 7200, nil, nil, 65, 160, 20, 0 }, -- Mudder's Milk
 	[75032] = { 0, 2, 0, 0, 0, nil, nil, 0, 0, 20, 1 }, -- Mulgore Meat Pie
 	[4544] = { 0, 0, 1625, 0, 0, nil, nil, 25, 50, 20, 0 }, -- Mulgore Spice Bread
 	[46797] = { 0, 0, 90, 0, 0, nil, nil, 1, 1, 20, 0 }, -- Mulgore Sweet Potato
@@ -380,7 +382,7 @@ ns.FOOD_AND_WATER = {
 	[89588] = { 1, 0, 1300, 0, 1300, nil, nil, 20, 5, 20, 1 }, -- Novice's Serpent Brew
 	[89595] = { 1, 0, 1300, 0, 1300, nil, nil, 20, 5, 20, 1 }, -- Novice's Tiger Brew
 	[105722] = { 1, 0, 100000, 0, 0, nil, nil, 90, 1300, 20, 0 }, -- Nutty Brew-Bun
-	[33035] = { 1, 0, 0, 0, 7200, nil, nil, 65, 160, 20, 0 }, -- Ogre Mead
+	[33035] = { 0, 0, 0, 0, 7200, nil, nil, 65, 160, 20, 0 }, -- Ogre Mead
 	[32685] = { 0, 0, 7500, 0, 0, nil, nil, 65, 400, 20, 0 }, -- Ogri'la Chicken Fingers
 	[6458] = { 0, 0, 90, 0, 0, nil, nil, 5, 1, 20, 0 }, -- Oil Covered Fish
 	[59231] = { 0, 0, 22500, 0, 0, nil, nil, 75, 800, 20, 0 }, -- Oily Giblets
@@ -389,7 +391,7 @@ ns.FOOD_AND_WATER = {
 	[30357] = { 1, 0, 7500, 0, 0, nil, nil, 65, 400, 20, 1 }, -- Oronok's Tuber of Healing
 	[30361] = { 1, 0, 7500, 0, 0, nil, nil, 65, 400, 20, 1 }, -- Oronok's Tuber of Spell Power
 	[30359] = { 1, 0, 7500, 0, 0, nil, nil, 65, 400, 20, 1 }, -- Oronok's Tuber of Strength
-	[34019] = { 1, 0, 0, 0, 835, nil, nil, 15, 12, 20, 0 }, -- Path of Brew
+	[34019] = { 0, 0, 0, 0, 835, nil, nil, 15, 12, 20, 0 }, -- Path of Brew
 	[81411] = { 1, 0, 100000, 0, 0, nil, nil, 90, 1300, 20, 0 }, -- Peach Pie
 	[105723] = { 1, 0, 100000, 0, 0, nil, nil, 90, 1300, 20, 0 }, -- Peanut Pork Chops
 	[81414] = { 1, 0, 100000, 0, 100000, nil, nil, 90, 1300, 20, 0 }, -- Pearl Milk Tea
@@ -407,7 +409,7 @@ ns.FOOD_AND_WATER = {
 	[34766] = { 1, 0, 22500, 0, 19200, nil, nil, 70, 500, 20, 0 }, -- Poached Northern Sculpin
 	[13932] = { 0, 0, 993, 0, 0, nil, nil, 35, 12, 20, 0 }, -- Poached Sunscale Salmon
 	[81400] = { 1, 0, 66668, 0, 0, nil, nil, 85, 1200, 20, 0 }, -- Pounded Rice Cake
-	[46402] = { 1, 0, 0, 0, 19200, nil, nil, 75, 260, 20, 0 }, -- Promise of the Pandaren
+	[46402] = { 0, 0, 0, 0, 19200, nil, nil, 75, 260, 20, 0 }, -- Promise of the Pandaren
 	[33444] = { 0, 0, 0, 0, 12840, nil, nil, 70, 425, 20, 0 }, -- Pungent Seal Whey
 	[27860] = { 0, 0, 0, 0, 7200, nil, nil, 65, 320, 20, 0 }, -- Purified Draenic Water
 	[21033] = { 0, 0, 2790, 0, 0, nil, nil, 45, 200, 20, 0 }, -- Radish Kimchi
@@ -507,7 +509,7 @@ ns.FOOD_AND_WATER = {
 	[787] = { 0, 0, 90, 0, 0, nil, nil, 1, 1, 20, 0 }, -- Slitherskin Mackerel
 	[44071] = { 0, 0, 22500, 0, 0, nil, nil, 75, 800, 20, 1 }, -- Slow-Roasted Eel
 	[4656] = { 0, 0, 90, 0, 0, nil, nil, 1, 1, 20, 0 }, -- Small Pumpkin
-	[34017] = { 1, 0, 0, 0, 151, nil, nil, 1, 1, 20, 0 }, -- Small Step Brew
+	[34017] = { 0, 0, 0, 0, 151, nil, nil, 1, 1, 20, 0 }, -- Small Step Brew
 	[6890] = { 0, 0, 252, 0, 0, nil, nil, 5, 6, 20, 0 }, -- Smoked Bear Meat
 	[30610] = { 0, 0, 7500, 0, 0, nil, nil, 55, 280, 20, 0 }, -- Smoked Black Bear Meat
 	[20452] = { 1, 0, 2790, 0, 0, nil, nil, 45, 250, 20, 0 }, -- Smoked Desert Dumplings
@@ -523,7 +525,7 @@ ns.FOOD_AND_WATER = {
 	[33443] = { 0, 0, 18480, 0, 0, nil, nil, 65, 425, 20, 0 }, -- Sour Goat Cheese
 	[58264] = { 0, 0, 67500, 0, 0, nil, nil, 80, 900, 20, 0 }, -- Sour Green Apple
 	[62672] = { 0, 0, 0, 0, 96000, nil, nil, 80, 100, 20, 0 }, -- South Island Iced Tea
-	[34412] = { 1, 0, 0, 0, 1992, nil, nil, 35, 50, 20, 0 }, -- Sparkling Apple Cider
+	[34412] = { 0, 0, 0, 0, 1992, nil, nil, 35, 50, 20, 0 }, -- Sparkling Apple Cider
 	[35947] = { 0, 0, 22500, 0, 0, nil, nil, 75, 800, 20, 0 }, -- Sparkling Frostcap
 	[58256] = { 0, 0, 0, 0, 45000, nil, nil, 80, 618, 20, 0 }, -- Sparkling Oasis Water
 	[29401] = { 0, 0, 0, 0, 7200, nil, nil, 65, 320, 20, 0 }, -- Sparkling Southshore Cider
@@ -565,7 +567,7 @@ ns.FOOD_AND_WATER = {
 	[105703] = { 0, 0, 0, 0, 100000, nil, nil, 85, 1300, 20, 0 }, -- Stormstout Brew
 	[1707] = { 0, 0, 1625, 0, 0, nil, nil, 25, 62, 20, 0 }, -- Stormwind Brie
 	[75028] = { 0, 0, 0, 2, 0, nil, nil, 0, 0, 20, 1 }, -- Stormwind Surprise
-	[34022] = { 1, 0, 0, 0, 2934, nil, nil, 45, 100, 20, 0 }, -- Stout Shrunken Head
+	[34022] = { 0, 0, 0, 0, 2934, nil, nil, 45, 100, 20, 0 }, -- Stout Shrunken Head
 	[23585] = { 0, 0, 0, 0, 2970, nil, nil, 0, 200, 20, 1 }, -- Stouthammer Lite
 	[5477] = { 1, 0, 252, 0, 0, nil, nil, 5, 18, 20, 0 }, -- Strider Stew
 	[21552] = { 0, 0, 1710, 0, 0, nil, nil, 35, 5, 20, 0 }, -- Striped Yellowtail
@@ -599,10 +601,10 @@ ns.FOOD_AND_WATER = {
 	[33043] = { 1, 0, 165, 0, 0, nil, nil, 1, 0, 20, 0 }, -- The Essential Brewfest Pretzel
 	[33026] = { 1, 0, 7500, 0, 0, nil, nil, 65, 200, 20, 0 }, -- The Golden Link
 	[69920] = { 0, 0, 252, 0, 0, nil, nil, 5, 6, 20, 0 }, -- Thrice-Spiced Crunchy Stew
-	[33031] = { 1, 0, 0, 0, 1344, nil, nil, 25, 25, 20, 0 }, -- Thunder 45
-	[46399] = { 1, 0, 0, 0, 19200, nil, nil, 75, 260, 20, 0 }, -- Thunder's Plunder
-	[33032] = { 1, 0, 0, 0, 1992, nil, nil, 35, 50, 20, 0 }, -- Thunderbrew Ale
-	[33033] = { 1, 0, 0, 0, 2934, nil, nil, 45, 100, 20, 0 }, -- Thunderbrew Stout
+	[33031] = { 0, 0, 0, 0, 1344, nil, nil, 25, 25, 20, 0 }, -- Thunder 45
+	[46399] = { 0, 0, 0, 0, 19200, nil, nil, 75, 260, 20, 0 }, -- Thunder's Plunder
+	[33032] = { 0, 0, 0, 0, 1992, nil, nil, 35, 50, 20, 0 }, -- Thunderbrew Ale
+	[33033] = { 0, 0, 0, 0, 2934, nil, nil, 45, 100, 20, 0 }, -- Thunderbrew Stout
 	[39738] = { 0, 0, 0, 0, 7200, nil, nil, 70, 0, 20, 4 }, -- Thunderbrew's Hard Ale
 	[89597] = { 1, 0, 3000, 0, 3000, nil, nil, 40, 5, 20, 1 }, -- Tiger Brew of Adversity
 	[89600] = { 1, 0, 19000, 0, 13000, nil, nil, 70, 5, 20, 1 }, -- Tiger Brew of Fallen Blossoms
@@ -666,18 +668,19 @@ ns.FOOD_AND_WATER = {
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, Mists of Pandaria Classic 5.5.4.71089
+	2026-12-01, wago.tools, Mists of Pandaria Classic 5.5.4.71089
 
 Notes
 	- Every food and drink this client knows that restores health or mana while seated, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Food and Water macros and the buff-food choices. The family is the items whose use spell is on the food (11) or drink (59) cooldown category, plus the few on no category whose spell says "Must remain seated".
 	- Buff Food is 1 when eating gives a Well Fed buff: the spell applies one after a delay (a periodic trigger aura), raises a stat outright, or its text says "well fed".
+	- A drink that restores only mana keeps Buff Food 0 even when it gives a buff (Bottled Alterac Spring Water, Blessed Sunfruit Juice, the brews and ciders), so the Water macro ranks it by mana like any other water. The maintainer's call (2026-12-01): players who'd rather save one set it to Ignore. Its buff is still recognized through ns.WELL_FED_BUFF_IDS.
 	- Food % and Water % are percent of health or mana per second (100% over 20 sec is 5), from the percent auras. Food Amount and Water Amount are the whole restore over the meal: the per-5-second amount times the duration in seconds over 5, which is how the client's own tooltips compute it ($o1 for health, ${$m2/5*$d} for mana). A drink's amount is its periodic-dummy effect (the second effect, the one the tooltip reads), not the flat regen aura beside it, which some drinks also fill. Where the drink's own text reads that effect per second (${$m2/1*5}: Bountiful Drink, 100367, for the Eternal fruits; Refreshing Drink, 111841, for Half a Lovely Apple), the amount is the effect times its ticks (duration over period).
 	- A few items' text reads lower than what they restore, and the row follows the spell the item casts: Underspore Pod's health text quotes Alterac Manna Biscuit's food (26260, 7656), but its spell triggers 33773 (4409); Half a Lovely Apple's mana text quotes Bountiful Drink, but its spell triggers Refreshing Drink, which scales on to 85 (360000); and Novice's Serpent and Tiger Brew's mana text counts 10 seconds of a 20-second drink (650), where the Initiate's and later brews count the whole duration.
 	- From Cataclysm on most amounts are scaled: the effect's coefficient times the SpellScaling game table (gametables/spellscaling.txt, file 1391660) at the spell's MaxScalingLevel. That is what a character at or above that level gets. A few foods are usable up to five levels before their scaling cap and give a little less to a character still below it; the ranking only compares items, so the order holds.
 	- Where this client's text states a different amount, the row carries the client's, as Validate Data reported on build 5.5.4.70631: the tables' figure rounds a point or two away on most rows, and for Pandaria's food and drink (levels 86 to 90) it comes out three times the text. The four items above whose text misreports their spell keep the spell's figure, and so does Starfire Espresso (62675), whose text reads -90 mana; its row keeps the tables' 96,000.
 	- Allowed Zones are uiMapIDs, from each spell's required area group: 92 Warsong Gulch, 93 Arathi Basin, 338 Molten Front (the Eternal fruits), 379 Kun-Lai Summit (Grummlecake).
 	- Arena (column 7): 1 = offered ONLY inside a PvP Arena (Star's Tears, Star's Lament, Star's Sorrow, hand-listed). 2 = a conjured item the client also flags usable in arenas (item flags 0x2 and 0x200000). Many ordinary Cataclysm and Pandaria drinks carry the arena flag too but are not conjured; the table has no value for "usable everywhere, arena included", so they carry none and are never offered inside one. The Eternal fruits are conjured but lack the arena flag, so they carry none either.
-	- Left out on purpose, as on the other clients: Scorpid Surprise (5473) and Riverpaw Tea Leaf (1401, Green Tea Leaf on older clients), oddballs on the food cooldown; Blessed Sunfruit Juice (13813) and Bottled Alterac Spring Water (19318), whose Well Fed buffs are recognized through ns.WELL_FED_BUFF_IDS; Skullfish Soup (33825); items that share the cooldown but restore nothing (alcohol, Deviate fish, most holiday novelties); feasts that place a table.
+	- Left out on purpose, as on the other clients: Scorpid Surprise (5473) and Riverpaw Tea Leaf (1401, Green Tea Leaf on older clients), oddballs on the food cooldown; Skullfish Soup (33825), whose spell on this client only applies its buff and restores nothing; items that share the cooldown but restore nothing (alcohol, Deviate fish, most holiday novelties); feasts that place a table.
 	- Also left out: the Pilgrim's Bounty dishes (44836-44840), Bread of the Dead (46691) and Winter Veil Cookie (21254), which scale with the eater's level from 1 to 85, so no fixed amount describes them; Lifegiving Seed (63122), a disguise with a restore attached; Tradeskill Food (85577), a placeholder; and items named Deprecated, UNUSED, OLD, TEST, DEBUG or [PH].
 	- Every row has a source: a drop, vendor or quest reward in QuestieDB's MoP item table, or a spell that creates it. Items with neither are left out, among them the pre-Cataclysm conjured breads and waters (Conjure Refreshment replaced the spells that made them), Darkshore Grouper (12238) and Fizzy Energy Drink (23176).
 
