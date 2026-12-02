@@ -44,7 +44,6 @@ end
 
 ns.PaintRestockKeep = PaintKeep
 
--- The caller places and sizes it.
 local function CreateAmountEditBox(frame)
 	local editBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
 

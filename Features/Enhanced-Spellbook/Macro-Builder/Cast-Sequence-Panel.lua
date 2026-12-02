@@ -43,7 +43,7 @@ local function RedrawPage()
 	Docked.RedrawPage(panel)
 end
 
-local Update -- below; the rows and pick mode call it
+local Update
 
 -- pick mode's owner
 local owner = {
@@ -108,7 +108,7 @@ local function OpenEndMenu(menuOwner)
 	ns.OpenMacroMenuPanels(menuOwner, function(_, root)
 		for _, choice in ipairs({
 			{ false, "CAST_SEQUENCE_END_LOOP", "CAST_SEQUENCE_END_LOOP_DESCRIPTION", "CAST_SEQUENCE_END_LOOP" },
-			{ true, "CAST_SEQUENCE_END_STOP_SHORT", "CAST_SEQUENCE_END_STOP_DESCRIPTION", "CAST_SEQUENCE_END_STOP" },
+			{ true, "CAST_SEQUENCE_END_STOP", "CAST_SEQUENCE_END_STOP_DESCRIPTION", "CAST_SEQUENCE_END_STOP" },
 		}) do
 			local stops = choice[1]
 			local element = root:CreateRadio(L[choice[2]], function()
@@ -119,7 +119,7 @@ local function OpenEndMenu(menuOwner)
 					ns.SetCastSequenceStops(own, stops)
 				end)
 			end)
-			-- the tooltip's title names what Stop leaves the macro on (NULL)
+			-- each choice's tooltip is titled with its own name
 			SetTip(element, L[choice[4]], L[choice[3]])
 		end
 	end, true)
@@ -219,7 +219,7 @@ local function CreateSlot(row)
 			ns.SetTooltipOwner(self)
 			GameTooltip:SetSpellByID(step.spellID)
 		else
-			ShowTip(self, L["CONDITIONALS_PICK_SPELL"], L["CAST_SEQUENCE_SLOT_DESCRIPTION"])
+			Widgets.ShowSlotTip(self, L["CONDITIONALS_PICK_SPELL"], L["CAST_SEQUENCE_SLOT_DESCRIPTION"])
 		end
 		Widgets.AddSlotHints(ns.IsPickingSpellFor(owner, row.index), "CAST_SEQUENCE_ACTION_DROP")
 	end)
@@ -296,7 +296,7 @@ Update = function()
 	y = y + 22 + 12
 	Docked.SetRowPoint(panel, panel.finish, y)
 	panel.finish.dropdown:SetLabel(
-		L[ns.CastSequenceStops(macro) and "CAST_SEQUENCE_END_STOP_SHORT" or "CAST_SEQUENCE_END_LOOP"]
+		L[ns.CastSequenceStops(macro) and "CAST_SEQUENCE_END_STOP" or "CAST_SEQUENCE_END_LOOP"]
 	)
 	y = y + SETTING_HEIGHT + 4
 	Docked.SetRowPoint(panel, panel.reset, y)
@@ -341,7 +341,9 @@ local function CreatePanel(page)
 			self,
 			L["CAST_SEQUENCE_ADD"],
 			L["CAST_SEQUENCE_ADD_DESCRIPTION"],
-			L["CAST_SEQUENCE_ADD_LIMIT"]:format(ns.CAST_SEQUENCE_MAX_STEPS)
+			L["CAST_SEQUENCE_ADD_LIMIT"]:format(ns.CAST_SEQUENCE_MAX_STEPS),
+			-- silver while there's room, red once the panel is full
+			self:IsEnabled() and "HELP" or "OFF"
 		)
 	end)
 	panel.add:SetScript("OnLeave", HideTooltip)

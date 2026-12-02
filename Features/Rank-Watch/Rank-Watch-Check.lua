@@ -9,16 +9,10 @@ local RANK_WATCH = Data.RANK_WATCH
 --------------------------------------------------------------------------------
 
 --[[
-    A cast is low when its ladder has a higher rank learned at or under its ceiling, the lowest of:
-      - the caster's level, less the grace period: Grace Period at Max Level for an owner at the cap (0 by
-        default), Grace Period While Leveling below it (4), so a rank the caster only just reached waits for
-        their next trainer visit;
-      - the level they were first seen at this session, less the same grace period, so a player who levels
-        mid-session isn't told about the rank that level just brought before they've had a chance to train it;
-      - the recipient's level plus Data.RANK_WATCH.TARGET_LEVEL_RANGE, for a cast on someone else. The game
-        lowers a buff's rank on its own to fit a low-level target, so a rank lowered for a lowbie is never
-        reported. Detection passes the recipient's level only when it knows the cast landed on another friendly
-        player or a group member's pet, and drops the cast outright when it can't tell how low that recipient is.
+    A cast is low when its ladder has a higher rank learned under its ceiling (Ceiling). The game lowers a
+    buff's rank on its own to fit a low-level target, so detection passes the recipient's level only when it
+    knows the cast landed on another friendly player or a group member's pet, and drops the cast outright when
+    it can't tell how low that recipient is.
 
     Once per caster and ladder a session, and once per caster, level and spell until the next version (settings.announced,
     shared through NOTIFY with every Rank Watch and Rank Sentinel in the group).
@@ -74,7 +68,6 @@ local function MessageKey(key, pet)
 	return pet and (key .. (pet.isDemon and "_DEMON" or "_PET")) or key
 end
 
--- nil for the caster's own, "pet" or "demon" for a pet's.
 function ns.RankWatchTipForm(pet)
 	return pet and (pet.isDemon and "demon" or "pet") or nil
 end
@@ -119,13 +112,9 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Held in combat, while dead, or while the recipient fights: a whisper
-    mid-pull is noise the reader can't act on. Built only once the client's
-    rank text is in, since the data's number can disagree with the reader's
-    spellbook; after RANK_TEXT_TRIES (timed from the first check, so combat
-    doesn't use it up) it is dropped rather than sent with that number. Each
-    is checked again as it would go: ignored since, Whisper off, or another
-    copy leading drops it.
+    Held in combat, while dead, or while the recipient fights. Built only once the client's rank text is in,
+    since the data's number can disagree with the reader's spellbook; after RANK_TEXT_TRIES (timed from the
+    first check, so combat doesn't use it up) it is dropped rather than sent with that number.
 ]]
 local RANK_TEXT_RETRY = 1
 local RANK_TEXT_TRIES = 10
@@ -295,7 +284,6 @@ local function Ceiling(guid, casterLevel, recipientLevel, grace)
 	return ceiling
 end
 
--- Nil when it can't be read.
 function ns.RankWatchUnitLevel(unit)
 	if not unit or ns.IsUnitIdentitySecret(unit) then
 		return nil

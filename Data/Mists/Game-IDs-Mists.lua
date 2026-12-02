@@ -100,7 +100,7 @@ ns.DRINK_SPELL_ID = 430
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, Mists of Pandaria Classic 5.5.4.71089
+	2026-12-02, wago.tools, Mists of Pandaria Classic 5.5.4.71089
 
 Notes
 	- Single spell, item, race and skill-line IDs the feature code reads by name, grouped by use. The client supplies every name the player sees from these IDs.

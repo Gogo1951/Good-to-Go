@@ -155,7 +155,9 @@ local function CreatePanel(page)
 			self,
 			L["CONDITIONALS_ADD"],
 			L["CONDITIONALS_ADD_DESCRIPTION"],
-			L["CONDITIONALS_ADD_LIMIT"]:format(ns.CONDITIONALS_MAX_ROWS)
+			L["CONDITIONALS_ADD_LIMIT"]:format(ns.CONDITIONALS_MAX_ROWS),
+			-- silver while there's room, red once the panel is full
+			self:IsEnabled() and "HELP" or "OFF"
 		)
 	end)
 	panel.add:SetScript("OnLeave", HideTooltip)

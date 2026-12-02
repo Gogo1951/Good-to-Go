@@ -28,7 +28,7 @@ end
 
 --[[
     OnEnter rather than OnTooltipShow: every LDB display calls it on hover.
-    The menu closes itself once the cursor leaves, so there is no OnLeave.
+    The menu closes itself once the cursor leaves, so OnLeave does nothing.
 ]]
 ns.dataBrokerObject = LibDataBroker:NewDataObject(ADDON_NAME, {
 	type = "launcher",
@@ -43,7 +43,6 @@ ns.dataBrokerObject = LibDataBroker:NewDataObject(ADDON_NAME, {
 -- Registration
 --------------------------------------------------------------------------------
 
--- After ns.db exists, so LibDBIcon gets the saved button position.
 function ns.RegisterMinimapIcon()
 	if ns.dataBrokerObject and not ns.minimapIconRegistered then
 		LibDBIcon:Register(ADDON_NAME, ns.dataBrokerObject, ns.db.global.minimap)

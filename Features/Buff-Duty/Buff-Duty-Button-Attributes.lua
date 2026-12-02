@@ -14,10 +14,9 @@ local function ItemUseName(spec)
 end
 
 --[[
-    Only "type1", so a right-click casts nothing and is free for dismissing a
-    favor. Every attribute is written on every use, nil included, because a
-    pooled button keeps whatever its last spec set. An ask or a PvP hold
-    clears them all: its click only whispers or warns from PreClick.
+    Only "type1": right-click stays free for dismissing a favor. Every attribute
+    is written each use, nil included: a pooled button keeps its last spec's.
+    An ask or a PvP hold clears them all: its click only whispers or warns.
 ]]
 function ns.SetBuffButtonAttributes(button, spec)
 	if not spec or spec.ask or spec.pvpFlagged then

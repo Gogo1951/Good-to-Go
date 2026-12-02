@@ -44,15 +44,21 @@ end
     Read-only (keyboard off, focus bounced), so it draws as a field and acts as
     a button; why not an AceGUI Dropdown is in Restocker-Window-List-Bar.lua.
     The arrow is UIDropDownMenuTemplate's own textures, so it reads as a menu.
+    noItemDrop (Staples) opens the menu on every click instead of taking an
+    item off the cursor, since that window has no list to drop onto.
 ]]
-function ns.CreateRestockMenuField(parent, arrowSize, onToggle)
+function ns.CreateRestockMenuField(parent, arrowSize, onToggle, noItemDrop)
 	local field = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
 	field:SetAutoFocus(false)
 	field:EnableKeyboard(false)
 	field:SetScript("OnEditFocusGained", function(self)
 		self:ClearFocus()
 	end)
-	ns.SetRestockControlClick(field, onToggle, "OnMouseDown")
+	if noItemDrop then
+		field:SetScript("OnMouseDown", onToggle)
+	else
+		ns.SetRestockControlClick(field, onToggle, "OnMouseDown")
+	end
 
 	local arrow = CreateFrame("Button", nil, field)
 	arrow:SetSize(arrowSize, arrowSize)
@@ -60,9 +66,14 @@ function ns.CreateRestockMenuField(parent, arrowSize, onToggle)
 	arrow:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
 	arrow:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Down")
 	arrow:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
-	ns.SetRestockControlClick(arrow, function()
+	local function ToggleFromArrow()
 		onToggle(field)
-	end)
+	end
+	if noItemDrop then
+		arrow:SetScript("OnClick", ToggleFromArrow)
+	else
+		ns.SetRestockControlClick(arrow, ToggleFromArrow)
+	end
 	field.arrow = arrow
 	return field
 end
@@ -75,10 +86,12 @@ end
     Colors are passed explicitly: SetText defaults to gold and AddLine to white,
     so leaving them out swaps title and body. The trailing `true` is textWrap,
     so the client breaks lines at its own width, correct even in locales
-    without spaces; nothing hand-measures a width.
+    without spaces; nothing hand-measures a width. A body line given as
+    `{ text = ..., help = true }` is a helper line, drawn in silver.
 ]]
 local TOOLTIP_TITLE = ns.COLORS_RGB.TITLE
 local TOOLTIP_BODY = ns.COLORS_RGB.TEXT
+local TOOLTIP_HELP = ns.COLORS_RGB.HELP
 
 function ns.ShowRestockerTooltip(owner, title, ...)
 	ns.SetTooltipOwner(owner)
@@ -87,7 +100,13 @@ function ns.ShowRestockerTooltip(owner, title, ...)
 		if i > 1 then
 			GameTooltip:AddLine(" ") -- blank line between each pair, none under the title
 		end
-		GameTooltip:AddLine((select(i, ...)), TOOLTIP_BODY.r, TOOLTIP_BODY.g, TOOLTIP_BODY.b, true)
+		local line = select(i, ...)
+		local color = TOOLTIP_BODY
+		if type(line) == "table" then
+			color = line.help and TOOLTIP_HELP or TOOLTIP_BODY
+			line = line.text
+		end
+		GameTooltip:AddLine(line, color.r, color.g, color.b, true)
 	end
 	GameTooltip:Show()
 end

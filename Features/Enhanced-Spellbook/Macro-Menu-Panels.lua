@@ -1,11 +1,9 @@
 local _, ns = ...
 
 --[[
-	Drawn on Menu-Kit's panels, as Style Guide → MENUS asks of every menu, but described the way the game's menus
-	are (CreateButton, CreateCheckbox, SetTooltip, ...), so the sections that fill it read the same. Added:
-	SetValue, SetNote, SetLabel, CreateText and CreateHeader. An action closes the menu unless its callback answers
-	MenuResponse.Refresh; a checkbox or radio redraws in place unless it answers MenuResponse.CloseAll. Every change
-	builds the menu afresh and redraws it where it is, its open sub-menus kept open.
+	Drawn on Menu-Kit's panels (Style Guide → MENUS) but described with the game's menu calls (CreateButton,
+	CreateCheckbox, SetTooltip, ...), so the sections read the same. An action closes the menu unless its callback
+	answers MenuResponse.Refresh; a checkbox or radio redraws in place unless it answers MenuResponse.CloseAll.
 ]]
 
 local L = ns.L
@@ -95,6 +93,11 @@ end
 
 function Element:SetLabel(label)
 	self.labelFunction = label
+end
+
+-- A row that destroys something (Delete, Reset All): red, the one red row in its menu.
+function Element:SetDestructive()
+	self.isDestructive = true
 end
 
 -- A sub-menu that sets something (Rank, When, Macro Storage): its row reads as a setting's, white with its value light yellow.
@@ -208,7 +211,12 @@ local function Entries(element, level)
 			entry =
 				{ kind = "action", left = label, leftColor = "TITLE", right = Read(child.value), submenu = child.label }
 		else
-			entry = { kind = "action", left = label, right = Read(child.value) }
+			entry = {
+				kind = "action",
+				left = label,
+				leftColor = child.isDestructive and "OFF" or nil,
+				right = Read(child.value),
+			}
 		end
 		if child.disabled then
 			-- Gray on both sides, the label's own colors (a rank's) taken off

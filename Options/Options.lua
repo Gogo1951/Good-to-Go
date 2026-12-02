@@ -63,13 +63,14 @@ local function RegisterRankWatchPanels()
 end
 
 --[[
-    Ability Alerts sits under Enhanced Spellbook: the level-up prints read its
-    What's Next? rows. Both load only with Rank Watch (every flavor but Mists).
+    Ability Alerts is its own page right after Enhanced Spellbook: its level-up
+    prints run whether the Spellbook is on or off. It loads only with Rank Watch
+    (every flavor but Mists).
 ]]
 local function RegisterSpellbookPanels()
 	Kit.RegisterPanel("Spellbook", ns.BuildSpellbookOptions, L["TAB_ENHANCED_SPELLBOOK"])
 	if ns.BuildAbilityAlertsOptions then
-		Kit.RegisterPanel("AbilityAlerts", ns.BuildAbilityAlertsOptions, L["RANK_WATCH_LEVEL_UP_HEADER"], "Spellbook")
+		Kit.RegisterPanel("AbilityAlerts", ns.BuildAbilityAlertsOptions, L["RANK_WATCH_LEVEL_UP_HEADER"])
 	end
 end
 

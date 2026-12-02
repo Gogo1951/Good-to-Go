@@ -7,23 +7,19 @@ local GetColor = ns.GetColor
 --------------------------------------------------------------------------------
 
 --[[
-    Drawn in the Keep marks' yellow, so this is where a player learns what a
-    yellow Keep means; red is kept for errors, and being short isn't one.
-    Anchor footer controls to the row, never the window, or they land
-    mid-window behind the list.
+    A table's status: its own line under the list bar, at the left, gray while
+    short and green once stocked, as Currency Replenish's is. Anchor footer
+    controls to the row, never the window, or they land mid-window behind the list.
 ]]
 local FOOTER_X = ns.RESTOCK_FOOTER_X
 local FOOTER_RIGHT_INSET = 32 -- clear of the resize grip
-local FOOTER_ROW_HEIGHT = 22
--- 8 up from the window's bottom edge, the Spacing Scale's step nearest the centered 9, level with the List row.
-local FOOTER_Y = 8
+local STATUS_LINE_HEIGHT = ns.RESTOCK_STATUS_LINE_HEIGHT
+local FOOTER_Y = ns.RESTOCK_WINDOW_BANDS.FRAME_BORDER
 
 -- The most short items the hover lists one per row; past it, one closing line counts the rest.
 local ORDERS_TOOLTIP_MAX_ROWS = 20
 
 local TITLE = ns.COLORS_RGB.TITLE
--- Append |r at the point of use.
-local SHORT = "|cff" .. ns.RESTOCKER_WINDOW_COLORS.KEEP_SHORT
 
 --------------------------------------------------------------------------------
 -- Orders Tooltip
@@ -71,12 +67,12 @@ local function StatusText(list)
 
 	local orders, short = ns.CountRestockOrders(list)
 	if short > 0 then
-		return SHORT .. ns.RestockShortfallHeadline(short, orders) .. "|r"
+		return GetColor("MUTED") .. ns.RestockShortfallHeadline(short, orders) .. "|r"
 	end
 	return GetColor("ON") .. L["MINIMAP_RESTOCKER_STOCKED"] .. "|r"
 end
 
--- Sized to its text, so the hover sits on the words and the "Used by" line ends short of them.
+-- Sized to its text, so the hover sits on the words.
 function ns.UpdateRestockStatus()
 	local window = ns.restockWindow
 	local footer = window.footer
@@ -85,7 +81,6 @@ function ns.UpdateRestockStatus()
 	local text = StatusText(settings.lists[settings.currentList])
 	footer.statusText:SetText(text)
 	footer.status:SetWidth(math.max(1, footer.statusText:GetStringWidth()))
-	ns.SetRestockUsersLineEnd((text ~= "") and footer.status or nil)
 end
 
 --------------------------------------------------------------------------------
@@ -96,14 +91,14 @@ function ns.CreateRestockWindowFooter(addonFrame)
 	local footer = CreateFrame("Frame", nil, addonFrame)
 	footer:SetPoint("BOTTOMLEFT", addonFrame, "BOTTOMLEFT", FOOTER_X, FOOTER_Y)
 	footer:SetPoint("BOTTOMRIGHT", addonFrame, "BOTTOMRIGHT", -FOOTER_RIGHT_INSET, FOOTER_Y)
-	footer:SetHeight(FOOTER_ROW_HEIGHT)
+	footer:SetHeight(STATUS_LINE_HEIGHT)
 
 	-- A button only so it can be hovered: a FontString takes no mouse.
 	local status = CreateFrame("Button", nil, footer)
-	status:SetPoint("RIGHT", footer, "RIGHT", 0, 0)
-	status:SetHeight(FOOTER_ROW_HEIGHT)
+	status:SetPoint("LEFT", footer, "LEFT", 0, 0)
+	status:SetHeight(STATUS_LINE_HEIGHT)
 	local statusText = status:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	statusText:SetPoint("RIGHT", status, "RIGHT", 0, 0)
+	statusText:SetPoint("LEFT", status, "LEFT", 0, 0)
 	status:SetScript("OnEnter", ShowOrdersTooltip)
 	status:SetScript("OnLeave", function()
 		GameTooltip:Hide()

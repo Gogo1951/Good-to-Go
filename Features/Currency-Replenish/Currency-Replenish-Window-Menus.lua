@@ -75,8 +75,9 @@ function CR.KeepsEntries()
 		end
 	end
 	local entries = {}
-	-- The bank's only Target Amount is Off.
-	if key ~= CR.BankKey() then
+	if key == CR.BankKey() then
+		entries[#entries + 1] = { kind = "note", left = L["CURRENCY_REPLENISH_BANK_NOTE"] }
+	else
 		local amounts = {}
 		local listed = keeps == nil
 		for _, gold in ipairs(KEEPS_CHOICES) do
@@ -100,6 +101,7 @@ function CR.KeepsEntries()
 	entries[#entries + 1] = Row(L["MENU_OFF"], keeps == nil, "MUTED", Pick(nil))
 	-- Not on the character being played: it would be recorded again the next time its gold changed.
 	if key ~= CR.OwnKey() then
+		entries[#entries + 1] = { kind = "spacer" }
 		entries[#entries + 1] = { kind = "separator" }
 		entries[#entries + 1] = {
 			kind = "action",

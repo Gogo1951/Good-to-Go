@@ -2,11 +2,9 @@ local _, ns = ...
 local L = ns.L
 
 --[[
-    The game can't send mail in a loop: the next waits for MAIL_SUCCESS,
-    MAIL_FAILED or a mail error on screen. No answer in RESULT_TIMEOUT counts as
-    a failure, so a lost answer can't hold the button. Each bank mail marks its
-    gold on its way (GoldMath.AddTransit), so a second Replenish before the alt
-    logs in sends it nothing more.
+    One mail at a time: the next waits for MAIL_SUCCESS, MAIL_FAILED or a mail
+    error on screen. Silence past RESULT_TIMEOUT counts as failure, so a lost
+    answer can't hold the button.
 ]]
 
 local CR = ns.CurrencyReplenish

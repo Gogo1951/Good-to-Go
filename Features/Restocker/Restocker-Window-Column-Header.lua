@@ -10,7 +10,6 @@ local KEEP_GAP = ns.RESTOCK_KEEP_GAP
 local GOLD = ns.RESTOCK_CELL_GOLD
 local CELL_HIGHLIGHT = ns.RESTOCK_CELL_HIGHLIGHT
 local CELL_HIGHLIGHT_ALPHA = ns.RESTOCK_CELL_HIGHLIGHT_ALPHA
-local WINDOW_COLORS = ns.RESTOCKER_WINDOW_COLORS
 local LayoutColumns = ns.LayoutRestockColumns
 local ApplyColumnWidths = ns.ApplyRestockColumnWidths
 local TooltipBody = ns.RestockColumnTooltipBody
@@ -26,10 +25,9 @@ ns.RESTOCK_COLUMN_HEADER_GAP = HEADER_GAP
 --------------------------------------------------------------------------------
 
 --[[
-    Headings take their band's tone, so Bank and Merchant part without a rule; a
-    band's label is a step brighter than its captions, so it reads as their
-    parent. Never INFO or ON (they mean interactive and on) or an item-quality
-    color: these are chrome.
+    A band's label is gold like the other headings, and its captions are white,
+    so the label reads as their parent. Never INFO or ON (they mean interactive
+    and on) or an item-quality color: these are chrome.
 ]]
 local HEADER_CAPTION_UNGROUPED = ns.COLORS_RGB.TITLE -- Item, Keep, Upgrade
 
@@ -37,13 +35,13 @@ local HEADER_CAPTION_UNGROUPED = ns.COLORS_RGB.TITLE -- Item, Keep, Upgrade
 local GROUP_TONE = {
 	BANK = {
 		text = BANK,
-		label = ns.HexToRGB(WINDOW_COLORS.BANK_LABEL),
-		caption = ns.HexToRGB(WINDOW_COLORS.BANK_CAPTION),
+		label = ns.COLORS_RGB.TITLE,
+		caption = ns.COLORS_RGB.TEXT,
 	},
 	MERCHANT = {
 		text = MERCHANT,
-		label = ns.HexToRGB(WINDOW_COLORS.MERCHANT_LABEL),
-		caption = ns.HexToRGB(WINDOW_COLORS.MERCHANT_CAPTION),
+		label = ns.COLORS_RGB.TITLE,
+		caption = ns.COLORS_RGB.TEXT,
 	},
 }
 
@@ -129,7 +127,7 @@ function ns.CreateRestockColumnHeader(parent, scrollFrame)
 		end
 
 		local body = { unpack(TooltipBody(column)) }
-		body[#body + 1] = L["RESTOCKER_COLUMN_BULK_HINT"]
+		body[#body + 1] = { text = L["RESTOCKER_COLUMN_BULK_HINT"], help = true }
 		ns.SetupRestockerTooltip(button, L[column.title], unpack(body))
 
 		button:SetHighlightTexture(CELL_HIGHLIGHT, "ADD")

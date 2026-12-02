@@ -3,9 +3,8 @@ local _, ns = ...
 local MacroBody = ns.MacroBody
 
 --[[
-	Out of combat only: in combat a macro keeps its last ranks, so a lower rank is held only while the low-level
-	unit is still there. Entering combat rewrites every one at once, the last moment the macros can change, so
-	combat starts on the highest rank wherever no low-level unit is targeted or under the cursor.
+	Out of combat only: in combat a macro keeps its last ranks, so entering combat rewrites every one at once, the
+	last moment the macros can change.
 ]]
 local pendingRankRewrite -- nil, or "all" or one of UNITS_WATCHED while a rewrite waits for the next frame
 local WatchMouseover
@@ -20,10 +19,8 @@ local rankBodiesSynced = false
 local UNITS_WATCHED = { "mouseover", "focus", "pet", "targettarget" }
 
 --[[
-	{any = true, mouseover = true, ...}. Buff spells take Dynamic Rank by default, so the setting is on for
-	nearly every character; without a placed macro a unit change does nothing and the list isn't rebuilt for it.
-	Kept until the next build, a new macro or a changed bar slot, so dropping the list on SPELLS_CHANGED doesn't
-	bring the rebuild back.
+	{any = true, mouseover = true, ...}. Kept until the next build, a new macro or a changed bar slot, so dropping
+	the list on SPELLS_CHANGED doesn't bring back a rebuild on every unit change.
 ]]
 local placedRankMacros
 local barMacroNames = {}

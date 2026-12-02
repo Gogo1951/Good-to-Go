@@ -16,12 +16,8 @@ local IconsUnder = Layout.IconsUnder
 
 --[[
     Every list icon is a secure button, so nothing here lays the window out
-    in combat; the caller redraws once it ends. Mid-fight only alpha (the
-    range fade) and the cooldown swipes change.
-
-    Two frames stack so combat visibility and our own never fight: the anchor
-    belongs to a secure state driver (Hide in Combat), and the content inside
-    it is shown and hidden here, out of combat only.
+    in combat; the caller redraws once it ends. The anchor belongs to the Hide
+    in Combat state driver; content inside it is shown and hidden here.
 ]]
 
 --------------------------------------------------------------------------------
@@ -44,14 +40,13 @@ local PARTIES_PER_ROW = 2
 local COLUMN_GAP = 16
 local PET_INDENT = MEMBER_INDENT + 16
 --[[
-    The window is laid out by Menu-Kit's numbers (Style Guide → WINDOWS):
-    Kit.WINDOW_EDGE from the plate to the text on every side, the body from
-    Kit.WINDOW_BODY_TOP, every line a Kit.ROW_HEIGHT row, and the Options
-    line as Kit.PlaceOptionsLine sets it. Groups sit edge to edge, with no
-    spacer between them: the maintainer's pick, their gold headings set them
-    apart.
+    Menu-Kit's numbers (Style Guide → WINDOWS), kept compact (the maintainer's
+    pick): the body starts right under the title, groups sit edge to edge, and
+    the Options line follows the last row with no spacer or separator.
 ]]
 local EDGE = Kit.WINDOW_EDGE
+-- The title's line spaced as a row is: a row holds 8 above its text, and the title's text sits EDGE down.
+local BODY_TOP = EDGE - 8 + Kit.ROW_HEIGHT
 local CLOSE_SIZE = Kit.WINDOW_HEADER_HEIGHT
 local TITLE_CLOSE_GAP = 8
 
@@ -59,7 +54,7 @@ local TITLE_CLOSE_GAP = 8
 -- State
 --------------------------------------------------------------------------------
 
-local anchor, content, title, keyHint, footer, footerDivider
+local anchor, content, title, keyHint, footer
 
 -- The window's font as SetFont takes it, or nil for the game's own (GameFontHighlight).
 local windowFont
@@ -368,17 +363,8 @@ function ns.RenderBuffDuty(sections, otherBuffs)
 
 		-- Every line's icons end before the arrow column, so they line up and each arrow ends where Options' does.
 		local edge = windowWidth - EDGE
-		local y = PlaceLines(
-			top,
-			EDGE,
-			edge - rightColumn,
-			edge,
-			-Kit.WINDOW_BODY_TOP,
-			nameWidth,
-			offsetsByGrid,
-			iconWidths,
-			anyMenu
-		)
+		local y =
+			PlaceLines(top, EDGE, edge - rightColumn, edge, -BODY_TOP, nameWidth, offsetsByGrid, iconWidths, anyMenu)
 		local partyWidth = PartyWidth()
 		local spare = windowWidth - EDGE * 2 - width
 		for _, partyRow in ipairs(partyRows) do
@@ -394,8 +380,7 @@ function ns.RenderBuffDuty(sections, otherBuffs)
 			y = nextY
 		end
 
-		-- The foot: a spacer, the separator and the Options line, then the key hint a spacer under it.
-		y = Kit.PlaceOptionsLine(footer, footerDivider, y)
+		y = Kit.PlaceWindowRow(footer, y)
 		if showKeyHint then
 			y = y - Kit.WINDOW_SPACER
 			keyHint:SetWidth(windowWidth - EDGE * 2)
@@ -411,8 +396,6 @@ function ns.RenderBuffDuty(sections, otherBuffs)
 		local windowHeight = Kit.WindowHeight(y, showKeyHint)
 
 		anchor:SetSize(windowWidth, windowHeight)
-		-- MIGRATION (remove after 2026-11-29)
-		ns.MigrateBuffDutyPosition(anchor)
 	end
 
 	content:Show()
@@ -491,13 +474,7 @@ function ns.ApplyBuffDutyOpacity(preview)
 	end
 end
 
---[[
-    The title, every name and heading, the Options line and the key hint take
-    the window's font; the icons' counts and cooldowns keep the game's. Both
-    settings at their defaults put back GameFontHighlight itself. previewFont
-    and previewSize show a choice unsaved. A new font measures every name
-    again at the next redraw, which waits for the end of combat.
-]]
+-- previewFont and previewSize show a choice unsaved. A new font measures every name again at the next redraw.
 function ns.ApplyBuffDutyFont(previewFont, previewSize)
 	if not content then
 		return
@@ -602,7 +579,7 @@ function ns.CreateBuffDutyFrame()
 	    The line opens Buff Duty's own options menu in place of the kit's,
 	    which is left unused: that one menu also opens from the mini-map.
 	]]
-	footer, footerDivider = Kit.AddOptionsLine(content, L["BUFF_DUTY_MENU_OPTIONS"], function()
+	footer = Kit.AddOptionsLine(content, L["BUFF_DUTY_MENU_OPTIONS"], function()
 		return {}
 	end)
 	local function OpenOptions(self)

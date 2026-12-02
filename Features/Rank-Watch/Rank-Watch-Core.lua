@@ -134,7 +134,6 @@ end
 -- On and Off
 --------------------------------------------------------------------------------
 
--- On, and the standalone add-on not running.
 function ns.IsRankWatchActive()
 	local settings = ns.RankWatchSettings()
 	return settings ~= nil and settings.enabled and not standaloneTitle

@@ -142,12 +142,15 @@ local function CollectRows(talentLevels)
 	--[[
 		A rank's earlier rank is in its requires under the same name. An extraSpells row there (a class quest's
 		rank 1: Redemption, Searing Totem) is one of the spell's ranks, not an extra; one no list has is a spell
-		the class starts with (Shadow Bolt, Fireball) unless ns.EXTRA_SPELL_SOURCES says otherwise.
+		the class starts with (Shadow Bolt, Fireball) unless ns.EXTRA_SPELL_SOURCES says otherwise, or unless it
+		needs a form the class learns later (WoW Forever's Prowl and Rip need Cat Form): then it comes with the
+		form, from the same source at the same level.
 	]]
 	local byId = {}
 	for _, row in ipairs(rows) do
 		byId[row.id] = row
 	end
+	local requiredForms = ns.ClassConfig().requiredForms
 	for i = 1, #rows do
 		local row = rows[i]
 		if not row.extra then
@@ -157,7 +160,12 @@ local function CollectRows(talentLevels)
 						byId[id].extra = nil
 					elseif not seen[id] then
 						local known, count = ns.EXTRA_SPELL_SOURCES[id] or NO_IDS, #rows
-						add(id, known[1] or "START", known[2] or 1)
+						local source, level, requires = known[1], known[2], nil
+						local form = not source and byId[(requiredForms[id] or NO_IDS)[1]]
+						if form then
+							source, level, requires = form.source, form.level, { form.id }
+						end
+						add(id, source or "START", level or 1, requires)
 						if #rows > count then
 							byId[id] = rows[#rows]
 						end
@@ -165,6 +173,27 @@ local function CollectRows(talentLevels)
 				end
 			end
 		end
+	end
+	--[[
+		Nothing comes before the spell it needs: a row asking a lower level than a quest, form or rank it needs
+		takes that level, the one it can really be learned at.
+	]]
+	local function gatedLevel(row, depth)
+		local level = row.level
+		if depth > 10 then
+			return level
+		end
+		for _, id in ipairs(row.requires) do
+			local required = byId[id]
+			local requiredLevel = required and required.level and gatedLevel(required, depth + 1)
+			if requiredLevel and level and requiredLevel > level then
+				level = requiredLevel
+			end
+		end
+		return level
+	end
+	for _, row in ipairs(rows) do
+		row.level = gatedLevel(row, 0)
 	end
 	return rows
 end

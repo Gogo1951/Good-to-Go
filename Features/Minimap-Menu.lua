@@ -207,7 +207,6 @@ end
 -- Flyouts
 --------------------------------------------------------------------------------
 
--- Each flyout's rows by its submenu key; a submenu row opens the flyout its key names.
 local FLYOUTS = {}
 
 -- Buff Duty's title opens the window's own flyout (Buff-Duty-Options-Menu.lua) rather than one built here, so its submenus come with it.
@@ -224,7 +223,7 @@ function FLYOUTS.macros()
 		if block.rows then
 			entries[#entries + 1] = { kind = "section", left = block.title }
 			for _, row in ipairs(block.rows) do
-				entries[#entries + 1] = { kind = "value", left = row[2], right = row[1] }
+				entries[#entries + 1] = { kind = "value", left = row[2], right = row[1], rightColor = "MUTED" }
 			end
 		end
 	end
@@ -309,7 +308,10 @@ local function AddBuffDuty(entries)
 	end
 	local className = UnitClass("player")
 	local tooltip = feature
-		and OptionTooltip(L[feature.caption], format(L["MENU_BUFF_DUTY_TOGGLE_CLASS_DESCRIPTION"], className))
+		and OptionTooltip(
+			format(L["MENU_BUFF_DUTY_TOGGLE_CLASS_TITLE"], className),
+			format(L["MENU_BUFF_DUTY_TOGGLE_CLASS_DESCRIPTION"], className)
+		)
 	entries[#entries + 1] = ToggleRow(ToggleBuffDuty, tooltip)
 end
 
@@ -404,6 +406,8 @@ local function AddClassMacros(entries)
 	for _, block in ipairs(blocks) do
 		if not block.rows and block.itemID and block.itemLink then
 			entries[#entries + 1] = ItemRow(block.itemID, block.slot)
+		elseif not block.rows and block.noFood then
+			entries[#entries + 1] = { kind = "note", left = L["MENU_NO_PET_FOOD"] }
 		end
 	end
 end
@@ -528,7 +532,6 @@ end
 -- Drawing & Placement
 --------------------------------------------------------------------------------
 
--- On the side the menu opened toward; the title keeps its highlight while it's open.
 local function PositionFlyout(row)
 	flyout:ClearAllPoints()
 	if state.openLeft then
@@ -612,7 +615,6 @@ local function PositionMenu(anchor)
 	menu.tooltipAnchor = state.openLeft and "ANCHOR_LEFT" or "ANCHOR_RIGHT"
 end
 
--- Closes a moment after the cursor has left the button, the menu and the flyout (Buff Duty's too).
 menu:SetScript("OnUpdate", function(self, elapsed)
 	local anchor = state.anchor
 	if not anchor or not anchor:IsVisible() then

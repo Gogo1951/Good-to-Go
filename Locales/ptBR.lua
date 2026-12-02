@@ -159,8 +159,8 @@ L["READINESS_QUESTIONABLE_GEAR"] = "Equipamento não combativo equipado:"
 --[[
     What the report calls each thing. The Readiness Report panel labels its
     switches with these same keys, so a switch names exactly the line it
-    controls; a switch that needs other words than its line (Main Hand Weapon
-    Buff, Scroll Buffs) keeps a label of its own.
+    controls; a switch whose line is a client name (Main Hand, Off Hand) keeps
+    a label of its own.
     Well Fed, Main Hand and Off Hand are the client's own names (the buff,
     MAINHANDSLOT and SECONDARYHANDSLOT), so they have no keys here, and
     READINESS_PET_FORMAT puts Well Fed in the pet's line (%s is that name).
@@ -173,8 +173,6 @@ L["READINESS_QUESTIONABLE_GEAR"] = "Equipamento não combativo equipado:"
 L["READINESS_FLASK"] = "Frasco ou 2x elixires"
 L["READINESS_PET_FORMAT"] = "%s (ajudante)"
 L["READINESS_SCROLLS"] = "Pergaminhos"
--- The switch for the Scrolls line.
-L["FEATURE_SCROLL_BUFFS"] = "Buffs de Pergaminho"
 L["READINESS_SOULSTONE"] = "Pedra da Alma inativa"
 L["READINESS_HEALTHSTONE"] = "Pedra de Vida"
 L["READINESS_MANA_GEM"] = "Gema de Mana"
@@ -201,6 +199,7 @@ L["TIP_PET_NO_FOOD"] = "Atualmente você não tem nenhuma comida útil para o se
 -- The four %s are the client's names for Call Pet, Dismiss Pet, Feed Pet and Revive Pet, in that order.
 L["TIP_PET_NO_SKILLS_FORMAT"] = "Você ainda não aprendeu %s, %s, %s ou %s."
 L["TIP_NO_HAND_POISON"] = "Você está sem o veneno escolhido para esta arma."
+L["FISHING_ALL_SET"] = "Você está pronto para pescar."
 
 -- %s is the localized spell name, resolved at print time.
 L["TIP_DONT_KNOW_SPELL"] = "Você ainda não aprendeu %s."
@@ -272,9 +271,9 @@ L["MENU_OPTIONS"] = "Opções do GtG"
 L["MENU_RESTOCKER_OPEN_OFF_DESCRIPTION"] = "Abre sua Lista de reabastecimento. Ative o Restocker para usá-la."
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
-L["MENU_BUFF_DUTY_PAUSED"] = "Pausado"
+L["MENU_BUFF_DUTY_PAUSED"] = "Fechado"
 L["MENU_BUFF_DUTY_PAUSED_NOTE"] =
-	"Dando um tempo até você entrar em um grupo, fazer login de novo ou recarregar a interface."
+	"Fechado até você entrar em um grupo, fazer login de novo ou recarregar a interface."
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -301,6 +300,11 @@ L["NOTE_MACRO_FEED_PET"] = "Macro de Alim. Ajudante"
 L["NOTE_MACRO_FOOD_WATER"] = "Macros de Comida e Água"
 L["NOTE_MACRO_MANA_GEM"] = "Macro de Gema de Mana"
 L["NOTE_MACRO_HEALTHSTONE"] = "Macro de Pedra de Vida"
+L["NOTE_MACRO_BANDAGE"] = "Macro de Atadura"
+L["NOTE_MACRO_HEALTH_POTION"] = "Macro de Poção de Vida"
+L["NOTE_MACRO_MANA_POTION"] = "Macro de Poção de Mana"
+L["NOTE_MACRO_FOOD"] = "Macro de Comida"
+L["NOTE_MACRO_WATER"] = "Macro de Água"
 L["NOTE_MACRO_SOULSTONE"] = "Macro de Pedra de Alma"
 L["NOTE_MACRO_POISONS"] = "Macro de Venenos"
 L["NOTE_MACRO_EXPLOSIVES"] = "Macro de Explosivos"
@@ -392,12 +396,16 @@ L["MENU_FEATURE_COUNT_OFF"] = "%d desativados"
 
 -- The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
 -- Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
-L["MENU_SPELLBOOK_DESCRIPTION"] = "Macros de mouseover para cada feitiço, criadas com um clique."
+L["MENU_SPELLBOOK_DESCRIPTION"] = "Macros de um clique para cada feitiço, sempre atualizadas."
 L["MENU_OPEN_SPELLBOOK"] = "Abrir o Grimório Aprimorado"
 
--- The body of Buff Duty's Toggle tooltip in the mini-map menu, under the Enable option's name. %s is the client's name for the player's class.
+-- The body of Buff Duty's Toggle tooltip in the mini-map menu, under its title. %s is the client's name for the player's class.
 L["MENU_BUFF_DUTY_TOGGLE_CLASS_DESCRIPTION"] =
 	"Ativa ou desativa o Plantão de buffs enquanto você joga de %s. Suas outras classes mantêm a própria configuração."
+-- The title of that tooltip, a Title Case heading. %s is the client's name for the player's class.
+L["MENU_BUFF_DUTY_TOGGLE_CLASS_TITLE"] = "Plantão de buffs como %s"
+-- A gray note under Hunter Macros in the mini-map menu when no pet food is in the bags.
+L["MENU_NO_PET_FOOD"] = "Nenhuma comida de mascote nas suas bolsas."
 
 -- The row opening the class's macro notes, in the class color. %s is the client's name for the player's class.
 L["MENU_CLASS_MACROS"] = "Macros de %s"
@@ -454,7 +462,7 @@ L["LEVEL_FILTER_MAX_LEVEL"] = "No nível máximo"
     The block Features/Inventory-Report/Inventory-Report-Tooltip.lua adds under an item's own tooltip
     lines. Its header is "Inventory Report … GtG": the title in gold, with
     ADDON_SHORT_NAME in gray at its right edge. Under it, one line per
-    character, this one first: the name on the left (the client's own character
+    character holding some, this one first: the name on the left (the client's own character
     names, so no keys here), its counts at the right edge. "Total … 37" is the
     last line.
 
@@ -467,7 +475,7 @@ L["INVENTORY_REPORT_COUNTS"] = "%s Bolsas, %s Banco"
 -- The same row when only one of the two holds some; a place holding none is left out.
 L["INVENTORY_REPORT_BAG"] = "%s Bolsas"
 L["INVENTORY_REPORT_BANK"] = "%s Banco"
--- The last line's left, in gray: every character on the realm added up, its count white at the right edge.
+-- The last line's left, in white: every character on the realm added up, its count white at the right edge.
 L["INVENTORY_REPORT_TOTAL"] = "Total"
 
 --------------------------------------------------------------------------------
@@ -731,6 +739,7 @@ L["OPTIONS_USE_PET_BUFFS_DESCRIPTION_FORMAT"] =
 	'Adiciona comida de ajudante à sua macro de Comida quando falta o buff "%s" no seu ajudante, exceto em arenas.'
 -- The pet food toggles under this heading carry the client's own item names, so they have no keys here.
 L["OPTIONS_PET_BUFF_TYPES"] = "Incluir tipos de Comida de Ajudante na verificação"
+-- Avoid Crafting Reagents, in the Hunter section on Class Macros where only Feed Pet's row shows (WoW Forever). The format's %s are the client's names for Big Bear Meat, then Oily Blackmouth; the plain line shows until they load.
 L["OPTIONS_CLASS_MACROS_HUNTER_FEED_PET_SUMMARY"] = "Escolha o que Alimentar Ajudante dá ao seu ajudante."
 L["OPTIONS_PET_FOOD_AVOID_REAGENTS"] = "Evitar Reagentes de Profissão"
 L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION"] =
@@ -754,7 +763,8 @@ L["EXPLOSIVES_MODE_TOSS"] = "Clique esquerdo arremessar"
     its title.
 ]]
 L["TAB_FISHING_LURE"] = "Isca de pesca"
-L["OPTIONS_FISHING_LURE_DESCRIPTION"] = "Aplica iscas e comida se estiverem faltando."
+L["OPTIONS_FISHING_LURE_DESCRIPTION"] =
+	"Cada clique faz o próximo passo que falta: equipa seu equipamento de pesca, come comida de pesca e depois aplica sua melhor isca."
 -- The page's three section headers.
 L["OPTIONS_FISHING_HEADER_GEAR"] = "Equipamento"
 L["OPTIONS_FISHING_HEADER_FOOD"] = "Comida"
@@ -773,7 +783,7 @@ L["OPTIONS_FISHING_EQUIP_BOOTS_DESCRIPTION"] =
 	"Equipa as melhores botas de pesca das suas bolsas que você pode usar, quando superam as que você está usando."
 L["OPTIONS_FISHING_EQUIP_GLOVES"] = "Equipar luvas"
 L["OPTIONS_FISHING_EQUIP_GLOVES_DESCRIPTION"] = "Equipa luvas das suas bolsas que tenham um encantamento de Pesca."
-L["OPTIONS_FISHING_USE_FOOD"] = "Usar comida se faltar o bônus de Pesca de Bem Alimentado"
+L["OPTIONS_FISHING_USE_FOOD"] = "Comer comida de pesca quando o bônus dela faltar"
 L["OPTIONS_FISHING_USE_FOOD_DESCRIPTION"] =
 	"Come a melhor comida de pesca das suas bolsas quando você não tem o bônus de Pesca de Bem Alimentado dela."
 L["OPTIONS_FISHING_USE_LURE"] = "Usar a melhor isca"
@@ -1029,14 +1039,14 @@ L["OPTIONS_READINESS_SCROLLS_DESCRIPTION"] =
 ]]
 L["OPTIONS_READINESS_SOULSTONE_DESCRIPTION"] =
 	"Avisa quando ninguém do seu grupo tem uma Pedra da Alma ativa; uma guardada na bolsa não conta. Só avisa um Bruxo que possa criar uma."
-L["OPTIONS_READINESS_MAIN_HAND"] = "Buff de arma (Mão Principal)"
+L["OPTIONS_READINESS_MAIN_HAND"] = "Mão Principal"
 --[[
     Says the Shaman exemption outright, because a main-hand line that goes quiet
     the moment a Shaman joins reads as a broken switch otherwise.
 ]]
 L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION"] =
 	"Avisa quando a arma da mão principal não tem encantamento temporário. Qualquer encantamento conta, e o aviso não aparece quando há um Xamã no seu grupo."
-L["OPTIONS_READINESS_OFF_HAND"] = "Buff de arma (Mão Secundária)"
+L["OPTIONS_READINESS_OFF_HAND"] = "Mão Secundária"
 L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION"] =
 	"Avisa quando a arma da mão secundária não tem encantamento temporário. Qualquer encantamento conta: uma pedra, um óleo, um veneno ou um buff de arma de Xamã."
 -- WoW Forever, where an imbue sits beside an oil or stone (ns.WEAPON_ENCHANTS_STACK).
@@ -1049,7 +1059,7 @@ L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION_STACKED"] =
     Food & Drinks page has one that decides when a macro treats a buff as spent, and
     this one only decides when the report mentions it.
 ]]
-L["OPTIONS_READINESS_EXPIRING"] = "Buffs expirando em até"
+L["OPTIONS_READINESS_EXPIRING"] = "Expirando em breve"
 L["OPTIONS_READINESS_EXPIRING_BUFFS_DESCRIPTION"] =
 	"Lista todos os buffs em você que estão prestes a expirar, não só os que o Good to Go aplica, e é independente de Renovar buffs de comida abaixo de na página Comida e bebida."
 -- %s is a whole or half number of minutes.
@@ -1071,7 +1081,7 @@ L["OPTIONS_READINESS_MANA_POTION_DESCRIPTION"] =
 -- %s is the client's name for the First Aid skill line.
 L["OPTIONS_READINESS_BANDAGES_SKILL_DESCRIPTION"] =
 	"Avisa quando você não carrega nenhuma bandagem que sua perícia em %s permita usar."
-L["OPTIONS_READINESS_DURABILITY"] = "Equipamento danificado abaixo de"
+L["OPTIONS_READINESS_DURABILITY"] = "Equipamento danificado"
 L["OPTIONS_READINESS_DURABILITY_DESCRIPTION"] =
 	"Mostra o link de cada item equipado abaixo dessa durabilidade, medida por item para que uma única arma quebrada ainda apareça."
 -- %d is a durability percentage.
@@ -1187,8 +1197,9 @@ L["RANK_WATCH_OPT_OUT_MESSAGE_DESCRIPTION"] =
 L["RANK_WATCH_OPT_OUT_DONE_MESSAGE"] = "Resposta de recusa"
 L["RANK_WATCH_OPT_OUT_DONE_MESSAGE_DESCRIPTION"] =
 	'Define o que o Good to Go responde por sussurro a um membro do grupo que sussurra "Opt Out". Deixe vazio para não enviar resposta.'
+-- %s is the command /gtg ignore, drawn in blue.
 L["RANK_WATCH_OPT_OUT_DESCRIPTION"] =
-	'Na segunda vez que o Vigia de graus sussurra para alguém numa sessão, ele explica em seguida como recusar as dicas. Se a pessoa sussurrar "Opt Out" para você enquanto estiver no seu grupo, ela vai para Jogadores ignorados, você responde confirmando e ela nunca mais recebe avisos de grau seus. Para deixar alguém em paz por conta própria, selecione essa pessoa como alvo e digite /gtg ignore.'
+	'Na segunda vez que o Vigia de graus sussurra para alguém numa sessão, ele explica em seguida como recusar as dicas. Se a pessoa sussurrar "Opt Out" para você enquanto estiver no seu grupo, ela vai para Jogadores ignorados, você responde confirmando e ela nunca mais recebe avisos de grau seus. Para deixar alguém em paz por conta própria, selecione essa pessoa como alvo e digite %s.'
 --[[
     Who whispers for your group: a silver line under Whisper Group Members. %s is one of the three answers
     below, RANK_WATCH_WHISPERER_SELF, _OTHER or _NONE.
@@ -1200,16 +1211,16 @@ L["RANK_WATCH_WHISPERER_OTHER"] = "%s, então você só vê o aviso no chat."
 L["RANK_WATCH_WHISPERER_NONE"] = "Ninguém: Sussurrar aos membros do grupo está desativado."
 
 --[[
-    Ability Alerts While Leveling: the panel for the level-up prints (LEVEL_UP_SPELLS and the rest), under
-    Enhanced Spellbook. RANK_WATCH_LEVEL_UP_HEADER is its name in the settings tree, the page title and the
+    Ability Alerts While Leveling: the panel for the level-up prints (LEVEL_UP_SPELLS and the rest), its own
+    page right after Enhanced Spellbook. RANK_WATCH_LEVEL_UP_HEADER is its name in the settings tree, the page title and the
     mini-map menu; its switch is SWITCH_ABILITY_ALERTS, also in the root panel's Features section.
 ]]
 L["RANK_WATCH_LEVEL_UP_HEADER"] = "Alertas de habilidades ao subir de nível"
 L["ABILITY_ALERTS_DESCRIPTION"] =
-	"Quando você sobe de nível, o chat lista as habilidades que seu instrutor de classe tem para você, cada uma com seu ícone e um link para passar o mouse."
+	"Quando você sobe de nível, o chat lista as novas habilidades que você pode aprender, do seu instrutor ou de uma missão de classe, cada uma como um link para passar o mouse."
 L["SWITCH_ABILITY_ALERTS"] = "Ativar alertas de habilidades ao subir de nível"
 L["SWITCH_ABILITY_ALERTS_DESCRIPTION"] =
-	"Quando você sobe de nível, lista no chat as habilidades que seu instrutor de classe tem para você."
+	"Quando você sobe de nível, lista no chat as novas habilidades que você pode aprender, do seu instrutor ou de uma missão de classe."
 L["RANK_WATCH_LEVEL_UP_PAST"] = "Incluir habilidades puladas"
 L["RANK_WATCH_LEVEL_UP_PAST_DESCRIPTION"] =
 	"Adiciona uma linha com as habilidades de níveis anteriores que você ainda não aprendeu."
@@ -1273,11 +1284,13 @@ L["RESTOCKER_DISABLED"] = "O Restocker está desativado. Ative-o em Opções > A
 L["RESTOCKER_LIST_NOT_FOUND"] = 'Nenhuma lista de reabastecimento chamada "%s".'
 --[[
     %s is the /restock slash command, colored at the call site. Only the bank flow
-    prints this, so the Shift hint names the bank; Shift is read as the window
-    opens (ns.OnRestockerBankFrameOpened), not stored as a preference.
+    prints this, the first time in a session; later visits print
+    RESTOCKER_COMPLETE_SHORT. Shift skips a merchant's buying too, so the hint
+    names both. Shift is read as the window opens, not stored as a preference.
 ]]
 L["RESTOCKER_COMPLETE"] =
-	"Reabastecimento concluído. Segure Shift ao abrir o banco para pular o reabastecimento. Digite %s para editar sua lista de reabastecimento."
+	"Reabastecimento concluído. Segure Shift ao abrir um mercador ou o banco para pular o reabastecimento. Digite %s para editar sua lista de reabastecimento."
+L["RESTOCKER_COMPLETE_SHORT"] = "Reabastecimento concluído."
 L["RESTOCKER_STOPPED_BOTH_FULL"] = "Reabastecimento interrompido. Suas bolsas e seu banco estão cheios."
 L["RESTOCKER_STOPPED_BANK_FULL"] = "Reabastecimento interrompido. Seu banco está cheio; libere um espaço e reabra-o."
 L["RESTOCKER_STOPPED_BAG_FULL"] =
@@ -1948,8 +1961,6 @@ L["BUFF_DUTY_SELF_NOTE_WARLOCK_ARMOR"] = "qualquer armadura conta"
 L["BUFF_DUTY_SELF_NOTE_WARLOCK_DEMON"] = "qualquer um dos dois buffs demoníacos conta"
 L["BUFF_DUTY_SELF_REFRESH_OFF"] = "Desativado"
 L["BUFF_DUTY_SELF_REFRESH_MISSING"] = "Quando faltar"
--- %s is a duration from the client, like "5 Minutes".
-L["BUFF_DUTY_SELF_REFRESH_UNDER"] = "Menos de %s"
 --[[
     Categories of buffs you keep up on yourself, each a section of the Buff
     Duty window and a page under Buff Duty, after Self-Buffs, Well Fed (the
@@ -2045,6 +2056,7 @@ L["BUFF_DUTY_MENU_OPACITY"] = "Opacidade da janela"
 L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"] =
 	"Define o quanto o fundo da janela é opaco. O texto e os ícones sempre ficam nítidos."
 L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
+-- The Options menu's Font and Font Size rows. Font's flyout lists Game Default, then SharedMedia's fonts by their own names; Font Size's lists bare numbers.
 L["BUFF_DUTY_MENU_FONT"] = "Fonte"
 L["BUFF_DUTY_MENU_FONT_DESCRIPTION"] =
 	"Define a fonte do texto da janela. As fontes que outros addons compartilham pelo SharedMedia também aparecem."
@@ -2054,17 +2066,17 @@ L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"] =
 	"Define o tamanho do texto da janela. Os números nos ícones mantêm o próprio tamanho."
 --[[
     The window's category menus, each opened by its category line's arrow:
-    Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Show (how soon), Use
+    Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
     the category uses, each On or Off. The Options menu's Show in Window lists
-    every category as a toggle with SHOW_IN_BUFF_DUTY_DESCRIPTION as its hover.
+    every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
+    as its hover.
     Missing Inventory! is the red line in the window. %s in the item hover is
     the spell, food, scroll or elixir.
 ]]
 L["BUFF_DUTY_MISSING_INVENTORY"] = "Inventário em falta!"
 L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY"] = "Mostrar no Plantão de buffs"
 L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION"] = "Mostra esta categoria na janela do Plantão de buffs."
-L["BUFF_DUTY_MENU_SHOW"] = "Mostrar"
 L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"] = "Mostra estes buffs quando acabam, ou quando resta este tempo."
 L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"] = "Mostrar inventário em falta"
 L["BUFF_DUTY_ROW_OUT_DESCRIPTION"] =
@@ -2072,7 +2084,9 @@ L["BUFF_DUTY_ROW_OUT_DESCRIPTION"] =
 L["BUFF_DUTY_MENU_IN_YOUR_BAGS"] = "Nas suas bolsas"
 L["BUFF_DUTY_MENU_NONE_IN_BAGS"] = "Nada nas suas bolsas."
 L["BUFF_DUTY_MENU_NO_SPELLS"] = "Nenhum buff para a sua classe."
+-- A pick-one family's choice of none of them: no druid form, under Forms.
 L["BUFF_DUTY_MENU_PICK_NONE"] = "Nenhuma"
+-- The druid form dropdown on the Self-Buffs settings page: its caption and tooltip.
 L["BUFF_DUTY_SELF_FORM_PICK"] = "Forma"
 L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] =
 	"Escolhe a forma que a janela oferece enquanto você não estiver nela. Nenhuma nunca muda sua forma."
@@ -2111,12 +2125,9 @@ L["BUFF_DUTY_OTHERS_ASK_NAMES"] = "Alguém pode ajudar %s com %s, por favor?"
 L["BUFF_DUTY_OTHERS_ASK_COUNT"] = "Alguém pode ajudar %d pessoas com %s, por favor?"
 -- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d pessoas"
---[[
-    The window's close button: the class name, the class name again for its
-    checkbox, the When to Show header, then the options command.
-]]
+-- The window's close button.
 L["BUFF_DUTY_CLOSED"] =
-	"O Plantão de buffs está dando um tempo até você entrar em um grupo, entrar de novo ou recarregar. Quer de volta antes? Clique em Alternar, abaixo de Plantão de buffs, no menu do minimapa. Para mantê-lo desativado nos seus personagens da classe %s, desmarque %s em %s, dentro de %s."
+	"O Plantão de buffs está fechado até você entrar em um grupo, entrar de novo ou recarregar. Alternar, abaixo de Plantão de buffs no menu do minimapa, traz ele de volta."
 
 -- The Cast Next Buff key: its name in the game's Key Bindings list and the root panel's Key Bindings section, then the notices a press shows.
 L["BUFF_KEY"] = "Lançar próximo buff"
@@ -2353,10 +2364,9 @@ L["CAST_SEQUENCE_END"] = "Depois da última etapa"
 L["CAST_SEQUENCE_END_LOOP"] = "Recomeçar"
 L["CAST_SEQUENCE_END_LOOP_DESCRIPTION"] =
 	"O próximo clique lança de novo o feitiço da própria macro, e a sequência recomeça."
-L["CAST_SEQUENCE_END_STOP"] = "Parar (NULL)"
+L["CAST_SEQUENCE_END_STOP"] = "Parar"
 L["CAST_SEQUENCE_END_STOP_DESCRIPTION"] =
 	"Termina em NULL, um feitiço que ninguém conhece, então os próximos cliques não lançam nada até que uma redefinição recomece a sequência."
-L["CAST_SEQUENCE_END_STOP_SHORT"] = "Parar"
 L["CAST_SEQUENCE_RESET"] = "Recomeçar quando"
 L["CAST_SEQUENCE_RESET_NEVER"] = "Nunca"
 L["CAST_SEQUENCE_RESET_TARGET"] = "Mudança de alvo"
@@ -2502,7 +2512,8 @@ L["WHATS_NEXT_CLICK_PET"] = "Mostrar no Grimório do Ajudante"
 
 -- Page: Layout
 L["PAGE_EMPTY"] = "Ainda não há macros. Visite seu instrutor de classe para aprender seus primeiros feitiços."
-L["PAGE_NO_MATCHES"] = "Nenhuma macro corresponde ao filtro. Limpe a caixa do filtro para ver todas."
+-- TRANSLATORS: %s is the filter's show-everything choice, FILTER_ALL_CATEGORIES or FILTER_ALL_SCHOOLS.
+L["PAGE_NO_MATCHES"] = "Nenhuma macro corresponde. Limpe a caixa do filtro ou escolha %s."
 L["PAGE_FILTER"] = "Filtrar feitiços"
 L["FILTER_ALL_SCHOOLS"] = "Todas as escolas"
 L["FILTER_ALL_CATEGORIES"] = "Todas as categorias"
@@ -2512,8 +2523,6 @@ L["TOOLTIP_MACRO_SLOTS"] =
 L["PAGE_MACRO_GENERAL"] = "Gerais"
 L["PAGE_MACRO_CHARACTER"] = "Personagem"
 L["PAGE_NO_MATCHES_FOR"] = 'Nenhum feitiço corresponde a "%s".'
--- A category gear's tooltip and menu title for a category of one spell; more take MENU_CATEGORY_TITLE.
-L["PAGE_CATEGORY_SETTINGS_ONE"] = "Opções deste feitiço"
 -- The body of the page's Settings gear tooltip, under its title SETTINGS.
 L["TOOLTIP_PAGE_SETTINGS_DESCRIPTION"] = "Escolha quais feitiços a página mostra."
 L["PAGE_CATEGORY_SETTINGS_DESCRIPTION"] =
@@ -2760,6 +2769,9 @@ L["CURRENCY_REPLENISH_CHARACTER"] = "Personagem"
 L["CURRENCY_REPLENISH_GOLD_NOW"] = "Valor atual"
 L["CURRENCY_REPLENISH_KEEPS"] = "Valor-alvo"
 L["CURRENCY_REPLENISH_RECORDED_AGO"] = "Registrado há %s"
+
+-- A gray note atop the bank character's Target Amount list, which holds only Off.
+L["CURRENCY_REPLENISH_BANK_NOTE"] = "Seu banco envia o ouro, então nunca é reabastecido."
 
 -- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch.
 L["CURRENCY_REPLENISH_OTHER_AMOUNT"] = "Outro valor"

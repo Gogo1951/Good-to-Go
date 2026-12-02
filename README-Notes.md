@@ -52,6 +52,12 @@
 - **Instead:** The Readiness Report's Example shows up to three of its lines, and its title when no check is switched on.
 - **Why:** The report's lines differ by check, so one line can't show what the chosen checks will print.
 
+### Currency Replenish Example shows several lines
+
+- **Departs from:** OPTIONS PANEL → Example Lines, one sample line, never a title.
+- **Instead:** The Currency Replenish Example shows its total line, then a line per character sent gold.
+- **Why:** A top-up prints a total and a line per character, so one line can't show what a mailbox visit prints.
+
 ### Options command takes an ignore argument
 
 - **Departs from:** OPTIONS PANEL → Slash Commands, the options command takes no arguments.
@@ -75,12 +81,6 @@
 - **Departs from:** COMPATIBILITY, wrap the risky call, never a block.
 - **Instead:** Buff Duty builds its whole window inside one `xpcall`, so an error in any row reports itself and leaves the window empty until a redraw succeeds.
 - **Why:** A half-built window of secure buttons could cast the wrong spell, and an empty one can't.
-
-### Buff Duty icons are 20 points
-
-- **Departs from:** SPACING SCALE, every size on 2, 4, 8, 16, 32, 64, 128.
-- **Instead:** Buff Duty's icons are 20 points, its rows 24, and its icon grids step by 24.
-- **Why:** The maintainer chose 20 by eye: 16 was too small, and 20 looked better than 24.
 
 ### Windows move from anywhere
 

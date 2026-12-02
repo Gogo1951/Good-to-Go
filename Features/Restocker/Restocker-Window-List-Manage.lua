@@ -121,7 +121,7 @@ end
 -- Manage Lists Menu
 --------------------------------------------------------------------------------
 
--- Delete sits under a rule of its own, as destructive entries do in the game's menus.
+-- Delete sits under a rule of its own, in red, as destructive entries do in the game's menus.
 local MANAGE_ENTRIES = {
 	{
 		label = "RESTOCKER_NEW_PROFILE",
@@ -158,6 +158,7 @@ local function OpenManagePullout(anchor)
 			if entry.run == ConfirmDeleteCurrentList then
 				local users = ns.GetRestockListUsers(ns.restockSettings.currentList)
 				row.right = string.format(L["RESTOCKER_LIST_USED_BY_COUNT"], #users)
+				row.leftColor = "OFF"
 			end
 			entries[#entries + 1] = row
 		end

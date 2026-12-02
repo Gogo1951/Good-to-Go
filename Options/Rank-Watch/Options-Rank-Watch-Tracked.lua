@@ -37,9 +37,9 @@ local function LadderTitle(ladder)
 	return title
 end
 
--- "Rank 3 (Level 20)", with the spell's name first in a joined group.
 local GetSpellLevelLearned = C_Spell.GetSpellLevelLearned
 
+-- "Rank 3 (Level 20)", with the spell's name first in a joined group.
 local function RankLabel(ladder, row)
 	local level = row.level or (GetSpellLevelLearned and GetSpellLevelLearned(row.id))
 	local label = ns.RankWatchRankText(row)

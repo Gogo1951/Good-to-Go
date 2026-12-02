@@ -57,12 +57,9 @@ end
 
 --[[
     The one ranking order, for both IsBetter and the ranked sort; reordering a
-    step is the only edit needed. A step with buffFood, gatedOnAllowConjuredFirst
-    or gatedOnAllowRestockLast runs only when the caller passes that gate.
-
-    Booleans compare RAW (~=), never coerced: FillRecord builds both sides from
-    the cache's true/false flags, so a nil never reaches a step. A new flag
-    must keep that true.
+    step is the only edit needed. Booleans compare RAW (~=), never coerced:
+    FillRecord builds both sides from the cache's true/false flags, so a nil
+    never reaches a step. A new flag must keep that true.
 ]]
 
 local RANKING_PRIORITY = {

@@ -46,11 +46,9 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    MacroFrame saves its edit box back on close, reverting a write the state
-    keys already recorded, so its OnHide drops every key. Tried on EVERY pass
-    (the frame is load-on-demand): armed only from the shown-frame branch, a
-    short visit that requests no update would never arm it. A first open and
-    close before any update is the one gap.
+    MacroFrame saves its edit box back on close, reverting a recorded write, so
+    its OnHide drops every key. Tried on EVERY pass (the frame is load-on-demand):
+    armed only from the shown-frame branch, a short visit would never arm it.
 ]]
 local macroUIHooked = false
 
@@ -229,11 +227,7 @@ function ns.UpdateMacros(forced)
 		return
 	end
 
-	--[[
-	    Never write while the Macro UI is open: its save-back would revert the
-	    write and leave a state key for a body that's gone. The OnHide hook,
-	    armed just above, replays the pass.
-	]]
+	-- The Macro UI's save-back would revert the write; the OnHide hook, armed just above, replays the pass.
 	if MacroFrame and MacroFrame:IsShown() then
 		ns.MarkUpdatePending()
 		return
@@ -269,12 +263,7 @@ function ns.UpdateMacros(forced)
 	ns.RefreshMenu()
 end
 
---[[
-    Macros can't test movement, so a start or stop rewrites the eating bodies
-    at once from the last scan: the throttled pass would leave half a second
-    where a press still spends the food or water. In combat it waits for the
-    next pass.
-]]
+-- Macros can't test movement, and the throttled pass would leave half a second where a press still spends the food or water.
 function ns.OnPlayerMovingChanged(isMoving)
 	ns.isPlayerMoving = isMoving
 	if not lastBest then

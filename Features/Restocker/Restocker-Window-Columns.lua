@@ -18,7 +18,7 @@ local ReputationTooltipBody = ns.RestockReputationTooltipBody
     locale word widens them instead of clipping. These starting values are what
     the stock font measures to.
 ]]
-ns.restockRowHeight = 32
+ns.restockRowHeight = 28
 ns.restockButtonHeight = 22
 
 -- Shared with the category pane so the two halves can't drift apart.
@@ -28,7 +28,7 @@ local BUTTON_PAD_X = 16 -- caption to button edge, both sides together
 local BUTTON_PAD_Y = 8
 local BUTTON_MIN_WIDTH = 32
 local ROW_PAD_Y = 4 -- breathing room above and below the tallest control
-local ROW_MIN_HEIGHT = 32 -- the row's floor, on the spacing scale; a larger font grows it past
+local ROW_MIN_HEIGHT = 28 -- the row's floor, the table row height; a larger font grows it past
 
 local measureFontString
 
@@ -265,19 +265,19 @@ local REMOVE_GAP = 8 -- last column to the remove control
 --[[
     Off is a dash, not blank: a row reads as answers, the target shows before
     hover, and not-applicable (a dimmer dash, no clicks) stays a different fact.
-    The grays are this window's own states, not palette roles.
+    Off is the palette's gray; not-applicable's dimmer gray is this window's own.
 ]]
 local GOLD = ns.COLORS_RGB.TITLE
 local WHITE = ns.COLORS_RGB.TEXT
 local WINDOW_COLORS = ns.RESTOCKER_WINDOW_COLORS
 
-local DASH_OFF = ns.HexToRGB(WINDOW_COLORS.DASH_OFF)
+local DASH_OFF = ns.COLORS_RGB.MUTED
 local DASH_NOT_APPLICABLE = ns.HexToRGB(WINDOW_COLORS.DASH_NOT_APPLICABLE)
 local KEEP_SHORT = ns.HexToRGB(WINDOW_COLORS.KEEP_SHORT)
 
 local CELL_HIGHLIGHT = "Interface\\Buttons\\UI-Listbox-Highlight2"
 local CELL_HIGHLIGHT_ALPHA = 0.30
-local REPUTATION_SET = ns.HexToRGB(WINDOW_COLORS.REPUTATION_SET) -- amber, to stand out
+local REPUTATION_SET = ns.COLORS_RGB.VALUE -- a set standing reads as a value
 
 -- The one walk rows and header share, so a column can't sit in two places. Returns the leftmost cell.
 local function LayoutColumns(anchorTo, build)

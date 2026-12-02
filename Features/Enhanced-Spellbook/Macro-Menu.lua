@@ -38,7 +38,6 @@ function ns.ShowMacroMenu(button)
 			OptionTip(element, key, label)
 			return element
 		end
-		-- keeps the menu open
 		local function radio(menu, label, isOn, set, tip, note)
 			local element = menu:CreateRadio(label, isOn, function()
 				change(set)
@@ -59,6 +58,7 @@ function ns.ShowMacroMenu(button)
 		end
 		local function addMacroText()
 			local menu = root:CreateButton(L["MACRO_TEXT"])
+			menu:SetSetting()
 			menu:SetValue(function()
 				local length = #macro.body
 				return Kit.Color(
@@ -101,6 +101,7 @@ function ns.ShowMacroMenu(button)
 				end, used == 0)
 			end)
 			element:SetValue(note)
+			element:SetDestructive()
 			SetTip(
 				element,
 				L["MENU_DELETE"],

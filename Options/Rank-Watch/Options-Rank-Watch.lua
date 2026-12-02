@@ -221,7 +221,6 @@ function ns.BuildRankWatchOptions()
 			space0 = Spacer(2),
 			switch = Kit.FeatureSwitch("rankWatch.enabled", 3),
 			standaloneSpace = Spacer(3.1, StandaloneHidden),
-			-- Shows only while another add-on changes what this page does.
 			standalone = Kit.StatusLine(function()
 				if StandaloneHidden() then
 					return nil
@@ -247,7 +246,11 @@ function ns.BuildRankWatchOptions()
 			-- 11.1 through 11.49 belong to the tip's whisper composer, added below.
 			tipComposerSpace = Spacer(11.05, WhisperOff),
 			optOutSpace0 = Spacer(11.6, WhisperOff),
-			optOutDescription = Desc(L["RANK_WATCH_OPT_OUT_DESCRIPTION"], 11.7, WhisperOff),
+			optOutDescription = Desc(
+				L["RANK_WATCH_OPT_OUT_DESCRIPTION"]:format(GetColor("INFO") .. L["OPTIONS_COMMAND"] .. " ignore|r"),
+				11.7,
+				WhisperOff
+			),
 			optOutSpace1 = Spacer(11.8, WhisperOff),
 			-- 12 through 12.29 belong to the opt-out whispers' composer, added below.
 			whisperSpace = Spacer(13, WhisperOff),

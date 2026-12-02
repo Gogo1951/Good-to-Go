@@ -83,6 +83,30 @@ function MacroOptions.UseWhenGroups(args, prefix, isActive, order)
 	args[prefix .. "InNone"] = ns.OptionsGroupContextNone(L["OPTIONS_GROUPS_NONE"], order + 0.01, GetTable, Inactive)
 end
 
+--[[
+    A silver line under the description for each of the page's macros that is
+    off in Which Macros to Create, with a spacer above; the settings stay
+    visible. macros is a list of { typeName, noteKey } pairs.
+]]
+function MacroOptions.MacroOffLines(args, macros, order)
+	local function OffLines()
+		local lines = {}
+		for _, macro in ipairs(macros) do
+			if not ns.IsMacroEnabled(macro[1]) then
+				lines[#lines + 1] = ns.OptionsSwitchOffStatus(L[macro[2]], L["TAB_CONSUMABLE_MACROS"])
+			end
+		end
+		return lines
+	end
+	args.macroOffSpace = Kit.Spacer(order, function()
+		return #OffLines() == 0
+	end)
+	args.macroOff = Kit.StatusLine(function()
+		local lines = OffLines()
+		return #lines > 0 and table.concat(lines, "\n") or nil
+	end, order + 0.1)
+end
+
 function MacroOptions.Page(name, args)
 	ns.AddFeatureOffLine(args, "macrosEnabled")
 	return {

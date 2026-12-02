@@ -72,11 +72,7 @@ end
 
 local record
 
---[[
-    What a logout saves, never read at the logout itself: on Forever a read at
-    PLAYER_LOGOUT can find nothing and would save empty bags. Nil until read, so
-    the last snapshot stands.
-]]
+-- Never read at logout, where Forever can find empty bags. Nil until read, so the last snapshot stands.
 local bagCounts
 
 local bagsChangedInCombat = false
@@ -98,9 +94,8 @@ local function ScanBank()
 end
 
 --[[
-    On AceDB's OnDatabaseShutdown, not PLAYER_LOGOUT: AceDB's logout handler
-    runs first and strips defaults, inventoryReport = true among them, so a
-    PLAYER_LOGOUT handler would read the switch as off. This fires before the strip.
+    On AceDB's OnDatabaseShutdown, not PLAYER_LOGOUT: AceDB strips defaults at
+    logout first (inventoryReport = true among them), so the switch would read off.
 ]]
 local function SaveSnapshot()
 	if not (record and ns.db.global.inventoryReport) then

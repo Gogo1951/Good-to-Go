@@ -32,7 +32,7 @@ ns.HEALTHSTONES = {
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, Season of Discovery 1.15.9.70576
+	2026-12-02, wago.tools, Season of Discovery 1.15.9.70576
 
 Notes
 	- Every item that heals instantly on the healthstone cooldown, keyed by the cooldown category every healthstone shares (SpellCategory 1153, Item - Combat Consumable (Non-Aggressive); the query's reference item, Charged Crystal Focus (32578), is a TBC item this client lacks), read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Healthstone and Health Potion macros. Healthstone Amount is the low end of the heal; Required Level is the level the tooltip requires (0 for none).

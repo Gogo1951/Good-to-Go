@@ -1321,7 +1321,7 @@ ns.TRAINER_SPELLS = {
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, Season of Discovery 1.15.9.70576
+	2026-12-02, wago.tools, Season of Discovery 1.15.9.70576
 
 Notes
 	- Every class spell this client's class trainers teach, and the ranks only a book teaches, one row per rank, so the spellbook page can list the spells a character hasn't learned yet. Features/Enhanced-Spellbook/Unlearned-Spells.lua shows only each spell's rank 1; the higher ranks keep the list in level order and let it tell rank 1 apart.

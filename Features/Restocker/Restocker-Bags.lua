@@ -13,7 +13,6 @@ BagDefinition.__index = BagDefinition
 local bankBags = {}
 local bankBagsReversed = {}
 
--- Defined near the end of this file; forward-declared for the slot scans that call it first.
 local GetRestockContainerItemInfo
 
 --------------------------------------------------------------------------------

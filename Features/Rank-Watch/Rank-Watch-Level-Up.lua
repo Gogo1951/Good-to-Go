@@ -83,7 +83,8 @@ local function LevelUpLines(level)
 
 	local opened, waiting = {}, {}
 	for _, row in ipairs(ns.WhatsNextRows(level)) do
-		if row.source == "TRAINER" and row.status == "AVAILABLE" then
+		-- a class quest's spell counts too: Bear Form at 10, Redemption at 12, Berserker Stance at 30
+		if (row.source == "TRAINER" or row.source == "QUEST") and row.status == "AVAILABLE" then
 			local list = row.level == level and opened or waiting
 			list[#list + 1] = row
 		end

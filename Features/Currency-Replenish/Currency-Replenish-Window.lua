@@ -51,7 +51,7 @@ local bankLine, bankValue
 local heads = {}
 local rows = {}
 local sendButton, reasonText
-local footer, footerDivider
+local footer
 local bankMenu, keepsMenu
 
 --------------------------------------------------------------------------------
@@ -187,7 +187,6 @@ local function NameText(item)
 	return ns.ClassColoredName(item.record.name or "?", item.record.class)
 end
 
--- Class color; the value color for a class the table does not hold.
 local function BankText(bank)
 	local color = ns.GetClassColor(bank.class)
 	return color and (color .. bank.name .. "|r") or Kit.Color("VALUE", bank.name)
@@ -260,7 +259,7 @@ local function Build()
 	reasonText:SetJustifyH("LEFT")
 	reasonText:SetWordWrap(false)
 
-	footer, footerDivider = Kit.AddOptionsLine(content, L["CURRENCY_REPLENISH_OPTIONS"], CR.OptionsEntries, AfterChange)
+	footer = Kit.AddOptionsLine(content, L["CURRENCY_REPLENISH_OPTIONS"], CR.OptionsEntries, AfterChange)
 	footer:SetHeight(ROW_HEIGHT)
 
 	-- However it closes (X, Escape, leaving the mailbox), its menus go and the tab goes dark.
@@ -408,9 +407,6 @@ function CR.RenderWindow()
 	local rawHeight = -y + DIVIDER_ABOVE + 1 + DIVIDER_BELOW + ROW_HEIGHT + FOOT
 	local height = SnapUp(rawHeight)
 	y = y - DIVIDER_ABOVE - (height - rawHeight)
-	footerDivider:ClearAllPoints()
-	footerDivider:SetPoint("TOPLEFT", content, "TOPLEFT", PADDING, y)
-	footerDivider:SetWidth(inner)
 	y = y - 1 - DIVIDER_BELOW
 	footer:ClearAllPoints()
 	footer:SetPoint("TOPLEFT", content, "TOPLEFT", PADDING - ROW_INSET, y)

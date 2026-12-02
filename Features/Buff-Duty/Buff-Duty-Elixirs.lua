@@ -2,12 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 --[[
-    ns.ELIXIR_BUFF_IDS values name what a buff can't be up beside: a slot
-    ("BATTLE" / "GUARDIAN", from TBC on), a non-stacking group, or true for
-    itself alone. An elixir is passed over while its slot or group is taken,
-    so the section never offers what the game would refuse or overwrite.
-    Scrolls (some fill an elixir slot on Mists) and Other Buffs' items keep
-    to their own sections.
+    An elixir is passed over while its slot or group is taken, so the section
+    never offers what the game would refuse or overwrite.
 ]]
 
 local BuffDuty = ns.BuffDuty

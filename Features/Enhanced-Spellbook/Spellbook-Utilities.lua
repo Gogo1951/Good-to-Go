@@ -50,7 +50,6 @@ function ns.SpellSubtext(id)
 	return subtext
 end
 
--- Marks it answered.
 function ns.TakeRequestedSpell(id)
 	if requested[id] == true then
 		requested[id] = "answered"

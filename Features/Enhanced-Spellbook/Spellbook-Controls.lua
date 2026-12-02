@@ -16,6 +16,11 @@ local LEGEND_COLOR = ns.HexToColorList("BFBFBF")
 local GLOW_SWATCH = ns.HexToColorList("FFE27A")
 local GLOW_SWATCH_FILL = ns.HexToColorList("2E2A24")
 
+-- The filter's show-everything choice, named for the current sort.
+function ns.SpellbookFilterAllLabel()
+	return ns.PageSort() == "category" and L["FILTER_ALL_SCHOOLS"] or L["FILTER_ALL_CATEGORIES"]
+end
+
 local function SlotCount(label, used, max)
 	local count = used .. "/" .. max
 	local color = GetColor(used >= max and "OFF" or "TEXT")
@@ -163,9 +168,7 @@ function ns.BuildSpellbookControls(page)
 		end
 		return choices
 	end
-	local function AllLabel()
-		return ns.PageSort() == "category" and L["FILTER_ALL_SCHOOLS"] or L["FILTER_ALL_CATEGORIES"]
-	end
+	local AllLabel = ns.SpellbookFilterAllLabel
 	local function FilterLabel()
 		for _, choice in ipairs(FilterChoices()) do
 			if choice[1] == page.groupFilter then

@@ -65,13 +65,5 @@ end
 function ns.CloseBuffDuty()
 	hiddenThisSession = true
 	ns.RefreshBuffDuty()
-	local _, class = UnitClass("player")
-	ns:PrintMessage(
-		L["BUFF_DUTY_CLOSED"]:format(
-			ns.ClassName(class),
-			ns.ClassName(class),
-			L["BUFF_DUTY_WHEN_HEADER"],
-			ns.GetColor("INFO") .. L["OPTIONS_COMMAND"] .. "|r"
-		)
-	)
+	ns:PrintMessage(L["BUFF_DUTY_CLOSED"])
 end

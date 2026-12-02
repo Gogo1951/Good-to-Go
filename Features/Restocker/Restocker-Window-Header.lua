@@ -191,7 +191,7 @@ end
 ns.CreateRestockAddButton = CreateAddButton
 
 -- The placeholder doubles as the notice line; its own tone is read back from its font.
-local NOTICE_TONE = ns.HexToRGB(ns.RESTOCKER_WINDOW_COLORS.ADD_NOTICE)
+local NOTICE_TONE = ns.COLORS_RGB.OFF
 local placeholderTone
 
 local function CreateEditBox(addonFrame, header)

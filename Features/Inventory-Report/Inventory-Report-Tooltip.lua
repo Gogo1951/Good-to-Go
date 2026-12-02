@@ -76,7 +76,6 @@ local function Count(value)
 	return TEXT_COLOR .. value .. "|r" .. LABEL_COLOR
 end
 
--- Nil when both are 0.
 local function Counts(bags, bank)
 	if bags > 0 and bank > 0 then
 		return format(L["INVENTORY_REPORT_COUNTS"], Count(bags), Count(bank))
@@ -128,14 +127,17 @@ function ns.GetInventoryReportLines(itemID, always)
 
 	local lines = { REPORT_HEADER }
 
-	lines[#lines + 1] = CharacterRow(record.name, record.class, bags, bank)
+	-- Your own row only when you hold some, or when nobody does, so the block still names someone.
+	if bags + bank > 0 or #holders == 0 then
+		lines[#lines + 1] = CharacterRow(record.name, record.class, bags, bank)
+	end
 
 	for _, holder in ipairs(holders) do
 		lines[#lines + 1] = CharacterRow(holder.character.name, holder.character.class, holder.bags, holder.bank)
 	end
 
 	lines[#lines + 1] = {
-		ROW_INDENT .. LABEL_COLOR .. L["INVENTORY_REPORT_TOTAL"] .. "|r",
+		ROW_INDENT .. TEXT_COLOR .. L["INVENTORY_REPORT_TOTAL"] .. "|r",
 		TEXT_COLOR .. total .. "|r",
 	}
 

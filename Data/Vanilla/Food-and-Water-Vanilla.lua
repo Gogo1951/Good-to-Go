@@ -91,7 +91,7 @@ ns.FOOD_AND_WATER = {
 	[4791] = { 0, 0, 0, 0, 1344, nil, nil, 25, 133, 20, 0 }, -- Enchanted Water
 	[13724] = { 0, 0, 2148, 0, 4410, nil, nil, 45, 300, 20, 0 }, -- Enriched Manna Biscuit
 	[20031] = { 0, 0, 2550, 0, 4410, nil, nil, 55, 0, 20, 1 }, -- Essence Mango
-	[21537] = { 0, 4, 0, 4, 0, nil, nil, 0, 0, 20, 1 }, -- Festival Dumplings
+	[21537] = { 0, 4, 0, 3, 0, nil, nil, 0, 0, 20, 1 }, -- Festival Dumplings
 	[13930] = { 0, 0, 1392, 0, 0, nil, nil, 35, 5, 20, 0 }, -- Filet of Redgill
 	[5476] = { 1, 0, 243, 0, 0, nil, nil, 5, 3, 20, 0 }, -- Fillet of Frenzy
 	[3927] = { 0, 0, 1392, 0, 0, nil, nil, 35, 150, 20, 0 }, -- Fine Aged Cheddar
@@ -192,7 +192,7 @@ ns.FOOD_AND_WATER = {
 	[19224] = { 0, 0, 874, 0, 0, nil, nil, 25, 50, 20, 0 }, -- Red Hot Wings
 	[4605] = { 0, 0, 243, 0, 0, nil, nil, 5, 6, 20, 0 }, -- Red-speckled Mushroom
 	[1082] = { 1, 0, 552, 0, 0, nil, nil, 10, 150, 20, 0 }, -- Redridge Goulash
-	[23172] = { 0, 4, 0, 4, 0, nil, nil, 0, 0, 20, 1 }, -- Refreshing Red Apple
+	[23172] = { 0, 4, 0, 3, 0, nil, nil, 0, 0, 20, 1 }, -- Refreshing Red Apple
 	[159] = { 0, 0, 0, 0, 151, nil, nil, 1, 1, 20, 0 }, -- Refreshing Spring Water
 	[5057] = { 0, 0, 61, 0, 0, nil, nil, 1, 1, 20, 0 }, -- Ripe Watermelon
 	[12210] = { 1, 0, 874, 0, 0, nil, nil, 25, 300, 20, 0 }, -- Roast Raptor
@@ -264,7 +264,7 @@ ns.FOOD_AND_WATER = {
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, Classic Era 1.15.9.70576
+	2026-12-02, wago.tools, Classic Era 1.15.9.70576
 
 Notes
 	- Every food and drink this client knows that restores health or mana while seated, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Food and Water macros and the buff-food choices.

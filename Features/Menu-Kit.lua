@@ -1436,13 +1436,14 @@ end
 
       the title          its text WINDOW_EDGE in from the top and left, the close button
                          (WINDOW_HEADER_HEIGHT square) WINDOW_EDGE in from the right, on its line
-      the body           from WINDOW_BODY_TOP: the title's room, then two spacers' room
+      the body           from WINDOW_BODY_TOP: right under the title's line and the
+                         SPACE.NEAR a row holds under its text
       every line         a ROW_HEIGHT row (Kit.AddWindowRow), its highlight across the
                          window ROW_INSET in from each side, its text TEXT_INSET in from that
       between groups     nothing: groups sit edge to edge, and every line under a
                          heading sits WINDOW_LINE_INDENT in from it
-      the foot           a spacer, the separator in its own SPACE.NEAR, and the Options line
-                         (Kit.PlaceOptionsLine), as a menu's Options row sits
+      the foot           the Options line right under the body, no spacer or separator
+                         (Kit.PlaceOptionsLine)
       the bottom         WINDOW_EDGE under the last text (Kit.WindowHeight), as on every side
 
     Its height is what it holds, never rounded up, so no filler lands between
@@ -1450,7 +1451,7 @@ end
 ]]
 Kit.WINDOW_EDGE = EDGE
 Kit.WINDOW_HEADER_HEIGHT = SPACE.GROUP
-Kit.WINDOW_BODY_TOP = EDGE + Kit.WINDOW_HEADER_HEIGHT + 2 * SPACE.GROUP
+Kit.WINDOW_BODY_TOP = EDGE + LINE_HEIGHT + SPACE.NEAR
 Kit.WINDOW_SPACER = SPACE.GROUP
 Kit.WINDOW_LINE_INDENT = SPACE.LINE
 Kit.WINDOW_ROW_INSET = ROW_INSET
@@ -1575,34 +1576,23 @@ end
 
 --[[
     A window's Options line (Buff Duty's footer): a window row with the label
-    blue and the arrow, its flyout opening beside the window (Kit.AddWindowRow),
-    and the separator that sits above it. Returns the line and its separator;
-    Kit.PlaceOptionsLine places both under the body.
+    blue and the arrow, its flyout opening beside the window (Kit.AddWindowRow).
+    Kit.PlaceOptionsLine places it under the body.
 ]]
 function Kit.AddOptionsLine(frame, label, flyout, afterChange)
-	local separator = frame:CreateTexture(nil, "ARTWORK")
-	separator:SetHeight(1)
-	local red, green, blue = RGB("SEPARATOR")
-	separator:SetColorTexture(red, green, blue, SEPARATOR_ALPHA)
-
 	local line = Kit.AddWindowRow(frame, flyout, afterChange)
 	line.left:SetText(Kit.Color("INFO", label))
-	return line, separator
+	return line
 end
 
 --[[
     The window's foot under y, the bottom of its body (a row's bottom edge, or
-    a button's): a spacer, the separator in a SPACE.NEAR of its own across the
-    text's width, then the Options line, as a menu's Options row sits
-    (Kit.OptionsRow). Returns the y under the line, for Kit.WindowHeight.
+    a button's): the Options line right under it, with no spacer or separator,
+    so the window stays short. Returns the y under the line, for
+    Kit.WindowHeight.
 ]]
-function Kit.PlaceOptionsLine(line, separator, y)
-	local window = line.window
-	y = y - SPACE.GROUP
-	separator:ClearAllPoints()
-	separator:SetPoint("TOPLEFT", window, "TOPLEFT", EDGE, y - SPACE.LINE)
-	separator:SetPoint("TOPRIGHT", window, "TOPRIGHT", -EDGE, y - SPACE.LINE)
-	return Kit.PlaceWindowRow(line, y - SPACE.NEAR)
+function Kit.PlaceOptionsLine(line, y)
+	return Kit.PlaceWindowRow(line, y)
 end
 
 --[[

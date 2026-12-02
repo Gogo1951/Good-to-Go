@@ -22,7 +22,7 @@ local DEFAULT_WIDTH = 864
 local DEFAULT_HEIGHT = 448
 local BANDS = ns.RESTOCK_WINDOW_BANDS
 local MIN_WIDTH = 176 + 16 + 598 + BANDS.INSET_LEFT + BANDS.INSET_RIGHT + 8 + 26
-local MIN_HEIGHT = 304
+local MIN_HEIGHT = 304 + ns.RESTOCK_STATUS_LINE_HEIGHT
 local MAX_WIDTH = 1600
 local MAX_HEIGHT = 1200
 
@@ -183,7 +183,7 @@ local function CreateResizeGrip(addonFrame)
 end
 
 local function CreateListInset(addonFrame)
-	local listInset = ns.CreateRestockerBodyInset(addonFrame)
+	local listInset = ns.CreateRestockerBodyInset(addonFrame, false, true)
 	addonFrame.listInset = listInset
 	return listInset
 end

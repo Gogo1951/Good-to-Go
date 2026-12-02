@@ -1076,7 +1076,7 @@ ns.CLASS_SPELL_LISTS = {
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, Mists of Pandaria Classic 5.5.4.71089
+	2026-12-02, wago.tools, Mists of Pandaria Classic 5.5.4.71089
 
 Notes
 	- Each class's lists for the spellbook page: the spells whose macros get the mouseover, cursor and channeled options, stealth, the aspects that offer "!Name" casting, the ability each demon summon's macro can cast. Features/Enhanced-Spellbook/Macro-Builder/Macro-Builder.lua reads them.

@@ -232,5 +232,6 @@ function ns.BuildFoodDrinksOptions()
 
 	MacroOptions.UseWhenGroups(args, "conjuredFirst", ConjuredFirstActive, 21)
 
+	MacroOptions.MacroOffLines(args, { { "Food", "NOTE_MACRO_FOOD" }, { "Water", "NOTE_MACRO_WATER" } }, 1.5)
 	return MacroOptions.Page(L["OPTIONS_FOOD_WATER_HEADER"], args)
 end

@@ -3,9 +3,8 @@ local _, ns = ...
 local NO_IDS = {}
 
 --[[
-	Only the player's class is ever read, so the others are emptied at load (some 400 KB on Classic Era). Each
-	keeps its key, so code listing the flavor's classes (Buff Duty) still sees every class. Validate Data checks
-	the player's class only as a result.
+	Only the player's class is ever read, so the others are emptied at load. Each keeps its key, so code listing
+	the flavor's classes (Buff Duty) still sees every class.
 ]]
 do
 	local class = select(2, UnitClass("player"))

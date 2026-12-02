@@ -211,17 +211,8 @@ ns.ICON_RESTOCKER = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\
     mark can change without the headings following it.
 ]]
 ns.RESTOCKER_WINDOW_COLORS = {
-	DASH_OFF = "7A7A7A", -- Gray: Settings That Are Off
 	DASH_NOT_APPLICABLE = "474747", -- Dark Gray: Settings That Cannot Apply
-	BANK_LABEL = "39D5FF", -- Sky Blue: The Bank Band's Name
-	BANK_CAPTION = "8BC7D8", -- Soft Blue: Column Headings Under Bank
-	MERCHANT_LABEL = "FF4FA3", -- Pink: The Merchant Band's Name
-	MERCHANT_CAPTION = "D38EAF", -- Soft Pink: Column Headings Under Merchant
-	REPUTATION_SET = "D99959", -- Amber: A Required Reputation
-	KEEP_SHORT = "FFD100", -- Yellow: A Keep Amount the Bags Are Short Of, and the Orders Count Under the List
-	ADD_NOTICE = "FF5A4E", -- Red: Why an Add Did Not Go Through, in the Add Box
-	ROW_LABEL = "C7BDAD", -- Warm Gray: Unselected Types in the Category Pane
-	ROW_COUNT = "858075", -- Dim Warm Gray: Their Counts, a Step Quieter
+	KEEP_SHORT = "FFD100", -- Yellow: A Keep Amount the Bags Are Short Of
 }
 
 --------------------------------------------------------------------------------
@@ -306,6 +297,7 @@ ns.DRUID_MACRO_HELPER_GUARDS = {
 ns.TIP_MESSAGES = {
 	noPetFood = ns.L["TIP_PET_NO_FOOD"],
 	noHandPoison = ns.L["TIP_NO_HAND_POISON"],
+	fishingAllSet = ns.L["FISHING_ALL_SET"],
 }
 
 --------------------------------------------------------------------------------

@@ -60,8 +60,9 @@ local function AskRow(text, shortcut, ready, run)
 		left = text,
 		disabled = not ready,
 		tooltip = function(tooltip)
-			local help = ns.COLORS_RGB.HELP
-			tooltip:SetText(shortcut, help.r, help.g, help.b, 1, true)
+			local title, help = ns.COLORS_RGB.TITLE, ns.COLORS_RGB.HELP
+			tooltip:SetText(text, title.r, title.g, title.b, 1, true)
+			tooltip:AddLine(shortcut, help.r, help.g, help.b, true)
 		end,
 		onClick = function()
 			run()

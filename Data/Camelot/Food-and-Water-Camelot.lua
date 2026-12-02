@@ -103,7 +103,7 @@ ns.FOOD_AND_WATER = {
 	[268912] = { 1, 0, 234, 0, 0, nil, 2, 5, 0, 5, 0 }, -- Expiring Crab Cake
 	[268913] = { 1, 0, 234, 0, 0, nil, 2, 5, 0, 5, 0 }, -- Expiring Crocolisk Steak
 	[251917] = { 0, 0, 58, 0, 0, nil, nil, 1, 1, 20, 1 }, -- Falorne's Homemade Tart
-	[21537] = { 0, 4, 0, 4, 0, nil, nil, 0, 0, 20, 1 }, -- Festival Dumplings
+	[21537] = { 0, 4, 0, 3, 0, nil, nil, 0, 0, 20, 1 }, -- Festival Dumplings
 	-- Filet o' Flank (238638) is deliberately absent; it is a Season of Discovery item the Forever client still knows.
 	[13930] = { 1, 0, 1338, 0, 0, nil, nil, 35, 5, 20, 0 }, -- Filet of Redgill
 	[5476] = { 1, 0, 234, 0, 0, nil, nil, 5, 3, 20, 0 }, -- Fillet of Frenzy
@@ -232,7 +232,7 @@ ns.FOOD_AND_WATER = {
 	[19224] = { 0, 0, 841, 0, 0, nil, nil, 25, 50, 20, 0 }, -- Red Hot Wings
 	[4605] = { 0, 0, 234, 0, 0, nil, nil, 5, 6, 20, 0 }, -- Red-speckled Mushroom
 	[1082] = { 1, 0, 234, 0, 0, nil, nil, 5, 150, 20, 0 }, -- Redridge Goulash
-	[23172] = { 0, 4, 0, 4, 0, nil, nil, 0, 0, 20, 1 }, -- Refreshing Red Apple
+	[23172] = { 0, 4, 0, 3, 0, nil, nil, 0, 0, 20, 1 }, -- Refreshing Red Apple
 	[159] = { 0, 0, 0, 0, 151, nil, nil, 1, 1, 20, 0 }, -- Refreshing Spring Water
 	[282018] = { 0, 5, 0, 5, 0, nil, nil, 1, 1, 20, 1 }, -- Restorative Bread
 	[278118] = { 0, 0, 841, 0, 0, nil, nil, 25, 62, 20, 0 }, -- Rich Broth
@@ -334,7 +334,7 @@ ns.FOOD_AND_WATER = {
 How We Got the Data
 
 Last Validated
-	2026-12-01, wago.tools, WoW Forever 1.60.1.71139
+	2026-12-02, wago.tools, WoW Forever 1.60.1.71139
 
 Notes
 	- Every food and drink this client knows that restores health or mana while seated, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Food and Water macros and the buff-food choices.

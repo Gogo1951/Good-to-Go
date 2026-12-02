@@ -6,8 +6,8 @@ local _, ns = ...
 
 --[[
     The return form is a setting, not tracked: a macro can't be rewritten after
-    a mid-combat form change. Without DruidMacroHelper loaded the standard body
-    is written; the "DMH:" key prefix makes loading or dropping it rewrite.
+    a mid-combat form change. The "DMH:" key prefix makes loading or dropping
+    DruidMacroHelper rewrite.
 ]]
 
 local DRUID_MACRO_HELPER_FOLDER = "DruidMacroHelper"

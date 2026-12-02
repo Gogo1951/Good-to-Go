@@ -42,10 +42,7 @@ function ns.BarMacroNames()
 	return names
 end
 
---[[
-	{macros = {[macro name] = true}, spells = {[spell name] = true}, tags = {[tag] = true}}: a tagged macro by
-	its tag only, an untagged one by its name.
-]]
+-- {macros = {[macro name] = true}, spells = {[spell name] = true}, tags = {[tag] = true}}
 function ns.ScanActionBars()
 	local bars = { macros = {}, spells = {}, tags = {} }
 	for slot = 1, MAX_ACTION_SLOTS do

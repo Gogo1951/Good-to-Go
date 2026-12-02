@@ -103,9 +103,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Raw expiration times, never a verdict (nil absent, 0 no duration), so the
-    Readiness Report reads them with no side effects. One shared buffer reused
-    in place: never hold it across another call. While auras are secret
+    Raw expiration times (nil absent, 0 no duration) in one shared buffer
+    reused in place: never hold it across another call. While auras are secret
     (Forever) the last snapshot is returned untouched; a reset one would read
     as "no buffs" and rebuild around a buff the player still has.
 ]]

@@ -49,7 +49,7 @@ local function CreateHeader(page)
 	gear:SetPoint("RIGHT")
 	gear:SetScript("OnEnter", function(self)
 		ns.SetTooltipOwner(self)
-		GameTooltip:SetText(ns.CategoryMenuTitle(header.name, #header.macros), TITLE.r, TITLE.g, TITLE.b, 1, true)
+		GameTooltip:SetText(ns.CategoryMenuTitle(header.name, header.macros), TITLE.r, TITLE.g, TITLE.b, 1, true)
 		GameTooltip:AddLine(L["PAGE_CATEGORY_SETTINGS_DESCRIPTION"], BODY.r, BODY.g, BODY.b, true)
 		GameTooltip:Show()
 	end)
@@ -106,7 +106,7 @@ local function DrawColumn(page, column, x, y, bars)
 					local label = page.subheaders:Acquire()
 					label:SetPoint("TOPLEFT", page.parchment.paper, "TOPLEFT", left, -(top + LABEL_TOP_GAP))
 					label:SetWidth(ns.SpellbookRunWidth(#segment.macros))
-					label.Text:SetText(segment.sub:upper())
+					label.Text:SetText(segment.sub)
 				end
 				local tileTop = top + LABEL_TOP_GAP + LABEL_HEIGHT + LABEL_GAP
 				for k, macro in ipairs(segment.macros) do
@@ -141,7 +141,7 @@ local function Layout(page)
 		page.empty:SetText(
 			#ns.macros == 0 and L["PAGE_EMPTY"]
 				or text ~= "" and L["PAGE_NO_MATCHES_FOR"]:format(text)
-				or L["PAGE_NO_MATCHES"]
+				or L["PAGE_NO_MATCHES"]:format(ns.SpellbookFilterAllLabel())
 		)
 		page.empty:Show()
 		controls:SetMaxPages(1)

@@ -49,7 +49,8 @@ local function Box(frame, fill, edge)
 	return edgeTexture, fillTexture
 end
 
-local function ShowTip(owner, title, body, reason)
+-- The reason line is red unless reasonColor names another color.
+local function ShowTip(owner, title, body, reason, reasonColor)
 	ns.SetTooltipOwner(owner)
 	GameTooltip:SetText(title, TITLE.r, TITLE.g, TITLE.b, 1, true)
 	if body then
@@ -57,7 +58,7 @@ local function ShowTip(owner, title, body, reason)
 	end
 	if reason then
 		GameTooltip:AddLine(" ")
-		GameTooltip:AddLine(GetColor("OFF") .. reason .. "|r", nil, nil, nil, true)
+		GameTooltip:AddLine(GetColor(reasonColor or "OFF") .. reason .. "|r", nil, nil, nil, true)
 	end
 	GameTooltip:Show()
 end
@@ -68,11 +69,15 @@ local function AddHighlight(button)
 	PixelInset(highlight, button, 1)
 end
 
-local function AddHint(keybind, action)
-	GameTooltip:AddDoubleLine(GetColor("INFO") .. keybind .. "|r", GetColor("INFO") .. action .. "|r")
+-- An empty spell slot's tooltip, titled like a Spellbook tile's.
+local function ShowSlotTip(owner, title, body)
+	ns.SetTooltipOwner(owner)
+	GameTooltip:ClearLines()
+	ns.AddSpellbookTooltipTitle(title)
+	GameTooltip:AddLine(body, BODY.r, BODY.g, BODY.b, true)
 end
 
-Widgets.Box, Widgets.ShowTip = Box, ShowTip
+Widgets.Box, Widgets.ShowTip, Widgets.ShowSlotTip = Box, ShowTip, ShowSlotTip
 
 --------------------------------------------------------------------------------
 -- Controls
@@ -200,15 +205,15 @@ local function CreateSlot(row, height, iconSize, iconLeft, ownerOf)
 	return slot
 end
 
+-- What each click does, as a tile's tooltip shows it: the job on the left, the click on the right.
 local function AddSlotHints(picking, dropKey)
 	GameTooltip:AddLine(" ")
 	if picking then
-		AddHint(L["TOOLTIP_KEY_RIGHT_CLICK"], L["CONDITIONALS_ACTION_CANCEL"])
+		ns.AddSpellbookClickLine(L["CONDITIONALS_ACTION_CANCEL"], L["TOOLTIP_KEY_RIGHT_CLICK"])
 	else
-		AddHint(L["TOOLTIP_KEY_CLICK"], L["CONDITIONALS_ACTION_PICK"])
+		ns.AddSpellbookClickLine(L["CONDITIONALS_ACTION_PICK"], L["TOOLTIP_KEY_CLICK"])
 	end
-	GameTooltip:AddLine(" ")
-	AddHint(L["CONDITIONALS_KEY_DRAG"], L[dropKey])
+	ns.AddSpellbookClickLine(L[dropKey], L["CONDITIONALS_KEY_DRAG"])
 	GameTooltip:Show()
 end
 

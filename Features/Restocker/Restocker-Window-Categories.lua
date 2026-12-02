@@ -30,12 +30,12 @@ function ns.ClearRestockGroupSelection()
 	ns.restockSelectedGroup = nil
 end
 
--- The two grays are this pane's own states, not palette roles.
+-- Unselected types read as rows, their counts as meta.
 local GOLD = ns.COLORS_RGB.TITLE
-local ROW_LABEL = ns.HexToRGB(ns.RESTOCKER_WINDOW_COLORS.ROW_LABEL)
-local ROW_COUNT = ns.HexToRGB(ns.RESTOCKER_WINDOW_COLORS.ROW_COUNT)
+local ROW_LABEL = ns.COLORS_RGB.TEXT
+local ROW_COUNT = ns.COLORS_RGB.MUTED
 
-local GROUP_ROW_HEIGHT = 16
+local GROUP_ROW_HEIGHT = 28
 local GROUP_ROW_INSET = 8
 local GROUP_COUNT_WIDTH = 32
 
