@@ -74,11 +74,19 @@ local function BestAmount(entry, level)
 	return rank and rank.amount
 end
 
+-- The level a group or Greater version is learned at; nil when the game gives 0 or nothing, so it's judged by time left.
+local function LearnedLevel(id)
+	local level = C_Spell.GetSpellLevelLearned(id)
+	if ns.IsPlain(level) and type(level) == "number" and level > 0 then
+		return level
+	end
+end
+
 -- So a version on you stronger than the rank they'd give counts as had: the game refuses to cast over it.
 local function VersionLevels(entry)
 	local levels = {}
 	for id in pairs(entry.auraIds) do
-		levels[id] = entry.rankLevels[id] or C_Spell.GetSpellLevelLearned(id)
+		levels[id] = entry.rankLevels[id] or LearnedLevel(id)
 	end
 	return levels
 end

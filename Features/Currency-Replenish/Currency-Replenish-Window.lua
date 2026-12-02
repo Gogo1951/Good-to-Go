@@ -12,7 +12,6 @@ local CR = ns.CurrencyReplenish
         Selwyn         20g 00s 00c         100g 00s 00c >
         Pennyroot      3g 00s 00c          Off >
           Everyone is full.                     [ Replenish ]
-        ---------------------------------------------------
         Options                                           >
 ]]
 
@@ -30,8 +29,6 @@ local TITLE_GAP = 16 + LINE_BREAK
 local GROUP_GAP = 8 + LINE_BREAK
 local SECTION_GAP = 16
 local BUTTON_HEIGHT = 22
-local DIVIDER_ABOVE = 16
-local DIVIDER_BELOW = 8
 -- Under the Options row: the row's own 8 below its text makes up PADDING.
 local FOOT = PADDING - 8
 local COLUMN_GAP = 32 -- between the columns, so one amount doesn't run into the next
@@ -404,10 +401,9 @@ function CR.RenderWindow()
 	y = y - BUTTON_HEIGHT
 
 	-- The footer is measured first, so the height's rounding widens the gap above it, not the foot.
-	local rawHeight = -y + DIVIDER_ABOVE + 1 + DIVIDER_BELOW + ROW_HEIGHT + FOOT
+	local rawHeight = -y + ROW_HEIGHT + FOOT
 	local height = SnapUp(rawHeight)
-	y = y - DIVIDER_ABOVE - (height - rawHeight)
-	y = y - 1 - DIVIDER_BELOW
+	y = y - (height - rawHeight)
 	footer:ClearAllPoints()
 	footer:SetPoint("TOPLEFT", content, "TOPLEFT", PADDING - ROW_INSET, y)
 	footer:SetWidth(rowWidth)

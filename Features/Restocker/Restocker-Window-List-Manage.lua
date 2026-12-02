@@ -255,6 +255,7 @@ end
 
 local function CreateRenameControls(bar)
 	local box = CreateFrame("EditBox", nil, bar, "InputBoxTemplate")
+	box:SetFontObject("GameFontHighlight") -- the rows' font, not the template's larger chat font
 	box:SetPoint("LEFT", bar.label, "RIGHT", BAR_ITEM_GAP, 0)
 	box:SetWidth(LIST_SELECTOR_WIDTH)
 	box:SetHeight(ns.RESTOCK_BAR_FIELD_HEIGHT)

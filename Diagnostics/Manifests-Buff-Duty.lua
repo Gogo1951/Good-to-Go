@@ -432,11 +432,15 @@ local function AskBestRank(BW, entry, level)
 	return BW.RankFor({ ranks = ranks }, UnitLevel("player"))
 end
 
--- Every version's level, the group and Greater ones by the level they're learned at, as VersionLevels gives them.
+-- Every version's level, the group and Greater ones by the level they're learned at (nil for 0), as VersionLevels gives them.
 local function AskVersionLevels(entry)
 	local levels = {}
 	for id in pairs(entry.auraIds) do
-		levels[id] = entry.rankLevels[id] or C_Spell.GetSpellLevelLearned(id)
+		local learned = C_Spell.GetSpellLevelLearned(id)
+		if not (ns.IsPlain(learned) and type(learned) == "number" and learned > 0) then
+			learned = nil
+		end
+		levels[id] = entry.rankLevels[id] or learned
 	end
 	return levels
 end

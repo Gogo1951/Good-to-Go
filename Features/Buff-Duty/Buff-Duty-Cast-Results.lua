@@ -129,6 +129,10 @@ local function OnUIErrorMessage(errorType, message)
 		return
 	end
 	if message ~= SPELL_FAILED_AURA_BOUNCED then
+		-- Range, line of sight or a cooldown ended the click at a pet, so a cast in the next moments isn't the pet's.
+		if lastAttempt.isPet then
+			lastAttempt = nil
+		end
 		return
 	end
 	if ns.IsPlain(errorType) and errorType ~= bounceErrorType then

@@ -46,6 +46,7 @@ ns.PaintRestockKeep = PaintKeep
 
 local function CreateAmountEditBox(frame)
 	local editBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
+	editBox:SetFontObject("GameFontHighlight") -- the rows' font, not the template's larger chat font
 
 	editBox:SetHeight(KEEP_BOX_HEIGHT)
 	editBox:SetAutoFocus(false)
