@@ -210,6 +210,15 @@ local function SelfHeadingEntries()
 	return entries
 end
 
+local function Carried(entry)
+	for _, item in ipairs(entry.items or {}) do
+		if GetItemCount(item.id) > 0 then
+			return true
+		end
+	end
+	return false
+end
+
 -- Off the Weapon Buffs heading: each hand your class is offered, and each hand the window shows for an item you carry.
 local function WeaponHeadingEntries()
 	local entries = {}
@@ -219,7 +228,12 @@ local function WeaponHeadingEntries()
 		listed[hand] = true
 	end
 	for _, weaponHand in ipairs(BuffDuty.weaponBuffs or {}) do
-		listed[weaponHand.hand] = true
+		for _, pick in ipairs(weaponHand.picks or {}) do
+			if (pick.ranks and pick.ranks[1]) or Carried(pick) then
+				listed[weaponHand.hand] = true
+				break
+			end
+		end
 	end
 	for _, hand in ipairs(Data.WEAPON_HAND_ORDER) do
 		if listed[hand] then
@@ -385,15 +399,6 @@ local function WeaponIcon(entry)
 		return ItemIcon(entry.ids[1])
 	end
 	return C_Spell.GetSpellTexture(entry.ids[1])
-end
-
-local function Carried(entry)
-	for _, item in ipairs(entry.items or {}) do
-		if GetItemCount(item.id) > 0 then
-			return true
-		end
-	end
-	return false
 end
 
 -- From Options, one switch for every hand: on while any hand has it, and a flip sets them all.

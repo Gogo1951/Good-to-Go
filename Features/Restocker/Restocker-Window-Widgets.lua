@@ -49,6 +49,7 @@ end
 ]]
 function ns.CreateRestockMenuField(parent, arrowSize, onToggle, noItemDrop)
 	local field = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
+	field:SetFontObject("GameFontHighlight") -- the rows' font, not the template's larger chat font
 	field:SetAutoFocus(false)
 	field:EnableKeyboard(false)
 	field:SetScript("OnEditFocusGained", function(self)

@@ -116,13 +116,14 @@ local COLUMN_MIN_WIDTH = 24
 
 --[[
     Keep (the row's `amount`) is measured against its caption and four digits in
-    ChatFontNormal, the larger font the box draws in. Four digits is what a
-    hunter's ammo needs; the padding is wider for the template's border art.
+    GameFontHighlight, the font every text box in the window draws in, as the
+    rows do. Four digits is what a hunter's ammo needs; the padding is wider for
+    the template's border art.
 ]]
 ns.restockAmountWidth = 44
 ns.RESTOCK_KEEP_MAX_DIGITS = 4
 local AMOUNT_DIGITS_SAMPLE = string.rep("8", ns.RESTOCK_KEEP_MAX_DIGITS)
-local AMOUNT_BOX_FONT = "ChatFontNormal"
+local AMOUNT_BOX_FONT = "GameFontHighlight"
 local AMOUNT_BOX_PAD_X = 16 -- digits to box edge, both sides together
 
 -- English starting widths until the font resolves; cells chain off each other, so SetWidth reflows the row.

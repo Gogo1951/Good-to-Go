@@ -63,6 +63,7 @@ end
 
 local function CreateSearchFilterBox(bar)
 	local box = CreateFrame("EditBox", nil, bar, "SearchBoxTemplate")
+	box:SetFontObject("GameFontHighlight") -- the rows' font, not the template's larger chat font
 	box:SetSize(FILTER_BOX_WIDTH, EDIT_BOX_HEIGHT)
 	box:SetPoint("LEFT", bar, "LEFT", 0, 0)
 	box:SetAutoFocus(false)
@@ -86,6 +87,7 @@ local function CreatePlainFilterBox(bar)
 	icon:SetTexture(FILTER_ICON)
 
 	local box = CreateFrame("EditBox", nil, bar, "InputBoxTemplate")
+	box:SetFontObject("GameFontHighlight")
 	box:SetPoint("LEFT", icon, "RIGHT", ROW_ICON_GAP, 0)
 	box:SetSize(FILTER_BOX_WIDTH, EDIT_BOX_HEIGHT)
 	box:SetAutoFocus(false)
@@ -196,6 +198,7 @@ local placeholderTone
 
 local function CreateEditBox(addonFrame, header)
 	local editBox = CreateFrame("EditBox", nil, header, "InputBoxTemplate")
+	editBox:SetFontObject("GameFontHighlight")
 	-- Spaced, not flush: the border arts would clash.
 	editBox:SetPoint("RIGHT", addonFrame.addButton, "LEFT", -STAPLES_GAP, 0)
 	editBox:SetWidth(ADD_BOX_WIDTH)
