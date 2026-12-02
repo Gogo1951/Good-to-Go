@@ -171,7 +171,7 @@ function ns.CastSequenceSummary(macro)
 		end
 	end
 	if ns.CastSequenceStops(macro) then
-		names[#names + 1] = L["CAST_SEQUENCE_END_STOP_SHORT"]
+		names[#names + 1] = L["CAST_SEQUENCE_END_STOP"]
 	end
 	return table.concat(names, L["LIST_SEPARATOR"])
 end

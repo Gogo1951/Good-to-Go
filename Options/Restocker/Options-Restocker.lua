@@ -59,6 +59,17 @@ local function ReminderExample(order, enabledKey, modeKey, headlineFunction)
 	end)
 end
 
+-- The line every buying visit prints, whether or not the closing reminder is on.
+local SAMPLE_PURCHASE_UNITS = 20
+local SAMPLE_PURCHASE_COST = 560 -- 5s 60c
+
+local function MerchantSummaryExampleLine()
+	local purchased = {
+		ns.RestockPurchasedItemText({ itemID = ns.SAMPLE_RESTOCK_ITEM_ID }, SAMPLE_PURCHASE_UNITS),
+	}
+	return ns.PrintedExampleLines(ns.BuildRestockSummaryLine(1, 0, purchased, SAMPLE_PURCHASE_COST))
+end
+
 local function GoldReserveExampleLine()
 	local settings = GetRestockerSettings()
 	return ns.PrintedExampleLines(ns.BuildOutOfGoldLine(settings or {}, 0))
@@ -268,6 +279,7 @@ function ns.BuildRestockerOptions()
 				"merchantReminderMode",
 				ClosingHeadline
 			),
+			exampleRestockerMerchantSummary = Kit.Example(15.6, nil, MerchantSummaryExampleLine),
 
 			spaceBank0 = Spacer(16),
 			toggleRestockerBankRemind = ReminderToggle(

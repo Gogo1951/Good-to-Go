@@ -195,7 +195,6 @@ else
 	end
 end
 
--- The bags the player carries, backpack first, then Forever's reagent bag where there is one.
 ns.CARRIED_BAG_IDS = {}
 for bagID = 0, NUM_BAG_SLOTS do
 	ns.CARRIED_BAG_IDS[#ns.CARRIED_BAG_IDS + 1] = bagID
@@ -569,7 +568,6 @@ function ns.IsSpellCooldownSecret(spellID)
 	return ns.FLAVOR == "Camelot" and C_Secrets.ShouldSpellCooldownBeSecret(spellID)
 end
 
--- Always true on the other flavors.
 function ns.CanCompareUnitTokens(unit, otherUnit)
 	return ns.FLAVOR ~= "Camelot" or C_Secrets.CanCompareUnitTokens(unit, otherUnit)
 end
@@ -757,7 +755,6 @@ local function RealmSuffix()
 	return "-" .. realm
 end
 
--- The whole name (first name and surname on Forever), then the realm.
 function ns.GetCharacterKey()
 	return (ns.GetPlayerFullName() or "Unknown") .. RealmSuffix()
 end
@@ -813,14 +810,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Where the player is, for every setting that turns on or off by group: the
-    first of these that holds, as one of ns.GROUP_CONTEXTS.
-      battleground  inside a battleground or an arena, whatever the group
-      raid          in a raid group, home or instance (LFR included)
-      party         in any other group (group finder dungeons included)
-      solo          in no group
-    A feature asks ns.IsGroupContextOn, not IsInGroup or IsInRaid, to decide
-    when it acts; picking a chat channel or unit prefix still reads them.
+    A feature asks ns.IsGroupContextOn, never IsInGroup or IsInRaid, to decide when it acts, or a battleground's
+    raid would read as a raid; picking a chat channel or unit prefix still reads them.
 ]]
 function ns.GetGroupContext()
 	if ns.IsInPvPInstance() then

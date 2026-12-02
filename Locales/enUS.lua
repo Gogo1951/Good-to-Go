@@ -159,8 +159,8 @@ L["READINESS_QUESTIONABLE_GEAR"] = "Non-Combat Gear Equipped:"
 --[[
     What the report calls each thing. The Readiness Report panel labels its
     switches with these same keys, so a switch names exactly the line it
-    controls; a switch that needs other words than its line (Main Hand Weapon
-    Buff, Scroll Buffs) keeps a label of its own.
+    controls; a switch whose line is a client name (Main Hand, Off Hand) keeps
+    a label of its own.
     Well Fed, Main Hand and Off Hand are the client's own names (the buff,
     MAINHANDSLOT and SECONDARYHANDSLOT), so they have no keys here, and
     READINESS_PET_FORMAT puts Well Fed in the pet's line (%s is that name).
@@ -173,8 +173,6 @@ L["READINESS_QUESTIONABLE_GEAR"] = "Non-Combat Gear Equipped:"
 L["READINESS_FLASK"] = "Flask or 2x Elixirs"
 L["READINESS_PET_FORMAT"] = "%s (Pet)"
 L["READINESS_SCROLLS"] = "Scrolls"
--- The switch for the Scrolls line.
-L["FEATURE_SCROLL_BUFFS"] = "Scroll Buffs"
 L["READINESS_SOULSTONE"] = "Soulstone Inactive"
 L["READINESS_HEALTHSTONE"] = "Healthstone"
 L["READINESS_MANA_GEM"] = "Mana Gem"
@@ -201,6 +199,7 @@ L["TIP_PET_NO_FOOD"] = "You don't currently have any food that is useful for you
 -- The four %s are the client's names for Call Pet, Dismiss Pet, Feed Pet and Revive Pet, in that order.
 L["TIP_PET_NO_SKILLS_FORMAT"] = "You don't currently know %s, %s, %s, or %s."
 L["TIP_NO_HAND_POISON"] = "You're out of the selected poison for this weapon."
+L["FISHING_ALL_SET"] = "You're all set to fish."
 
 -- %s is the localized spell name, resolved at print time.
 L["TIP_DONT_KNOW_SPELL"] = "You don't currently know %s."
@@ -272,8 +271,8 @@ L["MENU_OPTIONS"] = "GtG Options"
 L["MENU_RESTOCKER_OPEN_OFF_DESCRIPTION"] = "Opens your Restock List. Turn the Restocker on to use it."
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
-L["MENU_BUFF_DUTY_PAUSED"] = "Paused"
-L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "Taking a break until you join a group, log in again, or reload."
+L["MENU_BUFF_DUTY_PAUSED"] = "Closed"
+L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "Closed until you join a group, log in again, or reload."
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -300,6 +299,11 @@ L["NOTE_MACRO_FEED_PET"] = "Feed Pet Macro"
 L["NOTE_MACRO_FOOD_WATER"] = "Food & Water Macros"
 L["NOTE_MACRO_MANA_GEM"] = "Mana Gem Macro"
 L["NOTE_MACRO_HEALTHSTONE"] = "Healthstone Macro"
+L["NOTE_MACRO_BANDAGE"] = "Bandage Macro"
+L["NOTE_MACRO_HEALTH_POTION"] = "Health Potion Macro"
+L["NOTE_MACRO_MANA_POTION"] = "Mana Potion Macro"
+L["NOTE_MACRO_FOOD"] = "Food Macro"
+L["NOTE_MACRO_WATER"] = "Water Macro"
 L["NOTE_MACRO_SOULSTONE"] = "Soulstone Macro"
 L["NOTE_MACRO_POISONS"] = "Poisons Macro"
 L["NOTE_MACRO_EXPLOSIVES"] = "Explosives Macro"
@@ -389,12 +393,16 @@ L["MENU_FEATURE_COUNT_OFF"] = "%d Off"
 
 -- The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
 -- Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
-L["MENU_SPELLBOOK_DESCRIPTION"] = "Mouseover macros for every spell, built in one click."
+L["MENU_SPELLBOOK_DESCRIPTION"] = "One-click macros for every spell, kept up to date."
 L["MENU_OPEN_SPELLBOOK"] = "Open Enhanced Spellbook"
 
--- The body of Buff Duty's Toggle tooltip in the mini-map menu, under the Enable option's name. %s is the client's name for the player's class.
+-- The body of Buff Duty's Toggle tooltip in the mini-map menu, under its title. %s is the client's name for the player's class.
 L["MENU_BUFF_DUTY_TOGGLE_CLASS_DESCRIPTION"] =
 	"Turns Buff Duty on or off while you play a %s. Your other classes keep their own setting."
+-- The title of that tooltip, a Title Case heading. %s is the client's name for the player's class.
+L["MENU_BUFF_DUTY_TOGGLE_CLASS_TITLE"] = "Buff Duty on Your %s"
+-- A gray note under Hunter Macros in the mini-map menu when no pet food is in the bags.
+L["MENU_NO_PET_FOOD"] = "No pet food in your bags."
 
 -- The row opening the class's macro notes, in the class color. %s is the client's name for the player's class.
 L["MENU_CLASS_MACROS"] = "%s Macros"
@@ -448,7 +456,7 @@ L["LEVEL_FILTER_MAX_LEVEL"] = "When at Max Level"
     The block Features/Inventory-Report/Inventory-Report-Tooltip.lua adds under an item's own tooltip
     lines. Its header is "Inventory Report … GtG": the title in gold, with
     ADDON_SHORT_NAME in gray at its right edge. Under it, one line per
-    character, this one first: the name on the left (the client's own character
+    character holding some, this one first: the name on the left (the client's own character
     names, so no keys here), its counts at the right edge. "Total … 37" is the
     last line.
 
@@ -461,7 +469,7 @@ L["INVENTORY_REPORT_COUNTS"] = "%s Bag, %s Bank"
 -- The same row when only one of the two holds some; a place holding none is left out.
 L["INVENTORY_REPORT_BAG"] = "%s Bag"
 L["INVENTORY_REPORT_BANK"] = "%s Bank"
--- The last line's left, in gray: every character on the realm added up, its count white at the right edge.
+-- The last line's left, in white: every character on the realm added up, its count white at the right edge.
 L["INVENTORY_REPORT_TOTAL"] = "Total"
 
 --------------------------------------------------------------------------------
@@ -746,7 +754,8 @@ L["EXPLOSIVES_MODE_TOSS"] = "Left-Click Toss"
     its title.
 ]]
 L["TAB_FISHING_LURE"] = "Fishing Lure"
-L["OPTIONS_FISHING_LURE_DESCRIPTION"] = "Applies lures and food if you're missing them."
+L["OPTIONS_FISHING_LURE_DESCRIPTION"] =
+	"Each press does the next step you're missing: puts on your fishing gear, eats fishing food, then applies your best lure."
 -- The page's three section headers.
 L["OPTIONS_FISHING_HEADER_GEAR"] = "Gear"
 L["OPTIONS_FISHING_HEADER_FOOD"] = "Food"
@@ -765,7 +774,7 @@ L["OPTIONS_FISHING_EQUIP_BOOTS_DESCRIPTION"] =
 	"Puts on the best fishing boots in your bags that you can use, when they beat the pair you have on."
 L["OPTIONS_FISHING_EQUIP_GLOVES"] = "Equip Gloves"
 L["OPTIONS_FISHING_EQUIP_GLOVES_DESCRIPTION"] = "Puts on gloves from your bags that carry a Fishing enchant."
-L["OPTIONS_FISHING_USE_FOOD"] = "Use Food When Missing Bonus Fishing Skill Well Fed"
+L["OPTIONS_FISHING_USE_FOOD"] = "Eat Fishing Food When Its Buff Is Missing"
 L["OPTIONS_FISHING_USE_FOOD_DESCRIPTION"] =
 	"Eats the best fishing food in your bags when you don't have its Well Fed Fishing bonus."
 L["OPTIONS_FISHING_USE_LURE"] = "Use Best Lure"
@@ -1015,14 +1024,14 @@ L["OPTIONS_READINESS_SCROLLS_DESCRIPTION"] =
 ]]
 L["OPTIONS_READINESS_SOULSTONE_DESCRIPTION"] =
 	"Reports when no one in your group has a Soulstone active; one sitting in a bag doesn't count. Only reported to a Warlock who can create one."
-L["OPTIONS_READINESS_MAIN_HAND"] = "Main Hand Weapon Buff"
+L["OPTIONS_READINESS_MAIN_HAND"] = "Main Hand"
 --[[
     Says the Shaman exemption outright, because a main-hand line that goes quiet
     the moment a Shaman joins reads as a broken switch otherwise.
 ]]
 L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION"] =
 	"Reports a Main Hand weapon with no temporary enchant. Any enchant counts, and it stays quiet when there is a Shaman in your group."
-L["OPTIONS_READINESS_OFF_HAND"] = "Off Hand Weapon Buff"
+L["OPTIONS_READINESS_OFF_HAND"] = "Off Hand"
 L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION"] =
 	"Reports an Off Hand weapon with no temporary enchant. Any enchant counts: a stone, an oil, a poison, or a Shaman weapon buff."
 -- WoW Forever, where an imbue sits beside an oil or stone (ns.WEAPON_ENCHANTS_STACK).
@@ -1035,7 +1044,7 @@ L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION_STACKED"] =
     Food & Drinks page has one that decides when a macro treats a buff as spent, and
     this one only decides when the report mentions it.
 ]]
-L["OPTIONS_READINESS_EXPIRING"] = "Buffs Expiring Within"
+L["OPTIONS_READINESS_EXPIRING"] = "Expiring Soon"
 L["OPTIONS_READINESS_EXPIRING_BUFFS_DESCRIPTION"] =
 	"Names every buff on you that is about to expire, not just the ones Good to Go applies, and is separate from Refresh Food Buffs Under on the Food & Drinks page."
 -- %s is a whole or half number of minutes.
@@ -1056,7 +1065,7 @@ L["OPTIONS_READINESS_MANA_POTION_DESCRIPTION"] =
 	"Reports when you carry no mana potion. Only reported when you're playing a class that uses mana."
 -- %s is the client's name for the First Aid skill line.
 L["OPTIONS_READINESS_BANDAGES_SKILL_DESCRIPTION"] = "Reports when you carry no bandage your %s skill lets you use."
-L["OPTIONS_READINESS_DURABILITY"] = "Damaged Gear Below"
+L["OPTIONS_READINESS_DURABILITY"] = "Damaged Gear"
 L["OPTIONS_READINESS_DURABILITY_DESCRIPTION"] =
 	"Links every equipped item under this much durability, measured per item so one broken weapon still shows."
 -- %d is a durability percentage.
@@ -1166,8 +1175,9 @@ L["RANK_WATCH_OPT_OUT_MESSAGE_DESCRIPTION"] =
 L["RANK_WATCH_OPT_OUT_DONE_MESSAGE"] = "Opt-Out Reply"
 L["RANK_WATCH_OPT_OUT_DONE_MESSAGE_DESCRIPTION"] =
 	'Sets what Good to Go whispers back to a group member who whispers "Opt Out". Leave it empty to send no reply.'
+-- %s is the command /gtg ignore, drawn in blue.
 L["RANK_WATCH_OPT_OUT_DESCRIPTION"] =
-	'The second time Rank Watch whispers someone in a session, it follows up with how to opt out. If they whisper you "Opt Out" while in your group, they go on Ignored Players, you reply to confirm, and they never hear from you about ranks again. To leave someone alone yourself, target them and type /gtg ignore.'
+	'The second time Rank Watch whispers someone in a session, it follows up with how to opt out. If they whisper you "Opt Out" while in your group, they go on Ignored Players, you reply to confirm, and they never hear from you about ranks again. To leave someone alone yourself, target them and type %s.'
 --[[
     Who whispers for your group: a silver line under Whisper Group Members. %s is one of the three answers
     below, RANK_WATCH_WHISPERER_SELF, _OTHER or _NONE.
@@ -1179,15 +1189,16 @@ L["RANK_WATCH_WHISPERER_OTHER"] = "%s does, so you only see the print."
 L["RANK_WATCH_WHISPERER_NONE"] = "Nobody: Whisper Group Members is off."
 
 --[[
-    Ability Alerts While Leveling: the panel for the level-up prints (LEVEL_UP_SPELLS and the rest), under
-    Enhanced Spellbook. RANK_WATCH_LEVEL_UP_HEADER is its name in the settings tree, the page title and the
+    Ability Alerts While Leveling: the panel for the level-up prints (LEVEL_UP_SPELLS and the rest), its own
+    page right after Enhanced Spellbook. RANK_WATCH_LEVEL_UP_HEADER is its name in the settings tree, the page title and the
     mini-map menu; its switch is SWITCH_ABILITY_ALERTS, also in the root panel's Features section.
 ]]
 L["RANK_WATCH_LEVEL_UP_HEADER"] = "Ability Alerts While Leveling"
 L["ABILITY_ALERTS_DESCRIPTION"] =
-	"When you level, chat lists the abilities your class trainer has for you, each with its icon and a link you can hover."
+	"When you level, chat lists the new abilities you can learn, from your trainer or a class quest, each as a link you can hover."
 L["SWITCH_ABILITY_ALERTS"] = "Enable Ability Alerts While Leveling"
-L["SWITCH_ABILITY_ALERTS_DESCRIPTION"] = "When you level, lists in chat the abilities your class trainer has for you."
+L["SWITCH_ABILITY_ALERTS_DESCRIPTION"] =
+	"When you level, lists in chat the new abilities you can learn, from your trainer or a class quest."
 L["RANK_WATCH_LEVEL_UP_PAST"] = "Include Abilities You Skipped"
 L["RANK_WATCH_LEVEL_UP_PAST_DESCRIPTION"] = "Adds a line for abilities from earlier levels you haven't learned yet."
 L["RANK_WATCH_LEVEL_UP_PET"] = "Include Pet Abilities"
@@ -1249,11 +1260,13 @@ L["RESTOCKER_DISABLED"] = "The Restocker is off. Turn it on under Options > AddO
 L["RESTOCKER_LIST_NOT_FOUND"] = 'No Restock List named "%s".'
 --[[
     %s is the /restock slash command, colored at the call site. Only the bank flow
-    prints this, so the Shift hint names the bank; Shift is read as the window
-    opens (ns.OnRestockerBankFrameOpened), not stored as a preference.
+    prints this, the first time in a session; later visits print
+    RESTOCKER_COMPLETE_SHORT. Shift skips a merchant's buying too, so the hint
+    names both. Shift is read as the window opens, not stored as a preference.
 ]]
 L["RESTOCKER_COMPLETE"] =
-	"Restocking complete. Hold Shift while opening the bank to skip restocking. Type %s to edit your Restock List."
+	"Restocking complete. Hold Shift while opening a merchant or the bank to skip restocking. Type %s to edit your Restock List."
+L["RESTOCKER_COMPLETE_SHORT"] = "Restocking complete."
 L["RESTOCKER_STOPPED_BOTH_FULL"] = "Restocking stopped. Both your bags and your bank are full."
 L["RESTOCKER_STOPPED_BANK_FULL"] = "Restocking stopped. Your bank is full; free a slot and reopen it."
 L["RESTOCKER_STOPPED_BAG_FULL"] = "Restocking stopped. Your bags are full; free a slot and reopen the bank."
@@ -1910,8 +1923,6 @@ L["BUFF_DUTY_SELF_NOTE_WARLOCK_ARMOR"] = "any one armor counts"
 L["BUFF_DUTY_SELF_NOTE_WARLOCK_DEMON"] = "either demon buff counts"
 L["BUFF_DUTY_SELF_REFRESH_OFF"] = "Off"
 L["BUFF_DUTY_SELF_REFRESH_MISSING"] = "When Missing"
--- %s is a duration from the client, like "5 Minutes".
-L["BUFF_DUTY_SELF_REFRESH_UNDER"] = "Under %s"
 --[[
     Categories of buffs you keep up on yourself, each a section of the Buff
     Duty window and a page under Buff Duty, after Self-Buffs, Well Fed (the
@@ -2014,17 +2025,17 @@ L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"] =
 	"Sets the size of the window's text. The numbers on the icons keep their own size."
 --[[
     The window's category menus, each opened by its category line's arrow:
-    Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Show (how soon), Use
+    Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
     the category uses, each On or Off. The Options menu's Show in Window lists
-    every category as a toggle with SHOW_IN_BUFF_DUTY_DESCRIPTION as its hover.
+    every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
+    as its hover.
     Missing Inventory! is the red line in the window. %s in the item hover is
     the spell, food, scroll or elixir.
 ]]
 L["BUFF_DUTY_MISSING_INVENTORY"] = "Missing Inventory!"
 L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY"] = "Show in Buff Duty"
 L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION"] = "Shows this category in the Buff Duty window."
-L["BUFF_DUTY_MENU_SHOW"] = "Show"
 L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"] = "Shows these buffs once they wear off, or once they're down to this much time."
 L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"] = "Show Missing Inventory"
 L["BUFF_DUTY_ROW_OUT_DESCRIPTION"] =
@@ -2072,12 +2083,9 @@ L["BUFF_DUTY_OTHERS_ASK_NAMES"] = "Could someone give %s %s, please?"
 L["BUFF_DUTY_OTHERS_ASK_COUNT"] = "Could someone give %d people %s, please?"
 -- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d people"
---[[
-    The window's close button: the class name, the class name again for its
-    checkbox, the When to Show header, then the options command.
-]]
+-- The window's close button.
 L["BUFF_DUTY_CLOSED"] =
-	"Buff Duty is taking a break until you join a group, log in again, or reload. Want it back sooner? Click Toggle under Buff Duty in the mini-map menu. To keep it off on your %s, uncheck %s under %s in %s."
+	"Buff Duty is closed until you join a group, log in again, or reload. Toggle under Buff Duty in the mini-map menu brings it back."
 
 -- The Cast Next Buff key: its name in the game's Key Bindings list and the root panel's Key Bindings section, then the notices a press shows.
 L["BUFF_KEY"] = "Cast Next Buff"
@@ -2301,10 +2309,9 @@ L["CAST_SEQUENCE_END"] = "After the Last Step"
 L["CAST_SEQUENCE_END_LOOP"] = "Start Over"
 L["CAST_SEQUENCE_END_LOOP_DESCRIPTION"] =
 	"The next press casts the macro's own spell again, and the sequence goes around."
-L["CAST_SEQUENCE_END_STOP"] = "Stop (NULL)"
+L["CAST_SEQUENCE_END_STOP"] = "Stop"
 L["CAST_SEQUENCE_END_STOP_DESCRIPTION"] =
 	"Ends on NULL, a spell no one knows, so more presses cast nothing until a reset starts the sequence over."
-L["CAST_SEQUENCE_END_STOP_SHORT"] = "Stop"
 L["CAST_SEQUENCE_RESET"] = "Start Over When"
 L["CAST_SEQUENCE_RESET_NEVER"] = "Never"
 L["CAST_SEQUENCE_RESET_TARGET"] = "Target Changes"
@@ -2450,7 +2457,8 @@ L["WHATS_NEXT_CLICK_PET"] = "Show in Pet Spellbook"
 
 -- Page: Layout
 L["PAGE_EMPTY"] = "No macros yet. Visit your class trainer to learn your first spells."
-L["PAGE_NO_MATCHES"] = "No macros match the filter. Clear the filter box to see them all."
+-- TRANSLATORS: %s is the filter's show-everything choice, FILTER_ALL_CATEGORIES or FILTER_ALL_SCHOOLS.
+L["PAGE_NO_MATCHES"] = "No macros match. Clear the filter box or pick %s."
 L["PAGE_FILTER"] = "Filter Spells"
 L["FILTER_ALL_SCHOOLS"] = "All Schools"
 L["FILTER_ALL_CATEGORIES"] = "All Categories"
@@ -2460,8 +2468,6 @@ L["TOOLTIP_MACRO_SLOTS"] =
 L["PAGE_MACRO_GENERAL"] = "General"
 L["PAGE_MACRO_CHARACTER"] = "Character"
 L["PAGE_NO_MATCHES_FOR"] = 'No spells match "%s".'
--- A category gear's tooltip and menu title for a category of one spell; more take MENU_CATEGORY_TITLE.
-L["PAGE_CATEGORY_SETTINGS_ONE"] = "Options for This Spell"
 -- The body of the page's Settings gear tooltip, under its title SETTINGS.
 L["TOOLTIP_PAGE_SETTINGS_DESCRIPTION"] = "Choose which spells the page shows."
 L["PAGE_CATEGORY_SETTINGS_DESCRIPTION"] =
@@ -2703,6 +2709,9 @@ L["CURRENCY_REPLENISH_CHARACTER"] = "Character"
 L["CURRENCY_REPLENISH_GOLD_NOW"] = "Current Amount"
 L["CURRENCY_REPLENISH_KEEPS"] = "Target Amount"
 L["CURRENCY_REPLENISH_RECORDED_AGO"] = "Recorded %s ago"
+
+-- A gray note atop the bank character's Target Amount list, which holds only Off.
+L["CURRENCY_REPLENISH_BANK_NOTE"] = "Your bank sends the gold, so it's never topped up."
 
 -- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch.
 L["CURRENCY_REPLENISH_OTHER_AMOUNT"] = "Other Amount"

@@ -3,8 +3,6 @@ local L = ns.L
 
 local OwnedList, OwnerRecord = ns.OwnedMacroList, ns.MacroOwnerRecord
 local ReadMacroIndexes = ns.ReadMacroIndexes
--- MIGRATION (remove after 2026-11-26)
-local OldPrefixName, OLD_PREFIX = ns.OldPrefixName, ns.OLD_MACRO_PREFIX
 
 local NO_INDEXES = {}
 
@@ -42,8 +40,7 @@ local function IsReplacedSpellsName(macro, name)
 	local suffix = macro.copy and " " .. macro.copy or ""
 	for _, replaced in ipairs(macro.replaces or NO_INDEXES) do
 		local trimmed = ns.TrimMacroName(replaced, ns.MACRO_NAME_MAX_LENGTH - #suffix) .. suffix
-		-- MIGRATION (remove after 2026-11-26): OLD_PREFIX
-		if name == ns.MACRO_NAME_PREFIX .. trimmed or name == OLD_PREFIX .. trimmed then
+		if name == ns.MACRO_NAME_PREFIX .. trimmed then
 			return true
 		end
 	end
@@ -51,13 +48,9 @@ local function IsReplacedSpellsName(macro, name)
 end
 
 --[[
-	Rewrites the WoW macro at index if its body differs from the page's and fits. One still under the old
-	"~" prefix (MIGRATION (remove after 2026-11-26)), or under the name of a replaced spell whose macro it took
-	over ("-Bear Form", now Dire Bear Form's), is renamed, its ownership record moving with it; a name the
-	player gave it is kept, and recorded as the add-on's while the body carries this macro's tag, so Delete
-	Macros still finds it. A new name sorts the macro elsewhere in its list, so this returns the index it
-	ends up at. shared says other macros carry the same tag: the player pasted the text, so the tag alone no
-	longer says this one is the add-on's, and no record is written for a name the player gave.
+	Returns the index the macro ends up at, since a rename sorts it elsewhere in its list. A name the player gave
+	is kept and recorded as the add-on's, so Delete Macros still finds it, unless shared: other macros carry the
+	same tag, so the player pasted the text and the tag alone no longer proves it the add-on's.
 ]]
 local function SyncAt(macro, index, shared)
 	if index == 0 then
@@ -68,10 +61,7 @@ local function SyncAt(macro, index, shared)
 	-- only a profession's icon is the add-on's to set (see ns.WowMacroIcon); any other keeps the player's
 	local wantIcon = ns.WowMacroIcon(macro)
 	local newIcon = wantIcon ~= macro.macroIcon and icon ~= wantIcon and wantIcon or nil
-	local renamed = IsReplacedSpellsName(macro, name)
-	-- MIGRATION (remove after 2026-11-26)
-	renamed = renamed or name == OldPrefixName(macro)
-	if not renamed then
+	if not IsReplacedSpellsName(macro, name) then
 		local owned = OwnedList(index)
 		if owned[name] == nil and not shared and ns.BodyTag(body) == ns.MacroTag(macro) then
 			owned[name] = OwnerRecord(index)

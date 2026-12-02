@@ -94,8 +94,7 @@ local function AddKeyBindingRows(args, startOrder)
 				end,
 				set = function() end,
 			}
-			order = order + 0.01
-			args["spaceKeyMacroAfter" .. index] = Spacer(order)
+			-- No spacer after: the next binding's spacer, or the Commands section's, follows.
 			order = order + 0.01
 		end
 	end

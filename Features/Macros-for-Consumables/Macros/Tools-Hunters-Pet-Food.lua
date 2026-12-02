@@ -6,6 +6,8 @@ local _, ns = ...
 
 ns.bestPetFoodID = nil
 ns.bestPetFoodLink = nil
+-- True only once a scan reached the bags, so an empty pick means no food rather than no pet or no scan yet.
+ns.petFoodScanned = false
 
 local activeQuestIDs = {}
 
@@ -78,6 +80,7 @@ end
 function ns.ScanPetFood()
 	ns.bestPetFoodID = nil
 	ns.bestPetFoodLink = nil
+	ns.petFoodScanned = false
 
 	-- An arena blocks ordinary food, so the macro drops its food line there.
 	if select(2, IsInInstance()) == "arena" then
@@ -108,6 +111,7 @@ function ns.ScanPetFood()
 	if next(ns.scannedItemCounts) == nil then
 		return
 	end
+	ns.petFoodScanned = true
 
 	--[[
 	    Re-records the signature too: the dispatcher skips the diff in combat, so
@@ -223,7 +227,6 @@ end
 
 ns.petBuffOverrideID = nil
 
--- Sorted once at load, highest rank first.
 local PET_BUFF_FOODS_BY_RANK = {}
 for itemID, row in pairs(ns.PET_BUFF_FOODS) do
 	PET_BUFF_FOODS_BY_RANK[#PET_BUFF_FOODS_BY_RANK + 1] =

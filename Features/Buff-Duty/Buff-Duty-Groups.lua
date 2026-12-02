@@ -33,12 +33,12 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    A raid's groups start folded and a party starts open. Kept until you
+    A raid's groups and a party both start folded. Kept until you
     leave the raid, or the group for a party, so roster churn or the window
     hiding doesn't undo a fold.
 ]]
 local unfolded = {}
-local partyFolded = false
+local partyFolded = true
 
 function BuffDuty.ToggleGroupFold(subgroup)
 	if InCombatLockdown() then
@@ -55,7 +55,7 @@ end
 function BuffDuty.ResetGroupFolds()
 	wipe(unfolded)
 	if not IsInGroup() then
-		partyFolded = false
+		partyFolded = true
 	end
 end
 

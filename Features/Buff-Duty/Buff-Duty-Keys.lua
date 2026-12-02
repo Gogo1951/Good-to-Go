@@ -2,10 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 --[[
-    A hidden secure button, since an add-on's slash command can't cast.
-    PreClick picks and writes the attributes, the template casts, PostClick
-    clears them. Attributes are locked in combat, so a press mid-fight casts
-    only what a Bloodrage-first press left on the button.
+    A secure button, since an add-on's slash command can't cast. Attributes
+    lock in combat: a press mid-fight casts only what a Bloodrage-first press left.
 ]]
 
 local BuffDuty = ns.BuffDuty
@@ -219,7 +217,7 @@ local function OnKeyPreClick(self, _, down)
 	elseif movingFood then
 		ns.ShowUIError(SPELL_FAILED_MOVING)
 	elseif flagged then
-		ns:PrintMessage(L["BUFF_DUTY_PVP_FLAGGED"]:format(flagged))
+		ns.PrintBuffDutyPvPSkipped(flagged)
 	elseif waitingOn then
 		ns.ShowUINotice(L["BUFF_KEY_WAITING"]:format(waitingOn))
 	elseif not BuffDuty.isSetUp or not ns.IsBuffDutyTrackingForClass() then

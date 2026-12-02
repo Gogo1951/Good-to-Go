@@ -23,10 +23,9 @@ local PROFESSIONS = {
 --[[
     Era and TBC search the skill list by the skill line's own name, never a
     spell's: French First Aid is "Premiers soins" as a spell, "Secourisme" as
-    a skill line. The list hides lines under a collapsed header, so the read
-    opens and re-closes them, only out of combat with the Skills tab shut.
-    That fires SKILL_LINES_CHANGED: isOpeningHeaders turns away the ones
-    during the read, and REOPEN_INTERVAL stops a late one from looping.
+    a skill line. Opening collapsed headers fires SKILL_LINES_CHANGED:
+    isOpeningHeaders turns away the ones during the read, and REOPEN_INTERVAL
+    stops a late one from looping.
 ]]
 local GetSkillLineInfoByID = C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID
 

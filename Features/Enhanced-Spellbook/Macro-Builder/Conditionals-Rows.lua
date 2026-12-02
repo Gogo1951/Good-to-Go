@@ -150,7 +150,7 @@ local function CreateSlot(row)
 			ns.SetTooltipOwner(self)
 			GameTooltip:SetSpellByID(spellID)
 		else
-			ShowTip(self, L["CONDITIONALS_PICK_SPELL"], L["CONDITIONALS_SLOT_DESCRIPTION"])
+			Widgets.ShowSlotTip(self, L["CONDITIONALS_PICK_SPELL"], L["CONDITIONALS_SLOT_DESCRIPTION"])
 		end
 		local reason = ns.ConditionalSkipReason(macro, row.index)
 		if reason then

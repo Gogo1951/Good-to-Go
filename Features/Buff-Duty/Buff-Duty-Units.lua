@@ -52,10 +52,14 @@ function BuffDuty.HoldGroupMembers(hold)
 	end
 end
 
--- SOLO is the Solo group context.
+--[[
+    SOLO is the Solo group context. Someone outside your group is judged as
+    when you're solo, so your own group doesn't change what they're offered.
+]]
 local function CountsAsTank(key)
 	local when = key and ns.db.global.buffWindow.tankWhen[key]
-	return when == Data.TANK_WHEN.ALWAYS or (when == Data.TANK_WHEN.SOLO and ns.GetGroupContext() == "solo")
+	local solo = BuffDuty.judgingOutsiders or ns.GetGroupContext() == "solo"
+	return when == Data.TANK_WHEN.ALWAYS or (when == Data.TANK_WHEN.SOLO and solo)
 end
 BuffDuty.CountsAsTank = CountsAsTank
 

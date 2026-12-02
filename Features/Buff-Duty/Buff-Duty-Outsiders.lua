@@ -3,10 +3,9 @@ local Data = ns.Data
 local L = ns.L
 
 --[[
-    Target claims a player before Return the Favor. A favor has no lasting
-    unit token, so its buttons find the player by name. No Players in Range
-    list on purpose: add-ons see nearby players only through friendly
-    nameplates, which most players keep off.
+    A favor has no lasting unit token, so its buttons find the player by name.
+    No Players in Range list on purpose: add-ons see nearby players only
+    through friendly nameplates, which most players keep off.
 ]]
 
 local BuffDuty = ns.BuffDuty
@@ -255,9 +254,11 @@ function BuffDuty.AddOutsiderSections(sections)
 	if ns.db.global.buffWindow.targetRefreshHalf then
 		BuffDuty.refreshFraction = Data.BUFF_DUTY_TARGET_REFRESH_FRACTION
 	end
+	BuffDuty.judgingOutsiders = true
 	local target = TargetSection(listed)
 	BuffDuty.refreshFraction = nil
 	local favor = FavorSection(listed)
+	BuffDuty.judgingOutsiders = nil
 	-- Not a loop over { target, favor }: ipairs stops at the first nil, dropping Return the Favor after an empty Target.
 	sections[#sections + 1] = target
 	sections[#sections + 1] = favor

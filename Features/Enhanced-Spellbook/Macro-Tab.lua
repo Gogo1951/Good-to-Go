@@ -53,16 +53,38 @@ local function SharingMacros(macro)
 	return list
 end
 
+-- Placeholder name while the bars are read; under 16 bytes and never one the add-on or a player gives.
+local MOVING_NAME = "GtG Moving"
+
+local function SharesName(index, name)
+	local numAccount, numCharacter = GetNumMacros()
+	local firstCharacter = MaxAccountMacros() + 1
+	for other = 1, firstCharacter + numCharacter - 1 do
+		if (other <= numAccount or other >= firstCharacter) and other ~= index and GetMacroInfo(other) == name then
+			return true
+		end
+	end
+	return false
+end
+
 --[[
-	The icon is the add-on's: GetMacroInfo gives the spell's icon for a question-mark macro, which would stop it
-	following the spell. Creating in one list never shifts the other's indexes, so index still points at the old
-	macro once the new one exists.
+	Creating in one list never shifts the other's indexes, so index still names the old macro after the create.
+	The icon is set, not read: GetMacroInfo gives a question-mark macro the spell's icon. Bar slots showing a spell
+	match by 16-byte-cut name, so a macro sharing this one's ("-Greater Blessin") is renamed aside first.
 ]]
 local function MoveTo(page, index, tab)
 	local name, _, body = GetMacroInfo(index)
+	local renamed = SharesName(index, name)
+	if renamed then
+		-- A new name sorts it elsewhere in its own list.
+		index = EditMacro(index, MOVING_NAME) or index
+	end
 	local slots = ns.MacroBarSlots(index)
 	local newIndex = CreateMacro(name, ns.WowMacroIcon(page), body, tab == CHARACTER)
 	if not newIndex or newIndex == 0 then
+		if renamed then
+			EditMacro(index, name)
+		end
 		return false
 	end
 	OwnedList(index)[name] = nil

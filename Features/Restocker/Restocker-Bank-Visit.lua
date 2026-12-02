@@ -78,7 +78,14 @@ local function RestockFromBank()
 	return false
 end
 
+-- The Shift and /restock hints print once a session; later visits just say it's done.
+local completeHintShown = false
+
 local function BuildBankRestockCompleteLine()
+	if completeHintShown then
+		return L["RESTOCKER_COMPLETE_SHORT"]
+	end
+	completeHintShown = true
 	return string.format(
 		L["RESTOCKER_COMPLETE"],
 		GetColor("INFO") .. L["RESTOCKER_COMMAND"] .. "|r" .. GetColor("TEXT")
@@ -134,11 +141,7 @@ local function RunRestockLogic()
 		return false
 	end
 
-	--[[
-	    In-flight gate: mid-move the source is empty, the destination not yet
-	    credited and nothing locked, so the lock gate misses it. Acting on that scan
-	    pulls a duplicate stack, or finishes before the stash-back.
-	]]
+	-- In-flight gate: mid-move nothing is locked and the total dips; acting then pulls a duplicate or finishes early.
 	local totals = state:ComputeTotals()
 	if state.lastTotals ~= nil and state.suspectSteps < MAX_INFLIGHT_STEPS then
 		for itemID, previousTotal in pairs(state.lastTotals) do
@@ -163,11 +166,7 @@ local function RunRestockLogic()
 	if remaining > 0 then
 		state.consolidating = false
 
-		--[[
-		    Watchdog: locks have settled by now, so unchanged work means the last move
-		    didn't land. Grown work is change: the bank arriving late, or an overshoot
-		    turning into stash work.
-		]]
+		-- Watchdog: locks have settled, so unchanged work means the last move didn't land. Growth counts as change.
 		if remaining ~= state.lastRemainingWork then
 			state.stuckSteps = 0
 		else
@@ -200,15 +199,17 @@ local function RunRestockLogic()
 		return false
 	end
 
-	-- Tidy phase: totals are already right, so a merge that fails can't leave anything short.
-	-- Tidies every item on the list, whatever its Take and Store settings: the maintainer's choice.
+	--[[
+	    Tidy phase: totals are already right, so a merge that fails can't leave
+	    anything short. Tidies every item on the list, whatever its Take and Store
+	    settings: the maintainer's choice.
+	]]
 	if not state.consolidating then
 		state.consolidating = true
 		state.lastStackCount = math.huge
 		state.tidySteps = 0
 	end
 
-	-- Each merge drops the partial-stack count; when it stops dropping, the run finishes normally.
 	local stacks = CountPartialStacks(state.playerInventory, state.bankInventory)
 	if stacks < state.lastStackCount then
 		state.tidySteps = 0

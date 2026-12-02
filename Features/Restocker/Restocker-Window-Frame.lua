@@ -13,7 +13,8 @@ local _, ns = ...
       header    CONTROLS_HEIGHT under it, from clear of the portrait
                 (CONTROLS_LEFT) to the frame's right
       body      an inset from under the header to the footer
-      footer    FOOTER_HEIGHT along the bottom, inside FRAME_BORDER
+      footer    FOOTER_HEIGHT along the bottom, inside FRAME_BORDER; the
+                Restock List adds its status line, STATUS_LINE_HEIGHT, under it
 ]]
 ns.RESTOCK_WINDOW_BANDS = {
 	TITLE_HEIGHT = 24,
@@ -27,8 +28,10 @@ ns.RESTOCK_WINDOW_BANDS = {
 
 local BANDS = ns.RESTOCK_WINDOW_BANDS
 
--- Shared by the list bar and the status line on the footer row.
+-- Shared by the list bar and the status line under it.
 ns.RESTOCK_FOOTER_X = 16
+-- The Restock List's status line, a table row's height, under the list bar.
+ns.RESTOCK_STATUS_LINE_HEIGHT = 28
 
 ns.RESTOCK_HEADER_CENTER_Y = -(BANDS.TITLE_HEIGHT + BANDS.CONTROLS_HEIGHT / 2)
 
@@ -48,12 +51,13 @@ function ns.CreateRestockerPortraitFrame(name, title)
 	return frame
 end
 
--- noControls (Staples) puts the inset straight under the title bar.
-function ns.CreateRestockerBodyInset(frame, noControls)
+-- noControls (Staples) puts the inset straight under the title bar; statusLine (Restock List) leaves room for it.
+function ns.CreateRestockerBodyInset(frame, noControls, statusLine)
 	local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate3")
 	local top = BANDS.TITLE_HEIGHT + (noControls and 0 or BANDS.CONTROLS_HEIGHT)
+	local bottom = BANDS.FRAME_BORDER + BANDS.FOOTER_HEIGHT + (statusLine and ns.RESTOCK_STATUS_LINE_HEIGHT or 0)
 	inset:SetPoint("TOPLEFT", frame, "TOPLEFT", BANDS.INSET_LEFT, -top)
-	inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -BANDS.INSET_RIGHT, BANDS.FRAME_BORDER + BANDS.FOOTER_HEIGHT)
+	inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -BANDS.INSET_RIGHT, bottom)
 	return inset
 end
 

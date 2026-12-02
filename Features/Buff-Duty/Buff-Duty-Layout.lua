@@ -132,18 +132,12 @@ local function ReleaseFoldButtons()
 end
 
 --[[
-    A heading with a menu (Self-Buffs, Weapon Buffs, Consumables) is one
-    window row across the window, lit end to end, opening the menu of its
-    lines on hover anywhere on it (Kit.AddWindowRow). The rows share Buff
-    Duty's one menu by key, so each opens it through
-    ns.ShowBuffDutyHeadingMenu, which keeps the row lit as Kit.OpenRowMenu
-    does. Rows are plain, so they work in combat, and kept by the menu they
-    open rather than pooled by place, so an open menu stays on its line
-    across a redraw. The line's name is Buff Duty's own label, so the row's
-    sides stay empty. The lines under it open nothing, so their icons sit on
-    them. A line that opens a menu and has icons puts them on a plain row
-    under it, so reaching for one never opens the menu (Style Guide → MENUS
-    → Sub-menus).
+    A heading with a menu is one window row across the window (Kit.AddWindowRow),
+    opening on hover through ns.ShowBuffDutyHeadingMenu, since every row shares
+    Buff Duty's one menu by key. Plain, so they work in combat; kept by menu key
+    rather than pooled by place, so an open menu stays on its line across a
+    redraw. A line with a menu and icons puts the icons on a plain row under it,
+    so reaching for one never opens the menu (Style Guide → MENUS → Sub-menus).
 ]]
 local menuRows = {}
 
@@ -172,19 +166,14 @@ local function ReleaseMenuButtons()
 	end
 end
 
--- A line that opens the menu and has icons takes a second row for them.
 local function IconsUnder(line)
 	return line.menu ~= nil and line.specs[1] ~= nil
 end
 
 --[[
-    `offsets` maps a buff's column to pixels from the grid's first icon; `x`
-    and `right` are the window column's edges, `top` the row's top, `edge`
-    the column's own right end, past the arrow's room, where a fold button
-    sits. Every line is a Kit.ROW_HEIGHT row, its name and icons centered on
-    it. A packed line skips the columns, its icons side by side against the
-    right edge, so a cast leaves no gap. withMenus places a line's menu row
-    across the window, and moves its icons to the row under it. Returns the
+    `offsets` maps a buff's column to pixels from the grid's first icon; `edge`
+    is the column's own right end, past the arrow's room, where a fold button
+    sits. A packed line skips the columns, so a cast leaves no gap. Returns the
     rows the line takes.
 ]]
 local function PlaceRow(line, x, right, edge, top, nameWidth, offsets, gridWidth, withMenus)

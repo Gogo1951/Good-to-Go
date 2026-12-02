@@ -88,9 +88,8 @@ function RestockState:ClearCursorForScan()
 end
 
 --[[
-    Every step rescans, so a rejected or partial move shows as still short and is
-    retried, never deducted optimistically; the watchdog ends a run that stops
-    progressing. The list resolves before the cursor test, which needs it.
+    Every step rescans, never deducting optimistically, so a move that didn't
+    land is retried. The list resolves before the cursor test, which needs it.
 ]]
 function RestockState:Rescan()
 	local settings = ns.restockSettings

@@ -96,7 +96,7 @@ end
 
 function ns.StartSpellPick(who, index)
 	if InCombatLockdown() then
-		ns.ShowUIError(ERR_NOT_IN_COMBAT)
+		ns:PrintMessage(L["ERROR_MACRO_COMBAT"])
 		return
 	end
 	SetPicking(index, who)

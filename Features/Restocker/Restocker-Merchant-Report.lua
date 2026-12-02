@@ -17,9 +17,9 @@ end
 --[[
     One line: the counts, then what arrived and its cost. "1 restocking order
     filled. Purchased [Item] x10 for 9s 30c." Each order lists the units that
-    reached the bags, not the units sent.
+    reached the bags, not the units sent. Shared with the Restocker page's Example.
 ]]
-local function BuildRestockSummaryLine(ordersFilled, ordersPartlyFilled, purchased, cost)
+function ns.BuildRestockSummaryLine(ordersFilled, ordersPartlyFilled, purchased, cost)
 	local sentences = {}
 	if ordersFilled == 1 then
 		sentences[#sentences + 1] = L["RESTOCKER_RESTOCKED_ONE"]
@@ -42,7 +42,7 @@ local function BuildRestockSummaryLine(ordersFilled, ordersPartlyFilled, purchas
 	return line
 end
 
-local function PurchasedItemText(order, units)
+function ns.RestockPurchasedItemText(order, units)
 	local itemInfo = ns.GetItemData(order.itemID)
 	local link = itemInfo and itemInfo.itemLink or string.format(L["LOADING_ITEM"], order.itemID)
 	return string.format(L["RESTOCKER_PURCHASED_ITEM"], link, units)
@@ -108,12 +108,12 @@ local function ReportRun(run)
 	end)
 	local purchased, cost = {}, 0
 	for _, entry in ipairs(delivered) do
-		purchased[#purchased + 1] = PurchasedItemText(entry.order, entry.units)
+		purchased[#purchased + 1] = ns.RestockPurchasedItemText(entry.order, entry.units)
 		cost = cost + DeliveredCost(entry.order, entry.units)
 	end
 
 	-- This run only: what is still outstanding is the closing reminder's job, so the summary never repeats it.
-	local summary = BuildRestockSummaryLine(ordersFilled, ordersPartlyFilled, purchased, cost)
+	local summary = ns.BuildRestockSummaryLine(ordersFilled, ordersPartlyFilled, purchased, cost)
 	if summary then
 		ns:PrintMessage(summary)
 	end

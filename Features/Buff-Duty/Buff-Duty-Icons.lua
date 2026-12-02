@@ -10,6 +10,19 @@ local ASK_MARK_TEXTURE = "Interface/GossipFrame/GossipGossipIcon"
 local ASK_MARK_SIZE = 8 -- on the Spacing Scale, small enough to leave the icon readable under it
 
 local pool = ns.buffDutyIconPool
+
+-- A click and a key press both skip flagged players; the line prints at most once a minute between them.
+local PVP_LINE_COOLDOWN = 60
+local pvpLinePrintedAt
+
+function ns.PrintBuffDutyPvPSkipped(name)
+	local now = GetTime()
+	if pvpLinePrintedAt and now - pvpLinePrintedAt < PVP_LINE_COOLDOWN then
+		return
+	end
+	pvpLinePrintedAt = now
+	ns:PrintMessage(L["BUFF_DUTY_PVP_FLAGGED"]:format(name))
+end
 local icons = pool.buttons
 
 local function OnIconEnter(self)
@@ -76,7 +89,7 @@ local function OnIconPreClick(self, button, down)
 	end
 	if self.spec.pvpFlagged then
 		if not down then
-			ns:PrintMessage(L["BUFF_DUTY_PVP_FLAGGED"]:format(self.spec.pvpFlagged))
+			ns.PrintBuffDutyPvPSkipped(self.spec.pvpFlagged)
 		end
 		return
 	end

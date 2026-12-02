@@ -137,8 +137,8 @@ end
     The one body layout every standard macro shares: tooltip, conjure clicks,
     corpse/combat/lead casts, GtGFire, the out-of-combat block, the /use lines,
     stacked lines, then the appended line. Over the byte limit it rebuilds with
-    one extra dropped at a time, conveniences before consumables.
-    outOfCombatMoving swaps the out-of-combat eat or drink for GtGMoving.
+    one input dropped at a time. outOfCombatMoving swaps the out-of-combat eat
+    or drink for GtGMoving.
 ]]
 function ns.BuildStandardBody(
 	definition,

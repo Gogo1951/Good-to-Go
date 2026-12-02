@@ -63,12 +63,12 @@ Auto-updating macros for your best food, water, potions, and healthstones, a Res
 <img width="800" alt="README-Infographic-Rank-Watch" src="https://github.com/user-attachments/assets/a2822b48-d3d4-4d6f-aaf5-a3ae03962043" />
 
 * **Catch Outdated Action Bars** // Find out when you or a group member casts a spell at a lower rank than you could, with a friendly whisper pointing them to the trainer.
-* **No Nagging** // Buffs the game lowers for a low-level player never count, and only one player per group whispers, even alongside RankSentinel.
+* **No Nagging** // Only one player per group whispers, even alongside RankSentinel, and anyone tired of tips can reply Opt Out.
 * **Off Until You Want It** // Starts off. Turn it on whenever you're ready, and pick which ranks are worth a mention.
 
 > Sample Messages
 
-> **Low Rank Cast, Message To Portalrico:** FYI, no biggie, but you used [Fireball] (Rank 5). There's a newer rank at level 30. Update your action bars or visit your trainer and you'll be Good to Go // GtG
+> **Low Rank Cast, Message To Portalrico:** FYI, no biggie, but you used [Fireball] (Rank 5). There's a newer rank at level 30. Update your action bars or visit your trainer and you'll be Good to Go. // GtG
 
 ### Enhanced Spellbook
 
@@ -105,10 +105,10 @@ The menu shows the food your Food macro will eat, what your Restock List is stil
 
 ### Good to Know
 
-* **Readiness Report** // When a ready check starts, get a private list of anything you still need to fix, like a missing buff, potion, or damaged gear. Silent when you're ready.
+* **Readiness Report** // When a ready check starts, get a private list of anything you still need to fix, like a missing buff, Healthstone, or damaged gear. Silent when you're ready.
 * **Inventory Report** // Item tooltips show how many you have in your bags, your bank, and on your other characters on the same realm.
 * **Currency Replenish** // Pick a bank character, and one click at the mailbox tops up your alts' gold or sends the extra to the bank.
-* **Druids** // Add DruidMacroHelper, and your potion buttons work from any form.
+* **Druids** // With DruidMacroHelper, your potion and Healthstone buttons hop you out of Bear or Cat Form and back in one press.
 * **Forsaken, Night Elves and Trolls** // Forsaken can Cannibalize instead of eating, Night Elves can Shadowmeld before they eat or drink, and Trolls on WoW Forever can use Rapid Regeneration, even in combat.
 
 ## Testing & Localization Status

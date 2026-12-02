@@ -47,7 +47,7 @@ end
 
 function ns.BuildAbilityAlertsOptions()
 	return {
-		name = Kit.SubPanelTitle(L["TAB_ENHANCED_SPELLBOOK"], L["RANK_WATCH_LEVEL_UP_HEADER"]),
+		name = L["RANK_WATCH_LEVEL_UP_HEADER"],
 		type = "group",
 		args = {
 			description = Desc(L["ABILITY_ALERTS_DESCRIPTION"], 1),

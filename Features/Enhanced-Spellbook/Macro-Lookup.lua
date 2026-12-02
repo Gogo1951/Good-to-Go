@@ -42,17 +42,6 @@ function ns.WowMacroIcon(macro)
 	return macro.macroIcon
 end
 
---[[
-	MIGRATION (remove after 2026-11-26): the prefix the Spellbook's macros had before Good to Go gave
-	every one of its macros a leading "-". A macro still under it is renamed on its next sync.
-]]
-local OLD_PREFIX = "~"
-
--- MIGRATION (remove after 2026-11-26)
-local function OldPrefixName(macro)
-	return OLD_PREFIX .. macro.macroName
-end
-
 local function IsGeneral(index)
 	return index <= MaxAccountMacros()
 end
@@ -153,13 +142,7 @@ function ns.FindMacroIndex(macro, indexes)
 		return PickTagged(macro, tagged), "tag", #tagged > 1
 	end
 	local index, ownership = FindByName(indexes, ns.WowMacroName(macro))
-	if not index then
-		-- MIGRATION (remove after 2026-11-26)
-		index, ownership = FindByName(indexes, OldPrefixName(macro))
-	end
 	return index or 0, ownership
 end
 
 ns.MacroOwnerRecord = OwnerRecord
--- MIGRATION (remove after 2026-11-26)
-ns.OldPrefixName, ns.OLD_MACRO_PREFIX = OldPrefixName, OLD_PREFIX

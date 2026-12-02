@@ -111,11 +111,7 @@ end
 -- Which Mailbox Window
 --------------------------------------------------------------------------------
 
---[[
-    TSM's mail window has no name and its API says only whether it is up, so
-    the tab finds it by the file that made it, as Play It Forward does. Without
-    GetSourceLocation it finds nothing and the tab stays off TSM's window.
-]]
+-- TSM's mail window has no name, so it is found by the file that made it (GetSourceLocation).
 local TSM_SOURCE = "TradeSkillMaster"
 
 local tsmFrame

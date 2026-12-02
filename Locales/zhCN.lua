@@ -159,8 +159,8 @@ L["READINESS_QUESTIONABLE_GEAR"] = "装备了非战斗装备："
 --[[
     What the report calls each thing. The Readiness Report panel labels its
     switches with these same keys, so a switch names exactly the line it
-    controls; a switch that needs other words than its line (Main Hand Weapon
-    Buff, Scroll Buffs) keeps a label of its own.
+    controls; a switch whose line is a client name (Main Hand, Off Hand) keeps
+    a label of its own.
     Well Fed, Main Hand and Off Hand are the client's own names (the buff,
     MAINHANDSLOT and SECONDARYHANDSLOT), so they have no keys here, and
     READINESS_PET_FORMAT puts Well Fed in the pet's line (%s is that name).
@@ -173,8 +173,6 @@ L["READINESS_QUESTIONABLE_GEAR"] = "装备了非战斗装备："
 L["READINESS_FLASK"] = "合剂或 2 种药剂"
 L["READINESS_PET_FORMAT"] = "%s（宠物）"
 L["READINESS_SCROLLS"] = "卷轴"
--- The switch for the Scrolls line.
-L["FEATURE_SCROLL_BUFFS"] = "卷轴增益"
 L["READINESS_SOULSTONE"] = "灵魂石未激活"
 L["READINESS_HEALTHSTONE"] = "治疗石"
 L["READINESS_MANA_GEM"] = "法力宝石"
@@ -201,6 +199,7 @@ L["TIP_PET_NO_FOOD"] = "你目前没有任何对宠物有用的食物。"
 -- The four %s are the client's names for Call Pet, Dismiss Pet, Feed Pet and Revive Pet, in that order.
 L["TIP_PET_NO_SKILLS_FORMAT"] = "你目前还没有学会%s、%s、%s或%s。"
 L["TIP_NO_HAND_POISON"] = "这把武器所选的毒药已用完。"
+L["FISHING_ALL_SET"] = "你已做好钓鱼的全部准备。"
 
 -- %s is the localized spell name, resolved at print time.
 L["TIP_DONT_KNOW_SPELL"] = "你目前还没有学会%s。"
@@ -272,8 +271,8 @@ L["MENU_OPTIONS"] = "GtG 选项"
 L["MENU_RESTOCKER_OPEN_OFF_DESCRIPTION"] = "打开你的补货清单。开启 Restocker 后才能使用。"
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
-L["MENU_BUFF_DUTY_PAUSED"] = "已暂停"
-L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "休息中，直到你加入队伍、重新登录或重载界面。"
+L["MENU_BUFF_DUTY_PAUSED"] = "已关闭"
+L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "已关闭，直到你加入队伍、重新登录或重载界面。"
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -300,6 +299,11 @@ L["NOTE_MACRO_FEED_PET"] = "喂养宠物宏"
 L["NOTE_MACRO_FOOD_WATER"] = "食物与水宏"
 L["NOTE_MACRO_MANA_GEM"] = "法力宝石宏"
 L["NOTE_MACRO_HEALTHSTONE"] = "治疗石宏"
+L["NOTE_MACRO_BANDAGE"] = "绷带宏"
+L["NOTE_MACRO_HEALTH_POTION"] = "治疗药水宏"
+L["NOTE_MACRO_MANA_POTION"] = "法力药水宏"
+L["NOTE_MACRO_FOOD"] = "食物宏"
+L["NOTE_MACRO_WATER"] = "水宏"
 L["NOTE_MACRO_SOULSTONE"] = "灵魂石宏"
 L["NOTE_MACRO_POISONS"] = "毒药宏"
 L["NOTE_MACRO_EXPLOSIVES"] = "爆炸物宏"
@@ -389,12 +393,16 @@ L["MENU_FEATURE_COUNT_OFF"] = "%d 项关闭"
 
 -- The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
 -- Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
-L["MENU_SPELLBOOK_DESCRIPTION"] = "一键为每个法术创建鼠标悬停宏。"
+L["MENU_SPELLBOOK_DESCRIPTION"] = "为每个法术提供一键宏，并始终保持最新。"
 L["MENU_OPEN_SPELLBOOK"] = "打开增强法术书"
 
--- The body of Buff Duty's Toggle tooltip in the mini-map menu, under the Enable option's name. %s is the client's name for the player's class.
+-- The body of Buff Duty's Toggle tooltip in the mini-map menu, under its title. %s is the client's name for the player's class.
 L["MENU_BUFF_DUTY_TOGGLE_CLASS_DESCRIPTION"] =
 	"在你玩%s时开启或关闭增益值班。你的其他职业保留各自的设置。"
+-- The title of that tooltip, a Title Case heading. %s is the client's name for the player's class.
+L["MENU_BUFF_DUTY_TOGGLE_CLASS_TITLE"] = "%s的增益值班"
+-- A gray note under Hunter Macros in the mini-map menu when no pet food is in the bags.
+L["MENU_NO_PET_FOOD"] = "背包中没有宠物食物。"
 
 -- The row opening the class's macro notes, in the class color. %s is the client's name for the player's class.
 L["MENU_CLASS_MACROS"] = "%s宏"
@@ -448,7 +456,7 @@ L["LEVEL_FILTER_MAX_LEVEL"] = "满级时"
     The block Features/Inventory-Report/Inventory-Report-Tooltip.lua adds under an item's own tooltip
     lines. Its header is "Inventory Report … GtG": the title in gold, with
     ADDON_SHORT_NAME in gray at its right edge. Under it, one line per
-    character, this one first: the name on the left (the client's own character
+    character holding some, this one first: the name on the left (the client's own character
     names, so no keys here), its counts at the right edge. "Total … 37" is the
     last line.
 
@@ -461,7 +469,7 @@ L["INVENTORY_REPORT_COUNTS"] = "%s 背包，%s 银行"
 -- The same row when only one of the two holds some; a place holding none is left out.
 L["INVENTORY_REPORT_BAG"] = "%s 背包"
 L["INVENTORY_REPORT_BANK"] = "%s 银行"
--- The last line's left, in gray: every character on the realm added up, its count white at the right edge.
+-- The last line's left, in white: every character on the realm added up, its count white at the right edge.
 L["INVENTORY_REPORT_TOTAL"] = "总计"
 
 --------------------------------------------------------------------------------
@@ -722,6 +730,7 @@ L["OPTIONS_USE_PET_BUFFS_DESCRIPTION_FORMAT"] =
 	'当你的宠物缺少"%s"增益时，将宠物食物加入你的食物宏，竞技场中除外。'
 -- The pet food toggles under this heading carry the client's own item names, so they have no keys here.
 L["OPTIONS_PET_BUFF_TYPES"] = "在检查中包含宠物食物类型"
+-- Avoid Crafting Reagents, in the Hunter section on Class Macros where only Feed Pet's row shows (WoW Forever). The format's %s are the client's names for Big Bear Meat, then Oily Blackmouth; the plain line shows until they load.
 L["OPTIONS_CLASS_MACROS_HUNTER_FEED_PET_SUMMARY"] = "选择喂养宠物给宠物吃什么。"
 L["OPTIONS_PET_FOOD_AVOID_REAGENTS"] = "避开制作材料"
 L["OPTIONS_PET_FOOD_AVOID_REAGENTS_DESCRIPTION"] = "喂养宠物会跳过烹饪或专业制作要用的肉和鱼。"
@@ -744,7 +753,8 @@ L["EXPLOSIVES_MODE_TOSS"] = "左键点击投掷"
     its title.
 ]]
 L["TAB_FISHING_LURE"] = "钓鱼鱼饵"
-L["OPTIONS_FISHING_LURE_DESCRIPTION"] = "缺少鱼饵和食物时使用它们。"
+L["OPTIONS_FISHING_LURE_DESCRIPTION"] =
+	"每次按下执行你缺少的下一步：穿上钓鱼装备，吃钓鱼食物，然后使用你最好的鱼饵。"
 -- The page's three section headers.
 L["OPTIONS_FISHING_HEADER_GEAR"] = "装备"
 L["OPTIONS_FISHING_HEADER_FOOD"] = "食物"
@@ -763,7 +773,7 @@ L["OPTIONS_FISHING_EQUIP_BOOTS_DESCRIPTION"] =
 	"从背包中装备你可用的最佳钓鱼靴子，仅在比脚上的更好时更换。"
 L["OPTIONS_FISHING_EQUIP_GLOVES"] = "装备手套"
 L["OPTIONS_FISHING_EQUIP_GLOVES_DESCRIPTION"] = "从背包中装备带有钓鱼附魔的手套。"
-L["OPTIONS_FISHING_USE_FOOD"] = "缺少钓鱼技能进食充分加成时使用食物"
+L["OPTIONS_FISHING_USE_FOOD"] = "缺少钓鱼食物效果时食用"
 L["OPTIONS_FISHING_USE_FOOD_DESCRIPTION"] =
 	"当你没有其钓鱼技能进食充分加成时，食用背包中最好的钓鱼食物。"
 L["OPTIONS_FISHING_USE_LURE"] = "使用最佳鱼饵"
@@ -1010,14 +1020,14 @@ L["OPTIONS_READINESS_SCROLLS_DESCRIPTION"] =
 ]]
 L["OPTIONS_READINESS_SOULSTONE_DESCRIPTION"] =
 	"当队伍中没有人身上有生效的灵魂石时提醒；背包里的灵魂石不算。仅提醒能制造灵魂石的术士。"
-L["OPTIONS_READINESS_MAIN_HAND"] = "主手武器增益"
+L["OPTIONS_READINESS_MAIN_HAND"] = "主手"
 --[[
     Says the Shaman exemption outright, because a main-hand line that goes quiet
     the moment a Shaman joins reads as a broken switch otherwise.
 ]]
 L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION"] =
 	"主手武器没有临时附魔时提醒。任何附魔都算，且队伍中有萨满祭司时不会报告此项。"
-L["OPTIONS_READINESS_OFF_HAND"] = "副手武器增益"
+L["OPTIONS_READINESS_OFF_HAND"] = "副手"
 L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION"] =
 	"副手武器没有临时附魔时提醒。任何附魔都算：磨刀石、油剂、毒药或萨满祭司的武器增益。"
 -- WoW Forever, where an imbue sits beside an oil or stone (ns.WEAPON_ENCHANTS_STACK).
@@ -1030,7 +1040,7 @@ L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION_STACKED"] =
     Food & Drinks page has one that decides when a macro treats a buff as spent, and
     this one only decides when the report mentions it.
 ]]
-L["OPTIONS_READINESS_EXPIRING"] = "增益到期时间少于"
+L["OPTIONS_READINESS_EXPIRING"] = "即将到期"
 L["OPTIONS_READINESS_EXPIRING_BUFFS_DESCRIPTION"] =
 	"列出你身上所有即将到期的增益，不只是 Good to Go 施加的那些；此项与食物与饮料页面的食物增益剩余低于此值时补充互不相关。"
 -- %s is a whole or half number of minutes.
@@ -1051,7 +1061,7 @@ L["OPTIONS_READINESS_MANA_POTION_DESCRIPTION"] =
 	"当你身上没有法力药水时提醒。仅当你的角色是使用法力的职业时才提醒。"
 -- %s is the client's name for the First Aid skill line.
 L["OPTIONS_READINESS_BANDAGES_SKILL_DESCRIPTION"] = "当你身上没有%s技能允许使用的绷带时提醒。"
-L["OPTIONS_READINESS_DURABILITY"] = "受损装备低于"
+L["OPTIONS_READINESS_DURABILITY"] = "受损装备"
 L["OPTIONS_READINESS_DURABILITY_DESCRIPTION"] =
 	"链接耐久度低于该值的每件已装备物品；按单件计算，因此即使只有一把武器损坏也会显示。"
 -- %d is a durability percentage.
@@ -1164,8 +1174,9 @@ L["RANK_WATCH_OPT_OUT_MESSAGE_DESCRIPTION"] =
 L["RANK_WATCH_OPT_OUT_DONE_MESSAGE"] = "免打扰回复"
 L["RANK_WATCH_OPT_OUT_DONE_MESSAGE_DESCRIPTION"] =
 	'设置 Good to Go 回复密语"Opt Out"的队伍成员的内容。留空则不发送回复。'
+-- %s is the command /gtg ignore, drawn in blue.
 L["RANK_WATCH_OPT_OUT_DESCRIPTION"] =
-	'等级守望在一次登录期间第二次密语某人时，会接着告诉对方如何退订。如果对方在你的队伍中时向你密语"Opt Out"，就会被加入"已忽略的玩家"，你会回复确认，之后对方再也不会收到你发出的等级提醒。若要自己忽略某人，请选中对方并输入 /gtg ignore。'
+	'等级守望在一次登录期间第二次密语某人时，会接着告诉对方如何退订。如果对方在你的队伍中时向你密语"Opt Out"，就会被加入"已忽略的玩家"，你会回复确认，之后对方再也不会收到你发出的等级提醒。若要自己忽略某人，请选中对方并输入 %s。'
 --[[
     Who whispers for your group: a silver line under Whisper Group Members. %s is one of the three answers
     below, RANK_WATCH_WHISPERER_SELF, _OTHER or _NONE.
@@ -1177,16 +1188,16 @@ L["RANK_WATCH_WHISPERER_OTHER"] = "由 %s 发送，所以你只会看到聊天�
 L["RANK_WATCH_WHISPERER_NONE"] = "无人：密语队伍成员已关闭。"
 
 --[[
-    Ability Alerts While Leveling: the panel for the level-up prints (LEVEL_UP_SPELLS and the rest), under
-    Enhanced Spellbook. RANK_WATCH_LEVEL_UP_HEADER is its name in the settings tree, the page title and the
+    Ability Alerts While Leveling: the panel for the level-up prints (LEVEL_UP_SPELLS and the rest), its own
+    page right after Enhanced Spellbook. RANK_WATCH_LEVEL_UP_HEADER is its name in the settings tree, the page title and the
     mini-map menu; its switch is SWITCH_ABILITY_ALERTS, also in the root panel's Features section.
 ]]
 L["RANK_WATCH_LEVEL_UP_HEADER"] = "升级时的技能提醒"
 L["ABILITY_ALERTS_DESCRIPTION"] =
-	"升级时，聊天框会列出你的职业训练师为你准备的技能，每个都附带图标和可悬停查看的链接。"
+	"升级时，聊天框会列出你可以学习的新技能，来自训练师或职业任务，每个都以可悬停查看的链接显示。"
 L["SWITCH_ABILITY_ALERTS"] = "启用升级时的技能提醒"
 L["SWITCH_ABILITY_ALERTS_DESCRIPTION"] =
-	"升级时，在聊天框中列出你的职业训练师为你准备的技能。"
+	"升级时，在聊天框中列出你可以学习的新技能，来自训练师或职业任务。"
 L["RANK_WATCH_LEVEL_UP_PAST"] = "包含跳过的技能"
 L["RANK_WATCH_LEVEL_UP_PAST_DESCRIPTION"] = "添加一行，列出之前等级中你还没有学习的技能。"
 L["RANK_WATCH_LEVEL_UP_PET"] = "包含宠物技能"
@@ -1248,11 +1259,13 @@ L["RESTOCKER_DISABLED"] = "Restocker 已关闭。请在 选项 > 插件 > Good t
 L["RESTOCKER_LIST_NOT_FOUND"] = '没有名为"%s"的补货清单。'
 --[[
     %s is the /restock slash command, colored at the call site. Only the bank flow
-    prints this, so the Shift hint names the bank; Shift is read as the window
-    opens (ns.OnRestockerBankFrameOpened), not stored as a preference.
+    prints this, the first time in a session; later visits print
+    RESTOCKER_COMPLETE_SHORT. Shift skips a merchant's buying too, so the hint
+    names both. Shift is read as the window opens, not stored as a preference.
 ]]
 L["RESTOCKER_COMPLETE"] =
-	"补货完成。打开银行时按住 Shift 可跳过补货。输入 %s 编辑你的补货清单。"
+	"补货完成。打开商人或银行时按住 Shift 可跳过补货。输入 %s 编辑你的补货清单。"
+L["RESTOCKER_COMPLETE_SHORT"] = "补货完成。"
 L["RESTOCKER_STOPPED_BOTH_FULL"] = "补货已停止。你的背包和银行都已满。"
 L["RESTOCKER_STOPPED_BANK_FULL"] = "补货已停止。你的银行已满；请腾出一格后重新打开。"
 L["RESTOCKER_STOPPED_BAG_FULL"] = "补货已停止。你的背包已满；请腾出一格后重新打开银行。"
@@ -1845,7 +1858,7 @@ L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
 -- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
 L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "剩余低于50%时补充"
 L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
-	"目标的增益剩余一半时间时再次提供。关闭时按“剩余低于此值时补充”。"
+	'目标的增益剩余一半时间时再次提供。关闭时按"剩余低于此值时补充"。'
 -- Under Your Target: an Ask row of the buffs of theirs you're missing, whispered for on a click or Cast Next Buff.
 L["BUFF_DUTY_ASK_TARGET"] = "向你的目标请求增益"
 L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"] =
@@ -1915,8 +1928,6 @@ L["BUFF_DUTY_SELF_NOTE_WARLOCK_ARMOR"] = "任意一种护甲即可"
 L["BUFF_DUTY_SELF_NOTE_WARLOCK_DEMON"] = "两种恶魔增益任意一种即可"
 L["BUFF_DUTY_SELF_REFRESH_OFF"] = "关闭"
 L["BUFF_DUTY_SELF_REFRESH_MISSING"] = "缺失时"
--- %s is a duration from the client, like "5 Minutes".
-L["BUFF_DUTY_SELF_REFRESH_UNDER"] = "剩余不足%s"
 --[[
     Categories of buffs you keep up on yourself, each a section of the Buff
     Duty window and a page under Buff Duty, after Self-Buffs, Well Fed (the
@@ -2009,6 +2020,7 @@ L["BUFF_DUTY_MENU_ALL_SETTINGS_DESCRIPTION"] =
 L["BUFF_DUTY_MENU_OPACITY"] = "窗口不透明度"
 L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"] = "设置窗口背景的不透明度。文字和图标始终清晰。"
 L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
+-- The Options menu's Font and Font Size rows. Font's flyout lists Game Default, then SharedMedia's fonts by their own names; Font Size's lists bare numbers.
 L["BUFF_DUTY_MENU_FONT"] = "字体"
 L["BUFF_DUTY_MENU_FONT_DESCRIPTION"] =
 	"设置窗口文字的字体。其他插件通过 SharedMedia 共享的字体也会列出。"
@@ -2017,17 +2029,17 @@ L["BUFF_DUTY_MENU_FONT_SIZE"] = "字体大小"
 L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"] = "设置窗口文字的大小。图标上的数字保持原有大小。"
 --[[
     The window's category menus, each opened by its category line's arrow:
-    Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Show (how soon), Use
+    Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
     the category uses, each On or Off. The Options menu's Show in Window lists
-    every category as a toggle with SHOW_IN_BUFF_DUTY_DESCRIPTION as its hover.
+    every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
+    as its hover.
     Missing Inventory! is the red line in the window. %s in the item hover is
     the spell, food, scroll or elixir.
 ]]
 L["BUFF_DUTY_MISSING_INVENTORY"] = "缺少物品！"
 L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY"] = "在增益值班中显示"
 L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION"] = "在增益值班窗口中显示此类别。"
-L["BUFF_DUTY_MENU_SHOW"] = "显示"
 L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"] = "在这些增益消失或剩余时间达到此值时显示。"
 L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"] = "显示缺少物品"
 L["BUFF_DUTY_ROW_OUT_DESCRIPTION"] =
@@ -2035,7 +2047,9 @@ L["BUFF_DUTY_ROW_OUT_DESCRIPTION"] =
 L["BUFF_DUTY_MENU_IN_YOUR_BAGS"] = "背包中"
 L["BUFF_DUTY_MENU_NONE_IN_BAGS"] = "背包中没有。"
 L["BUFF_DUTY_MENU_NO_SPELLS"] = "你的职业没有增益。"
+-- A pick-one family's choice of none of them: no druid form, under Forms.
 L["BUFF_DUTY_MENU_PICK_NONE"] = "无"
+-- The druid form dropdown on the Self-Buffs settings page: its caption and tooltip.
 L["BUFF_DUTY_SELF_FORM_PICK"] = "形态"
 L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] = "选择你不在该形态时窗口提供的形态。无则永不变形。"
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "其他玩家"
@@ -2072,12 +2086,9 @@ L["BUFF_DUTY_OTHERS_ASK_NAMES"] = "麻烦谁能给%s加个%s吗？"
 L["BUFF_DUTY_OTHERS_ASK_COUNT"] = "麻烦谁能给%d名玩家加个%s吗？"
 -- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d 名玩家"
---[[
-    The window's close button: the class name, the class name again for its
-    checkbox, the When to Show header, then the options command.
-]]
+-- The window's close button.
 L["BUFF_DUTY_CLOSED"] =
-	'增益值班先休息一下，直到你加入队伍、下次登录或重载界面。想早点恢复？请在小地图菜单的"增益值班"下点击"切换"。要在你的%1$s角色上保持关闭，请在 %4$s 的"%3$s"下取消勾选"%2$s"。'
+	'增益值班已关闭，直到你加入队伍、下次登录或重载界面。在小地图菜单的"增益值班"下点击"切换"即可恢复。'
 
 -- The Cast Next Buff key: its name in the game's Key Bindings list and the root panel's Key Bindings section, then the notices a press shows.
 L["BUFF_KEY"] = "施放下一个增益"
@@ -2306,10 +2317,9 @@ L["CAST_SEQUENCE_REORDER_DESCRIPTION"] = "拖到另一步上，把这一步移�
 L["CAST_SEQUENCE_END"] = "最后一步之后"
 L["CAST_SEQUENCE_END_LOOP"] = "重新开始"
 L["CAST_SEQUENCE_END_LOOP_DESCRIPTION"] = "下次按下会再次施放宏本身的法术，序列循环进行。"
-L["CAST_SEQUENCE_END_STOP"] = "停止（NULL）"
+L["CAST_SEQUENCE_END_STOP"] = "停止"
 L["CAST_SEQUENCE_END_STOP_DESCRIPTION"] =
 	"以 NULL 结束，这是一个无人知晓的法术，因此之后再按也不会施放任何东西，直到重置让序列重新开始。"
-L["CAST_SEQUENCE_END_STOP_SHORT"] = "停止"
 L["CAST_SEQUENCE_RESET"] = "重新开始的时机"
 L["CAST_SEQUENCE_RESET_NEVER"] = "从不"
 L["CAST_SEQUENCE_RESET_TARGET"] = "切换目标"
@@ -2454,7 +2464,8 @@ L["WHATS_NEXT_CLICK_PET"] = "在宠物法术书中显示"
 
 -- Page: Layout
 L["PAGE_EMPTY"] = "还没有宏。去找你的职业训练师学习第一批法术。"
-L["PAGE_NO_MATCHES"] = "没有符合筛选条件的宏。清空筛选框即可查看全部。"
+-- TRANSLATORS: %s is the filter's show-everything choice, FILTER_ALL_CATEGORIES or FILTER_ALL_SCHOOLS.
+L["PAGE_NO_MATCHES"] = "没有匹配的宏。清空筛选框或选择%s。"
 L["PAGE_FILTER"] = "筛选法术"
 L["FILTER_ALL_SCHOOLS"] = "所有系别"
 L["FILTER_ALL_CATEGORIES"] = "所有类别"
@@ -2464,8 +2475,6 @@ L["TOOLTIP_MACRO_SLOTS"] =
 L["PAGE_MACRO_GENERAL"] = "通用"
 L["PAGE_MACRO_CHARACTER"] = "角色"
 L["PAGE_NO_MATCHES_FOR"] = '没有符合"%s"的法术。'
--- A category gear's tooltip and menu title for a category of one spell; more take MENU_CATEGORY_TITLE.
-L["PAGE_CATEGORY_SETTINGS_ONE"] = "此法术的选项"
 -- The body of the page's Settings gear tooltip, under its title SETTINGS.
 L["TOOLTIP_PAGE_SETTINGS_DESCRIPTION"] = "选择页面显示哪些法术。"
 L["PAGE_CATEGORY_SETTINGS_DESCRIPTION"] =
@@ -2704,6 +2713,9 @@ L["CURRENCY_REPLENISH_CHARACTER"] = "角色"
 L["CURRENCY_REPLENISH_GOLD_NOW"] = "当前金额"
 L["CURRENCY_REPLENISH_KEEPS"] = "目标金额"
 L["CURRENCY_REPLENISH_RECORDED_AGO"] = "%s前记录"
+
+-- A gray note atop the bank character's Target Amount list, which holds only Off.
+L["CURRENCY_REPLENISH_BANK_NOTE"] = "银行角色负责寄出金币，因此不会被补充。"
 
 -- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch.
 L["CURRENCY_REPLENISH_OTHER_AMOUNT"] = "其他金额"

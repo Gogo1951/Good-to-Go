@@ -9,8 +9,8 @@ local PREFIX = RANK_WATCH.COMM_PREFIX
 --------------------------------------------------------------------------------
 
 --[[
-        One whisperer per group, elected over the standalone add-on's own prefix and messages so the two share one
-        leader. AceComm sends a short message as it is, so plain add-on messages read and write the same lines:
+    One whisperer per group, elected over the standalone add-on's own prefix and messages so the two share one
+    leader. AceComm sends a short message as it is, so plain add-on messages read and write the same lines:
 
       JOIN|<name>,<release>    Sent to the group on joining it or reloading: who whispers here? A leader
                                turning off sends one too, handing the lead back.

@@ -41,5 +41,10 @@ function ns.BuildPotionsManaGemsOptions()
 			25
 		),
 	}
+	MacroOptions.MacroOffLines(args, {
+		{ "Health Potion", "NOTE_MACRO_HEALTH_POTION" },
+		{ "Mana Potion", "NOTE_MACRO_MANA_POTION" },
+		{ "Mana Gem", "NOTE_MACRO_MANA_GEM" },
+	}, 1.5)
 	return MacroOptions.Page(L["TAB_POTIONS_MANA_GEMS"], args)
 end

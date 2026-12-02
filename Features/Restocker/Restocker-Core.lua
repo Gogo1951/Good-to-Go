@@ -18,7 +18,7 @@ function ns.InitializeRestocker()
 	ns.restockSettings.starterListDismissed = nil
 
 	ns.restockRowPool = {}
-	ns.restockCategoryRowPool = {} -- category pane rows
+	ns.restockCategoryRowPool = {}
 	ns.restockHiddenFrame = CreateFrame("Frame", nil, UIParent)
 	ns.restockHiddenFrame:Hide()
 

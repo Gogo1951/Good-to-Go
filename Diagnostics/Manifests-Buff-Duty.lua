@@ -187,10 +187,39 @@ local function ReadUnitBuffs(unit)
 end
 
 --[[
+    Asked after BW.ReadAuras(unit): a WoW Forever campfire perk on the unit
+    standing in for the buff, its base amount from the data, the strength the
+    window weighs (the aura's own, or that base where the game hides it), and
+    the rank you'd cast, which it outranks at least as strong.
+]]
+local function RivalText(BW, buff, unit, left)
+	if not buff.rivals then
+		return ""
+	end
+	local carried = {}
+	for id, base in pairs(buff.rivals) do
+		if left[id] then
+			carried[#carried + 1] = string.format("%d base %s", id, tostring(base))
+		end
+	end
+	if #carried == 0 then
+		return ""
+	end
+	table.sort(carried)
+	local rank = BW.RankFor(buff, UnitLevel(unit))
+	return string.format(
+		" campfire=%s weighs %s vs rank %s",
+		table.concat(carried, ", "),
+		tostring(BW.RivalStrength(buff.rivals)),
+		tostring(rank and rank.amount)
+	)
+end
+
+--[[
     `class` nil skips the audience check (self buffs). Where the window's own
     verdict differs from the raw read, it is said: on but offered (under
     Refresh Under, or a weaker rank), or missing but skipped (another of your
-    blessings is on them).
+    blessings is on them, or a campfire perk is at least as strong).
 ]]
 local function BuffStates(BW, unit, class, list)
 	local left, mine = ReadUnitBuffs(unit)
@@ -210,14 +239,16 @@ local function BuffStates(BW, unit, class, list)
 				end
 			end
 			local windowHas = BW.Has(buff, unit)
+			local rival = RivalText(BW, buff, unit, left)
 			if best then
 				local seconds = left[best]
 				parts[#parts + 1] = string.format(
-					"%s=on %s%s%s",
+					"%s=on %s%s%s%s",
 					name,
 					seconds == 0 and "(no timer)" or (math.floor(seconds / 60) .. "m" .. (seconds % 60) .. "s"),
 					mine[best] and " yours" or "",
-					windowHas and "" or " (window offers it)"
+					windowHas and "" or " (window offers it)",
+					rival
 				)
 			else
 				local cast = "group version only"
@@ -226,7 +257,7 @@ local function BuffStates(BW, unit, class, list)
 					cast = rank and rank.castText or "TOO LOW"
 				end
 				parts[#parts + 1] =
-					string.format("%s=missing cast=%s%s", name, cast, windowHas and " (window skips it)" or "")
+					string.format("%s=missing cast=%s%s%s", name, cast, windowHas and " (window skips it)" or "", rival)
 			end
 		end
 	end
@@ -322,83 +353,6 @@ local function WellFedLines(lines, db, buff)
 	)
 end
 
--- Counted as Scanner-Auras.lua counts them.
-local function NthNumber(text, skip, index)
-	local count = 0
-	for number in string.gmatch(string.sub(text, skip + 1), "%d+") do
-		count = count + 1
-		if count == index then
-			return tonumber(number)
-		end
-	end
-end
-
--- Camp Benefits covers a scroll the way an elixir does, read from its tooltip lines.
-local function CampBenefitLines(lines)
-	local rows = {}
-	for _, scrollType in ipairs(ns.SCROLL_CHECK_ORDER or {}) do
-		local data = ns.SCROLL_DATA and ns.SCROLL_DATA[scrollType]
-		for _, row in ipairs(data and data.campBenefits or {}) do
-			rows[#rows + 1] = { scrollType = scrollType, spellID = row[1], index = row[2] }
-		end
-	end
-	if #rows == 0 then
-		lines[#lines + 1] = "    camp benefits: no camp item blocks a scroll on this client"
-		return
-	end
-	local canRead = type(C_TooltipInfo) == "table" and type(C_TooltipInfo.GetUnitBuffByAuraInstanceID) == "function"
-	local auraInstanceID
-	for index = 1, 40 do
-		local aura = C_UnitAuras.GetBuffDataByIndex("player", index, "HELPFUL")
-		if not aura then
-			break
-		end
-		if aura.spellId == ns.CAMP_BENEFITS_SPELL_ID then
-			auraInstanceID = aura.auraInstanceID
-			break
-		end
-	end
-	lines[#lines + 1] = string.format(
-		"    camp benefits (spell %s): on you %s, buff tooltip readable %s",
-		tostring(ns.CAMP_BENEFITS_SPELL_ID),
-		tostring(auraInstanceID ~= nil),
-		tostring(canRead)
-	)
-	local tooltipLines = {}
-	if auraInstanceID and canRead then
-		local data = C_TooltipInfo.GetUnitBuffByAuraInstanceID("player", auraInstanceID)
-		for _, line in ipairs(data and data.lines or {}) do
-			for text in string.gmatch(line.leftText or "", "[^\n]+") do
-				tooltipLines[#tooltipLines + 1] = text
-			end
-		end
-	end
-	for _, row in ipairs(rows) do
-		local names = ns.CAMP_BENEFIT_LINE_NAMES and ns.CAMP_BENEFIT_LINE_NAMES[row.spellID]
-		local name = names and names[GetLocale()] or C_Spell.GetSpellName(row.spellID)
-		local matched, amount = false, nil
-		for _, text in ipairs(tooltipLines) do
-			if name and string.sub(text, 1, #name) == name then
-				matched = true
-				local read = NthNumber(text, #name, row.index)
-				if read and (not amount or read > amount) then
-					amount = read
-				end
-			end
-		end
-		lines[#lines + 1] = string.format(
-			"      %s from %s (spell %d, number %d): line name %s, line found %s, amount %s",
-			row.scrollType,
-			tostring(C_Spell.GetSpellName(row.spellID)),
-			row.spellID,
-			row.index,
-			name and string.format("%q", (string.gsub(name, "|", "||"))) or "NIL",
-			tostring(matched),
-			tostring(amount)
-		)
-	end
-end
-
 local function ScrollLines(lines, buff, aurasSecret)
 	local types = ns.db.profile.scrollTypes or {}
 	local ticked = {}
@@ -463,7 +417,28 @@ local function ScrollLines(lines, buff, aurasSecret)
 			shows
 		)
 	end
-	CampBenefitLines(lines)
+end
+
+-- The rank a stranger would put on you, read as Buff-Duty-Asks.lua's BestRank reads it.
+local function AskBestRank(BW, entry, level)
+	local known = ns.IsPlain(level) and level and level > 0
+	local ranks = {}
+	for index = #entry.ranks, 1, -1 do
+		local rank = entry.ranks[index]
+		if not known or level >= rank.level then
+			ranks[#ranks + 1] = rank
+		end
+	end
+	return BW.RankFor({ ranks = ranks }, UnitLevel("player"))
+end
+
+-- Every version's level, the group and Greater ones by the level they're learned at, as VersionLevels gives them.
+local function AskVersionLevels(entry)
+	local levels = {}
+	for id in pairs(entry.auraIds) do
+		levels[id] = entry.rankLevels[id] or C_Spell.GetSpellLevelLearned(id)
+	end
+	return levels
 end
 
 -- Weighs each buff as BuffDuty.TargetAskRow does, so the two must keep in step.
@@ -500,15 +475,18 @@ local function AskLines(lines, BW, db, targetClass)
 			elseif lowest and ns.IsPlain(level) and level and level > 0 and level < lowest.level then
 				state = "their level too low"
 			end
+			-- Its one rank the one they'd give: a stronger version on you counts as had, a weaker one as missing.
+			local rank = AskBestRank(BW, entry, level)
 			candidates[#candidates + 1] = {
 				entry = entry,
 				state = state,
+				rank = rank,
 				buff = {
 					key = entry.key,
 					audience = who,
 					auraIds = entry.auraIds,
-					rankLevels = entry.rankLevels,
-					ranks = {},
+					rankLevels = AskVersionLevels(entry),
+					ranks = { rank },
 					manaOnly = row.manaOnly,
 					noCasters = row.noCasters,
 				},
@@ -520,12 +498,19 @@ local function AskLines(lines, BW, db, targetClass)
 		candidate.carried = BW.Carries(candidate.buff)
 	end
 	BW.ReadAuras("player")
+	-- As TargetAskRow weighs you: by the window's refresh time, and in your own group rather than as an outsider.
+	local fraction, judgingOutsiders = BW.refreshFraction, BW.judgingOutsiders
+	BW.refreshFraction, BW.judgingOutsiders = nil, nil
 	local role = BW.RoleOf("player", playerClass)
+	BW.judgingOutsiders = judgingOutsiders
 	local picked, parts = {}, {}
 	for _, candidate in ipairs(candidates) do
 		local entry, buff = candidate.entry, candidate.buff
 		local family = entry.row.exclusive
 		local state = candidate.state
+		-- Outranked: a campfire perk you carry at least as strong as the rank they'd give leaves them nothing to give.
+		local rival = entry.row.rivals and BW.RivalStrength(entry.row.rivals)
+		local rankAmount = candidate.rank and candidate.rank.amount
 		if not state then
 			if entry.row.talent and not candidate.carried then
 				state = "talent, not on them"
@@ -535,6 +520,8 @@ local function AskLines(lines, BW, db, targetClass)
 				state = "not offered to you"
 			elseif BW.Has(buff, "player") then
 				state = "on you"
+			elseif rival and rankAmount and rival >= rankAmount then
+				state = string.format("outranked by your campfire perk (%s vs their rank's %s)", rival, rankAmount)
 			else
 				if family then
 					picked[family] = true
@@ -546,6 +533,7 @@ local function AskLines(lines, BW, db, targetClass)
 		local spellId = entry.ids[#entry.ids]
 		parts[#parts + 1] = string.format("%s=%s", C_Spell.GetSpellName(spellId) or tostring(spellId), state)
 	end
+	BW.refreshFraction = fraction
 	lines[#lines + 1] = "    their buffs: "
 		.. (#parts > 0 and table.concat(parts, " | ") or "(none of their class here)")
 end
@@ -1223,10 +1211,24 @@ function ns:BuildBuffDutyContextReport()
 		)
 		if BW.CanBuff("target") then
 			local _, targetClass = UnitClass("target")
-			lines[#lines + 1] = aurasSecret and "    buffs: (auras secret)"
-				or BuffStates(BW, "target", targetClass, BW.buffs)
 			-- A group member's buffs are Party-Buffs', so no ask row for them.
 			local inGroup = ns.IsPlainYes(UnitInParty("target")) or ns.IsPlainYes(UnitInRaid("target"))
+			--[[
+			    Someone outside your group is weighed as AddOutsiderSections weighs them: as when
+			    you're solo, and under Refresh Under 50% while that's on.
+			]]
+			local outsider = not inGroup and not ns.IsPlainYes(UnitIsUnit("target", "player"))
+			local fraction = outsider and db.targetRefreshHalf and ns.Data.BUFF_DUTY_TARGET_REFRESH_FRACTION or nil
+			lines[#lines + 1] = string.format(
+				"  weighed as: outsider=%s refreshUnder=%s",
+				tostring(outsider),
+				fraction and string.format("%d%%", fraction * 100) or "off"
+			)
+			local oldFraction, oldOutsiders = BW.refreshFraction, BW.judgingOutsiders
+			BW.refreshFraction, BW.judgingOutsiders = fraction, outsider or nil
+			lines[#lines + 1] = aurasSecret and "    buffs: (auras secret)"
+				or BuffStates(BW, "target", targetClass, BW.buffs)
+			BW.refreshFraction, BW.judgingOutsiders = oldFraction, oldOutsiders
 			if aurasSecret then
 				lines[#lines + 1] = "  ask: (auras secret)"
 			elseif inGroup or ns.IsPlainYes(UnitIsUnit("target", "player")) then
@@ -1789,18 +1791,26 @@ local function FoundField(field)
 	end
 end
 
--- Single-target ranks are { id, level learned }; group ranks are bare ids.
+-- Single-target ranks are { id, level learned, amount }; group ranks are bare ids; rivals are id -> amount.
 local function CollectBuffDuty(rows)
 	local found = {}
 	for index, row in ipairs(rows) do
 		for _, rank in ipairs(row.single or {}) do
-			found[#found + 1] = { id = rank[1], key = index, row = { row = row, role = "single", level = rank[2] } }
+			found[#found + 1] = {
+				id = rank[1],
+				key = index,
+				row = { row = row, role = "single", level = rank[2], amount = rank[3] },
+			}
 		end
 		for _, id in ipairs(row.group or {}) do
 			found[#found + 1] = { id = id, key = index, row = { row = row, role = "group" } }
 		end
 		for _, id in ipairs(row.greater or {}) do
 			found[#found + 1] = { id = id, key = index, row = { row = row, role = "greater" } }
+		end
+		-- A WoW Forever campfire perk standing in for the buff, with its base amount.
+		for id, amount in pairs(row.rivals or {}) do
+			found[#found + 1] = { id = id, key = index, row = { row = row, role = "rival", amount = amount } }
 		end
 	end
 	return found
@@ -2014,6 +2024,7 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_DATA_SOURCES, {
 				dataColumns = {
 					{ "DATA_ROLE", FoundField("role") },
 					{ "DATA_LEVEL", FoundField("level") },
+					{ "DATA_AMOUNT", FoundField("amount") },
 					{ "DATA_CLASS", BuffRowField("class") },
 					{ "DATA_EXCLUSIVE", BuffRowField("exclusive") },
 					{ "DATA_MANA_ONLY", BuffRowField("manaOnly") },

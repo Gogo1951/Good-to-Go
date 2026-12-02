@@ -29,7 +29,6 @@ local OLD_MAIL_SUBJECT = "GtG: Gold"
 -- Events
 --------------------------------------------------------------------------------
 
--- Run in the order added.
 local listeners = {}
 
 function CR.On(event, handler)
@@ -83,8 +82,8 @@ local COIN_ICONS = {
 }
 
 --[[
-    1 [g] 00 [s] 00 [c], 28 [s] 92 [c], 05 [c]. Built here because Forever has
-    no GetCoinTextureString.
+    1 [g] 00 [s] 00 [c], 28 [s] 05 [c], 5 [c]: the first coin has no leading
+    zero. Built here because Forever has no GetCoinTextureString.
 ]]
 function CR.Money(copper)
 	copper = math.floor(copper or 0)
@@ -97,7 +96,7 @@ function CR.Money(copper)
 	elseif silver > 0 then
 		return ("%d%s %02d%s"):format(silver, COIN_ICONS[2], cents, COIN_ICONS[3])
 	end
-	return ("%02d%s"):format(cents, COIN_ICONS[3])
+	return ("%d%s"):format(cents, COIN_ICONS[3])
 end
 
 --------------------------------------------------------------------------------
@@ -145,7 +144,6 @@ end
 -- The Bank and the List
 --------------------------------------------------------------------------------
 
--- Nil when none is picked, or its record is gone.
 function CR.BankKey()
 	local settings = CR.Settings()
 	local key = settings and settings.banks[OwnFactionKey()]
@@ -184,7 +182,6 @@ function CR.SetKeeps(key, gold)
 	end
 end
 
--- Also clears its place as the bank wherever it was one.
 function CR.RemoveCharacter(key)
 	local settings = CR.Settings()
 	if not (settings and settings.characters[key]) then

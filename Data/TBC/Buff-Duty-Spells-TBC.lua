@@ -675,7 +675,7 @@ ns.BUFF_DUTY_RESURRECTIONS = {
 How We Got the Data
 
 Last Validated
-	2026-11-27, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-02, wago.tools, TBC Anniversary 2.5.6.70577
 
 Notes
 	- Every buff one player can put on another that lasts more than two minutes: the ones worth keeping up on a group, and the ones a player may want to hand out on request. Only the rows for the player's own class are read, and only the ranks the player knows are cast.

@@ -21,7 +21,6 @@ end
 -- Derived Poison Lookups
 --------------------------------------------------------------------------------
 
--- Sorted once at load, highest required level (rank) first.
 local POISONS_BY_GROUP = {}
 for itemID, row in pairs(ns.POISON_DATA) do
 	local group = row[2]

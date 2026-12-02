@@ -17,7 +17,6 @@ function ns.BuildPrintLine(text)
 	return GetPrintPrefix() .. GetColor("TEXT") .. text .. "|r"
 end
 
--- Format: |cff[INFO]Good to Go|r |cff[SEPARATOR]//|r |cff[TEXT]Message|r
 function ns:PrintMessage(message)
 	print(ns.BuildPrintLine(message))
 end
@@ -165,7 +164,6 @@ local function JoinNames(names, pairFormat, lastFormat)
 end
 ns.JoinNames = JoinNames
 
--- Choices joined the same way with "or": "[Fortitude] or [Shadow Protection]".
 local function JoinChoices(names)
 	return JoinNames(names, "LIST_OR_PAIR_FORMAT", "LIST_OR_LAST_FORMAT")
 end
@@ -269,16 +267,13 @@ function ns:BuildBuffAskTargetWhisper(template, name, spells)
 	end, "buffAskTarget")
 end
 
---[[
-    The fill tries the linked spell, then the bare name when the link won't
-    fit, and never cuts the message, since a cut could break a link.
-]]
 local TIP_FIELDS = { pet = "rankWatchTipPet", demon = "rankWatchTipDemon" }
 
 function ns.RankWatchTipField(form)
 	return TIP_FIELDS[form] or "rankWatchTip"
 end
 
+-- Tries the linked spell, then the bare name when the link won't fit; never cuts, since a cut could break a link.
 function ns.FillRankWatchTipWhisper(template, linkedSpell, namedSpell, level, petName)
 	local message
 	for _, spell in ipairs({ linkedSpell or "", namedSpell or "" }) do

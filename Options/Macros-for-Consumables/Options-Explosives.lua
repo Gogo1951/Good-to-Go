@@ -22,8 +22,11 @@ function ns.BuildExplosivesOptions()
 			end
 			return ns.OptionsSwitchOffStatus(L["NOTE_MACRO_EXPLOSIVES"], L["TAB_CONSUMABLE_MACROS"])
 		end, 2.5),
+		spaceOff = Spacer(2.6, function()
+			return not ExplosivesMacroOff()
+		end),
 		-- A caption row, so hovering the caption shows the dropdown's tooltip too.
-		explosivesClickMode = Kit.LabelRow(3, ExplosivesMacroOff, Body("OPTIONS_EXPLOSIVES_CLICK_LAYOUT"), {
+		explosivesClickMode = Kit.LabelRow(3, nil, Body("OPTIONS_EXPLOSIVES_CLICK_LAYOUT"), {
 			type = "select",
 			desc = L["OPTIONS_EXPLOSIVES_CLICK_LAYOUT_DESCRIPTION"],
 			values = {

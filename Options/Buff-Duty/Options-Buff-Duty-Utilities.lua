@@ -97,7 +97,7 @@ end
 -- Spell Dropdown Rows
 --------------------------------------------------------------------------------
 
--- "Under 5 Minutes" is built from the client's own duration string.
+-- "5 Minutes" is the client's own duration string.
 function ns.BuffDutyRefreshValues(choices)
 	local values = {}
 	for _, choice in ipairs(choices) do
@@ -106,7 +106,7 @@ function ns.BuffDutyRefreshValues(choices)
 		elseif choice == Data.SELF_REFRESH_MISSING then
 			values[choice] = L["BUFF_DUTY_SELF_REFRESH_MISSING"]
 		else
-			values[choice] = L["BUFF_DUTY_SELF_REFRESH_UNDER"]:format(D_MINUTES:format(choice))
+			values[choice] = D_MINUTES:format(choice)
 		end
 	end
 	return values
@@ -199,7 +199,7 @@ function ns.AddBuffDutyRowControls(args, row, order)
 		end,
 	})
 	args.spaceRowWhen = Kit.Spacer(order + 0.12)
-	args.rowShow = Kit.LabelRow(order + 0.15, nil, L["BUFF_DUTY_MENU_SHOW"], {
+	args.rowShow = Kit.LabelRow(order + 0.15, nil, L["BUFF_DUTY_REFRESH"], {
 		type = "select",
 		desc = L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"],
 		values = ns.BuffDutyRefreshValues(Data.BUFF_DUTY_ROW_SHOW_CHOICES),

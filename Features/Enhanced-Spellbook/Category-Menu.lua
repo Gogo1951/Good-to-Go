@@ -5,12 +5,12 @@ local SetTip, OptionTip = ns.MenuSetTip, ns.MenuOptionTip
 local DESCRIPTIONS, NOTES = ns.MENU_DESCRIPTIONS, ns.MENU_NOTES
 local COMBAT, REPEAT, FIRST, ERRORS = ns.MENU_COMBAT, ns.MENU_REPEAT, ns.MENU_FIRST, ns.MENU_ERRORS
 
--- A category's name for its gear's tooltip and its menu's header: "All 6 Heals", or This Spell for one.
-function ns.CategoryMenuTitle(name, count)
-	if count == 1 then
-		return L["PAGE_CATEGORY_SETTINGS_ONE"]
+-- A category's name for its gear's tooltip and its menu's header: "All 6 Heals", or the spell's own name for one.
+function ns.CategoryMenuTitle(name, macros)
+	if #macros == 1 then
+		return macros[1].label or macros[1].name
 	end
-	return L["MENU_CATEGORY_TITLE"]:format(count, name)
+	return L["MENU_CATEGORY_TITLE"]:format(#macros, name)
 end
 
 -- data is the reset to run.
@@ -72,7 +72,7 @@ function ns.ShowCategoryMenu(owner, name, macros, onChange)
 	end
 
 	ns.OpenMacroMenuPanels(owner, function(_, root)
-		root:CreateHeader(ns.CategoryMenuTitle(name, #macros), L["ADDON_SHORT_NAME"])
+		root:CreateHeader(ns.CategoryMenuTitle(name, macros), L["ADDON_SHORT_NAME"])
 		-- groups of rows sit apart by a gap, as the mini-map menu's do; the reset sits under a line as well
 		local function gap()
 			root:CreateSpacer()
@@ -158,7 +158,6 @@ function ns.ShowCategoryMenu(owner, name, macros, onChange)
 			above, opened = true, true
 		end
 
-		-- Target
 		local prioritized = offering(ns.OffersTargetPriority)
 		if #prioritized > 0 then
 			section()
@@ -236,7 +235,6 @@ function ns.ShowCategoryMenu(owner, name, macros, onChange)
 			gap()
 		end
 
-		-- When
 		local whenMenu = submenu(root, L["MENU_GROUP_WHEN"])
 		local checked = offeringOption("combatOnly")
 		for _, choice in ipairs(COMBAT) do
@@ -298,7 +296,6 @@ function ns.ShowCategoryMenu(owner, name, macros, onChange)
 			end
 		end
 
-		-- Then
 		local THEN = ns.MenuThenOptions()
 		if anyOffered(THEN) then
 			local thenMenu = submenu(root, L["MENU_GROUP_THEN"])
@@ -330,6 +327,7 @@ function ns.ShowCategoryMenu(owner, name, macros, onChange)
 				ns:PrintMessage(L["CHAT_CATEGORY_OPTIONS_RESET"]:format(name))
 			end)
 		end)
+		reset:SetDestructive()
 		SetTip(reset, resetLabel, L["MENU_RESET_CATEGORY_DESCRIPTION"])
 	end, true)
 end

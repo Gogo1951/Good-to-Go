@@ -50,6 +50,7 @@ local function HunterNotes()
 			itemID = ns.bestPetFoodID,
 			itemLink = ns.bestPetFoodLink,
 			slot = L["LABEL_PET_FOOD"],
+			noFood = ns.petFoodScanned and not ns.bestPetFoodID,
 		},
 		{ title = L["NOTE_MACRO_FEED_PET"], rows = rows, types = { "Feed Pet" } },
 	}

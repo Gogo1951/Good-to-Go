@@ -36,9 +36,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	SPELLS_CHANGED fires several times in a row, so it redraws once per burst. With no page open the list is
-	dropped for a lazy rebuild, unless a learned spell takes over a macro or moves a grouped one up, which
-	rewrites now. What's Next redraws last: it maps each spell to its page from the new list.
+	SPELLS_CHANGED fires several times in a row, so it redraws once per burst. What's Next redraws last: it maps
+	each spell to its page from the new list.
 ]]
 local spellsPending = false
 -- the learned professions the last refresh read (OnSpellbookSkillLinesChanged, below)

@@ -106,9 +106,7 @@ end
 --[[
     The Buff Duty window saves its top-right corner (corner = "TOPRIGHT") in
     UIParent's coordinates, measured from the bottom-left, so a corner outside
-    UIParent's size was saved on a bigger screen or a smaller UI scale. A save
-    without that tag is a top-left corner from before, which
-    ns.MigrateBuffDutyPosition moves once the window has a size.
+    UIParent's size was saved on a bigger screen or a smaller UI scale.
 ]]
 local function AppendBuffDutyLines(lines)
 	local uiWidth, uiHeight = UIParent:GetWidth(), UIParent:GetHeight()
@@ -125,8 +123,7 @@ local function AppendBuffDutyLines(lines)
 		local left, top = tonumber(point[1]), tonumber(point[2])
 		local onScreen = left and top and left >= 0 and left <= uiWidth and top >= 0 and top <= uiHeight
 		lines[#lines + 1] = string.format(
-			"Buff Duty window saved %s: %s, %s (%s)",
-			point.corner == "TOPRIGHT" and "top-right" or "top-left (not yet migrated)",
+			"Buff Duty window saved top-right: %s, %s (%s)",
 			tostring(point[1]),
 			tostring(point[2]),
 			onScreen and "on screen" or "OFF SCREEN"

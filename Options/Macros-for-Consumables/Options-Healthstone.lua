@@ -19,5 +19,6 @@ function ns.BuildHealthstoneOptions()
 			3
 		),
 	}
+	MacroOptions.MacroOffLines(args, { { "Healthstone", "NOTE_MACRO_HEALTHSTONE" } }, 1.5)
 	return MacroOptions.Page(L["TAB_HEALTHSTONE"], args)
 end

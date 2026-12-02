@@ -214,15 +214,9 @@ end
 --[[
     Asked after ReadAuras(unit). A buff no longer than the refresh time counts
     only once gone, or a 10-minute Thorns under a 10-minute setting would read
-    as missing the moment it landed. A stronger version counts as had however
-    little is left (the game refuses to cast over it), a weaker one as missing
-    however much is left. Another of your own exclusive family on the unit
-    counts as had: casting would replace yours, not add to it. Thorns counts
-    as had while an Imp is out: its Fire Shield takes Thorns' place, shown or
-    not. While BuffDuty.refreshFraction is set (your target, with Refresh
-    Under 50% on), a buff counts as had until it's down to that share of its
-    time. A rival (a WoW Forever campfire perk) at least as strong as the rank
-    you'd cast on them counts as had: the game refuses to cast over it.
+    as missing the moment it landed. A stronger version or rival counts as had
+    however little is left: the game refuses to cast over it. Another of your
+    own exclusive family counts as had: casting would replace yours, not add.
 ]]
 local function Has(buff, unit)
 	if buff.yieldsToImp and BuffDuty.ImpOut() then
@@ -300,11 +294,9 @@ end
 BuffDuty.Has = Has
 
 --[[
-    Asked after ReadAuras(unit): the strongest rival carried. A campfire perk
-    grows with the campfire's level under the one spell id, so the aura's own
-    first effect is read, measured as the buff's ranks are measured (the sum
-    of every effect isn't: the Lute's attributes and resistances would count).
-    The data's amount, the spell's base, stands in when the game hides it.
+    Asked after ReadAuras(unit). The aura's first effect: a campfire perk grows
+    with the campfire's level under one spell id, and the sum of every effect
+    would count the Lute's attributes and resistances.
 ]]
 function BuffDuty.RivalStrength(rivals)
 	local strongest

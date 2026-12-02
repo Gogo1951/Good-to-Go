@@ -36,9 +36,8 @@ end
 
 --[[
     No perCharacter argument, so the macros land in the General tab. Never pass
-    1 to mean General: the client boolean-checks it, and 1 lands there only by
-    accident. The last ns.MACRO_SLOT_CUSHION slots stay the player's; pcall and
-    the nil check cover a full book (builds differ: error or nil).
+    1 to mean General: the client boolean-checks it. pcall and the nil check
+    cover a full book (builds differ: error or nil).
 ]]
 function ns.TryCreateMacro(macroName, icon, body)
 	local numGeneral = GetNumMacros()

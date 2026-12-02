@@ -439,7 +439,7 @@ function ns:BuildRankWatchContextReport()
 		if ok then
 			local opened, waiting = 0, 0
 			for _, row in ipairs(rows) do
-				if row.source == "TRAINER" and row.status == "AVAILABLE" then
+				if (row.source == "TRAINER" or row.source == "QUEST") and row.status == "AVAILABLE" then
 					if row.level == nextLevel then
 						opened = opened + 1
 					else
@@ -448,7 +448,7 @@ function ns:BuildRankWatchContextReport()
 				end
 			end
 			lines[#lines + 1] = string.format(
-				"Next level (%d): %d new trainer spells, %d earlier ones not yet learned (a line prints only when its count is above 0)",
+				"Next level (%d): %d new trainer or class quest spells, %d earlier ones not yet learned (a line prints only when its count is above 0)",
 				nextLevel,
 				opened,
 				waiting

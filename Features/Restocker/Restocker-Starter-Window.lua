@@ -38,8 +38,9 @@ local ICON_SIZE = 20
 local ICON_GAP = 4
 local NAME_GAP = 8
 local DROPDOWN_WIDTH = 128
+local DROPDOWN_HEIGHT = 16 -- a field's height, as the Restock List's own pickers
+local DROPDOWN_ARROW_SIZE = 16
 local DROPDOWN_GAP = 8
--- The height snaps to whole steps.
 local HEIGHT_STEP = 16
 
 local WARM_KEY = "StaplesWindow"
@@ -137,39 +138,56 @@ local function StacksEntries(category)
 	return entries
 end
 
+-- The staple's name titles the tooltip; the sentence says what the count means.
+local function ShowStacksTooltip(owner, category)
+	if not category then
+		return
+	end
+	local text
+	if category.countsItems then
+		text = L["STARTER_POPUP_COUNT_DESCRIPTION"]
+	else
+		local stackSize = ns.GetStarterCategoryStackSize(category)
+		text = stackSize and string.format(L["STARTER_POPUP_STACKS_DESCRIPTION"], stackSize)
+			or LoadingText(ns.GetStarterCategoryItemID(category))
+	end
+	local title = ns.GetStarterCategoryName(category) or LoadingText(ns.GetStarterCategoryItemID(category))
+	ns.ShowRestockerTooltip(owner, title, text)
+end
+
+-- A read-only field with an arrow, so it reads as a picker, not an action.
 local function CreateStacksDropdown(parent)
-	local dropdown = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-	dropdown:SetSize(DROPDOWN_WIDTH, 22)
-	dropdown:SetScript("OnClick", function(self)
-		if not self.category then
+	local dropdown
+	dropdown = ns.CreateRestockMenuField(parent, DROPDOWN_ARROW_SIZE, function()
+		if not dropdown.category then
+			return
+		end
+		if ns.RestockMenu:IsOpenFor(dropdown) then
+			ns.RestockMenu:Close()
 			return
 		end
 		-- The control's own tooltip would sit over the menu it opened.
 		GameTooltip:Hide()
-		ns.RestockMenu:Open(self, StacksEntries(self.category), nil, nil, "click")
-	end)
-	-- Hooked, so the template's hover highlight survives.
-	dropdown:HookScript("OnEnter", function(self)
-		local category = self.category
-		local text
-		if category.countsItems then
-			text = L["STARTER_POPUP_COUNT_DESCRIPTION"]
-		else
-			local stackSize = ns.GetStarterCategoryStackSize(category)
-			text = stackSize and string.format(L["STARTER_POPUP_STACKS_DESCRIPTION"], stackSize)
-				or LoadingText(ns.GetStarterCategoryItemID(category))
-		end
-		ns.ShowRestockerTooltip(self, text)
-	end)
-	dropdown:HookScript("OnLeave", function()
+		ns.RestockMenu:Open(dropdown, StacksEntries(dropdown.category), nil, nil, "click")
+	end, true)
+	dropdown:SetSize(DROPDOWN_WIDTH, DROPDOWN_HEIGHT)
+	local function OnEnter()
+		ShowStacksTooltip(dropdown, dropdown.category)
+	end
+	local function OnLeave()
 		GameTooltip:Hide()
-	end)
+	end
+	dropdown:SetScript("OnEnter", OnEnter)
+	dropdown:SetScript("OnLeave", OnLeave)
+	dropdown.arrow:SetScript("OnEnter", OnEnter)
+	dropdown.arrow:SetScript("OnLeave", OnLeave)
 	return dropdown
 end
 
 local function RefreshStacksDropdown(dropdown, category)
 	dropdown.category = category
 	dropdown:SetText(StackLabel(category, ns.GetStarterCategoryStacks(category)))
+	dropdown:SetCursorPosition(0)
 end
 
 --------------------------------------------------------------------------------
@@ -228,12 +246,7 @@ local function CreateStapleCell(content)
 		GameTooltip:Hide()
 	end)
 
-	ns.ApplyRestockerElvUISkin(nil, nil, { checkbox })
-	local elv = ElvUI and ElvUI[1]
-	local skins = elv and elv.GetModule and elv:GetModule("Skins", true)
-	if skins then
-		pcall(skins.HandleDropDownBox, skins, dropdown, DROPDOWN_WIDTH)
-	end
+	ns.ApplyRestockerElvUISkin({ dropdown }, nil, { checkbox })
 	return cell
 end
 

@@ -8,7 +8,8 @@ local GetColor = ns.GetColor
 
 --[[
     Header:  [filter] ...... [Add Item From Bags v]  [add box....] [Add] [Pick Staples]
-    Footer:  List [selector....v] [Manage Lists] Used by Mossbark, Thornhoof ...   (the orders, at the right)
+    Footer:  List [selector....v] [Manage Lists] Used by Mossbark, Thornhoof ...
+             (the status line, on its own row under it)
 
     "Used by" makes a shared list visible: sharing is on purpose and silent
     everywhere else. It truncates first. New, Copy, Rename and Delete hide
@@ -136,7 +137,7 @@ local function CreateListSelector(bar)
 	bar.selector = selector
 end
 
--- Anchored on both sides with no wrap, so a long run truncates instead of running under the orders.
+-- Anchored on both sides with no wrap, so a long run of names truncates at the bar's end.
 local function CreateUsersLine(bar)
 	local users = bar:CreateFontString(nil, "OVERLAY")
 	users:SetFontObject("GameFontHighlight")
@@ -145,21 +146,6 @@ local function CreateUsersLine(bar)
 	users:SetPoint("LEFT", bar.manageButton, "RIGHT", BAR_ITEM_GAP, 0)
 	users:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
 	bar.users = users
-end
-
--- Nil ends it at the footer's end.
-function ns.SetRestockUsersLineEnd(edge)
-	local bar = ns.restockWindow and ns.restockWindow.listBar
-	if not bar then
-		return
-	end
-	bar.users:ClearAllPoints()
-	bar.users:SetPoint("LEFT", bar.manageButton, "RIGHT", BAR_ITEM_GAP, 0)
-	if edge then
-		bar.users:SetPoint("RIGHT", edge, "LEFT", -BAR_ITEM_GAP * 2, 0)
-	else
-		bar.users:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
-	end
 end
 
 function ns.RefreshRestockListBar()
@@ -177,8 +163,8 @@ end
 
 -- Controls are children of the bar: one on the window lands mid-window, behind the list.
 function ns.CreateRestockListBar(addonFrame)
-	-- Level with the Short on line.
-	local bottom = 8
+	-- On the footer row, above the status line.
+	local bottom = 8 + ns.RESTOCK_STATUS_LINE_HEIGHT
 	local bar = CreateFrame("Frame", nil, addonFrame)
 	bar:SetPoint("BOTTOMLEFT", addonFrame, "BOTTOMLEFT", FOOTER_X, bottom)
 	bar:SetPoint("BOTTOMRIGHT", addonFrame, "BOTTOMRIGHT", -BAR_INSET_RIGHT, bottom)

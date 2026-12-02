@@ -106,7 +106,7 @@ local function DurabilityValues()
 	return values
 end
 
--- No caption: the switch's label reads straight into it ("Damaged Gear Below 20%").
+-- No caption: the switch's label sits right before it ("Damaged Gear 20%").
 local EXPIRING_THRESHOLD = {
 	key = "readinessExpiringThreshold",
 	description = "OPTIONS_READINESS_EXPIRING_THRESHOLD_DESCRIPTION",
@@ -158,7 +158,7 @@ local SECTIONS = {
 			},
 			{
 				key = "readinessScrolls",
-				name = "FEATURE_SCROLL_BUFFS",
+				name = "READINESS_SCROLLS",
 				description = "OPTIONS_READINESS_SCROLLS_DESCRIPTION",
 			},
 			{
@@ -278,8 +278,12 @@ local function RowText(text, arg)
 	return L[text]
 end
 
--- Every part carries the row's `hidden`, so a row not offered (Flask on Era) takes its break with it.
-local function AddReportRow(args, row, order)
+--[[
+    Every part carries the row's `hidden`, so a row not offered (Flask on Era)
+    takes its break with it. The page's last row, never hidden on its own, has
+    no break: the Example under it brings its own.
+]]
+local function AddReportRow(args, row, order, isLast)
 	local hidden = row.hidden or ReportsHidden
 	local key = row.key
 	local description = RowText(row.description, row.descriptionArg)
@@ -325,7 +329,9 @@ local function AddReportRow(args, row, order)
 		order = order + 1
 	end
 
-	args["space" .. key] = Spacer(order, hidden)
+	if not isLast then
+		args["space" .. key] = Spacer(order, hidden)
+	end
 	return order + 1
 end
 
@@ -346,8 +352,9 @@ function ns.BuildReadinessReportOptions()
 
 	for index, section in ipairs(SECTIONS) do
 		order = AddSection(args, section, order, index == 1)
-		for _, row in ipairs(section.rows) do
-			order = AddReportRow(args, row, order)
+		for rowIndex, row in ipairs(section.rows) do
+			local isLast = index == #SECTIONS and rowIndex == #section.rows
+			order = AddReportRow(args, row, order, isLast)
 		end
 	end
 
@@ -356,12 +363,12 @@ function ns.BuildReadinessReportOptions()
 	end)
 	order = order + 1
 
-	-- Not gated on the switch: the categories keep their values while the report is off.
-	args.spaceReset = Spacer(order)
+	-- Hidden with the rest while the report is off; the categories keep their values meanwhile.
+	args.spaceReset = Spacer(order, ReportsHidden)
 	order = order + 1
 	args.resetReadiness = Kit.ResetRow(
 		order,
-		nil,
+		ReportsHidden,
 		L["OPTIONS_READINESS_RESET"],
 		L["OPTIONS_READINESS_RESET_DESCRIPTION"],
 		ReadinessAtDefaults,

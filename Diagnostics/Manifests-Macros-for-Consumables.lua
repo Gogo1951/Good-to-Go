@@ -392,13 +392,6 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(C_UnitAuras) == "table" and type(C_UnitAuras.GetBuffDataByIndex) == "function"
 		end,
 	},
-	-- Camp Benefits' tooltip, the only place a camp item's stats show (Scanner-Auras.lua); absent, no camp item blocks a scroll.
-	{
-		"C_TooltipInfo.GetUnitBuffByAuraInstanceID (guarded)",
-		function()
-			return type(C_TooltipInfo) == "table" and type(C_TooltipInfo.GetUnitBuffByAuraInstanceID) == "function"
-		end,
-	},
 	{
 		"C_Secrets.ShouldAurasBeSecret",
 		function()
@@ -802,7 +795,6 @@ local function YesNo(value)
 	return value and "yes" or "no"
 end
 
--- The keys of a set table that are switched on, sorted and comma-joined.
 local function EnabledKeys(set)
 	local keys = {}
 	for key, value in pairs(set or {}) do
@@ -1129,7 +1121,6 @@ local function AppendScrollTypes(lines, profile)
 	end
 end
 
--- A When to Use as saved: the contexts ticked, then the level filter.
 local function UseWhenText(profile, prefix)
 	local ticked = {}
 	for _, context in ipairs(ns.GROUP_CONTEXTS) do
@@ -1173,7 +1164,6 @@ local function AppendChoices(lines)
 		YesNo(ns.allowRestockLast),
 		tostring(ns.restockSettings and ns.restockSettings.currentList)
 	)
-	-- Scrolls are Buff Duty's now; the types it offers, and the scrolls you'd read now.
 	local missingScrolls = ns.FindMissingScrolls(ns.scannedItemCounts)
 	lines[#lines + 1] = string.format(
 		"Scroll types (Buff Duty): %s // missing now: %s",
@@ -1452,7 +1442,9 @@ local function AppendClassAndRace(lines)
 		petBuffExpires and string.format("on, %.0f s left", petBuffExpires - GetTime()) or "off"
 	)
 	lines[#lines + 1] = "Pet diets: " .. PetDietText()
-	lines[#lines + 1] = "Feed Pet pick: " .. ItemText(ns.bestPetFoodID)
+	-- No pick after a scan that reached the bags means no food fits; without one, no pet, an arena or no scan yet.
+	lines[#lines + 1] =
+		string.format("Feed Pet pick: %s // bags scanned: %s", ItemText(ns.bestPetFoodID), YesNo(ns.petFoodScanned))
 	-- Feed Pet's shape by the pet spells known (Tools-Hunters.lua): A has no food line at all.
 	local feedPetTier = "C (every pet spell)"
 	if not (ns.feedPetSpellName and ns.revivePetSpellName and ns.callPetSpellName and ns.dismissPetSpellName) then
@@ -1616,6 +1608,17 @@ local function AppendFishingLure(lines)
 		ItemText(bestLure),
 		tostring(lureBonus),
 		lureBlocked
+	)
+	-- Read as ReadyToFish reads it: the tip says all set only with a pole worn, fed and lured as the switches ask.
+	local foodStep = profile.fishingUseFood and CountKeys(ns.FISHING_FOODS) > 0
+	local fed = ns.HasFishingWellFed(ns.GetPlayerBuffSnapshot())
+	local allSet = isPole and (not foodStep or fed) and (not profile.fishingUseLure or lure ~= nil)
+	lines[#lines + 1] = string.format(
+		"All set tip: %s (pole worn %s, food step counts %s, lure step counts %s)",
+		YesNo(allSet),
+		YesNo(isPole),
+		YesNo(foodStep),
+		YesNo(profile.fishingUseLure)
 	)
 	local config = ns.MACRO_CONFIG["Fishing Lure"]
 	local body = config and (GetMacroIndexByName(config.macro) or 0) > 0 and GetMacroBody(config.macro)
@@ -2387,21 +2390,6 @@ for _, listName in ipairs(SortedKeys(ns.CONJURE_SPELLS)) do
 	end
 end
 
--- Named as the scanner reads the tooltip: the data's locale name where the line names the item, else the spell name.
-local campSeen = {}
-for _, scrollType in ipairs(SortedKeys(ns.SCROLL_DATA)) do
-	for index, row in ipairs(ns.SCROLL_DATA[scrollType].campBenefits or {}) do
-		local spellID = row[1]
-		if not campSeen[spellID] then
-			campSeen[spellID] = true
-			AddSpellLookup(string.format("SCROLL_DATA.%s.campBenefits[%d]", scrollType, index), spellID, function()
-				local names = ns.CAMP_BENEFIT_LINE_NAMES and ns.CAMP_BENEFIT_LINE_NAMES[spellID]
-				return names and names[GetLocale()] or C_Spell.GetSpellName(spellID)
-			end)
-		end
-	end
-end
-
 -- Era and TBC find these by name in the skill list (Scanner-Character.lua).
 AddLookup("FIRST_AID_SKILL_LINE_ID", "skillLine", ns.FIRST_AID_SKILL_LINE_ID, ns.GetFirstAidName)
 for _, constant in ipairs({ "ALCHEMY_SKILL_LINE_ID", "ENGINEERING_SKILL_LINE_ID", "FISHING_SKILL_LINE_ID" }) do
@@ -2596,15 +2584,6 @@ local CollectScrollConflictSpells = Collector(function(scrollData, add)
 	end
 end)
 
--- The camp items' spells whose Camp Benefits line can block a scroll; a type without campBenefits adds none.
-local CollectScrollCampBenefits = Collector(function(scrollData, add)
-	for scrollType, data in pairs(scrollData) do
-		for _, row in ipairs(data.campBenefits or {}) do
-			add(row[1], scrollType, row)
-		end
-	end
-end)
-
 local CollectConjureSpells = Collector(function(conjureSpells, add)
 	for listName, spellList in pairs(conjureSpells) do
 		for _, entry in ipairs(spellList) do
@@ -2635,11 +2614,6 @@ ns.DIAGNOSTIC_SPELL_ID_CONSTANTS = {
 	"SHOOT_SPELL_ID",
 	"STEALTH_SPELL_ID",
 	"WELL_FED_SPELL_ID",
-}
-
--- Scrolls-{Game}.lua's single-id constant, the aura whose tooltip lists the camp items' stats.
-ns.DIAGNOSTIC_SCROLL_SPELL_ID_CONSTANTS = {
-	"CAMP_BENEFITS_SPELL_ID",
 }
 
 ns.DIAGNOSTIC_ITEM_ID_CONSTANTS = {
@@ -2792,14 +2766,6 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_DATA_SOURCES, {
 			{ table = "SCROLL_DATA", kind = "item", collect = CollectScrollColumn(1) },
 			{ table = "SCROLL_DATA", kind = "spell", collect = CollectScrollColumn(2) },
 			{ table = "SCROLL_DATA", kind = "spell", collect = CollectScrollConflictSpells },
-			{ table = "SCROLL_DATA", kind = "spell", collect = CollectScrollCampBenefits },
-			{ table = "CAMP_BENEFIT_LINE_NAMES", kind = "spell", rowId = KeyIsId },
-			{
-				table = "DIAGNOSTIC_SCROLL_SPELL_ID_CONSTANTS",
-				kind = "spell",
-				collect = CollectConstants,
-				dataColumns = { CONSTANT_COLUMN },
-			},
 		},
 	},
 	{

@@ -5,11 +5,7 @@ local MACRO_CONFIG = ns.MACRO_CONFIG
 -- Fishing Lure Macro
 --------------------------------------------------------------------------------
 
---[[
-    The body is the first step the character still misses (gear, then fishing
-    food, then lure), so each press does one step and a done step drops out.
-    What it reads beyond the bags is watched here, since no bag event covers it.
-]]
+-- What the body reads beyond the bags is watched here, since no bag event covers it.
 
 local HANDS_SLOT = 10
 local MAIN_HAND_SLOT = 16
@@ -224,6 +220,24 @@ local function LureToApply(settings)
 	return best and best.itemID
 end
 
+local function FoodStepWanted(settings)
+	return settings.fishingUseFood and #RANKED_FOODS > 0
+end
+
+-- A pole in hand, fed and lured as the settings ask; a step skipped for want of an item isn't ready.
+local function ReadyToFish(settings)
+	if not WornPoleID() then
+		return false
+	end
+	if FoodStepWanted(settings) and not HasFishingWellFed() then
+		return false
+	end
+	if settings.fishingUseLure and not LureOnPole() then
+		return false
+	end
+	return true
+end
+
 --------------------------------------------------------------------------------
 -- Body
 --------------------------------------------------------------------------------
@@ -250,6 +264,10 @@ local function BuildBody(settings)
 	if lureID then
 		return "#showtooltip item:" .. lureID .. "\n/use item:" .. lureID .. "\n/use " .. MAIN_HAND_SLOT,
 			"LURE_" .. lureID
+	end
+
+	if ReadyToFish(settings) then
+		return "#showtooltip item:" .. defaultID .. '\n/run GtGTip("fishingAllSet")', "READY"
 	end
 
 	return "#showtooltip item:" .. defaultID, "NONE"
@@ -332,7 +350,8 @@ local function UpdateFishingLureMacro(forced)
 	end
 
 	SetEventsRegistered(true)
-	SetFedWatch(CarriedFishingFood(settings) ~= nil)
+	-- Also while the buff is on, so the macro stops saying it's all set once the buff wears off.
+	SetFedWatch(CarriedFishingFood(settings) ~= nil or (FoodStepWanted(settings) and HasFishingWellFed()))
 	WatchLureEnd()
 
 	local body, stateID = BuildBody(settings)

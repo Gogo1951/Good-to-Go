@@ -2,11 +2,7 @@ local _, ns = ...
 local Data = ns.Data
 local L = ns.L
 
---[[
-    A talent buff (Divine Spirit) is asked for only once the target carries it,
-    which shows they can cast it. Never a noAsk buff, which its caster keeps
-    for one player at a time (Fear Ward, Earth Shield).
-]]
+-- Never a noAsk buff: its caster keeps it for one player at a time (Fear Ward, Earth Shield).
 
 local BuffDuty = ns.BuffDuty
 -- a secret answer on WoW Forever counts as no, rather than erroring when tested
@@ -59,12 +55,8 @@ local function LevelAllows(entry, level)
 	return level >= lowest.level
 end
 
---[[
-    What the rank they'd put on you gives: their highest learned by their
-    level (the top one at an unknown level) that you're not too low for. nil
-    when there is none, or its amount isn't known.
-]]
-local function BestAmount(entry, level)
+-- Their highest rank learned by their level (the top one at an unknown level) that you're not too low for.
+local function BestRank(entry, level)
 	local known = ns.IsPlain(level) and level and level > 0
 	local ranks = {}
 	for index = #entry.ranks, 1, -1 do
@@ -73,8 +65,22 @@ local function BestAmount(entry, level)
 			ranks[#ranks + 1] = rank
 		end
 	end
-	local rank = BuffDuty.RankFor({ ranks = ranks }, UnitLevel("player"))
+	return BuffDuty.RankFor({ ranks = ranks }, UnitLevel("player"))
+end
+
+-- nil when there is no rank, or its amount isn't known.
+local function BestAmount(entry, level)
+	local rank = BestRank(entry, level)
 	return rank and rank.amount
+end
+
+-- So a version on you stronger than the rank they'd give counts as had: the game refuses to cast over it.
+local function VersionLevels(entry)
+	local levels = {}
+	for id in pairs(entry.auraIds) do
+		levels[id] = entry.rankLevels[id] or C_Spell.GetSpellLevelLearned(id)
+	end
+	return levels
 end
 
 -- Asked after ReadAuras("player"): a rival buff you carry that's at least as strong leaves them nothing to give.
@@ -87,7 +93,7 @@ local function Outranked(entry, level)
 	return best ~= nil and rival >= best
 end
 
--- Shaped like a castable buff for Wants and Has; empty ranks, so any version counts by time left.
+-- Shaped like a castable buff for Wants and Has, its one rank the one they'd give.
 local function Candidates(class, level)
 	local audience = ns.db.global.buffWindow.audience
 	local candidates = {}
@@ -101,14 +107,15 @@ local function Candidates(class, level)
 			and who ~= Data.BUFF_AUDIENCE.OFF
 			and LevelAllows(entry, level)
 		then
+			local rank = BestRank(entry, level)
 			candidates[#candidates + 1] = {
 				entry = entry,
 				buff = {
 					key = entry.key,
 					audience = who,
 					auraIds = entry.auraIds,
-					rankLevels = entry.rankLevels,
-					ranks = {},
+					rankLevels = VersionLevels(entry),
+					ranks = { rank },
 					manaOnly = row.manaOnly,
 					noCasters = row.noCasters,
 				},
@@ -146,7 +153,14 @@ function BuffDuty.TargetAskRow(class, short)
 	end
 
 	BuffDuty.ReadAuras("player")
+	-- Refresh Under 50% is for your target's buffs: yours count by the window's refresh time.
+	local fraction = BuffDuty.refreshFraction
+	BuffDuty.refreshFraction = nil
+	-- You're in your own group, so your role counts as it does there, not as an outsider's.
+	local judgingOutsiders = BuffDuty.judgingOutsiders
+	BuffDuty.judgingOutsiders = nil
 	local role = BuffDuty.RoleOf("player", playerClass)
+	BuffDuty.judgingOutsiders = judgingOutsiders
 	-- Shared by the row's icons: a click on any one asks for all of them.
 	local ask = { guid = guid, name = fullName, short = short, specs = {} }
 	local picked = {} -- exclusive family -> true once one of it is on the row
@@ -178,6 +192,7 @@ function BuffDuty.TargetAskRow(class, short)
 			end
 		end
 	end
+	BuffDuty.refreshFraction = fraction
 	if not ask.specs[1] then
 		return nil
 	end

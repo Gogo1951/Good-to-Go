@@ -121,7 +121,7 @@ function BuffDuty.BuildOtherClassBuffs()
 				local names = candidate.names[subgroup]
 				if names then
 					groups[#groups + 1] = {
-						label = raid and GROUP_NUMBER:format(subgroup) or GROUP,
+						label = raid and GROUP_NUMBER:format(subgroup) or PARTY,
 						names = names,
 						classes = candidate.classes[subgroup],
 						expires = candidate.expires[subgroup],

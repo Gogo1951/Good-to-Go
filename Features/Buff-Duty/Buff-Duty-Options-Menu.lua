@@ -90,7 +90,7 @@ local function ShowText(minutes)
 	if minutes == 0 then
 		return L["BUFF_DUTY_SELF_REFRESH_MISSING"]
 	end
-	return L["BUFF_DUTY_SELF_REFRESH_UNDER"]:format(D_MINUTES:format(minutes))
+	return D_MINUTES:format(minutes)
 end
 
 local function SectionHeader(entries, text)
@@ -210,12 +210,21 @@ local function SelfHeadingEntries()
 	return entries
 end
 
--- Off the Weapon Buffs heading: each hand your class is offered.
+-- Off the Weapon Buffs heading: each hand your class is offered, and each hand the window shows for an item you carry.
 local function WeaponHeadingEntries()
 	local entries = {}
 	local _, playerClass = UnitClass("player")
+	local listed = {}
 	for _, hand in ipairs(ns.BUFF_DUTY_WEAPON_HANDS and ns.BUFF_DUTY_WEAPON_HANDS[playerClass] or {}) do
-		entries[#entries + 1] = CategoryLine(ns.WEAPON_HAND_LABELS[hand], "cat:weapons:" .. hand)
+		listed[hand] = true
+	end
+	for _, weaponHand in ipairs(BuffDuty.weaponBuffs or {}) do
+		listed[weaponHand.hand] = true
+	end
+	for _, hand in ipairs(Data.WEAPON_HAND_ORDER) do
+		if listed[hand] then
+			entries[#entries + 1] = CategoryLine(ns.WEAPON_HAND_LABELS[hand], "cat:weapons:" .. hand)
+		end
 	end
 	return entries
 end
@@ -227,7 +236,10 @@ local function ConsumableHeadingEntries()
 	local entries = {}
 	for _, row in ipairs(CONSUMABLE_ROWS) do
 		if BuffDuty.RowExists(row) then
-			entries[#entries + 1] = CategoryLine(CategoryName(row), "cat:" .. row)
+			-- Each opens a group of rows, so gold like Group Buffs (Style Guide → MENUS → Rows).
+			local line = CategoryLine(CategoryName(row), "cat:" .. row)
+			line.leftColor = "TITLE"
+			entries[#entries + 1] = line
 		end
 	end
 	return entries
@@ -501,11 +513,11 @@ local function CategoryEntries(row, sub)
 	}
 	entries[#entries + 1] = {
 		kind = "value",
-		left = L["BUFF_DUTY_MENU_SHOW"],
+		left = L["BUFF_DUTY_REFRESH"],
 		leftColor = "TEXT",
 		right = ShowText(settings.rowShow[row] or Data.BUFF_DUTY_ROW_SHOW_DEFAULT),
 		submenu = "show:" .. row,
-		tooltip = Tooltip(L["BUFF_DUTY_MENU_SHOW"], L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"]),
+		tooltip = Tooltip(L["BUFF_DUTY_REFRESH"], L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"]),
 	}
 	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = Toggle(
@@ -590,6 +602,13 @@ local function TargetEntries()
 			L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"]
 		),
 	}
+end
+
+local function FontText(name)
+	if not name or name == Data.BUFF_DUTY_FONT_DEFAULT or not LSM:IsValid("font", name) then
+		return L["BUFF_DUTY_MENU_FONT_DEFAULT"]
+	end
+	return name
 end
 
 -- The client's own duration string, so "3 Minutes" reads right in every locale.
@@ -781,10 +800,11 @@ local function OptionsEntries()
 		submenu = "opacity",
 		tooltip = Tooltip(L["BUFF_DUTY_MENU_OPACITY"], L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"]),
 	}
-	-- No name on the right: a row's right side is a number or a state word (Style Guide → MENUS).
+	-- The chosen font's name, or Game Default when it's the game's own or no longer installed.
 	entries[#entries + 1] = {
 		kind = "value",
 		left = L["BUFF_DUTY_MENU_FONT"],
+		right = FontText(Settings().font),
 		submenu = "font",
 		tooltip = Tooltip(L["BUFF_DUTY_MENU_FONT"], L["BUFF_DUTY_MENU_FONT_DESCRIPTION"]),
 	}

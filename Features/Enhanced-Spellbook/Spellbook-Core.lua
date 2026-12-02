@@ -99,35 +99,6 @@ function SubscribeSpellbookEvents(on)
 end
 
 local function OnPlayerLogin()
-	-- MIGRATION (remove after 2026-11-26): the retired Custom Macros feature's lists, in every profile.
-	for _, profile in pairs(ns.db.sv.profiles or {}) do
-		profile.customMacros, profile.customMacrosSeeded = nil, nil
-	end
-	-- MIGRATION (remove after 2026-11-26): the retired Profession Tooltips feature's saved skill levels.
-	ns.db.global.professionSkills = nil
-	--[[
-		MIGRATION (remove after 2026-11-26): each profile's recorded trainer spells, from before they were kept by
-		class, move under the class of the character the profile is named for. Where that class isn't known
-		they are dropped; the next trainer visit records them again.
-	]]
-	local classes = ns.GetClassesByProfileName()
-	classes[ns.db:GetCurrentProfile()] = select(2, UnitClass("player"))
-	for profileName, profile in pairs(ns.db.sv.profiles or {}) do
-		local trainerSpells, flat = profile.trainerSpells, {}
-		for id, level in pairs(type(trainerSpells) == "table" and trainerSpells or {}) do
-			if type(id) == "number" then
-				flat[id] = level
-			end
-		end
-		local class = classes[profileName]
-		for id, level in pairs(flat) do
-			trainerSpells[id] = nil
-			if class then
-				trainerSpells[class] = trainerSpells[class] or {}
-				trainerSpells[class][id] = trainerSpells[class][id] or level
-			end
-		end
-	end
 	--[[
 		MIGRATION (remove after 2026-12-13): pet abilities a WoW Forever hunter trainer listed, recorded as the
 		hunter's own trainer spells before RecordServices (Features/Enhanced-Spellbook/Trainer-Recording.lua) skipped
@@ -141,32 +112,6 @@ local function OnPlayerLogin()
 						spells[id] = nil
 					end
 				end
-			end
-		end
-	end
-	--[[
-		MIGRATION (remove after 2026-11-26): this character's macro records, from when they were kept under
-		ns.db.keys.char, move to ns.MacroOwnerKey where the two differ. Records under a placeholder name can't
-		be told apart by character, so they stay where they are.
-	]]
-	local oldKey, newKey = ns.db.keys.char, ns.MacroOwnerKey()
-	if oldKey ~= newKey and ns.SplitCharacterProfileName(oldKey) then
-		local tags, prefix, oldIdentities = ns.db.global.macroTags, oldKey .. ":", {}
-		for identity in pairs(tags) do
-			if identity:sub(1, #prefix) == prefix then
-				oldIdentities[#oldIdentities + 1] = identity
-			end
-		end
-		for _, identity in ipairs(oldIdentities) do
-			local moved = newKey .. ":" .. identity:sub(#prefix + 1)
-			if tags[moved] == nil then
-				tags[moved] = tags[identity]
-			end
-			tags[identity] = nil
-		end
-		for name, owner in pairs(ns.db.global.ownedMacros) do
-			if owner == oldKey then
-				ns.db.global.ownedMacros[name] = newKey
 			end
 		end
 	end

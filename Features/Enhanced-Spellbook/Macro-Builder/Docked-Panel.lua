@@ -13,7 +13,7 @@ local HEADER_ICON = 32
 local HEADER_TOP = 16 -- the panel's top edge to the heading's icon
 local HEADER_GAP = 8 -- the icon to the heading beside it
 local CLOSE_ROOM = 32 -- what the heading leaves clear for the close button
-local HINT_TOP = HEADER_TOP + HEADER_ICON + 16 -- 16 under the icon
+local HINT_TOP = HEADER_TOP + HEADER_ICON + 16
 local ROWS_GAP = 16 -- the hint to the rows under it
 local FOOTER_PAD = 8 -- the footer box's edge to its text
 local FOOTER_BODY_TOP = 32 -- the footer's top edge to the macro text, under its title line
@@ -37,8 +37,8 @@ Docked.PADDING, Docked.INNER_WIDTH = PADDING, INNER_WIDTH
 --------------------------------------------------------------------------------
 
 --[[
-	Hidden macros count (a grouped spell's once a later one is learned). offers(macro) says whether a macro has
-	the panel's feature.
+	A hidden macro (a grouped spell's, once a later one is learned) counts as gone, so its panel closes.
+	offers(macro) says whether a macro has the panel's feature.
 ]]
 local function CurrentMacro(panel, offers)
 	if not panel or not panel.key then

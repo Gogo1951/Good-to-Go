@@ -83,7 +83,7 @@ local function AddTypeControls(args, prefix, row, order)
 			ns.RefreshBuffDuty()
 		end,
 	})
-	args[prefix .. "rowShow"] = TreeRow(order + 0.2, L["BUFF_DUTY_MENU_SHOW"], {
+	args[prefix .. "rowShow"] = TreeRow(order + 0.2, L["BUFF_DUTY_REFRESH"], {
 		type = "select",
 		desc = L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"],
 		values = ns.BuffDutyRefreshValues(Data.BUFF_DUTY_ROW_SHOW_CHOICES),

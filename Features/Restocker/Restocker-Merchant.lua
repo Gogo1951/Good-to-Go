@@ -248,7 +248,6 @@ function ns.RestockFromMerchant()
 
 	lastTimeRestocked = GetTime()
 
-	-- A run still waiting on its buys reports now, so its counts aren't read against this run's.
 	ns.ReportPendingMerchantRun()
 
 	if settings.autoOpenAtMerchant then

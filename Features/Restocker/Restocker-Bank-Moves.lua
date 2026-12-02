@@ -102,7 +102,6 @@ local function AddSlotsHolding(bag, itemID, candidates)
 	return true
 end
 
--- Every slot in bags holding itemID, or none while any of them is locked.
 local function ScanBagsFor(bags, itemID)
 	local itemCandidates = {}
 	for _, bag in ipairs(bags) do
@@ -113,7 +112,6 @@ local function ScanBagsFor(bags, itemID)
 	return itemCandidates
 end
 
--- One bag's slots holding itemID, or none while any of them is locked.
 local function ScanBagFor(bag, itemID)
 	local itemCandidates = {}
 	if not AddSlotsHolding(bag, itemID, itemCandidates) then
