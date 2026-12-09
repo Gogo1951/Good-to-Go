@@ -11,6 +11,15 @@ local MacroOptions = ns.MacroOptions
 local BodyToggle = MacroOptions.BodyToggle
 local Body = MacroOptions.Body
 
+--[[
+    The Potions & Mana Gems page under Consumable Macros. It opens with what
+    its macros do, then the settings that shape them; the macros themselves
+    are switched on and off on Consumable Macros. Every setting lives on the
+    AceDB profile. The page carries the off line while Consumable Macros is
+    off (MacroOptions.Page), and its settings stay editable so they can be
+    set up first. Registered as a builder function (Options/Options.lua), so
+    AceConfig rebuilds it on every open and NotifyChange.
+]]
 function ns.BuildPotionsManaGemsOptions()
 	local args = {
 		descIntro = Desc(L["OPTIONS_POTIONS_MANA_GEMS_DESCRIPTION"], 1),

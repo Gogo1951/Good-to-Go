@@ -10,8 +10,11 @@ local Spacer = Kit.Spacer
 --------------------------------------------------------------------------------
 
 --[[
-	The level-up prints have nothing to do with other players' ranks and run whether Rank Watch is on or not, so
-	they have their own switch and panel. Every setting is account-wide, beside Rank Watch's own.
+	The level-up prints (Features/Rank-Watch/Rank-Watch-Level-Up.lua): when you ding, chat lists what your class
+	trainer now has for you, read from the Spellbook's What's Next? rows. They have nothing to do with other
+	players' ranks and run whether Rank Watch is on or not, so they have their own switch and panel, loaded
+	wherever Rank Watch is. The switch is also in the root panel's Features section and the mini-map menu's More
+	Features. Every setting is account-wide (ns.db.global.rankWatch, beside Rank Watch's own).
 ]]
 
 local function Settings()

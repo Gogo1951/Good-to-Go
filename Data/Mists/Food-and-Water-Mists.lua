@@ -668,7 +668,7 @@ ns.FOOD_AND_WATER = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, Mists of Pandaria Classic 5.5.4.71089
+	2026-12-08, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Every food and drink this client knows that restores health or mana while seated, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Food and Water macros and the buff-food choices. The family is the items whose use spell is on the food (11) or drink (59) cooldown category, plus the few on no category whose spell says "Must remain seated".
@@ -720,6 +720,7 @@ wago.tools
 	https://wago.tools/db2/SpellEffect?build=5.5.4.71089
 	https://wago.tools/db2/SpellMisc?build=5.5.4.71089
 	https://wago.tools/db2/SpellDuration?build=5.5.4.71089
+	https://wago.tools/db2/Item?build=5.5.4.71317
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/MoP/mopItemDB.lua

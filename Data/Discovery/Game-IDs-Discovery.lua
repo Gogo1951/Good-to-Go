@@ -72,6 +72,13 @@ ns.SAMPLE_RESTOCK_ITEM_ID = 159
 ns.DEMONIC_RUNE_ITEM_ID = 12662
 ns.DARK_RUNE_ITEM_ID = 20520
 
+-- Options Examples
+-- Renew (Rank 6), the Swap New Ranks Example's spell, with Rank 5 as the rank it replaced.
+ns.RANK_SWAP_SAMPLE_SPELL_ID = 6078
+-- The two pet foods the Avoid Crafting Reagents tooltip names, read for their names.
+ns.BIG_BEAR_MEAT_ITEM_ID = 3730
+ns.OILY_BLACKMOUTH_ITEM_ID = 6358
+
 -- Pet Buff Food
 -- [itemID] = { buffSpellID, rank, settingKey, requiredLevel }, -- Item Name
 ns.PET_BUFF_FOODS = {}
@@ -108,7 +115,7 @@ ns.BLOODRAGE_SPELL_ID = 2687
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, Season of Discovery 1.15.9.70576
+	2026-12-08, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- Single spell, item, race and skill-line IDs the feature code reads by name, grouped by use. The client supplies every name the player sees from these IDs.
@@ -117,6 +124,7 @@ Notes
 	- Poisons (2842) is the rogue poison-crafting skill, the same ID on Era and TBC. Knowing it gates the Poisons macro (a rogue without it can't apply poisons at all) and provides the middle-click crafting branch.
 	- There is no GLOBAL_COOLDOWN_SPELL_ID: this client has no Global Cooldown spell (61304), so the Buff Duty key picker reads the global cooldown from one of the player's own Buff Duty spells, one with no cooldown of its own.
 	- Well Fed (19705) is read for the buff's name, which is Well Fed in every locale on every client. The two mana runes are read for the names the Mana Gem panel shows.
+	- The Options Examples: RANK_SWAP_SAMPLE_SPELL_ID is Renew (Rank 6, 6078), which the Swap New Ranks Example shows replacing Rank 5 (6077); both ranks are in this client's spell tables (Spell, build 1.15.9.71313). Big Bear Meat (3730) and Oily Blackmouth (6358) are the two pet foods the Avoid Crafting Reagents tooltip names, read for their names.
 	- ns.PET_BUFF_FOODS holds the Hunter and Warlock pet buff foods: the pet-buff override offers the highest rank the bags hold, settingKey names each food's petBuffTypes toggle, and requiredLevel is the level a player needs before the food is offered. This client has none.
 	- The profession skill lines are the ones the usability gates read ranks from; each is found in the skill list by the name the client gives its ID. The Goblin Engineer specialization is what Diagnostics checks the player for.
 
@@ -137,6 +145,8 @@ wago.tools
 	https://wago.tools/db2/SkillLine?build=1.15.9.70576
 	https://wago.tools/db2/ChrRaces?build=1.15.9.70576
 	https://wago.tools/db2/CreatureType?build=1.15.9.70576
+	https://wago.tools/db2/Item?build=1.15.9.71313
+	https://wago.tools/db2/SpellName?build=1.15.9.71313
 
 QuestieDB
 	None.

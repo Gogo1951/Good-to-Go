@@ -4,6 +4,14 @@ local L = ns.L
 
 local GetColor = ns.GetColor
 
+--[[
+    Buff-Duty-Icons -- the Buff Duty window's list icons: the secure
+    click-to-cast buttons, made once and kept in the shared pool
+    (ns.buffDutyIconPool), and their tooltip and click scripts.
+    ns.AcquireBuffDutyIcon hands out the next free button; ns.SetBuffDutyIcon
+    points it at a buff. Buff-Duty-Layout.lua places them.
+]]
+
 local ICON_SIZE = Data.BUFF_DUTY_ICON_SIZE
 
 local ASK_MARK_TEXTURE = "Interface/GossipFrame/GossipGossipIcon"
@@ -25,7 +33,72 @@ function ns.PrintBuffDutyPvPSkipped(name)
 end
 local icons = pool.buttons
 
-local function OnIconEnter(self)
+--[[
+    A button on the Buff Duty window lights under the cursor only while the
+    window is active (Kit.IsWindowActive), as the window's lines do (Style
+    Guide → WINDOWS and MENUS → Opening and Closing). One plain frame follows
+    the button under the cursor, so the highlight comes on once a rest or a
+    click makes the window active, and goes off if it turns inactive. The
+    button's own click works either way. A cast icon's tooltip follows the
+    same frame: it shows only while the window is active.
+]]
+local Kit = ns.MenuKit
+local hovered = CreateFrame("Frame")
+hovered:Hide()
+
+-- For a button with a gated tooltip: shows it as the window turns active, hides it as the window turns inactive.
+local function MatchTooltip(button, active)
+	if not button.showGatedTooltip or active == (button.tooltipShown == true) then
+		return
+	end
+	button.tooltipShown = active
+	if active then
+		button.showGatedTooltip(button)
+	elseif GameTooltip:IsOwned(button) then
+		GameTooltip:Hide()
+	end
+end
+
+local function MatchHighlight(button)
+	local active = Kit.IsWindowActive(button.focusWindow)
+	button:GetHighlightTexture():SetAlpha(active and 1 or 0)
+	MatchTooltip(button, active)
+end
+
+hovered:SetScript("OnUpdate", function(self)
+	local button = self.button
+	if not (button and button:IsVisible() and button:IsMouseOver()) then
+		if button then
+			MatchTooltip(button, false)
+		end
+		self.button = nil
+		self:Hide()
+		return
+	end
+	MatchHighlight(button)
+end)
+
+local function OnGatedEnter(self)
+	MatchHighlight(self)
+	hovered.button = self
+	hovered:Show()
+end
+
+local function OnGatedLeave(self)
+	if hovered.button == self then
+		hovered.button = nil
+		hovered:Hide()
+	end
+end
+
+-- Call after the button's own OnEnter and OnLeave are set; window is the frame that takes focus.
+function ns.GateBuffDutyHighlight(button, window)
+	button.focusWindow = window
+	button:HookScript("OnEnter", OnGatedEnter)
+	button:HookScript("OnLeave", OnGatedLeave)
+end
+
+local function ShowIconTooltip(self)
 	local spec = self.spec
 	if not spec then
 		return
@@ -37,13 +110,23 @@ local function OnIconEnter(self)
 		GameTooltip:SetSpellByID(spec.spellId)
 	end
 	GameTooltip:AddLine(" ")
-	-- sectionTitle is nil on a party's rows, so a party member's icons go by their name.
+	-- The section the icon is in, as the window heads it (Buff-Duty-Frame.lua); a party member's icons go by their name.
 	GameTooltip:AddLine(GetColor("TITLE") .. (spec.sectionTitle or spec.targetName or "") .. "|r")
-	-- Names who needs it, since the raid group's rows may be folded away or covered by it.
+	-- A raid group icon names who needs it (Buff-Duty-Groups.lua's spec.needs), since its rows may be folded away or covered by it.
 	if spec.count and spec.needs then
 		GameTooltip:AddLine(L["BUFF_DUTY_TOOLTIP_NEEDS"]:format(ns.JoinNames(spec.needs)), 1, 1, 1, true)
 	end
+	-- The helper line or the click hints start a new section, so one blank line sits above them.
+	GameTooltip:AddLine(" ")
+	--[[
+	    An ask icon whispers rather than casting, and a Weapon Buffs, Soulstone
+	    or bag item icon brings its own line, already worded. Every other icon
+	    gets a line per click, the job on the left and the click on the right:
+	    a click casts, and a Return the Favor icon's right-click takes them off
+	    the list.
+	]]
 	if spec.ask then
+		-- An ask: who the whisper goes to, or how long until they can be asked again.
 		local hint
 		local at = ns.BuffDuty.AskedAt(spec.ask.guid, spec.askKey)
 		if at then
@@ -71,22 +154,37 @@ local function OnIconEnter(self)
 	GameTooltip:Show()
 end
 
-local function OnIconLeave()
-	GameTooltip:Hide()
+-- Never on an inactive window; the gate's frame shows it once the window turns active under the cursor.
+local function OnIconEnter(self)
+	self.tooltipShown = nil
+	MatchTooltip(self, Kit.IsWindowActive(self.focusWindow))
 end
 
--- PreClick, never PostClick: the secure click raises "replace your enchant?" before PostClick runs.
+local function OnIconLeave(self)
+	MatchTooltip(self, false)
+end
+
+--[[
+    PreClick, because the secure click fires the game's "replace your
+    enchant?" question before PostClick runs (Buff-Duty-Weapons.lua answers it).
+    Every cast is noted too, so a "more powerful spell" refusal can be pinned
+    on who it was aimed at (ns.NoteBuffCastAttempt).
+]]
 local function OnIconPreClick(self, button, down)
 	if button ~= "LeftButton" or not self.spec then
 		return
 	end
-	-- An ask casts nothing; it whispers on the up half only, since the button hears both.
+	--[[
+	    An ask casts nothing (its attributes are cleared): the whisper goes
+	    out here, on the up half only, since the button hears both.
+	]]
 	if self.spec.ask then
 		if not down then
 			ns.AskTargetForBuffs(self.spec)
 		end
 		return
 	end
+	-- Held back from a PvP-flagged player (ns.SetBuffDutyIcon): nothing casts, and the up half says why.
 	if self.spec.pvpFlagged then
 		if not down then
 			ns.PrintBuffDutyPvPSkipped(self.spec.pvpFlagged)
@@ -108,7 +206,11 @@ local function OnIconPreClick(self, button, down)
 	ns.NoteBuffCastAttempt(self.spec)
 end
 
--- The held food goes back after each half; the favor dismiss on the up half only, since buttons hear both.
+--[[
+    The held food goes back after each half. Right-click on a favor drops that
+    stranger from the list. Buttons register both up and down (below), so this
+    answers the up half only.
+]]
 local function OnIconPostClick(self, button, down)
 	if self.heldForMoving and not InCombatLockdown() then
 		self.heldForMoving = nil
@@ -128,15 +230,20 @@ function ns.AcquireBuffDutyIcon()
 		button:SetFrameLevel(pool.content:GetFrameLevel() + ns.buffDutyLayout.ABOVE_ROWS)
 		button:SetSize(ICON_SIZE, ICON_SIZE)
 		--[[
-		    Both halves: the template acts on the one ActionButtonUseKeyDown names,
-		    so "AnyUp" alone leaves the button dead for anyone casting on key down.
+		    Both halves: the secure template acts on the one ActionButtonUseKeyDown
+		    names and ignores the other, so registering only "AnyUp" leaves the
+		    button dead for anyone casting on key down.
 		]]
 		button:RegisterForClicks("AnyUp", "AnyDown")
 		button.icon = button:CreateTexture(nil, "ARTWORK")
 		button.icon:SetAllPoints()
 		-- Trims the baked-in border every spell icon carries.
 		button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-		-- A plain child of the secure button, so it updates freely in combat.
+		--[[
+		    The action bar's own swipe and countdown, so a buff still on cooldown
+		    reads exactly as it would on a bar (OmniCC and friends pick it up too).
+		    A plain child of the secure button, so it updates freely in combat.
+		]]
 		button.cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
 		button.cooldown:SetAllPoints()
 		button.cooldown:SetHideCountdownNumbers(false)
@@ -144,7 +251,11 @@ function ns.AcquireBuffDutyIcon()
 		if button.cooldown.SetCountdownFont then
 			button.cooldown:SetCountdownFont("GameFontHighlightSmallOutline")
 		end
-		-- Red and centered: the count is a gap, not a stack. Over the swipe, so a group running low still shows it.
+		--[[
+		    A raid group icon's count of members who need it, in the middle in
+		    the palette's red: it's a gap, not a stack.
+		    On a frame over the swipe, so a group running low still shows it.
+		]]
 		local over = CreateFrame("Frame", nil, button)
 		over:SetAllPoints()
 		over:SetFrameLevel(button.cooldown:GetFrameLevel() + 1)
@@ -152,16 +263,19 @@ function ns.AcquireBuffDutyIcon()
 		button.count:SetPoint("CENTER", button, "CENTER", 0, 0)
 		local red = ns.COLORS_RGB.OFF
 		button.count:SetTextColor(red.r, red.g, red.b)
+		-- An ask icon's speech bubble, in the corner over the swipe, so it never reads as a cast.
 		button.askMark = over:CreateTexture(nil, "OVERLAY")
 		button.askMark:SetSize(ASK_MARK_SIZE, ASK_MARK_SIZE)
 		button.askMark:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 4, -4)
 		button.askMark:SetTexture(ASK_MARK_TEXTURE)
 		button.askMark:Hide()
 		button:SetHighlightTexture("Interface/Buttons/ButtonHilight-Square", "ADD")
+		button.showGatedTooltip = ShowIconTooltip
 		button:SetScript("OnEnter", OnIconEnter)
 		button:SetScript("OnLeave", OnIconLeave)
 		button:SetScript("PreClick", OnIconPreClick)
 		button:SetScript("PostClick", OnIconPostClick)
+		ns.GateBuffDutyHighlight(button, pool.content)
 		icons[pool.used] = button
 	end
 	return button
@@ -176,6 +290,7 @@ function ns.SetBuffDutyIcon(button, spec)
 	end
 	button.count:SetText(spec.count or "")
 	button.askMark:SetShown(spec.ask ~= nil)
+	-- Read at each draw, out of combat, where the attributes can still change.
 	spec.pvpFlagged = ns.BuffDuty.PvPFlaggedTarget(spec)
 	ns.SetBuffButtonAttributes(button, spec)
 	button:Show()

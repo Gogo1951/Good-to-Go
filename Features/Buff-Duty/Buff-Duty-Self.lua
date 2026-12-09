@@ -42,6 +42,13 @@ local function StoneInRange(itemId, unit)
 	return not ns.IsPlain(inRange) or inRange ~= false
 end
 
+--[[
+    Nothing while anyone in your group carries a Soulstone, yours or another
+    warlock's. Otherwise the stone in your bags goes on a healer, one in range
+    if any is, or on you when the group has none (or you have no group). With
+    no stone in your bags, the button makes one. A stone running low on
+    someone shows its time left on the icon.
+]]
 local function SoulstoneIcon()
 	local buff = BuffDuty.soulstoneBuff
 	if not buff then
@@ -106,7 +113,11 @@ end
 -- Self Items
 --------------------------------------------------------------------------------
 
--- Any version on you counts, whoever's it is.
+--[[
+    A consumable any class keeps up on itself (Winterfall Firewater): offered
+    while one is in your bags and its buff is missing or running low, by your
+    own time for it. Any version on you counts, whoever's it is.
+]]
 local function SelfItemIcon(buff)
 	if GetItemCount(buff.itemId) == 0 then
 		return nil
@@ -130,7 +141,12 @@ end
 -- Missing Inventory
 --------------------------------------------------------------------------------
 
--- No while auras can't be read, so the line never claims a buff is gone that may be there.
+--[[
+    Whether a category's buff is gone and nothing in your bags gives it, for
+    its Missing Inventory! line (BuffDuty.RowOut). Each says no while your
+    auras can't be read (secret on WoW Forever, in combat), so the line
+    never claims a buff is gone that may be there.
+]]
 local function OtherMissing(buff)
 	if ns.AreAurasSecret() or GetItemCount(buff.itemId) > 0 then
 		return false
@@ -175,8 +191,12 @@ end
 
 --[[
     Every category is a "self" section, so the window packs its icons in the
-    Buff Key's order. A family you keep one of (an armor, an aspect) asks for
-    nothing while any one of yours is up: Has handles that.
+    Buff Key's order.
+
+    Each self buff casts your highest rank on yourself. A family you keep one
+    of (an armor, an aura, an aspect, a shield) asks for nothing while any one
+    of yours is up -- Has handles that, as it does for blessings. Soul Link
+    waits for a demon to link to.
 ]]
 function BuffDuty.AddSelfSection(sections)
 	if UnitIsDeadOrGhost("player") then

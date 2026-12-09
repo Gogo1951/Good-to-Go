@@ -14,19 +14,9 @@ local format = string.format
     options panel still lists everything.
 ]]
 
--- The kit's own timing (Menu-Kit.lua): this menu keeps its own state on the kit's panels, so it keeps a copy.
-local HOVER_CLOSE_DELAY = 0.5
-local CLICK_CLOSE_DELAY = 1.0
 local SPELLBOOK_SETTING = "spellbookEnabled" -- A block of its own here, so it's left out of More Features
-local MENU_GAP = 2 -- From the button's corner to the menu's
 local LIST_MAX = 8
 local LOADING_RETRY = 0.5 -- Seconds before redrawing rows whose items weren't cached yet
-
-local menu = Kit.CreatePanel(ADDON_NAME .. "Menu", UIParent)
-local flyout = Kit.CreatePanel(nil, menu)
-flyout:SetFrameLevel(menu:GetFrameLevel() + 20)
-
-table.insert(UISpecialFrames, menu:GetName())
 
 Kit.SetText({
 	on = L["MENU_ON"],
@@ -42,28 +32,9 @@ Kit.SetText({
 	clicks = { RightButton = L["MENU_CLICK_RIGHT"] },
 })
 
-local state = {
-	anchor = nil,
-	flyoutKey = nil,
-	closeDelay = HOVER_CLOSE_DELAY,
-	idle = 0,
-	openLeft = true,
-	openDown = true,
-	retryPending = false,
-}
-
 --------------------------------------------------------------------------------
 -- Helpers
 --------------------------------------------------------------------------------
-
-local function OptionTooltip(name, desc)
-	return function(tooltip)
-		tooltip:SetText(name, 1, 0.82, 0, 1, true)
-		if desc and desc ~= "" then
-			tooltip:AddLine(desc, 1, 1, 1, true)
-		end
-	end
-end
 
 local function ItemRow(itemID, right, count, rightColor)
 	return { kind = "item", itemID = itemID, count = count, right = right, rightColor = rightColor }
@@ -74,10 +45,6 @@ local function OnOff(enabled)
 		return L["MENU_ON"], "ON"
 	end
 	return L["MENU_OFF"], "MUTED"
-end
-
-local function IsFeatureOn(feature)
-	return ns.OptionsKit.Get(feature.store, feature.setting)() and true or false
 end
 
 local function AfterChange()
@@ -119,11 +86,6 @@ end
 -- Actions
 --------------------------------------------------------------------------------
 
--- The per-class switch, so turning it off on a rogue leaves it up on a druid.
-local function ToggleBuffDuty()
-	ns.SetBuffDutyForClass(not ns.IsBuffDutyOnForClass())
-end
-
 -- Each Ignore List edit changes what the macros use, so it says so in chat; none asks first.
 local function IgnoreCurrentFood()
 	local foodID = ns.bestFoodID
@@ -138,7 +100,7 @@ local function UnignoreItem(itemID)
 	end
 end
 
-local function ClearIgnoreList()
+local function WipeIgnoreList()
 	local cleared = ns.ClearIgnoreList()
 	if cleared == 1 then
 		ns:PrintMessage(L["MESSAGE_IGNORE_CLEARED_ONE"])
@@ -147,6 +109,19 @@ local function ClearIgnoreList()
 	end
 end
 
+-- Asks first, in the options page's Clear List words; an empty list has nothing to ask about.
+local function ClearIgnoreList()
+	local ignoreList = ns.GetIgnoreList()
+	if not ignoreList or next(ignoreList) == nil then
+		return
+	end
+	Kit.Confirm(L["OPTIONS_IGNORE_CLEAR_CONFIRM"], function()
+		WipeIgnoreList()
+		Kit.AfterConfirm()
+	end)
+end
+
+-- What the Enhanced Spellbook's key binding does; opening a window closes the menu.
 local function OpenSpellbook()
 	ns.HideMenu()
 	GoodToGo_ToggleSpellbook()
@@ -166,31 +141,27 @@ end
 -- Rows
 --------------------------------------------------------------------------------
 
--- click is the button's kept click that does the same job ("RightButton"); ns.RunButtonClick runs it.
-local function ActionRow(label, run, tooltip, click)
+--[[
+    An action row: blue. click is the button's kept click that does the same
+    job ("RightButton"): the kit names it in gray on the row's right side, and
+    the kit's HandleClick runs it. Without one, its right side is empty.
+]]
+local function ActionRow(label, run, click)
 	return {
 		kind = "action",
 		left = label,
 		leftColor = "INFO",
 		click = click,
-		tooltip = tooltip,
-		onClick = function()
-			run()
-			AfterChange()
-		end,
+		onClick = run,
 	}
 end
 
-local function ToggleRow(flip, tooltip)
+local function ToggleRow(flip)
 	return {
 		kind = "action",
 		left = L["MENU_TOGGLE"],
 		leftColor = "INFO",
-		tooltip = tooltip,
-		onClick = function()
-			flip()
-			AfterChange()
-		end,
+		onClick = flip,
 	}
 end
 
@@ -209,12 +180,44 @@ end
 
 local FLYOUTS = {}
 
--- Buff Duty's title opens the window's own flyout (Buff-Duty-Options-Menu.lua) rather than one built here, so its submenus come with it.
-local BUFF_DUTY_WINDOW = "buffDutyWindow"
+--[[
+    Buff Duty's title opens the window's own Options rows (Buff-Duty-Options-Menu.lua),
+    so its sub-menus come with them: any key not built here is one of Buff Duty's.
+]]
+local BUFF_DUTY_OPTIONS = "options"
+setmetatable(FLYOUTS, {
+	__index = function(_, key)
+		return function()
+			return ns.BuffDutyOptionsEntries and ns.BuffDutyOptionsEntries(key) or {}
+		end
+	end,
+})
 
 --[[
-    Clicks on the macro, not on this menu, so they sit here as value rows with
-    nothing to click. How-to notes stay off the menu (MINIMAP MENU).
+    Self-Buffs sits a level deeper here than in the window, so a type's own menu
+    would hold arrows past the kit's last level. Each type is a plain toggle
+    instead, with a note pointing to the window's Self-Buffs heading.
+]]
+function FLYOUTS.selftypes()
+	local entries = ns.BuffDutyOptionsEntries and ns.BuffDutyOptionsEntries("selftypes") or {}
+	local toggles = false
+	for _, entry in ipairs(entries) do
+		if entry.kind == "toggle" then
+			entry.submenu = nil
+			toggles = true
+		end
+	end
+	if toggles then
+		entries[#entries + 1] = { kind = "note", left = L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] }
+	end
+	return entries
+end
+
+--[[
+    The class's macro notes, one section per macro. These are clicks on the
+    macro, not on this menu, so they sit here rather than in the main menu, as
+    value rows with nothing to click. A block's how-to note stays off the menu
+    (MINIMAP MENU: no how-to notes); the macro's Spellbook tooltip says it.
 ]]
 function FLYOUTS.macros()
 	local entries = {}
@@ -230,35 +233,6 @@ function FLYOUTS.macros()
 	return entries
 end
 
--- The Enhanced Spellbook has a block of its own, though its record isn't marked as one.
-local function MoreFeatures()
-	local features = {}
-	for _, feature in ipairs(ns.FEATURES or {}) do
-		local isBlock = feature.block or feature.setting == SPELLBOOK_SETTING
-		if not isBlock and (not feature.gate or feature.gate()) then
-			features[#features + 1] = feature
-		end
-	end
-	return features
-end
-
-function FLYOUTS.features()
-	local rows = {}
-	for _, feature in ipairs(MoreFeatures()) do
-		local on = IsFeatureOn(feature)
-		rows[#rows + 1] = {
-			kind = "toggle",
-			left = L[feature.name],
-			on = on,
-			tooltip = OptionTooltip(L[feature.caption], L[feature.desc]),
-			onClick = function()
-				FlipFeature(feature, on)
-			end,
-		}
-	end
-	return rows
-end
-
 --------------------------------------------------------------------------------
 -- Main Menu
 --------------------------------------------------------------------------------
@@ -272,12 +246,7 @@ local function AddCurrentFood(entries)
 		return
 	end
 	entries[#entries + 1] = ItemRow(foodID, nil, C_Item.GetItemCount(foodID))
-	entries[#entries + 1] = ActionRow(
-		L["MENU_IGNORE"],
-		IgnoreCurrentFood,
-		OptionTooltip(L["MENU_IGNORE"], L["MENU_IGNORE_DESCRIPTION"]),
-		"RightButton"
-	)
+	entries[#entries + 1] = ActionRow(L["MENU_IGNORE"], IgnoreCurrentFood, "RightButton")
 end
 
 --[[
@@ -285,34 +254,33 @@ end
     switches are reachable even while it has hidden itself with nothing to show.
 ]]
 local function AddBuffDuty(entries)
+	-- The feature switch Enable Buff Duty flips, so the menu and Options always read alike.
 	local feature = ns.FindFeature("buffWindow.enabled")
-	local enabled = ns.IsBuffDutyOnForClass() and true or false
+	local enabled = ns.IsBuffDutyOn()
 	local paused = ns.IsBuffDutyHiddenThisSession()
+	local opens = enabled and not paused
 	local right, rightColor = OnOff(enabled)
+	-- Closed for the session is a word for not acting, so it sits back in gray (MINIMAP MENU → Layout).
 	if paused then
-		right = L["MENU_BUFF_DUTY_PAUSED"]
+		right, rightColor = L["MENU_BUFF_DUTY_PAUSED"], "MUTED"
 	end
 	entries[#entries + 1] = {
-		kind = enabled and "submenu" or "status",
+		kind = opens and "submenu" or "status",
 		left = L["TAB_BUFF_DUTY"],
 		right = right,
 		rightColor = rightColor,
-		submenu = enabled and BUFF_DUTY_WINDOW or nil,
-		onClick = enabled and function()
-			ns.OpenFlyout(BUFF_DUTY_WINDOW)
+		submenu = opens and BUFF_DUTY_OPTIONS or nil,
+		onClick = opens and function()
+			ns.OpenFlyout(BUFF_DUTY_OPTIONS)
 		end or nil,
 	}
 	entries[#entries + 1] = { kind = "description", left = L["BUFF_DUTY_DESCRIPTION"] }
 	if paused then
 		entries[#entries + 1] = { kind = "note", left = L["MENU_BUFF_DUTY_PAUSED_NOTE"] }
 	end
-	local className = UnitClass("player")
-	local tooltip = feature
-		and OptionTooltip(
-			format(L["MENU_BUFF_DUTY_TOGGLE_CLASS_TITLE"], className),
-			format(L["MENU_BUFF_DUTY_TOGGLE_CLASS_DESCRIPTION"], className)
-		)
-	entries[#entries + 1] = ToggleRow(ToggleBuffDuty, tooltip)
+	entries[#entries + 1] = ToggleRow(function()
+		feature.apply(not enabled)
+	end)
 end
 
 --[[
@@ -353,22 +321,14 @@ local function AddRestocker(entries)
 	local isLoading = enabled and AddRestockOrders(entries)
 	entries[#entries + 1] = ToggleRow(function()
 		feature.apply(not enabled)
-	end, OptionTooltip(L[feature.caption], L[feature.desc]))
+	end)
 	if enabled then
 		entries[#entries + 1] = ActionRow(L["MENU_OPEN"], OpenRestockList)
-	else
-		-- Gray with nothing to click while the Restocker is off, so the list still has a way in that says why it's shut.
-		local open = ActionRow(
-			L["MENU_OPEN"],
-			OpenRestockList,
-			OptionTooltip(L["MENU_OPEN"], L["MENU_RESTOCKER_OPEN_OFF_DESCRIPTION"])
-		)
-		open.leftColor, open.onClick = "MUTED", nil
-		entries[#entries + 1] = open
 	end
 	return isLoading
 end
 
+-- Its Toggle row, the feature switch, asks before turning off as More Features' rows and its options switch do.
 local function AddSpellbook(entries)
 	local feature = ns.FindFeature(SPELLBOOK_SETTING)
 	local enabled = ns.IsSpellbookEnabled() and true or false
@@ -378,7 +338,7 @@ local function AddSpellbook(entries)
 	entries[#entries + 1] = { kind = "description", left = L["MENU_SPELLBOOK_DESCRIPTION"] }
 	entries[#entries + 1] = ToggleRow(function()
 		FlipFeature(feature, enabled)
-	end, OptionTooltip(L[feature.caption], L[feature.desc]))
+	end)
 	if enabled then
 		entries[#entries + 1] = ActionRow(L["MENU_OPEN"], OpenSpellbook)
 	end
@@ -413,8 +373,10 @@ local function AddClassMacros(entries)
 end
 
 --[[
-    This character's list only; the Global list lives in the Ignore List
-    panel. Returns whether any item was still loading.
+    This character's own Ignore List, the one Right-Click adds to and Clear
+    Ignore List empties; the Global list lives in the Ignore List panel. A
+    click on an item takes it off the list (MINIMAP MENU → Editable list).
+    Returns whether any item was still loading.
 ]]
 local function AddIgnoreList(entries)
 	local ignoreList = ns.GetIgnoreList()
@@ -444,14 +406,9 @@ local function AddIgnoreList(entries)
 		local row = ItemRow(item.id, Kit.REMOVE_ICON, nil, "MUTED")
 		local itemID = item.id
 		row.rightOnHover = true
-		row.tooltip = function(tooltip)
-			tooltip:SetItemByID(itemID)
-			tooltip:AddLine(" ")
-			tooltip:AddLine(ns.GetColor("HELP") .. L["IGNORE_LIST_CLICK_HINT"] .. "|r")
-		end
+		row.helper = L["IGNORE_LIST_CLICK_HINT"]
 		row.onClick = function()
 			UnignoreItem(itemID)
-			AfterChange()
 		end
 		rows[#rows + 1] = row
 	end
@@ -460,30 +417,6 @@ local function AddIgnoreList(entries)
 	AddList(entries, rows)
 	entries[#entries + 1] = ActionRow(L["MENU_CLEAR_IGNORE"], ClearIgnoreList)
 	return isLoading
-end
-
-local function AddMoreFeatures(entries)
-	local features = MoreFeatures()
-	if #features == 0 then
-		return
-	end
-	local on = 0
-	for _, feature in ipairs(features) do
-		if IsFeatureOn(feature) then
-			on = on + 1
-		end
-	end
-	local onText = ns.GetColor("ON") .. format(L["MENU_FEATURE_COUNT_ON"], on) .. "|r"
-	local offText = format(L["MENU_FEATURE_COUNT_OFF"], #features - on)
-	entries[#entries + 1] = {
-		kind = "submenu",
-		left = L["MENU_MORE_FEATURES"],
-		right = onText .. ns.GetColor("TEXT") .. ",|r " .. offText,
-		submenu = "features",
-		onClick = function()
-			ns.OpenFlyout("features")
-		end,
-	}
 end
 
 local function BuildMainEntries()
@@ -498,7 +431,7 @@ local function BuildMainEntries()
 	AddSpellbook(entries)
 	AddClassMacros(entries)
 	local ignoreLoading = AddIgnoreList(entries)
-	AddMoreFeatures(entries)
+	Kit.MoreFeatures(entries) -- ns.FEATURES less its blocks and what this character can't use
 
 	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = { kind = "separator" }
@@ -507,194 +440,43 @@ local function BuildMainEntries()
 end
 
 --------------------------------------------------------------------------------
--- Button Clicks
+-- Menu
 --------------------------------------------------------------------------------
 
---[[
-    Runs the main menu row whose `click` names the button, so a click and its
-    row can't disagree. True when the click did something.
-]]
-function ns.RunButtonClick(button)
-	if not ns.db then
-		return false
-	end
-	local key = (IsShiftKeyDown() and "Shift" or "") .. button
-	for _, entry in ipairs((BuildMainEntries())) do
-		if entry.click == key and entry.onClick and not entry.disabled then
-			entry.onClick()
-			return true
-		end
-	end
-	return false
-end
-
---------------------------------------------------------------------------------
--- Drawing & Placement
---------------------------------------------------------------------------------
-
-local function PositionFlyout(row)
-	flyout:ClearAllPoints()
-	if state.openLeft then
-		flyout:SetPoint("TOPRIGHT", row, "TOPLEFT", -Kit.FLYOUT_GAP, Kit.FLYOUT_RISE)
-	else
-		flyout:SetPoint("TOPLEFT", row, "TOPRIGHT", Kit.FLYOUT_GAP, Kit.FLYOUT_RISE)
-	end
-end
-
-local function RenderFlyout()
-	local key = state.flyoutKey
-	local row = key and menu:SubmenuRow(key)
-	if key == BUFF_DUTY_WINDOW and row then
-		flyout:Hide()
-		ns.ShowBuffDutyOptions(row)
-		return
-	end
-	ns.HideBuffDutyOptions(menu)
-	local builder = key and FLYOUTS[key]
-	if not (row and builder) then
-		state.flyoutKey = nil
-		flyout:Hide()
-		return
-	end
-	flyout.tooltipAnchor = menu.tooltipAnchor
-	flyout:Render(builder())
-	PositionFlyout(row)
-	flyout:Show()
-	row:LockHighlight()
-end
-
-local Render
+local menu
+local retryPending = false
 
 -- Cold items draw as placeholders; one redraw once they have had a moment to arrive.
 local function RetryLoading()
-	state.retryPending = false
-	Render()
+	retryPending = false
+	menu:Refresh()
 end
 
-function Render()
-	if not menu:IsShown() or not ns.db then
-		return
+local function Build()
+	if not ns.db then
+		return {}
 	end
 	local entries, isLoading = BuildMainEntries()
-	menu:Render(entries)
-	RenderFlyout()
-	if isLoading and not state.retryPending then
-		state.retryPending = true
+	if isLoading and not retryPending then
+		retryPending = true
 		C_Timer.After(LOADING_RETRY, RetryLoading)
 	end
+	return entries
 end
-
-function ns.OpenFlyout(key)
-	if key ~= state.flyoutKey then
-		state.flyoutKey = key
-		Render()
-	end
-end
-
-menu.onEnterRow = function(_, entry)
-	ns.OpenFlyout(entry and entry.submenu or nil)
-end
-
--- Decided once as the menu opens, so it never jumps while open.
-local function PositionMenu(anchor)
-	local x, y = anchor:GetCenter()
-	local scale = anchor:GetEffectiveScale() / UIParent:GetEffectiveScale()
-	state.openLeft = (x or 0) * scale > UIParent:GetWidth() / 2
-	state.openDown = (y or 0) * scale > UIParent:GetHeight() / 2
-
-	local point = (state.openDown and "TOP" or "BOTTOM") .. (state.openLeft and "RIGHT" or "LEFT")
-	local relative = (state.openDown and "BOTTOM" or "TOP") .. (state.openLeft and "LEFT" or "RIGHT")
-	menu:ClearAllPoints()
-	menu:SetPoint(
-		point,
-		anchor,
-		relative,
-		state.openLeft and -MENU_GAP or MENU_GAP,
-		state.openDown and -MENU_GAP or MENU_GAP
-	)
-	menu.tooltipAnchor = state.openLeft and "ANCHOR_LEFT" or "ANCHOR_RIGHT"
-end
-
-menu:SetScript("OnUpdate", function(self, elapsed)
-	local anchor = state.anchor
-	if not anchor or not anchor:IsVisible() then
-		self:Hide()
-		return
-	end
-	if
-		Kit.IsCursorOver(anchor)
-		or Kit.IsCursorOver(self)
-		or Kit.IsCursorOver(flyout)
-		or ns.IsCursorOverBuffDutyOptions()
-	then
-		state.idle = 0
-		return
-	end
-	state.idle = state.idle + elapsed
-	if state.idle >= state.closeDelay then
-		self:Hide()
-	end
-end)
-
-menu:SetScript("OnHide", function()
-	state.flyoutKey = nil
-	state.anchor = nil
-	flyout:Hide()
-	ns.HideBuffDutyOptions(menu)
-	if ns.IsMenuFrame(GameTooltip:GetOwner()) then
-		GameTooltip:Hide()
-	end
-end)
-
---------------------------------------------------------------------------------
--- Public API
---------------------------------------------------------------------------------
 
 --[[
-    how is "hover" or "click": a click holds it longer, and a click on the
-    launcher a click already holds it on closes it. A launcher already showing
-    the menu keeps its place and open flyout.
+    The kit opens, places and closes it (Style Guide → MENUS → Opening and
+    Closing), runs the button's clicks (MINIMAP MENU → Button Clicks), and sets
+    ns.ShowMenu, ns.HideMenu, ns.RefreshMenu, ns.IsMenuShown, ns.IsMenuFrame and
+    ns.OpenFlyout.
 ]]
-function ns.ShowMenu(anchor, flyoutKey, how)
-	if not ns.db or not anchor then
-		return
-	end
-	local reopen = menu:IsShown() and state.anchor == anchor
-	if reopen and how == "click" and state.closeDelay == CLICK_CLOSE_DELAY then
-		menu:Hide()
-		return
-	end
-	if not reopen then
-		state.closeDelay = HOVER_CLOSE_DELAY
-		state.flyoutKey = nil
-	end
-	state.anchor = anchor
-	state.idle = 0
-	if how == "click" then
-		state.closeDelay = CLICK_CLOSE_DELAY
-	end
-	if flyoutKey then
-		state.flyoutKey = flyoutKey
-	end
-	if not reopen then
-		PositionMenu(anchor)
-	end
-	menu:Show()
-	Render()
-end
+menu = Kit.CreateMenu({
+	name = ADDON_NAME .. "Menu",
+	build = Build,
+	flyouts = FLYOUTS,
+	afterChange = function()
+		ns.RefreshSettings()
+	end,
+})
 
-function ns.HideMenu()
-	menu:Hide()
-end
-
-function ns.RefreshMenu()
-	Render()
-end
-
-function ns.IsMenuShown()
-	return menu:IsShown()
-end
-
-function ns.IsMenuFrame(frame)
-	return frame ~= nil and Kit.IsInside(frame, menu)
-end
+ns.minimapMenu = menu

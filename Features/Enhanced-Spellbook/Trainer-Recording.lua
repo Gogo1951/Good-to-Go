@@ -1,12 +1,20 @@
 local _, ns = ...
 
--- Trainer lists live on the server, so a trainer window is the only place to learn spells Data/ misses.
+--[[
+	Records the spells class trainers offer, per character, so the page can list unlearned spells that the
+	bundled data (Data/) misses. Trainer lists live on the server, so a trainer window is the only place the
+	game shows them.
+]]
 
 local NO_SPELLS = {}
 
 local petAbilityIds
 
--- WoW Forever's demon trainer teaches the demon's ranks with no grimoire, so a trainer window can list them.
+--[[
+	Whether a spell is one of the pet's or a demon's abilities in this client's data (ns.PET_ABILITIES,
+	ns.DEMON_ABILITIES), never a class spell of the player's. WoW Forever's demon trainer teaches the demon's
+	ranks with no grimoire between, so a trainer window can list them.
+]]
 function ns.IsPetAbilitySpell(id)
 	if not petAbilityIds then
 		petAbilityIds = {}
@@ -20,8 +28,11 @@ function ns.IsPetAbilitySpell(id)
 end
 
 --[[
-	Spell id -> required level, kept by class token so a profile copied from another class never lists its
-	spells. Don't modify it unless create is set.
+	The character profile's trainerSpells for this character's class: spell id -> required level, for each
+	spell a trainer offered (every rank: Features/Enhanced-Spellbook/Unlearned-Spells.lua keeps rank 1). Kept by class
+	token, so a profile copied from another class's character never lists that class's spells. Don't modify
+	it unless create is set, which makes the class's table if there is none. The pet's abilities
+	(ns.PET_ABILITIES) never belong in it: RecordServices skips them.
 ]]
 local function Recorded(create)
 	local byClass, class = ns.db.profile.trainerSpells, select(2, UnitClass("player"))
@@ -62,7 +73,11 @@ local function IsClassTrainer()
 	return true
 end
 
--- A Hunter trainer lists pet abilities too; where the client has no flag for them (Forever), the pet data catches them.
+--[[
+	A Hunter trainer also lists the pet abilities it teaches (Growl and the like), which belong to the pet, so
+	those are skipped: by the client's flag where it gives one, and by the pet data (ns.IsPetAbilitySpell)
+	where it doesn't (WoW Forever).
+]]
 local function IsPetService(index)
 	if not IsTrainerServiceLearnSpell then
 		return false
@@ -71,6 +86,24 @@ local function IsPetService(index)
 	return isPetLearnSpell and true or false
 end
 
+--[[
+	This visit's spells, by ID: offered ones the window listed as "available", learned ones offered and known
+	since. Handed to Action-Bars.lua's rank swap when the window closes.
+]]
+local offered, learned = {}, {}
+
+local function NoteLearned()
+	for id in pairs(offered) do
+		if ns.IsPlayerSpell(id) then
+			offered[id], learned[id] = nil, true
+		end
+	end
+end
+
+--[[
+	Records the services the trainer window lists (with its current filters: by default the available and
+	unavailable ones, which are the unlearned spells).
+]]
 local function RecordServices()
 	if not ns.db or not IsClassTrainer() then
 		return
@@ -80,16 +113,122 @@ local function RecordServices()
 		local id = not IsPetService(index) and ns.GetTrainerServiceSpellId(index)
 		if id and not ns.IsPetAbilitySpell(id) then
 			spells[id] = GetTrainerServiceLevelReq(index) or spells[id] or 0
+			if select(3, GetTrainerServiceInfo(index)) == "available" then
+				offered[id] = true
+			end
 		end
 	end
+	NoteLearned()
 	ns.InvalidateSpellRankRows()
 end
 
+--------------------------------------------------------------------------------
+-- Train All
+--------------------------------------------------------------------------------
+
+local trainerOpen = false
+local training = false -- Train All was confirmed and buys on at each TRAINER_UPDATE
+local pendingKey -- the service just bought, until the list stops offering it
+
+-- Read-only, for Diagnostics' Macro Context.
+function ns.TrainerVisitState()
+	return trainerOpen, training, offered, learned
+end
+
+local function ServiceKey(index)
+	local name, subText = GetTrainerServiceInfo(index)
+	return (name or "") .. "|" .. (subText or "")
+end
+
+-- The indexes the window lists as "available", in its order; its filters and collapsed headers hide the rest.
+local function AvailableServices()
+	local indexes = {}
+	if not trainerOpen or not IsClassTrainer() then
+		return indexes
+	end
+	for index = 1, GetNumTrainerServices() or 0 do
+		local _, _, serviceType = GetTrainerServiceInfo(index)
+		if serviceType == "available" then
+			indexes[#indexes + 1] = index
+		end
+	end
+	return indexes
+end
+
+--[[
+	nil unless a class trainer's window is open with something to learn; else the count and their summed cost in
+	copper. GetTrainerServiceCost already takes off any reputation discount.
+]]
+function ns.TrainAllSummary()
+	local indexes = AvailableServices()
+	if #indexes == 0 then
+		return nil
+	end
+	local cost = 0
+	for _, index in ipairs(indexes) do
+		cost = cost + (GetTrainerServiceCost(index) or 0)
+	end
+	return #indexes, cost
+end
+
+--[[
+	One a TRAINER_UPDATE, so the list's indexes are the server's again before the next buy. That event also fires
+	on a filter change, so a service still listed after its buy is waited out rather than bought twice.
+]]
+local function BuyNext()
+	local index = AvailableServices()[1]
+	if not index then
+		training = false
+		return
+	end
+	local key = ServiceKey(index)
+	if key == pendingKey then
+		return
+	end
+	if (GetTrainerServiceCost(index) or 0) > GetMoney() then
+		training = false
+		return
+	end
+	pendingKey = key
+	BuyTrainerService(index)
+end
+
+function ns.StartTrainAll()
+	training, pendingKey = true, nil
+	BuyNext()
+end
+
+local function RefreshTrainAll()
+	if ns.RefreshWhatsNextTrainAll then
+		ns.RefreshWhatsNextTrainAll()
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Events
+--------------------------------------------------------------------------------
+
 -- TRAINER_UPDATE also fires when the window's filters change.
 function ns:OnTrainerShow()
+	trainerOpen = true
 	RecordServices()
+	RefreshTrainAll()
 end
 
 function ns:OnTrainerUpdate()
 	RecordServices()
+	if training then
+		BuyNext()
+	end
+	RefreshTrainAll()
+end
+
+function ns:OnTrainerClosed()
+	trainerOpen, training, pendingKey = false, false, nil
+	RefreshTrainAll()
+	NoteLearned()
+	if next(learned) then
+		ns.SwapNewRanksOnBars(learned)
+	end
+	offered, learned = {}, {}
 end

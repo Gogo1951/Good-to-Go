@@ -1,16 +1,16 @@
 local _, ns = ...
 local L = ns.L
 
--- One kit menu serves every Restock List menu: its own frames, never the game's shared dropdowns, which taint.
+-- Kit menus serve every Restock List menu: their own frames, never the game's shared dropdowns, which taint.
 
 --[[
-    menu:Open(anchor, entries, onClose, upward, how): a click on the open anchor
-    closes it, and a row's click closes the menu unless the entry sets keepOpen.
+    ns.RestockMenu:Open(anchor, entries, onClose, offButton): a field's list
+    hangs straight under it, as Menu-Kit places a dropdown; with offButton, a
+    button's menu opens off its corner, as Menu-Kit places a button menu. A
+    click on the open anchor closes it, and a row's click closes the menu unless
+    the entry sets keepOpen.
 ]]
--- The kit's MENU_GAP (Features/Menu-Kit.lua), which the kit keeps to itself: a menu opens 2 points off its control.
-local MENU_GAP_POINTS = 2
-
-local function CreateDropdownMenu(name)
+local function CreateButtonMenu(name)
 	local shown = { entries = nil, onClose = nil }
 	local kitMenu = ns.MenuKit.CreateMenu({
 		name = name,
@@ -39,7 +39,7 @@ local function CreateDropdownMenu(name)
 		return kitMenu:IsShown() and kitMenu.state.anchor == anchor
 	end
 
-	function menu:Open(anchor, entries, onClose, upward, how)
+	function menu:Open(anchor, entries, onClose)
 		if menu:IsOpenFor(anchor) then
 			kitMenu:Hide()
 			return
@@ -58,20 +58,38 @@ local function CreateDropdownMenu(name)
 			list[index] = entry
 		end
 		shown.entries, shown.onClose = list, onClose
-		kitMenu:Show(anchor, how or "hover")
-		-- Straight under or over its field, not off a corner.
-		frame:ClearAllPoints()
-		if upward then
-			frame:SetPoint("BOTTOMLEFT", anchor, "TOPLEFT", 0, MENU_GAP_POINTS)
-		else
-			frame:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -MENU_GAP_POINTS)
-		end
+		kitMenu:Show(anchor, "click")
 	end
 
 	return menu
 end
 
-ns.RestockMenu = CreateDropdownMenu("GoodToGoRestockMenu")
+local fieldMenu = ns.MenuKit.CreateDropdownMenu("GoodToGoRestockMenu")
+local buttonMenu = CreateButtonMenu("GoodToGoRestockButtonMenu")
+
+ns.RestockMenu = {}
+
+function ns.RestockMenu:IsOpenFor(anchor)
+	return fieldMenu:IsOpenFor(anchor) or buttonMenu:IsOpenFor(anchor)
+end
+
+function ns.RestockMenu:Close()
+	fieldMenu:Close()
+	buttonMenu:Close()
+end
+
+function ns.RestockMenu:Open(anchor, entries, onClose, offButton)
+	if self:IsOpenFor(anchor) then
+		self:Close()
+		return
+	end
+	self:Close()
+	if offButton then
+		buttonMenu:Open(anchor, entries, onClose)
+	else
+		fieldMenu:Open(anchor, entries, onClose)
+	end
+end
 
 function ns.RestockChoiceRow(left, right, selected, onClick)
 	return { kind = "choice", left = left, right = right, selected = selected, onClick = onClick }
@@ -87,9 +105,12 @@ local CELL_NOT_APPLICABLE = ns.RESTOCK_CELL_NOT_APPLICABLE
 --------------------------------------------------------------------------------
 
 --[[
-    Pooled rows rebind on a redraw, so ns.UpdateRestockList closing this first
-    is load-bearing. The pick is also pinned to the item it opened for, so a
-    missed close writes nothing.
+    Update closing it is the load-bearing close. Rows come from a pool, so any
+    redraw can put a different item under an open menu -- and the menu has to
+    be gone before that row is rebound, or a pick lands on an item the player
+    never opened. The pick is pinned to the item the menu was opened for as a
+    second guard, so a close that is ever missed writes nothing rather than
+    writing to whatever row drifted underneath.
 ]]
 local function CloseReputationMenu()
 	RestockMenu:Close()
@@ -103,6 +124,7 @@ local function OpenReputationMenu(cell, row)
 		RestockMenu:Close()
 		return
 	end
+	-- One menu at a time.
 	ns.CloseRestockMenus()
 
 	local openedForItem = cell.item
@@ -110,26 +132,36 @@ local function OpenReputationMenu(cell, row)
 		return
 	end
 
-	-- No header: the Rep field names the list (Style Guide → MENUS).
-	local entries = {}
-	for _, standing in ipairs(REPUTATION_STANDINGS) do
+	local function StandingRow(standing)
 		local label, discount = ReputationMenuText(standing)
-		entries[#entries + 1] = ns.RestockChoiceRow(
-			label,
-			discount,
-			(openedForItem.reaction or 0) == standing.value,
-			function()
-				if cell.item == openedForItem then
-					-- "Any" saves nil.
-					openedForItem.reaction = (standing.value > 0) and standing.value or nil
-					ns.UpdateRestockListRow(row, openedForItem)
-				end
+		return ns.RestockChoiceRow(label, discount, (openedForItem.reaction or 0) == standing.value, function()
+			if cell.item == openedForItem then
+				-- Store nil for "Any" so nothing is persisted; otherwise the standing code.
+				openedForItem.reaction = (standing.value > 0) and standing.value or nil
+				ns.UpdateRestockListRow(row, openedForItem)
 			end
-		)
+		end)
+	end
+
+	-- No header: the Rep field names the list (Style Guide → MENUS). Most off first, then Any, gray, last.
+	local entries = {}
+	local anyRow
+	for index = #REPUTATION_STANDINGS, 1, -1 do
+		local standing = REPUTATION_STANDINGS[index]
+		if standing.value > 0 then
+			entries[#entries + 1] = StandingRow(standing)
+		else
+			anyRow = StandingRow(standing)
+			anyRow.leftColor = "MUTED"
+		end
+	end
+	if anyRow then
+		entries[#entries + 1] = { kind = "spacer" }
+		entries[#entries + 1] = anyRow
 	end
 	-- The control's own tooltip would sit over the menu it opened.
 	GameTooltip:Hide()
-	RestockMenu:Open(cell, entries, nil, nil, "click")
+	RestockMenu:Open(cell, entries)
 end
 
 ns.OpenRestockReputationMenu = OpenReputationMenu
@@ -138,7 +170,12 @@ ns.OpenRestockReputationMenu = OpenReputationMenu
 -- Column Menus
 --------------------------------------------------------------------------------
 
--- Always an explicit boolean: nil means unset, and a column the player just set is not.
+--[[
+    Writing one flag outright, for the column menus, which set a whole column
+    rather than flipping each row. Always an explicit boolean: the nil defaults
+    COLUMN_STATE reads (Restocker-Window-Cells.lua) mean "unset", and a column
+    the player just set is not unset.
+]]
 local COLUMN_SET = {
 	withdraw = function(item, isOn)
 		item.restockFromBank = isOn
@@ -174,7 +211,11 @@ local function CountSettableRows(key)
 	return count
 end
 
--- Whether a row applies is read before the write: Extra applies only where Buy is already on.
+--[[
+    Set one column on every row shown. Each column writes only its own flag, and
+    whether it applies is read from the row as it stands before the write: Extra
+    applies only where Buy is already on.
+]]
 local function SetColumnOnShownRows(key, isOn)
 	for _, item in ipairs(ns.GetRestockShownItems()) do
 		if COLUMN_STATE[key](item) ~= CELL_NOT_APPLICABLE then
@@ -184,6 +225,16 @@ local function SetColumnOnShownRows(key, isOn)
 	ns.UpdateRestockList()
 end
 
+--[[
+    A toggle column's heading opens this: switch the column on, or off, for every
+    row shown. With a category picked or the filter typed in, that is "stop
+    buying every quest item" in two clicks rather than one per row.
+
+    Rows where the column cannot apply are left alone and left out of the count,
+    so the number on the menu is the number of rows it will change the state of
+    or confirm: an item with no upgrade ladder has nothing to switch, and Extra
+    rides on Buy.
+]]
 function ns.OpenRestockColumnMenu(column, anchor)
 	-- A click on the open menu's own heading closes it rather than reopening it.
 	if RestockMenu:IsOpenFor(anchor) then
@@ -211,5 +262,5 @@ function ns.OpenRestockColumnMenu(column, anchor)
 	end
 	-- The control's own tooltip would sit over the menu it opened.
 	GameTooltip:Hide()
-	RestockMenu:Open(anchor, entries, nil, nil, "click")
+	RestockMenu:Open(anchor, entries)
 end

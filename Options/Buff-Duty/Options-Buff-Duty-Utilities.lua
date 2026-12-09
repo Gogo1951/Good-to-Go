@@ -10,8 +10,11 @@ local GetSpellTexture = C_Spell.GetSpellTexture
 --------------------------------------------------------------------------------
 
 --[[
-    An InteractiveLabel, since a plain Label takes no mouse; AceConfigDialog's
-    hover handler shows its `tooltipHyperlink`.
+    A row label naming an ability, which shows the game's own tooltip for it
+    on hover, the same one an action bar shows. `hyperlink` is or returns
+    "spell:<id>" or "item:<id>". A plain Label takes no mouse, so this one is
+    an InteractiveLabel, which AceConfigDialog gives the same hover handler as
+    any control, and that handler shows `tooltipHyperlink` when there is one.
 ]]
 function ns.OptionsAbilityLabel(text, order, width, hyperlink)
 	local label = Kit.Label(text, order, width)
@@ -21,10 +24,11 @@ function ns.OptionsAbilityLabel(text, order, width, hyperlink)
 end
 
 --[[
-    The highest described id, so the tooltip reads the rank you cast. Ids are
-    sorted, since data rows aren't reliably rank-ordered. Classic holds tooltip
-    data only for spells the character has known, so each id is requested once
-    and the pick is made again at every hover, once the text has landed.
+    The ids come in lowest level first, and the tooltip reads the highest one
+    the client has described, so it shows the rank you cast. Classic holds
+    tooltip data only for spells the character has known, so each id is
+    requested once and the pick is made again at every hover, once the text
+    has landed.
 ]]
 function ns.SpellTooltipLink(ids)
 	local ranked = {}
@@ -32,7 +36,6 @@ function ns.SpellTooltipLink(ids)
 		ranked[i] = ids[i]
 		C_Spell.RequestLoadSpellData(ids[i])
 	end
-	table.sort(ranked)
 	return function()
 		for i = #ranked, 1, -1 do
 			local text = C_Spell.GetSpellDescription(ranked[i])
@@ -68,7 +71,11 @@ end
 -- Classes
 --------------------------------------------------------------------------------
 
--- CLASS_SPELL_LISTS is keyed by every class the flavor has.
+--[[
+    Every class this client's data names, sorted by token: the classes this
+    game version has. Count as Tanks and Buff Duty's Classes list draw from it.
+    CLASS_SPELL_LISTS is keyed by every class the flavor has.
+]]
 function ns.OptionsClassList()
 	local classes = {}
 	for class in pairs(ns.CLASS_SPELL_LISTS) do
@@ -97,7 +104,11 @@ end
 -- Spell Dropdown Rows
 --------------------------------------------------------------------------------
 
--- "5 Minutes" is the client's own duration string.
+--[[
+    The Off / When Missing / minutes labels for a list of choices, as each
+    category's Show offers them, "5 Minutes" being the client's own duration
+    string.
+]]
 function ns.BuffDutyRefreshValues(choices)
 	local values = {}
 	for _, choice in ipairs(choices) do
@@ -112,7 +123,18 @@ function ns.BuffDutyRefreshValues(choices)
 	return values
 end
 
--- `select` may carry labelWidth and width, for a row in a tree's narrower pane.
+--[[
+    One spell's row: its icon and name as the caption, and a dropdown beside
+    it. The Buff Duty panels build their lists from these, so every dropdown on
+    a page shares one x and one width -- the page's label and control columns
+    (Kit.LABEL_WIDTH, Kit.CONTROL_WIDTH), or a tree pane's narrower ones.
+
+    Hovering the caption shows the spell's own game tooltip (ns.SpellTooltipLink),
+    and hovering the dropdown says what it sets (`desc`).
+
+    `select` carries the dropdown's values, sorting, get and set, and
+    optionally labelWidth and width, for a row in a tree's narrower pane.
+]]
 function ns.DefineSpellSelectRow(args, entry, order, desc, select)
 	local primary = entry.ids[1]
 	local texture = GetSpellTexture(primary)
@@ -133,20 +155,18 @@ function ns.DefineSpellSelectRow(args, entry, order, desc, select)
 	}
 end
 
--- `toggle` may carry labelWidth, for a row in a tree's narrower pane.
+-- One checkbox named by the spell's icon and name.
 function ns.DefineSpellToggleRow(args, entry, order, desc, toggle)
 	local primary = entry.ids[1]
 	local texture = GetSpellTexture(primary)
 	local caption = texture and ("|T" .. texture .. ":16|t " .. entry.spellName) or entry.spellName
 
-	args["label_" .. primary] =
-		ns.OptionsAbilityLabel(caption, order, toggle.labelWidth or Kit.LABEL_WIDTH, ns.SpellTooltipLink(entry.ids))
 	args["toggle_" .. primary] = {
 		type = "toggle",
-		name = "",
+		name = caption,
 		desc = desc,
-		width = toggle.width or ns.OPTIONS_CONTROL_WIDTH,
-		order = order + 0.5,
+		width = "full",
+		order = order,
 		get = toggle.get,
 		set = toggle.set,
 	}
@@ -157,9 +177,12 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The same settings as the category's menu in the window. Show Missing
-    Inventory is left off Self-Buffs, whose spells need no bags. Takes the
-    orders `order` to `order` + 0.4.
+    The settings at the top of a category's page, as its menu in the window
+    has them: Show in Buff Duty; When to Use (Always, In Party or Raid, In
+    Raid) and Show, the category's one timing; Use with Cast Next Buff,
+    whether the key casts them too; and Show Missing Inventory, but not on
+    Self-Buffs, whose spells need no bags. `row` is one of
+    Data.BUFF_DUTY_ROWS. Takes the orders `order` to `order` + 0.4.
 ]]
 function ns.AddBuffDutyRowControls(args, row, order)
 	local BuffDuty = ns.BuffDuty
@@ -228,6 +251,7 @@ function ns.AddBuffDutyRowControls(args, row, order)
 		end,
 	}
 	if row ~= "self" then
+		args.spaceRowOut = Kit.Spacer(order + 0.27)
 		args.rowOut = {
 			type = "toggle",
 			name = L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"],

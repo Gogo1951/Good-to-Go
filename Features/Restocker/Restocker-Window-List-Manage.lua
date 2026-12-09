@@ -4,10 +4,18 @@ local GetColor = ns.GetColor
 
 local JoinUsers = ns.JoinRestockListUsers
 
+--[[
+    The Restock window footer's Manage Lists button and what hangs off it:
+    its menu (New, Copy, Rename, Delete), the Delete confirm, and the rename
+    field with its Rename and Cancel buttons, which take the list selector's
+    place while a rename is under way. Restocker-Window-List-Bar.lua builds
+    the rest of the footer's list controls and places these among them.
+]]
 local LIST_SELECTOR_WIDTH = ns.RESTOCK_LIST_SELECTOR_WIDTH
 local BAR_ITEM_GAP = ns.RESTOCK_LIST_BAR_ITEM_GAP
 local BUTTON_GAP = 4
 
+-- Opens the window's kit menu, as the list menu does (Restocker-Window-List-Bar.lua).
 local manageAnchor
 
 local function CloseManageMenu()
@@ -23,9 +31,18 @@ ns.CloseRestockManageMenu = CloseManageMenu
 --------------------------------------------------------------------------------
 
 --[[
-    OnAccept deletes the name carried as the dialog's data, never currentList:
-    the dialog doesn't lock the window, so a switch while it is open would
-    redirect a delete that has no undo.
+    Confirmation for the Manage Lists menu's Delete. The whole message is composed at show
+    time and handed in as text_arg1, because how much it has to say depends on
+    the list: who else is on it, and the list this character lands on
+    afterward. StaticPopup_Show's fourth argument carries the list's name
+    through as the dialog's data, and OnAccept deletes THAT name rather than
+    re-reading currentList.
+
+    Load-bearing: the dialog does not lock the window behind it, so a list
+    switched in the selector while the confirm is open would otherwise redirect
+    the delete onto a list the player was never asked about -- and a Restock
+    List has no undo. ns.DeleteRestockList ignores a nil or already-deleted
+    name, and moves the character only when the list deleted is the one in use.
 ]]
 StaticPopupDialogs["GOODTOGO_RESTOCKER_DELETE_LIST"] = {
 	text = "%s",
@@ -41,9 +58,16 @@ StaticPopupDialogs["GOODTOGO_RESTOCKER_DELETE_LIST"] = {
 }
 
 --[[
-    Names, before the player agrees, the other characters who will log in to an
-    empty list of that name, and where this one lands, which may be another
-    character's list.
+    What the confirm says, a paragraph to a fact: the question, the list's name
+    in gold, what happens next, and that it is final.
+
+    "What happens next" must be said before the player agrees. Every other
+    character pointed at the list starts its next login on an empty list of the
+    same name (ns.InitializeCharacterRestockList recreates a missing one), so they are
+    named here while the player can still say no. This character's own landing
+    place is named with them: the top list, which may be one another character
+    uses and so is worth seeing before agreeing, or -- when this is the last
+    list -- a new, empty one.
 ]]
 local function DeleteConfirmText(listName)
 	local consequences = {}
@@ -68,7 +92,7 @@ local function DeleteConfirmText(listName)
 	}, "|n|n")
 end
 
--- Also asked by /restock profile delete.
+-- Also asked by /restock profile delete (Restocker-Slash-Command.lua), so both ways in ask the same question.
 function ns.ConfirmDeleteRestockList(listName)
 	if not listName then
 		return
@@ -76,7 +100,14 @@ function ns.ConfirmDeleteRestockList(listName)
 	StaticPopup_Show("GOODTOGO_RESTOCKER_DELETE_LIST", DeleteConfirmText(listName), nil, listName)
 end
 
--- /restock profile copy has no undo. The target rides in the data, so a switch meanwhile copies nothing.
+--[[
+    /restock profile copy's confirm (Restocker-Slash-Command.lua): the copy
+    replaces everything on the list in use, and a Restock List has no undo,
+    so it asks first, naming both lists in gold and any other character who
+    uses the list being replaced. The list asked about rides in the data, so
+    a switch while the confirm is open copies onto nothing it wasn't asked
+    about.
+]]
 StaticPopupDialogs["GOODTOGO_RESTOCKER_COPY_LIST"] = {
 	text = "%s",
 	button1 = L["RESTOCKER_REPLACE"],
@@ -94,6 +125,7 @@ StaticPopupDialogs["GOODTOGO_RESTOCKER_COPY_LIST"] = {
 
 function ns.ConfirmCopyIntoCurrentRestockList(listToCopy)
 	local target = ns.restockSettings.currentList
+	-- Copying the list in use onto itself changes nothing, so there is nothing to ask.
 	if listToCopy == target then
 		ns.CopyIntoCurrentRestockList(listToCopy)
 		return
@@ -155,6 +187,7 @@ local function OpenManagePullout(anchor)
 			entries[#entries + 1] = { kind = "separator" }
 		else
 			local row = { kind = "action", left = L[entry.label], onClick = entry.run }
+			-- Delete names how many characters use the list, the count the bar's Used By line names
 			if entry.run == ConfirmDeleteCurrentList then
 				local users = ns.GetRestockListUsers(ns.restockSettings.currentList)
 				row.right = string.format(L["RESTOCKER_LIST_USED_BY_COUNT"], #users)
@@ -167,7 +200,7 @@ local function OpenManagePullout(anchor)
 	manageAnchor = anchor
 	-- The control's own tooltip would sit over the menu it opened.
 	GameTooltip:Hide()
-	ns.RestockMenu:Open(anchor, entries, nil, true, "click")
+	ns.RestockMenu:Open(anchor, entries, nil, true)
 end
 
 local function ToggleManagePullout(anchor)
@@ -184,14 +217,29 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The field exists only during a rename, so its text is never mistaken for the
-    list's name. A Button click doesn't take focus from an EditBox, so pressing
-    Rename doesn't trip the focus-loss discard. Clicking away only ends
-    the rename; only Escape and Cancel take a made list back.
+    Renaming swaps the selector for a field holding the list's name, selected
+    and ready to type over, with Rename and Cancel beside it. The field exists
+    only while a rename is under way, so text sitting in it can never be
+    mistaken for the name the list actually has.
+
+    Enter and the Rename button commit. Escape, Cancel and clicking away
+    discard, and so does any list event, since ns.RefreshRestockListBar ends
+    the rename before it repaints. A Button click does not pull keyboard focus
+    off an EditBox, so pressing Rename does not trip the discard -- its OnClick
+    reads what was typed.
+
+    New List and Copy both land here: each makes a list under a generated name
+    and opens the rename over it, so the real name is one line of typing away.
+    They pass the list the character was on, and Escape or Cancel then takes
+    the made list back off and returns there, so backing out of a new list
+    leaves nothing behind -- unless something was put on it meanwhile, which
+    keeps it (ns.DiscardMadeRestockList). Clicking away only ends the rename and keeps the
+    list under its generated name, the way it keeps a plain rename's old name.
 ]]
 local isRenaming = false
 local madeFromList
 
+-- The rename field and its buttons take the selector's place and Manage Lists' room; "Used by" steps aside too.
 local function SetRenameShown(bar, shown)
 	bar.selector:SetShown(not shown)
 	bar.manageButton:SetShown(not shown)
@@ -214,6 +262,7 @@ end
 
 ns.EndRestockListRename = EndRename
 
+-- Escape and Cancel: a list New List or Copy just made, still as made, goes again, and the character returns to its list.
 local function CancelRename()
 	local previousList = madeFromList
 	EndRename()
@@ -222,7 +271,7 @@ local function CancelRename()
 	end
 end
 
--- previousList: the list before New List or Copy; nil for a plain rename.
+-- previousList is the list the character was on when New List or Copy made the current one; nil for a plain rename.
 function ns.BeginRestockListRename(previousList)
 	local bar = ns.restockWindow.listBar
 	ns.CloseRestockMenus()

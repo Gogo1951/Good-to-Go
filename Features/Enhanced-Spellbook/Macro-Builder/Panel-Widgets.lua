@@ -5,11 +5,15 @@ local TITLE, BODY, INFO = ns.COLORS_RGB.TITLE, ns.COLORS_RGB.BODY, ns.COLORS_RGB
 local HideTooltip = ns.HideTooltip
 local PixelInset = ns.PixelInset
 
--- Loads before the panels, which read it as they load.
+--[[
+	The controls the panels docked beside the Spell Book share (Features/Enhanced-Spellbook/Macro-Builder/Docked-Panel.lua):
+	the Conditionals panel and its rows (Features/Enhanced-Spellbook/Macro-Builder/Conditionals-Panel.lua,
+	Conditionals-Rows.lua) and the Cast Sequence panel (Features/Enhanced-Spellbook/Macro-Builder/Cast-Sequence-Panel.lua).
+	They load before the panels, which read them as they load.
+]]
 
 local SLOT_ICON = 16
-local DROPDOWN_HEIGHT = 32
-local DROPDOWN_TEXT_LEFT, CARET_SIZE, CARET_RIGHT = 8, 16, 4
+local FIELD_PADDING = 8 + 4 + 8 -- Menu-Kit's field: its text inset at each side and the gap before its arrow
 local ROW_EDGE = 8 -- a row's edge to the grip at its left and the remove button at its right
 local SLOT_TEXT_GAP = 8 -- a slot's icon to its text, and its text to the slot's right edge
 local REMOVE_SIZE = 16
@@ -17,12 +21,14 @@ local HIGHLIGHT_ALPHA = 0.08
 local GRIP_WIDTH, GRIP_HEIGHT = 8, 16
 local DROP_ALPHA = 0.18 -- the wash on the row a dragged row will land on
 
-local TEXTURE_CARET = "Interface\\Buttons\\Arrow-Down-Up"
 local TEXTURE_REMOVE = "Interface\\Buttons\\UI-GroupLoot-Pass-Up"
 local TEXTURE_REMOVE_DOWN = "Interface\\Buttons\\UI-GroupLoot-Pass-Down"
 local TEXTURE_REMOVE_HIGHLIGHT = "Interface\\Buttons\\UI-GroupLoot-Pass-Highlight"
 
--- Dark leather, so the panels read as part of the window rather than the parchment.
+--[[
+	The panels' own dark leather (Data/Data.lua), so they read as part of the window rather than the parchment, as
+	the {r, g, b} lists the texture calls unpack.
+]]
 local COLORS = {}
 for key, hex in pairs(ns.CONDITIONALS_COLORS) do
 	COLORS[key] = ns.HexToColorList(hex)
@@ -83,30 +89,13 @@ Widgets.Box, Widgets.ShowTip, Widgets.ShowSlotTip = Box, ShowTip, ShowSlotTip
 -- Controls
 --------------------------------------------------------------------------------
 
--- As wide as its value needs, passed through fit(width).
-local function CreateDropdown(parent, fit, openMenu)
-	local dropdown = CreateFrame("Button", nil, parent)
-	dropdown:SetHeight(DROPDOWN_HEIGHT)
-	Box(dropdown, FIELD_FILL, FIELD_EDGE)
-	AddHighlight(dropdown)
-	local caret = dropdown:CreateTexture(nil, "ARTWORK")
-	caret:SetTexture(TEXTURE_CARET)
-	caret:SetSize(CARET_SIZE, CARET_SIZE)
-	caret:SetPoint("RIGHT", -CARET_RIGHT, 0)
-	dropdown.text = dropdown:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	dropdown.text:SetPoint("LEFT", DROPDOWN_TEXT_LEFT, 0)
-	dropdown.text:SetJustifyH("LEFT")
-	dropdown.text:SetWordWrap(false)
-	function dropdown:SetLabel(label)
-		self.text:SetText(label)
-		local width = DROPDOWN_TEXT_LEFT + math.ceil(self.text:GetUnboundedStringWidth()) + 4 + CARET_SIZE + CARET_RIGHT
-		self:SetWidth(fit(width))
-	end
-	dropdown:SetScript("OnClick", function(self)
-		HideTooltip(self)
-		openMenu(self)
-	end)
-	return dropdown, caret
+-- A Menu-Kit field (Kit.CreateDropdownField) showing label, as wide as it needs, passed through fit(width).
+local function SetFieldLabel(field, label, fit)
+	field:SetText(label)
+	local width = FIELD_PADDING
+		+ math.ceil(field.text:GetUnboundedStringWidth())
+		+ math.ceil(field.arrow:GetStringWidth())
+	field:SetWidth(fit(width))
 end
 
 local function CreateDropWash(row)
@@ -117,7 +106,10 @@ local function CreateDropWash(row)
 	return drop
 end
 
--- Let go anywhere but over another row, update() draws the panel again.
+--[[
+	The grip at a row's left: six dots, dragged to move the row to the row of panel.rows it is let go over, by
+	move(from, to); let go anywhere else, update() draws the panel again. descKey is its tooltip's line.
+]]
 local function CreateGrip(row, panel, descKey, move, update)
 	local grip = CreateFrame("Button", nil, row)
 	grip:SetSize(GRIP_WIDTH, GRIP_HEIGHT)
@@ -171,7 +163,11 @@ local function CreateGrip(row, panel, descKey, move, update)
 	return grip
 end
 
--- Its panel sets its tooltip.
+--[[
+	A row's spell slot: the spell's icon and name, or what to do to give it one. A click starts or ends pick mode
+	for it, or drops the spell on the cursor, as does a drag let go on it, for the owner ownerOf() returns
+	(Features/Enhanced-Spellbook/Macro-Builder/Spell-Pick.lua). Its panel sets its tooltip.
+]]
 local function CreateSlot(row, height, iconSize, iconLeft, ownerOf)
 	local slot = CreateFrame("Button", nil, row)
 	slot:SetHeight(height)
@@ -240,6 +236,7 @@ local function DrawEmptySlot(slot)
 	slot.text:SetText(GetColor("MUTED") .. L["CONDITIONALS_PICK_SPELL"] .. "|r")
 end
 
+-- A row's remove button at its right; a click ends pick mode and calls remove(). descKey is its tooltip's line.
 local function CreateRemove(row, descKey, remove)
 	local button = CreateFrame("Button", nil, row)
 	button:SetSize(REMOVE_SIZE, REMOVE_SIZE)
@@ -259,7 +256,7 @@ local function CreateRemove(row, descKey, remove)
 	return button
 end
 
-Widgets.CreateDropdown, Widgets.CreateDropWash, Widgets.CreateGrip = CreateDropdown, CreateDropWash, CreateGrip
+Widgets.SetFieldLabel, Widgets.CreateDropWash, Widgets.CreateGrip = SetFieldLabel, CreateDropWash, CreateGrip
 Widgets.CreateSlot, Widgets.AddSlotHints = CreateSlot, AddSlotHints
 Widgets.DrawPickingSlot, Widgets.DrawSpellSlot, Widgets.DrawEmptySlot = DrawPickingSlot, DrawSpellSlot, DrawEmptySlot
 Widgets.CreateRemove = CreateRemove

@@ -1,14 +1,17 @@
 local _, ns = ...
 local L = ns.L
 
+-- Keeps the WoW macros the page creates in step with it, found through Features/Enhanced-Spellbook/Macro-Lookup.lua.
+
 local OwnedList, OwnerRecord = ns.OwnedMacroList, ns.MacroOwnerRecord
 local ReadMacroIndexes = ns.ReadMacroIndexes
 
 local NO_INDEXES = {}
 
 --[[
-	Measured in bytes, which a translated name reaches sooner. A longer body would be cut off, so it is never
-	written, and the player is told once per macro however its length changes.
+	Whether the macro's body fits the game's limit, measured in bytes, which a translated name reaches sooner.
+	A longer body would be cut off, so it is never written, and the player is told once per macro, however its
+	length changes.
 ]]
 local function Fits(macro)
 	if #macro.body <= ns.MACRO_BODY_MAX_LENGTH then
@@ -22,8 +25,9 @@ local function Fits(macro)
 end
 
 --[[
-	ns.PickupMacro asks the same, so the page's warnings and a click never disagree. A same-named macro never
-	blocks one: tags tell them apart.
+	Why the page can't place a macro, or nil when it can: "long", with the body's length in bytes, when the
+	body is over what a macro holds. ns.PickupMacro asks the same, so the page's warnings and a click never
+	disagree. A macro of the same name never blocks one: the page's macros are told apart by their tags.
 ]]
 function ns.MacroBlockReason(macro)
 	if #macro.body > ns.MACRO_BODY_MAX_LENGTH then
@@ -32,7 +36,10 @@ function ns.MacroBlockReason(macro)
 	return nil
 end
 
--- A name the add-on gave the same kind of macro (own or Duplicate) of a spell this one replaced and took over.
+--[[
+	Whether name is one the add-on gave the same kind of WoW macro (the spell's own or a Duplicate) of a spell this macro replaced in its group, which it took over (see ns.HandOverMacro in
+	Features/Enhanced-Spellbook/Group-Handover.lua).
+]]
 local function IsReplacedSpellsName(macro, name)
 	if macro.rank then
 		return false
@@ -48,9 +55,13 @@ local function IsReplacedSpellsName(macro, name)
 end
 
 --[[
-	Returns the index the macro ends up at, since a rename sorts it elsewhere in its list. A name the player gave
-	is kept and recorded as the add-on's, so Delete Macros still finds it, unless shared: other macros carry the
-	same tag, so the player pasted the text and the tag alone no longer proves it the add-on's.
+	Rewrites the WoW macro at index if its body differs from the page's and fits. One under the name of a
+	replaced spell whose macro it took over ("-Bear Form", now Dire Bear Form's), is renamed, its ownership
+	record moving with it; a name the player gave it is kept, and recorded as the add-on's while the body
+	carries this macro's tag, so Delete Macros still finds it. A new name sorts the macro elsewhere in its
+	list, so this returns the index it ends up at. shared says other macros carry the same tag: the player
+	pasted the text, so the tag alone no longer says this one is the add-on's, and no record is written for a
+	name the player gave.
 ]]
 local function SyncAt(macro, index, shared)
 	if index == 0 then
@@ -79,8 +90,10 @@ local function SyncAt(macro, index, shared)
 end
 
 --[[
-	The Macro UI saves its edit box back over the selected macro on selection change and hide, reverting a
-	rewrite, so nothing is written while it is shown. It loads on demand, so the OnHide hook goes in on first sight.
+	The Blizzard Macro UI saves its edit box back over the selected macro when the selection changes and when it
+	hides, which would revert a rewrite made while it is open. So nothing is written while it is shown: a sync
+	waits for it to close, and the one-time OnHide hook then rewrites every macro. The frame is load-on-demand,
+	so the hook goes in the first time a sync finds it.
 ]]
 local macroUIHooked = false
 
@@ -101,8 +114,10 @@ end
 ns.IsMacroUIOpen = IsMacroUIOpen
 
 --[[
-	One found by name gets its tag here, and indexes then lists it under the tag, so a same-named page macro in
-	the same pass doesn't take it too. A rename moves macros about, so indexes is then read again.
+	Rewrites this character's WoW macro for a page macro if its body has changed, and returns its index. One
+	found by name gets its tag line here, and is recorded as the add-on's; indexes, when given, then lists it
+	under its tag, so a second page macro of the same name in the same pass doesn't take it too. A rename
+	moves macros about, so indexes is then read again.
 ]]
 function ns.SyncMacro(macro, indexes)
 	local index, found, shared = ns.FindMacroIndex(macro, indexes)
@@ -131,7 +146,12 @@ function ns.SyncMacro(macro, indexes)
 	return moved
 end
 
--- A same-named macro the add-on didn't make is left alone, and the new one sits beside it.
+--[[
+	Creates the macro on first use, in the list its Macro Storage names (ns.MacroTab: character specific by default),
+	or the other once that one is full, then puts
+	it on the cursor so it can be dropped on an action bar. A macro of the same name the add-on didn't make is
+	left alone, and the new one sits beside it under the same name.
+]]
 function ns.PickupMacro(macro)
 	if InCombatLockdown() then
 		ns:PrintMessage(L["ERROR_MACRO_COMBAT"])
@@ -191,8 +211,14 @@ function ns:OnPlayerRegenEnabled()
 	end
 	-- Dynamic Rank rewrites wait out combat too, and the target or mouseover may have changed meanwhile.
 	ns.QueueRankRewriteAll()
+	-- new ranks from a trainer that closed in combat go onto the bars now
+	ns.SwapHeldRanks()
 end
 
+--[[
+	Rewrites the existing WoW macros whose body no longer matches the page (a setting or config changed). In
+	combat it waits for combat to end; while the Blizzard Macro UI is open, for it to close (IsMacroUIOpen).
+]]
 function ns.SyncAllMacros()
 	if InCombatLockdown() then
 		ns.QueueMacroSync()

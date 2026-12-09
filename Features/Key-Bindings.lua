@@ -1,6 +1,12 @@
 local _, ns = ...
 local L = ns.L
 
+--[[
+	The key bindings every feature shares: the header the game's Key Bindings list files Bindings.xml's
+	bindings under, the route the General panel's Set Key buttons take to that list, and the repaint that keeps
+	the panel's Key Bindings rows current. Each feature names its own binding beside its code.
+]]
+
 --------------------------------------------------------------------------------
 -- Header
 --------------------------------------------------------------------------------
@@ -13,9 +19,17 @@ BINDING_HEADER_GOODTOGO = L["ADDON_TITLE"]
 --------------------------------------------------------------------------------
 
 --[[
-	The clients disagree on how the Key Bindings list is reached, so each route
-	is tried in turn at click time, not load: a Settings category can register
-	after login. The Diagnostic Tools API report has a row per route.
+	The General panel's Set Key buttons. The clients disagree on how the game's Key Bindings list is reached,
+	so the routes are tried in order, at click time rather than at load, since a Settings category can
+	register after login:
+
+	  1. Settings.KEYBINDINGS_CATEGORY_ID, where the client names it outright.
+	  2. The Settings panel's own category list, searched for the category carrying the game's Key Bindings
+	     title (KEY_BINDINGS, or SETTINGS_KEYBINDINGS_LABEL where that's the one in use).
+	  3. The older standalone KeyBindingFrame, loaded on demand.
+
+	When nothing works, a chat line says where to find the list by hand. The Diagnostic Tools API report has
+	a row for each route, so a bug report says which one the client took.
 ]]
 local function FindKeyBindingsCategoryID()
 	if Settings and Settings.KEYBINDINGS_CATEGORY_ID then
@@ -70,9 +84,10 @@ end
 local MODULE = "KeyBindings"
 
 --[[
-	Heard whatever features are on: the root panel's rows show every binding's
-	key. Buff Duty redraws too: its Cast Next Buff tip shows only while that
-	key is unbound.
+	UPDATE_BINDINGS. The root panel's Key Bindings rows show each binding's key or Not Bound, and the player
+	changes it in the game's own Key Bindings list, so repaint the panel when they come back from it. Heard
+	whatever features are on, since the rows show every binding. The Buff Duty window redraws too, since it
+	shows a Cast Next Buff tip only while that key is unbound (Buff-Duty-Frame.lua).
 ]]
 local function OnUpdateBindings()
 	ns.RefreshSettings()

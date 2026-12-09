@@ -22,10 +22,13 @@ end
 -- Spell Names
 --------------------------------------------------------------------------------
 
--- Each id is asked for once, so one that never loads can't keep the page redrawing.
+--[[
+	Spell ids asked for once, so an id that never loads can't keep the page redrawing: true while the answer
+	is outstanding, "answered" once SPELL_DATA_LOAD_RESULT has brought it.
+]]
 local requested = {}
 
--- nil while its data isn't loaded, which requests it
+-- A spell's name, or nil while its data isn't loaded (it is then requested); every Spellbook file shares it.
 function ns.SpellName(id)
 	local name = C_Spell.GetSpellName(id)
 	if not name and not requested[id] then
@@ -36,8 +39,9 @@ function ns.SpellName(id)
 end
 
 --[[
-	nil or "" while its data isn't loaded. The name is in the client's tables from the start, but the subtext
-	comes with the spell's data, so a row can have its name and still wait on its rank.
+	A spell's subtext ("Rank 3"), or nil or "" while its data isn't loaded (it is then requested, once). The name
+	is in the client's own tables from the start, but the subtext comes with the spell's data, so a row can have
+	its name and still wait on its rank.
 ]]
 function ns.SpellSubtext(id)
 	local subtext = C_Spell.GetSpellSubtext(id)
@@ -50,6 +54,7 @@ function ns.SpellSubtext(id)
 	return subtext
 end
 
+-- Whether id is a spell ns.SpellName asked the client for and is still waiting on; marks it answered.
 function ns.TakeRequestedSpell(id)
 	if requested[id] == true then
 		requested[id] = "answered"
@@ -100,8 +105,8 @@ function ns.AddSpellbookClickLine(job, click)
 end
 
 --[[
-	Snapped to whole screen pixels and never less than offset pixels, so a 1-unit edge drawn around it stays one
-	pixel at any UI scale.
+	Pins region inside parent, offset UI units in from every edge, snapped to whole screen pixels and never
+	less than offset pixels, so a 1-unit edge drawn around it stays one pixel at any UI scale.
 ]]
 function ns.PixelInset(region, parent, offset)
 	region:ClearAllPoints()
@@ -114,7 +119,10 @@ function ns.PixelInset(region, parent, offset)
 	end
 end
 
--- Acquire hands out pooled frames in order; ReleaseAll hides the last layout's.
+--[[
+	A pool of frames made by create, shared by the Spell Book and What's Next? pages: Acquire hands out pooled
+	frames in order; ReleaseAll hides the ones from the last layout.
+]]
 function ns.SpellbookFramePool(create)
 	local pool = { used = 0 }
 	function pool:Acquire()
@@ -163,7 +171,6 @@ function ns.CreateSpellbookGearButton(parent, size)
 	button:SetScript("OnMouseUp", function()
 		gear:SetPoint("CENTER")
 	end)
-	button:SetScript("OnLeave", ns.HideTooltip)
 	return button
 end
 
@@ -171,7 +178,10 @@ end
 -- Macro Names
 --------------------------------------------------------------------------------
 
--- Backs up to the start of any UTF-8 character the cut would split, so a name never ends in a broken byte.
+--[[
+	A WoW macro name cut to at most maxBytes (default ns.MACRO_NAME_MAX_LENGTH), backing up to the start of
+	any UTF-8 character the cut would split, so a Russian, Korean or Chinese name never ends in a broken byte.
+]]
 function ns.TrimMacroName(name, maxBytes)
 	maxBytes = maxBytes or ns.MACRO_NAME_MAX_LENGTH
 	local cut = maxBytes + 1

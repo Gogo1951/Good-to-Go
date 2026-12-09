@@ -65,6 +65,13 @@ ns.SAMPLE_RESTOCK_ITEM_ID = 159
 ns.DEMONIC_RUNE_ITEM_ID = 12662
 ns.DARK_RUNE_ITEM_ID = 20520
 
+-- Options Examples
+-- Renew (Rank 6), the Swap New Ranks Example's spell, with Rank 5 as the rank it replaced.
+ns.RANK_SWAP_SAMPLE_SPELL_ID = 6078
+-- The two pet foods the Avoid Crafting Reagents tooltip names, read for their names.
+ns.BIG_BEAR_MEAT_ITEM_ID = 3730
+ns.OILY_BLACKMOUTH_ITEM_ID = 6358
+
 -- Pet Buff Food
 -- [itemID] = { buffSpellID, rank, settingKey, requiredLevel }, -- Item Name
 ns.PET_BUFF_FOODS = {
@@ -104,7 +111,7 @@ ns.BLOODRAGE_SPELL_ID = 2687
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-08, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Single spell, item, race and skill-line IDs the feature code reads by name, grouped by use. The client supplies every name the player sees from these IDs.
@@ -114,6 +121,7 @@ Notes
 	- Shoot Bow, Shoot Gun and Shoot Crossbow (2480, 7918, 7919) are not on this client. One Shoot (3018) takes their place, learned with the Bows, Guns and Crossbows skills (SkillLineAbility 45, 46, 226) by warriors and rogues, so it joins the Basic Attacks. It is not a RANGED_ATTACKS row: a row names one weapon type, and this spell serves three under the same name as the wand's Shoot. So RANGED_ATTACKS holds Throw alone, and with one ranged weapon attack there is nothing for the Shoot macro to fold.
 	- There is no GLOBAL_COOLDOWN_SPELL_ID: this client has no Global Cooldown spell (61304), so the Buff Duty key picker reads the global cooldown from one of the player's own Buff Duty spells, one with no cooldown of its own.
 	- Well Fed (19705) is read for the buff's name, which is Well Fed in every locale on every client. The two mana runes are read for the names the Mana Gem panel shows.
+	- The Options Examples: RANK_SWAP_SAMPLE_SPELL_ID is Renew (Rank 6, 6078), which the Swap New Ranks Example shows replacing Rank 5 (6077); both ranks are in this client's spell tables (Spell, build 2.5.6.71321). Big Bear Meat (3730) and Oily Blackmouth (6358) are the two pet foods the Avoid Crafting Reagents tooltip names, read for their names.
 	- ns.PET_BUFF_FOODS holds the Hunter and Warlock pet buff foods: the pet-buff override offers the highest rank the bags hold, settingKey names each food's petBuffTypes toggle, and requiredLevel is the level a player needs before the food is offered.
 	- The profession skill lines are the ones the usability gates read ranks from; each is found in the skill list by the name the client gives its ID. The Goblin Engineer specialization is what Diagnostics checks the player for.
 
@@ -136,6 +144,8 @@ wago.tools
 	https://wago.tools/db2/Spell?build=2.5.6.70577
 	https://wago.tools/db2/ItemEffect?build=2.5.6.70577
 	https://wago.tools/db2/ChrRaces?build=2.5.6.70577
+	https://wago.tools/db2/Item?build=2.5.6.71321
+	https://wago.tools/db2/SpellName?build=2.5.6.71321
 
 QuestieDB
 	None.

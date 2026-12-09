@@ -29,7 +29,10 @@ end
 
 ns.SlotName = SlotName
 
--- The tooltip check catches effects added to the item, such as tinkers, which GetItemSpell may not see.
+--[[
+	Whether the item in an equipment slot has a "Use:" effect. The tooltip check catches effects added to the
+	item, such as engineering tinkers, which GetItemSpell on the item itself may not see.
+]]
 local function HasUseEffect(slot, link)
 	if C_Item.GetItemSpell(link) then
 		return true
@@ -44,8 +47,9 @@ local function HasUseEffect(slot, link)
 end
 
 --[[
-	{ slot, link } in slot order, cached until the gear changes, each answer kept by link, so the menus don't
-	rescan nineteen tooltips on every redraw. Don't modify it.
+	The equipped items with a "Use:" effect, in slot order, as {slot = 13, link = ...}. Cached until the gear
+	worn changes (ns:InvalidateUsableSlots, on PLAYER_EQUIPMENT_CHANGED), and each item's answer is kept by its
+	link, so the menus don't rescan nineteen tooltips on every redraw. Don't modify it.
 ]]
 local usableSlots
 local useEffectByLink = {}

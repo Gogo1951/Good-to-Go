@@ -8,10 +8,15 @@ local Kit = ns.OptionsKit
 --------------------------------------------------------------------------------
 
 --[[
-    Registration waits for ns.db (ns.RegisterOptionsPanels, from Core.lua): the
-    Profiles panel's tree label is read from the AceDBOptions table, which needs
-    it. Tree order is Kit.RegisterPanel call order; each panel registers its
-    builder, not a built table, so it is rebuilt on every repaint.
+    Registration is deferred to ns.RegisterOptionsPanels, called once from
+    Features/Core.lua after AceDB creates ns.db: the Profiles panel's tree label
+    is read from the stock AceDBOptions-3.0 table, which needs the database.
+
+    Child-panel order is the order of the Kit.RegisterPanel calls, which keeps
+    every panel's category ID by registry key, so ns:OpenOptionsPanel (the
+    kit's) opens any panel directly. A sub-panel names its parent's key. Each
+    panel registers its builder function, not a built table, so it is rebuilt
+    on every repaint.
 ]]
 local function RegisterBuffDutyPanels()
 	Kit.RegisterPanel("BuffDuty", ns.BuildBuffDutyOptions, L["TAB_BUFF_DUTY"])
@@ -77,23 +82,31 @@ end
 function ns.RegisterOptionsPanels()
 	Kit.RegisterPanel("General", ns.BuildGeneralOptions, L["ADDON_TITLE"])
 
-	-- In ns.FEATURES order, as the Features switches and the menu list them.
+	-- The features in ns.FEATURES order (Options/Options-Feature-Switches.lua), as the Features switches and the menu list them.
 	RegisterBuffDutyPanels()
 	Kit.RegisterPanel("Restocker", ns.BuildRestockerOptions, L["TAB_RESTOCKER"])
 	RegisterSpellbookPanels()
 	RegisterMacrosPanels()
 	RegisterRankWatchPanels()
-	-- Named by the tooltip block's own title, so the panel and the tooltip cannot name it two ways.
+	-- A feature with its own switch, so a page of its own. Named by the tooltip block's own title, so the panel and the tooltip cannot name it two ways.
 	Kit.RegisterPanel("InventoryReport", ns.BuildInventoryReportOptions, L["INVENTORY_REPORT_TITLE"])
 	Kit.RegisterPanel("ReadinessReport", ns.BuildReadinessReportOptions, L["TAB_READINESS_REPORT"])
 	Kit.RegisterPanel("CurrencyReplenish", ns.BuildCurrencyReplenishOptions, L["TAB_CURRENCY_REPLENISH"])
 
-	-- The name comes localized from AceDBOptions, read off one built table.
+	--[[
+	    Profiles panel: the stock AceDBOptions-3.0 table. Its display name comes
+	    already-localized from AceDBOptions, read off one built table so we
+	    neither hardcode it nor add a locale key for a stock widget.
+	]]
 	Kit.RegisterPanel("Profiles", ns.BuildProfilesOptions, ns.BuildProfilesOptions().name)
 
 	Kit.RegisterPanel("FeedbackSupport", ns.BuildFeedbackSupportOptions, L["OPTIONS_FEEDBACK"])
 
-	-- Last, at the bottom of the tree. Its name is plain English, never a locale key.
+	--[[
+	    Diagnostic Tools last so it sits at the bottom of the tree. Registered as
+	    the builder, so the tabs come and go with the enable toggle; its display
+	    name is a plain English string, never a locale key.
+	]]
 	Kit.RegisterPanel("Diagnostics", ns.BuildDiagnosticsOptions, ns.DiagnosticsStrings.TAB)
 end
 
@@ -112,7 +125,11 @@ SlashCmdList["GOODTOGO"] = function(message)
 	ns:OpenOptionsPanel()
 end
 
--- Slash registration is this file's job; the handler stays with the feature that answers it.
+--[[
+    The Restock List's own command, registered here with the options command
+    rather than inside the feature: slash registration is this file's job, and
+    the handler stays with the feature that answers it.
+]]
 SLASH_GOODTOGORESTOCK1 = "/restock"
 SlashCmdList["GOODTOGORESTOCK"] = function(message)
 	ns.HandleRestockerCommand(message)

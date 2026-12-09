@@ -11,15 +11,26 @@ local Spacer = Kit.Spacer
 -- Restocker Panel
 --------------------------------------------------------------------------------
 
--- Account-wide (ns.db.global.restocker), never ns.db.profile.
+--[[
+    The Restocker's settings live on ns.db.global.restocker, bound to
+    ns.restockSettings at PLAYER_LOGIN. They are account-wide rather than
+    per-character, which is why these controls read through this accessor
+    instead of ns.db.profile -- each character still defaults to its own
+    restock list, but the toggles below are one choice for the account.
+]]
 local function GetRestockerSettings()
 	return ns.restockSettings
 end
 
+-- Everything under the switch hides while the Restocker is off.
 local function RestockerOff()
 	return not (ns.db and ns.db.global.restockerEnabled)
 end
 
+--[[
+    Hides a reminder's own rows (its How Much to Say row, its Example) while
+    its switch is off.
+]]
 local function ReminderOff(enabledKey)
 	return function()
 		local settings = GetRestockerSettings()
@@ -35,6 +46,11 @@ local function PlayAlert()
 	end
 end
 
+--[[
+    The merchant and bank reminders are each a toggle with the dropdown
+    choosing how much it says on the same line, sized like every other
+    toggle-and-dropdown row (the kit's grid) so the two rows end together.
+]]
 local function ReminderModes()
 	return {
 		[ns.REMINDER_SIMPLE] = L["OPTIONS_RESTOCKER_MODE_SIMPLE"],
@@ -44,11 +60,19 @@ end
 
 local REMINDER_MODE_ORDER = { ns.REMINDER_SIMPLE, ns.REMINDER_VERBOSE }
 
--- 5 of 20 is low at every threshold offered, so the Example never goes quiet.
+--[[
+    The staples a reminder's Example counts: one out, one low. 5 of 20 is low
+    at every threshold the dropdown offers, so the Example never goes quiet.
+]]
 local SAMPLE_OUT = { { itemID = ns.SAMPLE_RESTOCK_ITEM_ID, have = 0, wanted = 20 } }
 local SAMPLE_LOW = { { itemID = ns.SAMPLE_RESTOCK_ITEM_ID, have = 5, wanted = 20 } }
 
--- One line: Simple's headline, or the first item line Verbose adds under it.
+--[[
+    A reminder's Example, drawn through the same builder the reminder prints
+    with, in the mode its dropdown has chosen: one line. Simple says only the
+    headline, so that is its Example. Verbose's Example shows the first item
+    line under the headline, the part Verbose adds.
+]]
 local function ReminderExample(order, enabledKey, modeKey, headlineFunction)
 	return Kit.Example(order, ReminderOff(enabledKey), function()
 		local settings = GetRestockerSettings()
@@ -59,7 +83,7 @@ local function ReminderExample(order, enabledKey, modeKey, headlineFunction)
 	end)
 end
 
--- The line every buying visit prints, whether or not the closing reminder is on.
+-- The line every buying visit prints, whether or not the closing reminder is on; its Example shows only beside that reminder.
 local SAMPLE_PURCHASE_UNITS = 20
 local SAMPLE_PURCHASE_COST = 560 -- 5s 60c
 
@@ -70,6 +94,7 @@ local function MerchantSummaryExampleLine()
 	return ns.PrintedExampleLines(ns.BuildRestockSummaryLine(1, 0, purchased, SAMPLE_PURCHASE_COST))
 end
 
+-- The Gold Reserve's line, at the amount its dropdown has chosen, as an empty purse sees it.
 local function GoldReserveExampleLine()
 	local settings = GetRestockerSettings()
 	return ns.PrintedExampleLines(ns.BuildOutOfGoldLine(settings or {}, 0))
@@ -88,6 +113,7 @@ local function ClosingHeadline(outCount, lowCount)
 	return ns.RestockClosingHeadline(outCount, lowCount)
 end
 
+-- The threshold row means nothing while every reminder is off.
 local function AllRemindersOff()
 	local settings = GetRestockerSettings()
 	return not (settings and (settings.restockReminderChat or settings.merchantReminder or settings.bankReminder))
@@ -109,7 +135,11 @@ local function GoldReserveAmounts()
 	return values
 end
 
--- Width defaults to the label cell its dropdown sits beside.
+--[[
+    A reminder's on/off toggle, and the Gold Reserve's; width defaults to the
+    label cell its dropdown sits beside. It ends in ns.RefreshSettings, which
+    also reveals or hides the rows that hang off it.
+]]
 local function ReminderToggle(labelKey, descKey, settingKey, order, width)
 	return {
 		type = "toggle",
@@ -131,6 +161,12 @@ local function ReminderToggle(labelKey, descKey, settingKey, order, width)
 	}
 end
 
+--[[
+    A reminder's How Much to Say row: the Simple/Verbose dropdown on an
+    indented sub-row under its switch, hidden with the reminder off -- how
+    loudly a silent reminder speaks is not a question. A change redraws the
+    reminder's Example.
+]]
 local function ReminderModeRow(settingKey, enabledKey, order)
 	return Kit.SubLabelRow(order, ReminderOff(enabledKey), L["OPTIONS_RESTOCKER_REMIND_MODE_CAPTION"], {
 		type = "select",
@@ -151,6 +187,16 @@ local function ReminderModeRow(settingKey, enabledKey, order)
 	})
 end
 
+--[[
+    Page order: the description, the Restocker's master switch, then the Gold Reserve, Reminders and window
+    sections, each laid out spacer, header, spacer, description, spacer, controls, all hidden while the switch is
+    off. The Inventory Report has its own page under this one in the tree (Options/Inventory-Report/Options-Inventory-Report.lua).
+
+    The three reminders are peers under their header. The merchant and bank
+    reminders each take a full-width switch with its How Much to Say row
+    indented under it; the in-town reminder adds its sound on a switch row of
+    its own under that.
+]]
 function ns.BuildRestockerOptions()
 	local options = {
 		type = "group",
@@ -168,41 +214,44 @@ function ns.BuildRestockerOptions()
 			spaceEnabled = Spacer(1.1),
 			toggleRestockerEnabled = Kit.FeatureSwitch("restockerEnabled", 1.2),
 
+			--[[
+			    The Gold Reserve: the floor the merchant restock never spends
+			    below. Built like a reminder row, the toggle with its dropdown on
+			    the same line, and like theirs the dropdown hides while the
+			    toggle is off.
+			]]
 			spaceGold0 = Spacer(2),
 			headerGold = Header(L["OPTIONS_RESTOCKER_GOLD_RESERVE_HEADER"], 2.1),
 			spaceGold1 = Spacer(2.2),
 			descGold = Desc(GetColor("BODY") .. L["OPTIONS_RESTOCKER_GOLD_RESERVE_SECTION_DESCRIPTION"] .. "|r", 2.3),
 			spaceGold2 = Spacer(4),
-			toggleGoldReserve = ReminderToggle(
-				"OPTIONS_RESTOCKER_GOLD_RESERVE",
-				"OPTIONS_RESTOCKER_GOLD_RESERVE_DESCRIPTION",
-				"goldReserve",
-				5
+			toggleGoldReserve = Kit.ToggleRow(
+				5,
+				ReminderToggle(
+					"OPTIONS_RESTOCKER_GOLD_RESERVE",
+					"OPTIONS_RESTOCKER_GOLD_RESERVE_DESCRIPTION",
+					"goldReserve"
+				),
+				{
+					control = {
+						type = "select",
+						desc = L["OPTIONS_RESTOCKER_GOLD_RESERVE_AMOUNT_DESCRIPTION"],
+						values = GoldReserveAmounts,
+						sorting = ns.GOLD_RESERVE_AMOUNTS,
+						get = function()
+							local settings = GetRestockerSettings()
+							return settings and settings.goldReserveAmount
+						end,
+						set = function(_, value)
+							local settings = GetRestockerSettings()
+							if settings then
+								settings.goldReserveAmount = value
+							end
+							ns.RefreshSettings()
+						end,
+					},
+				}
 			),
-			amountGoldReserve = {
-				type = "select",
-				name = "",
-				desc = L["OPTIONS_RESTOCKER_GOLD_RESERVE_AMOUNT_DESCRIPTION"],
-				order = 6,
-				width = ns.OPTIONS_CONTROL_WIDTH,
-				hidden = function()
-					local settings = GetRestockerSettings()
-					return not (settings and settings.goldReserve)
-				end,
-				values = GoldReserveAmounts,
-				sorting = ns.GOLD_RESERVE_AMOUNTS,
-				get = function()
-					local settings = GetRestockerSettings()
-					return settings and settings.goldReserveAmount
-				end,
-				set = function(_, value)
-					local settings = GetRestockerSettings()
-					if settings then
-						settings.goldReserveAmount = value
-					end
-					ns.RefreshSettings()
-				end,
-			},
 			exampleGoldReserve = Kit.Example(6.5, GoldReserveOff, GoldReserveExampleLine),
 
 			-- Reminders
@@ -212,7 +261,11 @@ function ns.BuildRestockerOptions()
 			descReminders = Desc(GetColor("BODY") .. L["OPTIONS_RESTOCKER_REMINDERS_DESCRIPTION"] .. "|r", 9.1),
 			spaceReminders2 = Spacer(9.2),
 
-			-- One threshold for all three reminders, so they never disagree about the same bags.
+			--[[
+			    What counts as low, for all three reminders at once: one answer,
+			    so the three can never disagree about the same bags. Above the
+			    reminders it governs, and hidden with all three off.
+			]]
 			rowLowThreshold = Kit.LabelRow(9.3, AllRemindersOff, L["OPTIONS_RESTOCKER_LOW_THRESHOLD"], {
 				type = "select",
 				desc = L["OPTIONS_RESTOCKER_LOW_THRESHOLD_DESCRIPTION"],
@@ -232,6 +285,13 @@ function ns.BuildRestockerOptions()
 			}),
 			spaceLowThreshold = Spacer(9.5, AllRemindersOff),
 
+			--[[
+			    In-Town Reminders. Both the chat line and the sound fire on the
+			    same signal -- the game's resting status, which turns on in inns
+			    and cities -- and only when something on the Restock List is low
+			    or out (Low Means Under). All three reminders ship on, in Simple
+			    mode (Data/Default-Settings.lua).
+			]]
 			toggleRestockerRemind = ReminderToggle(
 				"OPTIONS_RESTOCKER_REMIND",
 				"OPTIONS_RESTOCKER_REMIND_DESCRIPTION",
@@ -242,8 +302,14 @@ function ns.BuildRestockerOptions()
 			modeRestockerRemind = ReminderModeRow("restockReminderMode", "restockReminderChat", 11),
 
 			--[[
-			    Only the in-town reminder gets a sound: it arrives while you're
-			    running around. The others fire on a window you just closed.
+			    The sound's switch, indented under the reminder it rides with,
+			    with its speaker past the row's end (Kit.SubToggleRow,
+			    Kit.SoundPreview).
+
+			    Only the in-town reminder gets a sound: it arrives while you are
+			    running around, where a chat line is easy to miss. The merchant
+			    and bank reminders fire on a window you just closed, so you are
+			    already looking at the screen.
 			]]
 			soundRow = Kit.SubToggleRow(12, RemindHidden, {
 				type = "toggle",
@@ -263,7 +329,13 @@ function ns.BuildRestockerOptions()
 			}, Kit.SoundPreview(PlayAlert)),
 			exampleRestockerRemind = ReminderExample(12.5, "restockReminderChat", "restockReminderMode", TownHeadline),
 
-			-- Peers of the in-town reminder, not children: turning that off mustn't silence these.
+			--[[
+			    Closing-window reminders. Peers of the in-town one, not children
+			    of it -- each answers a different moment, and turning off the
+			    nudge you get walking into town should not silence the report
+			    you get walking away from a vendor. Both stay quiet unless
+			    something is low or out.
+			]]
 			spaceMerchant0 = Spacer(13),
 			toggleRestockerMerchantRemind = ReminderToggle(
 				"OPTIONS_RESTOCKER_MERCHANT_REMIND",
@@ -279,7 +351,11 @@ function ns.BuildRestockerOptions()
 				"merchantReminderMode",
 				ClosingHeadline
 			),
-			exampleRestockerMerchantSummary = Kit.Example(15.6, nil, MerchantSummaryExampleLine),
+			exampleRestockerMerchantSummary = Kit.Example(
+				15.6,
+				ReminderOff("merchantReminder"),
+				MerchantSummaryExampleLine
+			),
 
 			spaceBank0 = Spacer(16),
 			toggleRestockerBankRemind = ReminderToggle(
@@ -336,6 +412,11 @@ function ns.BuildRestockerOptions()
 				end,
 			},
 
+			--[[
+			    Reset Position for each of the Restocker's two windows, captioned
+			    as that window's position: forgets where it was dragged and moves
+			    it back if open. Grayed while it has never been dragged.
+			]]
 			spaceWindow4 = Spacer(28),
 			resetRestockPosition = Kit.ResetRow(
 				29,

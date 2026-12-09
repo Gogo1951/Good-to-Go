@@ -16,15 +16,29 @@ end
 -- Game-State Predicates
 --------------------------------------------------------------------------------
 
--- Blizzard's own rule (GameRulesUtil.GetEffectiveMaxLevelForPlayer): the smaller of the two caps.
+--[[
+    The level cap on this client, which the Leveling and Max Level filters
+    compare against: the smaller of the expansion's cap and the player's own,
+    the rule Blizzard's GameRulesUtil.GetEffectiveMaxLevelForPlayer applies on
+    all three clients, which ship both readers. Consumable Macros Context prints
+    what each answers.
+]]
 function ns.GetMaxPlayerLevel()
 	return math.min(GetMaxLevelForPlayerExpansion(), GetMaxPlayerLevel())
 end
 
 --[[
-    Every group read here must stay inside ns.GroupSignatureChanged, or a join,
-    leave or battleground never rescans. Keys are built once per prefix: this
-    runs on every pet aura change and bag scan.
+    The When to Use test behind Pet Food Buffs and Use Conjured Food & Water
+    First, named by its settings' prefix (petBuffFood, conjuredFirst): the
+    profile's <prefix>In checkboxes, one per group context
+    (ns.IsGroupContextOn), then its <prefix>Level filter. Every group read
+    here must stay inside the group signature (ns.GroupSignatureChanged), or
+    a join, leave or battleground never rescans. The level filter needs no
+    signature: PLAYER_LEVEL_UP already refreshes ns.cachedPlayerLevel and
+    rebuilds every macro, and leveling means below the client's own max level
+    (ns.GetMaxPlayerLevel), never a hard-coded one. An unknown level counts as
+    any. Keys are built once per prefix: this runs on every pet aura change
+    and bag scan.
 ]]
 local useWhenKeys = {}
 
@@ -76,7 +90,13 @@ local function RebuildWhenReady(spellID, readyAt)
 	end)
 end
 
--- A hidden cooldown counts as on cooldown: the body without the racial is always safe.
+--[[
+    True when a racial a macro casts in place of eating, drinking or
+    bandaging (Cannibalize, Rapid Regeneration) is off cooldown. While it is on one, a
+    rebuild is timed for the moment it comes off, which is when the body
+    should gain the cast again. A hidden reading, asked of C_Secrets before
+    the read, counts as on cooldown: the usual body is always safe.
+]]
 function ns.RacialSpellReady(spellID)
 	if ns.IsSpellCooldownSecret(spellID) then
 		return false
@@ -86,7 +106,7 @@ function ns.RacialSpellReady(spellID)
 		return true
 	end
 	local startTime, duration = cooldown.startTime, cooldown.duration
-	-- A GCD reading counts as on cooldown and times the rebuild for its end.
+	-- A global-cooldown reading counts as on cooldown, which only times the line for when the GCD ends: ready within one GCD is close enough.
 	if not duration or duration <= 0 then
 		return true
 	end

@@ -1,12 +1,23 @@
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
-local SetTip = ns.MenuSetTip
 local HideTooltip = ns.HideTooltip
 local SettingsKey = ns.SettingsKey
 local Docked = ns.DockedPanel
 local Widgets = ns.PanelWidgets
+local Kit = ns.MenuKit
 local Box, ShowTip = Widgets.Box, Widgets.ShowTip
+
+--[[
+	The Cast Sequence panel, docked against the Spellbook window's right edge where the Conditionals panel docks
+	(one at a time), and opened from a macro's menu.
+
+	A step's spell slot takes a spell as a Conditionals row's does, by pick mode or a drag
+	(Features/Enhanced-Spellbook/Macro-Builder/Spell-Pick.lua). Every change rebuilds the page (ns.RefreshSpellbookPage), which
+	rewrites the macro; the panel holds its macro's settings key and finds it again after each refresh.
+	The frame, its heading and footer are Features/Enhanced-Spellbook/Macro-Builder/Docked-Panel.lua, shared with the
+	Conditionals panel, as are the controls in Features/Enhanced-Spellbook/Macro-Builder/Panel-Widgets.lua.
+]]
 
 local INNER_WIDTH = Docked.INNER_WIDTH
 local SLOT_ICON = Widgets.SLOT_ICON
@@ -27,25 +38,29 @@ local panel
 -- Changes
 --------------------------------------------------------------------------------
 
+-- The page macro the panel is open for, found again by its settings key, or nil once it has left the page.
 local function CurrentMacro()
 	return Docked.CurrentMacro(panel, ns.OffersCastSequence)
 end
 
+-- Runs a setter on the macro, set(macro), and rebuilds the page, which rewrites the macro and redraws the panel.
 local function Change(set)
 	Docked.Change(panel, ns.OffersCastSequence, set)
 end
 
+-- Whether the panel is open for a page macro, so its tile is outlined on the page.
 function ns.IsCastSequencePanelFor(macro)
 	return panel ~= nil and panel:IsShown() and ns.OffersCastSequence(macro) and SettingsKey(macro) == panel.key
 end
 
+-- Redraws the page's tiles, for their outline and pick-mode dimming, without rebuilding its macros.
 local function RedrawPage()
 	Docked.RedrawPage(panel)
 end
 
-local Update
+local Update -- below; the rows and pick mode call it
 
--- pick mode's owner
+-- The panel as pick mode's owner (Features/Enhanced-Spellbook/Macro-Builder/Spell-Pick.lua): a step's spell slot.
 local owner = {
 	actionKey = "CAST_SEQUENCE_ACTION_USE",
 	cannotPickKey = "CAST_SEQUENCE_CANNOT_PICK",
@@ -78,7 +93,8 @@ local function NumberText(row, number)
 	return text
 end
 
-local function CreateSetting(parent, labelKey, openMenu)
+-- entries() lists the field's choices as Menu-Kit entries, read each time its list opens.
+local function CreateSetting(parent, labelKey, entries)
 	local setting = CreateFrame("Frame", nil, parent)
 	setting:SetSize(INNER_WIDTH, SETTING_HEIGHT)
 	local label = setting:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -87,12 +103,14 @@ local function CreateSetting(parent, labelKey, openMenu)
 	label:SetJustifyH("LEFT")
 	label:SetText(GetColor("TITLE") .. L[labelKey] .. "|r")
 	local maxWidth = INNER_WIDTH - SETTING_LABEL_WIDTH
-	local dropdown, caret = Widgets.CreateDropdown(setting, function(width)
-		return math.min(maxWidth, width)
-	end, openMenu)
-	dropdown.text:SetPoint("RIGHT", caret, "LEFT", -4, 0)
-	setting.dropdown = dropdown
+	setting.dropdown = Kit.CreateDropdownField(setting, maxWidth, entries)
 	setting.dropdown:SetPoint("LEFT", label, "RIGHT", 0, 0)
+	setting.dropdown:HookScript("OnClick", HideTooltip)
+	function setting:SetLabel(text)
+		Widgets.SetFieldLabel(self.dropdown, text, function(width)
+			return math.min(maxWidth, width)
+		end)
+	end
 	return setting
 end
 
@@ -100,73 +118,99 @@ end
 -- Menus
 --------------------------------------------------------------------------------
 
-local function OpenEndMenu(menuOwner)
+local function EndEntries()
 	local macro = CurrentMacro()
 	if not macro then
-		return
+		return {}
 	end
-	ns.OpenMacroMenuPanels(menuOwner, function(_, root)
-		for _, choice in ipairs({
-			{ false, "CAST_SEQUENCE_END_LOOP", "CAST_SEQUENCE_END_LOOP_DESCRIPTION", "CAST_SEQUENCE_END_LOOP" },
-			{ true, "CAST_SEQUENCE_END_STOP", "CAST_SEQUENCE_END_STOP_DESCRIPTION", "CAST_SEQUENCE_END_STOP" },
-		}) do
-			local stops = choice[1]
-			local element = root:CreateRadio(L[choice[2]], function()
-				return ns.CastSequenceStops(macro) == stops
-			end, function()
-				-- the menu stays open and redraws, the pick moved
+	local entries = {}
+	for _, choice in ipairs({
+		{ false, "CAST_SEQUENCE_END_LOOP" },
+		{ true, "CAST_SEQUENCE_END_STOP" },
+	}) do
+		local stops = choice[1]
+		entries[#entries + 1] = {
+			kind = "choice",
+			left = L[choice[2]],
+			selected = ns.CastSequenceStops(macro) == stops,
+			onClick = function()
 				Change(function(own)
 					ns.SetCastSequenceStops(own, stops)
 				end)
-			end)
-			-- each choice's tooltip is titled with its own name
-			SetTip(element, L[choice[4]], L[choice[3]])
-		end
-	end, true)
+			end,
+		}
+	end
+	return entries
 end
 
-local function OpenResetMenu(menuOwner)
+local function SecondsLabel(seconds)
+	return seconds and L["CAST_SEQUENCE_RESET_SECONDS_VALUE"]:format(seconds) or L["CAST_SEQUENCE_RESET_SECONDS_OFF"]
+end
+
+-- Values on the right, as the row's own value reads: most to least, then Off gray under a gap, last.
+local function SecondsEntries()
 	local macro = CurrentMacro()
 	if not macro then
-		return
+		return {}
 	end
-	ns.OpenMacroMenuPanels(menuOwner, function(_, root)
-		for _, reset in ipairs(ns.CAST_SEQUENCE_RESETS) do
-			local key = reset.key
-			local element = root:CreateCheckbox(L[reset.labelKey], function()
-				return ns.IsCastSequenceReset(macro, key)
-			end, function()
-				Change(function(own)
-					ns.ToggleCastSequenceReset(own, key)
-				end)
-			end)
-			SetTip(element, L[reset.labelKey], L[reset.descKey])
-		end
-		root:CreateSpacer()
-		local secondsMenu = root:CreateButton(L["CAST_SEQUENCE_RESET_SECONDS_MENU"])
-		-- the seconds it waits ("5 Seconds"), or Off, gray on the right, as every submenu's value is
-		secondsMenu:SetValue(function()
-			local seconds = ns.CastSequenceSeconds(macro)
-			return seconds and L["CAST_SEQUENCE_RESET_SECONDS_VALUE"]:format(seconds)
-				or L["CAST_SEQUENCE_RESET_SECONDS_OFF"]
-		end)
-		SetTip(secondsMenu, L["CAST_SEQUENCE_RESET_SECONDS_MENU"], L["CAST_SEQUENCE_RESET_SECONDS_MENU_DESCRIPTION"])
-		local choices = { false }
-		for _, seconds in ipairs(ns.CAST_SEQUENCE_SECONDS) do
-			choices[#choices + 1] = seconds
-		end
-		for _, seconds in ipairs(choices) do
-			local label = seconds and L["CAST_SEQUENCE_RESET_SECONDS"]:format(seconds)
-				or L["CAST_SEQUENCE_RESET_SECONDS_OFF"]
-			secondsMenu:CreateRadio(label, function()
-				return (ns.CastSequenceSeconds(macro) or false) == seconds
-			end, function()
+	local current = ns.CastSequenceSeconds(macro) or false
+	local function choice(seconds)
+		local entry = {
+			kind = "choice",
+			right = SecondsLabel(seconds),
+			selected = current == seconds,
+			closes = true,
+			onClick = function()
 				Change(function(own)
 					ns.SetCastSequenceSeconds(own, seconds or nil)
 				end)
-			end)
+			end,
+		}
+		if not seconds then
+			entry.leftColor, entry.rightColor = "MUTED", "MUTED"
 		end
-	end, true)
+		return entry
+	end
+	local entries = {}
+	for index = #ns.CAST_SEQUENCE_SECONDS, 1, -1 do
+		entries[#entries + 1] = choice(ns.CAST_SEQUENCE_SECONDS[index])
+	end
+	entries[#entries + 1] = { kind = "spacer" }
+	entries[#entries + 1] = choice(false)
+	return entries
+end
+
+local function ResetEntries()
+	local macro = CurrentMacro()
+	if not macro then
+		return {}
+	end
+	local entries = {}
+	for _, reset in ipairs(ns.CAST_SEQUENCE_RESETS) do
+		local key = reset.key
+		entries[#entries + 1] = {
+			kind = "toggle",
+			left = L[reset.labelKey],
+			on = ns.IsCastSequenceReset(macro, key),
+			onClick = function()
+				Change(function(own)
+					ns.ToggleCastSequenceReset(own, key)
+				end)
+			end,
+		}
+	end
+	entries[#entries + 1] = { kind = "spacer" }
+	-- the seconds it waits ("5 Seconds") light yellow on the right, or Off gray
+	local seconds = ns.CastSequenceSeconds(macro)
+	entries[#entries + 1] = {
+		kind = "value",
+		left = L["CAST_SEQUENCE_RESET_SECONDS_MENU"],
+		right = SecondsLabel(seconds),
+		rightColor = not seconds and "MUTED" or nil,
+		submenu = "seconds",
+		flyout = SecondsEntries,
+	}
+	return entries
 end
 
 --------------------------------------------------------------------------------
@@ -178,6 +222,7 @@ local function StepAt(index)
 	return macro, macro and ns.CastSequenceSteps(macro)[index]
 end
 
+-- The first step, the macro's own spell: drawn muted, with no controls.
 local function CreateFirst(parent)
 	local row = CreateFrame("Frame", nil, parent)
 	row:SetSize(INNER_WIDTH, ROW_HEIGHT)
@@ -295,15 +340,11 @@ Update = function()
 	panel.add:SetEnabled(#steps < ns.CAST_SEQUENCE_MAX_STEPS)
 	y = y + 22 + 12
 	Docked.SetRowPoint(panel, panel.finish, y)
-	panel.finish.dropdown:SetLabel(
-		L[ns.CastSequenceStops(macro) and "CAST_SEQUENCE_END_STOP" or "CAST_SEQUENCE_END_LOOP"]
-	)
+	panel.finish:SetLabel(L[ns.CastSequenceStops(macro) and "CAST_SEQUENCE_END_STOP" or "CAST_SEQUENCE_END_LOOP"])
 	y = y + SETTING_HEIGHT + 4
 	Docked.SetRowPoint(panel, panel.reset, y)
 	local labels = ns.CastSequenceResetLabels(macro)
-	panel.reset.dropdown:SetLabel(
-		#labels > 0 and table.concat(labels, L["LIST_SEPARATOR"]) or L["CAST_SEQUENCE_RESET_NEVER"]
-	)
+	panel.reset:SetLabel(#labels > 0 and table.concat(labels, L["LIST_SEPARATOR"]) or L["CAST_SEQUENCE_RESET_NEVER"])
 	y = y + SETTING_HEIGHT + 6
 	local warning = blocked
 		or (ns.CastSequenceStops(macro) and not ns.CastSequenceResetText(macro) and L["CAST_SEQUENCE_STOP_NO_RESET"])
@@ -347,14 +388,15 @@ local function CreatePanel(page)
 		)
 	end)
 	panel.add:SetScript("OnLeave", HideTooltip)
-	panel.finish = CreateSetting(panel, "CAST_SEQUENCE_END", OpenEndMenu)
-	panel.reset = CreateSetting(panel, "CAST_SEQUENCE_RESET", OpenResetMenu)
+	panel.finish = CreateSetting(panel, "CAST_SEQUENCE_END", EndEntries)
+	panel.reset = CreateSetting(panel, "CAST_SEQUENCE_RESET", ResetEntries)
 	panel.warning = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	panel.warning:SetWidth(INNER_WIDTH)
 	panel.warning:SetJustifyH("LEFT")
 	panel.footer = Docked.CreateFooter(panel)
 end
 
+-- Opens the panel for a page macro (from its menu), or moves it to that macro when it is open for another.
 function ns.ShowCastSequencePanel(macro, page)
 	if not ns.OffersCastSequence(macro) then
 		return
@@ -371,6 +413,7 @@ function ns.ShowCastSequencePanel(macro, page)
 	Update()
 end
 
+-- Closes the panel, for the window's switch to another tab and the Conditionals panel opening.
 function ns.HideCastSequencePanel()
 	if panel then
 		panel:Hide()

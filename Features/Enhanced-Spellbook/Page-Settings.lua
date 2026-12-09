@@ -1,5 +1,9 @@
 local _, ns = ...
 
+--[[
+	Whether the page also lists a macro for each lower rank known of a spell, after the spell's own, each fixed
+	to its rank. Only where spells have ranks (ns.HAS_SPELL_RANKS).
+]]
 function ns.ShowsAllRanks()
 	return ns.HAS_SPELL_RANKS and ns.db.profile.showAllRanks
 end
@@ -8,7 +12,10 @@ function ns.SetShowAllRanks(on)
 	ns.db.profile.showAllRanks = on
 end
 
--- Spells left off the page still have their WoW macros rewritten.
+--[[
+	Whether the page lists every learned spell of a SPELL_GROUPS group, or only the last one learned (Cleanse,
+	not Purify). The ones left off the page still have their WoW macros rewritten.
+]]
 function ns.ShowsGroupedSpells()
 	return ns.db.profile.showGroupedSpells
 end
@@ -17,6 +24,7 @@ function ns.SetShowGroupedSpells(on)
 	ns.db.profile.showGroupedSpells = on
 end
 
+-- Whether the page also lists the class spells not learned yet, in an Unlearned section after the rest.
 function ns.ShowsUnlearned()
 	return ns.db.profile.showUnlearned
 end
@@ -25,12 +33,19 @@ function ns.SetShowUnlearned(on)
 	ns.db.profile.showUnlearned = on
 end
 
--- Nothing turns it off: it is the saved default, on, kept as a setting so Diagnostics can show it.
+--[[
+	Whether a plain spell on an action bar counts as its macro being placed even when the macro has options
+	on (see ns.IsOnActionBars). Macros with no options on always count it. Nothing turns it off: it is the
+	saved default, on, kept as a setting so Diagnostics can show it.
+]]
 function ns.CountsSpellsOnBars()
 	return ns.db.profile.countSpellsOnBars
 end
 
--- "category" or "school"
+--[[
+	How the page groups its macros: "category", under each page category (ns.PAGE_CATEGORIES), or "school",
+	under each spellbook tab, as the book lists them.
+]]
 function ns.PageSort()
 	return ns.db.profile.pageSort
 end
@@ -39,7 +54,11 @@ function ns.SetPageSort(sort)
 	ns.db.profile.pageSort = sort
 end
 
--- Keyed by ns.MacroIdentity, so two spells whose shortened names match never share a mark.
+--[[
+	Whether the macro was marked placed by Mark All Spells As Placed, which stops it glowing wherever it is.
+	A spell learned after the mark still glows until it is placed. Marks are keyed by the macro's identity
+	(ns.MacroIdentity), so two spells whose shortened names match never share one.
+]]
 function ns.IsMarkedPlaced(macro)
 	local marks = ns.db.profile.markedPlaced
 	if marks[ns.MacroIdentity(macro)] == true then
@@ -61,6 +80,7 @@ function ns.MarkAllPlaced()
 	end
 end
 
+-- Undoes Mark All Spells As Placed, so every macro not on the bars glows again.
 function ns.ClearPlacedMarks()
 	wipe(ns.db.profile.markedPlaced)
 end

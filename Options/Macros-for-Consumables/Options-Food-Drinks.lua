@@ -10,6 +10,12 @@ local Spacer = Kit.Spacer
 local MacroOptions = ns.MacroOptions
 local SpellDescription = ns.OptionsSpellDescription
 
+--[[
+    Every setting here lives on the AceDB profile, which is the character's own
+    unless the player put it on another, and reads the settings table that
+    InitializeDatabase in Features/Core.lua guarantees.
+]]
+
 --------------------------------------------------------------------------------
 -- Active-State Predicates
 --------------------------------------------------------------------------------
@@ -56,8 +62,24 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Every section shows on every character; only the flavor gates one. Settings
-    stay editable while Consumable Macros is off, so they can be set up first.
+    Everything that decides what the Food and Water macros eat and drink, on a
+    page of its own under Consumable Macros:
+
+      Which Food Comes First -- conjured food and water first, Restock List
+        food and water last, and buff food with the rest or kept for last.
+      Refresh Food Buffs Under -- when Well Fed, a pet's food buff and scroll
+        buffs count as worn off, on every flavor.
+      Stealth and racial eating -- Rogue and Night Elf Stealth Eating,
+        Night Elf Stealth Drinking, Forsaken Cannibalize, Troll Rapid
+        Regeneration (in the Food and Bandage macros), each under its
+        class's or race's header.
+
+    Buff food for the buff and scrolls are Buff Duty's; the Food macro only
+    eats. Every section shows on every character; the only gates are flavor
+    ones. Opens with the off line while Consumable Macros is off; the settings
+    stay editable so they can be set up first. Order values are spaced blocks
+    so a row can be added without renumbering its neighbors. Registered as this
+    builder function, so AceConfig rebuilds it on every open and NotifyChange.
 ]]
 function ns.BuildFoodDrinksOptions()
 	local args = {
@@ -79,6 +101,7 @@ function ns.BuildFoodDrinksOptions()
 				ns.ToggleMacroSetting("useConjuredFirst", value)
 			end,
 		}),
+		-- Its level filter on a row of its own under the switch, then the group checkboxes under that.
 		modeConjuredFirst = MacroOptions.ModeSubRow(
 			"conjuredFirst",
 			L["OPTIONS_CONJURED_FIRST_MODE_DESCRIPTION"],
@@ -100,6 +123,7 @@ function ns.BuildFoodDrinksOptions()
 			25
 		),
 		spaceReapply = Spacer(26),
+		-- Its dropdown keys are the threshold in seconds, stored directly in earlyReapplyThreshold.
 		toggleReapply = Kit.ToggleRow(27, {
 			type = "toggle",
 			name = L["OPTIONS_REAPPLY"],
@@ -128,8 +152,11 @@ function ns.BuildFoodDrinksOptions()
 		}),
 
 		--[[
-		    The Night Elf twin below writes the same setting. Eating or drinking after
-		    stealthing breaks it, so Stealth Eating and Shadowmeld Drinking exclude each other.
+		    Rogues: Stealth Eating. Its Night Elf twin below writes the same
+		    setting, read as Stealth or Shadowmeld. Eating or drinking after
+		    you stealth breaks it, so Stealth Eating and Shadowmeld Drinking
+		    are a pair only one of which can be on: checking either unchecks
+		    the other, here and below.
 		]]
 		spaceRogue0 = Spacer(30),
 		headerRogue = Header(L["OPTIONS_CLASS_HEADER_FORMAT"]:format(LOCALIZED_CLASS_NAMES_MALE.ROGUE), 31),
@@ -145,7 +172,11 @@ function ns.BuildFoodDrinksOptions()
 			"enableShadowmeldDrinking"
 		),
 
-		-- The client names the race Undead, not Forsaken.
+		--[[
+		    Forsaken -- Cannibalize in the Food macro, and in the Water macro
+		    where it restores mana. Headed with the client's name for the race,
+		    which is Undead.
+		]]
 		spaceForsaken0 = Spacer(40),
 		headerForsaken = Header(
 			L["OPTIONS_RACE_HEADER_FORMAT"]:format(C_CreatureInfo.GetRaceInfo(ns.UNDEAD_RACE_ID).raceName),
@@ -192,6 +223,7 @@ function ns.BuildFoodDrinksOptions()
 			"enableShadowmeldDrinking"
 		),
 
+		-- Trolls -- Rapid Regeneration in the Food and Bandage macros, on WoW Forever only.
 		spaceTroll0 = Spacer(60, NoRapidRegeneration),
 		headerTroll = Header(
 			L["OPTIONS_RACE_HEADER_FORMAT"]:format(C_CreatureInfo.GetRaceInfo(ns.TROLL_RACE_ID).raceName),
@@ -230,6 +262,7 @@ function ns.BuildFoodDrinksOptions()
 		L["OPTIONS_STEALTH_PICK_ONE"]
 	)
 
+	-- Conjured first's group context checkboxes, under its level filter.
 	MacroOptions.UseWhenGroups(args, "conjuredFirst", ConjuredFirstActive, 21)
 
 	MacroOptions.MacroOffLines(args, { { "Food", "NOTE_MACRO_FOOD" }, { "Water", "NOTE_MACRO_WATER" } }, 1.5)

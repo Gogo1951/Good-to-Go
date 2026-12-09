@@ -1,15 +1,80 @@
 local _, ns = ...
-local TITLE = ns.COLORS_RGB.TITLE
 local L = ns.L
-local HideTooltip = ns.HideTooltip
 
 local TITLE_HEIGHT, CONTROLS_HEIGHT = ns.SPELLBOOK_TITLE_HEIGHT, ns.SPELLBOOK_CONTROLS_HEIGHT
 local FOOTER_HEIGHT, FRAME_BORDER = ns.SPELLBOOK_FOOTER_HEIGHT, ns.SPELLBOOK_FRAME_BORDER
+local COLUMN_TOP, COLUMN_SIDE = ns.SPELLBOOK_COLUMN_TOP, ns.SPELLBOOK_COLUMN_SIDE
+local INK = ns.INK_COLOR
+
+local BUTTON_HEIGHT, LINE_GAP = 22, 6
+local TRAIN_ALL_HEIGHT, TRAIN_ALL_GAP = 44, 16 -- the band, and the space between it and the columns
 
 local function nop() end
 
+--------------------------------------------------------------------------------
+-- Train All
+--------------------------------------------------------------------------------
+
+local function CreateInkLine(parent)
+	local line = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+	line:SetShadowOffset(0, 0)
+	line:SetTextColor(unpack(INK))
+	return line
+end
+
+--[[
+	Across both columns' width at the top of the paper, shown only while a class trainer's window offers something
+	(ns.TrainAllSummary): the count with Train All at its right, the summed cost under it.
+]]
+local function BuildTrainAll(page)
+	local paper = page.parchment.paper
+	local inset = COLUMN_SIDE + page.parchment.spineShift
+	local band = CreateFrame("Frame", nil, paper)
+	band:SetPoint("TOPLEFT", paper, "TOPLEFT", inset, -COLUMN_TOP)
+	band:SetPoint("TOPRIGHT", paper, "TOPRIGHT", -inset, -COLUMN_TOP)
+	band:SetHeight(TRAIN_ALL_HEIGHT)
+	band:Hide()
+
+	local button = CreateFrame("Button", nil, band, "UIPanelButtonTemplate")
+	page.trainAll = button
+	button:SetText(L["WHATS_NEXT_TRAIN_ALL"])
+	button:SetSize(button:GetFontString():GetStringWidth() + 32, BUTTON_HEIGHT)
+	button:SetPoint("TOPRIGHT")
+	-- read again at the click, so the question names what the trainer offers now
+	button:SetScript("OnClick", function()
+		local count, cost = ns.TrainAllSummary()
+		if count then
+			local text = L["WHATS_NEXT_TRAIN_ALL_CONFIRM"]:format(count, ns.CurrencyReplenish.Money(cost))
+			ns.MenuKit.Confirm(text, ns.StartTrainAll)
+		end
+	end)
+
+	local available = CreateInkLine(band)
+	available:SetPoint("LEFT", band, "TOPLEFT", 0, -BUTTON_HEIGHT / 2)
+	local total = CreateInkLine(band)
+	total:SetPoint("TOPLEFT", band, "TOPLEFT", 0, -(BUTTON_HEIGHT + LINE_GAP))
+
+	-- True when the band was shown or hidden, so the columns move.
+	function page.UpdateTrainAll()
+		local count, cost = ns.TrainAllSummary()
+		if count then
+			available:SetText(ns.GetColor("ON") .. L["WHATS_NEXT_TRAIN_AVAILABLE"] .. "|r " .. count)
+			total:SetText(L["WHATS_NEXT_TRAIN_TOTAL"] .. " " .. ns.CurrencyReplenish.Money(cost))
+		end
+		band:SetShown(count ~= nil)
+		local topInset = count and TRAIN_ALL_HEIGHT + TRAIN_ALL_GAP or 0
+		local moved = topInset ~= page.topInset
+		page.topInset = topInset
+		return moved
+	end
+end
+
+--[[
+	Builds page's controls for model. Layout redraws the page's rows, and SourceLabel names a source, both the
+	page's own.
+]]
 function ns.BuildWhatsNextControls(page, model, Layout, SourceLabel)
-	local CreateDropdown, AddMenuTooltip = ns.CreateSpellbookDropdown, ns.AddSpellbookMenuTooltip
+	local CreateDropdown = ns.CreateSpellbookDropdown
 	local rowY = -(TITLE_HEIGHT + CONTROLS_HEIGHT / 2)
 	local function startOver()
 		page.pagingControls:SetCurrentPage(1)
@@ -21,28 +86,22 @@ function ns.BuildWhatsNextControls(page, model, Layout, SourceLabel)
 		options = ns.CreateSpellbookGearButton(page, 16)
 		page.options = options
 		options:SetPoint("RIGHT", page, "TOPRIGHT", -8, rowY)
-		options:SetScript("OnEnter", function(self)
-			GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-			GameTooltip:SetText(SETTINGS, TITLE.r, TITLE.g, TITLE.b, 1, true)
-			GameTooltip:Show()
+		local menu = ns.MacroMenuGear(options, function(_, rootDescription)
+			rootDescription:CreateHeader(SETTINGS, L["ADDON_SHORT_NAME"])
+			local toggles = type(model.toggles) == "function" and model.toggles() or model.toggles
+			for _, toggle in ipairs(toggles) do
+				local labelKey, getter, setter = unpack(toggle)
+				rootDescription:CreateCheckbox(L[labelKey], getter, function()
+					setter(not getter())
+					startOver()
+				end)
+			end
 		end)
-		options:SetScript("OnClick", function(self)
-			HideTooltip(self)
-			ns.OpenMacroMenuPanels(self, function(_, rootDescription)
-				rootDescription:CreateHeader(SETTINGS, L["ADDON_SHORT_NAME"])
-				local toggles = type(model.toggles) == "function" and model.toggles() or model.toggles
-				for _, toggle in ipairs(toggles) do
-					local labelKey, descKey, getter, setter = unpack(toggle)
-					AddMenuTooltip(
-						rootDescription:CreateCheckbox(L[labelKey], getter, function()
-							setter(not getter())
-							startOver()
-						end),
-						labelKey,
-						descKey
-					)
-				end
-			end, true)
+		options:SetScript("OnEnter", function(self)
+			menu:Show(self, "hover")
+		end)
+		options:SetScript("OnClick", function(self, button)
+			menu:HandleClick(self, button)
 		end)
 	end
 
@@ -76,9 +135,7 @@ function ns.BuildWhatsNextControls(page, model, Layout, SourceLabel)
 		local sourceButton
 		local function pickSource(source)
 			page.sourceFilter = source
-			if not sourceButton.SetupMenu then
-				sourceButton:SetText(SourceLabelOrAll())
-			end
+			sourceButton:SetText(SourceLabelOrAll())
 			startOver()
 		end
 		sourceButton = CreateDropdown(page, 160, function(_, rootDescription)
@@ -105,17 +162,13 @@ function ns.BuildWhatsNextControls(page, model, Layout, SourceLabel)
 			if not offered then
 				page.sourceFilter = nil
 			end
-			if sourceButton.GenerateMenu then
-				sourceButton:GenerateMenu()
-			else
-				sourceButton:SetText(SourceLabelOrAll())
-			end
+			sourceButton:SetText(SourceLabelOrAll())
 		end
 	else
 		page.UpdateSourceFilter = nop
 	end
 
-	if model.sortDescription then
+	if model.sorted then
 		-- shared by the What's Next? tabs
 		local SORTS = { { "availability", "WHATS_NEXT_SORT_AVAILABILITY" }, { "level", "WHATS_NEXT_SORT_LEVEL" } }
 		local function SortLabel()
@@ -129,28 +182,18 @@ function ns.BuildWhatsNextControls(page, model, Layout, SourceLabel)
 		local sortButton
 		sortButton = CreateDropdown(page, 160, function(_, rootDescription)
 			for _, sort in ipairs(SORTS) do
-				AddMenuTooltip(
-					rootDescription:CreateRadio(L[sort[2]], function()
-						return ns.WhatsNextSort() == sort[1]
-					end, function()
-						ns.SetWhatsNextSort(sort[1])
-						if not sortButton.SetupMenu then
-							sortButton:SetText(SortLabel())
-						end
-						startOver()
-					end),
-					sort[2],
-					model.sortDescription
-				)
+				rootDescription:CreateRadio(L[sort[2]], function()
+					return ns.WhatsNextSort() == sort[1]
+				end, function()
+					ns.SetWhatsNextSort(sort[1])
+					sortButton:SetText(SortLabel())
+					startOver()
+				end)
 			end
 		end)
 		-- the other tab may have changed the shared sort while this one was hidden
 		function page.UpdateSortLabel()
-			if sortButton.GenerateMenu then
-				sortButton:GenerateMenu()
-			else
-				sortButton:SetText(SortLabel())
-			end
+			sortButton:SetText(SortLabel())
 		end
 		page.UpdateSortLabel()
 		if options then
@@ -161,6 +204,14 @@ function ns.BuildWhatsNextControls(page, model, Layout, SourceLabel)
 		page.sortButton = sortButton
 	else
 		page.UpdateSortLabel = nop
+	end
+
+	-- What's Next? only: the pet tabs list no class trainer's spells
+	page.topInset = 0
+	if model == ns.WHATS_NEXT_MODELS.CLASS then
+		BuildTrainAll(page)
+	else
+		page.UpdateTrainAll = nop
 	end
 
 	ns.ApplySpellbookElvUISkin(page)

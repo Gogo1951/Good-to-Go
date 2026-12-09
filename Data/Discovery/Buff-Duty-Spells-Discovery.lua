@@ -595,7 +595,7 @@ ns.BUFF_DUTY_RESURRECTIONS = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, Season of Discovery 1.15.9.70576
+	2026-12-08, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- Every buff one player can put on another that lasts more than two minutes: the ones worth keeping up on a group, and the ones a player may want to hand out on request. Only the rows for the player's own class are read, and only the ranks the player knows are cast.
@@ -670,6 +670,8 @@ wago.tools
 	https://wago.tools/db2/SpellLevels?build=1.15.9.70576
 	https://wago.tools/db2/Spell?build=1.15.9.70576
 	https://wago.tools/db2/SpellEquippedItems?build=1.15.9.70576
+	https://wago.tools/db2/Item?build=1.15.9.71313
+	https://wago.tools/db2/SpellName?build=1.15.9.71313
 
 QuestieDB
 	None.

@@ -5,6 +5,15 @@ local GetColor = ns.GetColor
 
 local GetSettings = ns.OptionsProfileSettings
 
+--[[
+    Helpers the pages under Consumable Macros share (ns.MacroOptions),
+    loaded before every page: a checkbox on one profile setting, and a When
+    to Use -- the level filter dropdown (LEVEL_FILTER_VALUES in
+    ns.LEVEL_FILTER_ORDER), on its toggle's line or on a captioned
+    sub-option row of its own, then the group context checkboxes on a row
+    under it with a red line while none is ticked (ns.IsUseWhenActive reads
+    both). Any change rewrites the macros under the throttle.
+]]
 local MacroOptions = {}
 ns.MacroOptions = MacroOptions
 
@@ -14,7 +23,12 @@ function MacroOptions.Changed()
 	ns.RefreshSettings()
 end
 
--- clears: a setting this one excludes, so the pair acts as radio buttons that can both be off.
+--[[
+    A checkbox for one profile setting the macros read, written through
+    ns.ToggleMacroSetting. clears, when given, is a setting this one cannot
+    share the macros with: checking this box unchecks that one, so the pair
+    behaves like radio buttons that can also both be off.
+]]
 function MacroOptions.Toggle(settingKey, label, description, order, hidden, clears)
 	return {
 		type = "toggle",
@@ -116,6 +130,11 @@ function MacroOptions.Page(name, args)
 	}
 end
 
+--[[
+    A Mana Gem text naming the two runes, each as its icon and the client's
+    name, built when it shows; a rune still loading shows its loading text and
+    is warmed so the panel repaints.
+]]
 function MacroOptions.ManaRuneText(formatKey)
 	return function()
 		local runeIDs = { ns.DEMONIC_RUNE_ITEM_ID, ns.DARK_RUNE_ITEM_ID }
@@ -130,7 +149,7 @@ function MacroOptions.ManaRuneText(formatKey)
 	end
 end
 
--- For settings that only reshape bodies: no aura tracking, unlike ns.ToggleMacroSetting.
+-- For settings that only reshape bodies.
 function MacroOptions.BodyToggle(settingKey, label, description, order)
 	return {
 		type = "toggle",

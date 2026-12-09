@@ -60,7 +60,7 @@ L["LIST_LAST_FORMAT"] = "%s und %s"
 L["LIST_OR_PAIR_FORMAT"] = "%s oder %s"
 -- Joins the last choice to the ones before it, already joined with LIST_SEPARATOR ("[Fortitude], [Shadow Protection], or [Divine Spirit]").
 L["LIST_OR_LAST_FORMAT"] = "%s oder %s"
--- Closes a hover list cut short: %d is how many more it holds, such as the Restock List's Short Items or the beasts that know a pet ability.
+-- Closes a hover list cut short: %d is how many more it holds, such as the beasts that know a pet ability.
 L["LIST_MORE_SENTENCE"] = "Und %d weitere."
 --[[
     A name with a detail after it: a Spellbook note and its settings ("Target (Mouseover, Self)"), a pet and
@@ -231,11 +231,12 @@ L["TIP_EMPTY_CREATE"] = "Kein %s in deinen Taschen. Rechtsklicke auf %s, um eine
 ]]
 L["MINIMAP_BEST_FOOD"] = "Aktuelles Essen"
 
--- The Ignore List block: its heading, the row that ignores the current food and its tooltip's description,
--- the row that clears the list, and the line under each listed item's own tooltip.
+--[[
+    The Ignore List block: its heading, the row that ignores the current food,
+    the row that clears the list, and the line under each listed item's own tooltip.
+]]
 L["MINIMAP_IGNORE_LIST"] = "Ignorierliste"
 L["MENU_IGNORE"] = "Ignorieren"
-L["MENU_IGNORE_DESCRIPTION"] = "Dein Essen-Makro überspringt dieses Essen ab jetzt."
 L["MENU_CLEAR_IGNORE"] = "Ignorierliste leeren"
 L["IGNORE_LIST_CLICK_HINT"] = "Klicken, um es von deiner Ignorierliste zu nehmen."
 
@@ -267,12 +268,14 @@ L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "Nichts ist knapp oder aufgebraucht."
 ]]
 L["MENU_RESTOCKER_DESCRIPTION"] = "Kauft die Gegenstände auf deiner Liste und lagert sie in der Bank."
 L["MENU_OPTIONS"] = "GtG-Optionen"
--- The Restocker block's Open row hover while the Restocker is off.
-L["MENU_RESTOCKER_OPEN_OFF_DESCRIPTION"] = "Öffnet deine Nachschubliste. Schalte den Restocker ein, um sie zu nutzen."
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
 L["MENU_BUFF_DUTY_PAUSED"] = "Geschlossen"
 L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "Geschlossen, bis du einer Gruppe beitrittst, dich erneut einloggst oder neu lädst."
+
+-- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
+L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
+	"Wann nutzen und Auffrischen unter stehen im Fenster bei der Überschrift Selbstbuffs."
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -393,16 +396,13 @@ L["MENU_MORE_FEATURES"] = "Weitere Funktionen"
 L["MENU_FEATURE_COUNT_ON"] = "%d an"
 L["MENU_FEATURE_COUNT_OFF"] = "%d aus"
 
--- The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
--- Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
+--[[
+    The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
+    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
+]]
 L["MENU_SPELLBOOK_DESCRIPTION"] = "Ein-Klick-Makros für jeden Zauber, immer aktuell."
 L["MENU_OPEN_SPELLBOOK"] = "Erweitertes Zauberbuch öffnen"
 
--- The body of Buff Duty's Toggle tooltip in the mini-map menu, under its title. %s is the client's name for the player's class.
-L["MENU_BUFF_DUTY_TOGGLE_CLASS_DESCRIPTION"] =
-	"Schaltet den Buff-Dienst ein oder aus, solange du die Klasse %s spielst. Deine anderen Klassen behalten ihre eigene Einstellung."
--- The title of that tooltip, a Title Case heading. %s is the client's name for the player's class.
-L["MENU_BUFF_DUTY_TOGGLE_CLASS_TITLE"] = "Buff-Dienst für deine Klasse %s"
 -- A gray note under Hunter Macros in the mini-map menu when no pet food is in the bags.
 L["MENU_NO_PET_FOOD"] = "Kein Tierfutter in deinen Taschen."
 
@@ -445,7 +445,7 @@ L["GROUP_CONTEXT_BATTLEGROUND_DESCRIPTION"] =
     checkboxes while none is ticked.
 ]]
 L["OPTIONS_MODE_DESCRIPTION"] =
-	'Legt fest, auf welchen Stufen dein Essen-Makro "%s" anbietet: auf jeder Stufe, nur beim Leveln oder nur auf Höchststufe. Die Kästchen darunter legen fest, in welchen Gruppen.'
+	'Legt fest, auf welchen Stufen dein Essen-Makro "%s" anbietet. Wähle jede Stufe, nur beim Leveln oder nur auf Höchststufe. Die Kästchen darunter legen fest, in welchen Gruppen.'
 L["OPTIONS_MODE_CAPTION"] = "Wann verwenden"
 L["OPTIONS_GROUPS_NONE"] = "Nichts ist angehakt, daher wird dies nie verwendet."
 L["LEVEL_FILTER_ANY"] = "Auf jeder Stufe"
@@ -520,12 +520,12 @@ L["SWITCH_SPELLBOOK"] = "Erweitertes Zauberbuch aktivieren"
 L["SWITCH_SPELLBOOK_DESCRIPTION"] =
 	"Fügt deinem Zauberbuch einen Reiter hinzu, der Mouseover-, Cursor- und Selbstzauber-Makros für deine Zauber erstellt und sie aktuell hält, während du aufsteigst und trainierst. Ausgeschaltet verschwindet der Reiter und die Aktualisierungen stoppen. Es löscht nie ein Makro; das erledigen die Schaltflächen unter Makros löschen auf der Seite Erweitertes Zauberbuch."
 L["SWITCH_SPELLBOOK_CONFIRM_OFF"] =
-	"Erweitertes Zauberbuch ausschalten? Sein Reiter verschwindet aus deinem Zauberbuch, und die erstellten Makros werden nicht mehr aktualisiert, wenn du aufsteigst und trainierst. Gelöscht werden sie dadurch nicht: Sie bleiben so auf deinen Aktionsleisten, wie sie jetzt sind."
+	"Erweitertes Zauberbuch ausschalten? Sein Reiter verschwindet aus deinem Zauberbuch, und die erstellten Makros werden nicht mehr aktualisiert, wenn du aufsteigst und trainierst. Gelöscht werden sie dadurch nicht. Sie bleiben so auf deinen Aktionsleisten, wie sie jetzt sind."
 L["SWITCH_MACROS"] = "Verbrauchsgüter-Makros aktivieren"
 L["SWITCH_MACROS_DESCRIPTION"] =
 	"Richtet deine Makros für Essen, Wasser, Tränke und andere Verbrauchsgüter immer auf den besten Gegenstand in deinen Taschen aus, während sich deine Taschen ändern. Ausgeschaltet stoppen die Aktualisierungen, und jedes Makro bleibt, wie es zuletzt war. Es löscht nie ein Makro; das geschieht, wenn du eines unter Zu erstellende Makros auf der Seite Verbrauchsgüter-Makros abwählst."
 L["SWITCH_MACROS_CONFIRM_OFF"] =
-	"Verbrauchsgüter-Makros ausschalten? Deine Makros werden nicht mehr aktualisiert, wenn sich deine Taschen ändern, sodass ein Button womöglich weiter nach einem Gegenstand greift, den du aufgebraucht hast. Gelöscht werden sie dadurch nicht: Sie bleiben so auf deinen Aktionsleisten, wie sie jetzt sind."
+	"Verbrauchsgüter-Makros ausschalten? Deine Makros werden nicht mehr aktualisiert, wenn sich deine Taschen ändern, sodass ein Button womöglich weiter nach einem Gegenstand greift, den du aufgebraucht hast. Gelöscht werden sie dadurch nicht. Sie bleiben so auf deinen Aktionsleisten, wie sie jetzt sind."
 L["SWITCH_INVENTORY_REPORT"] = "Inventarbericht aktivieren"
 L["SWITCH_INVENTORY_REPORT_DESCRIPTION"] =
 	"Ergänzt den Tooltip eines Gegenstands darum, wie viele du in deinen Taschen, in deiner Bank und auf deinen anderen Charakteren dieses Realms hast. Schalte ihn ab, wenn ein anderes Add-on diese Zahlen bereits anzeigt."
@@ -670,7 +670,7 @@ L["OPTIONS_CONJURED_FIRST"] = "Herbeigezaubertes Essen und Wasser zuerst verwend
 L["OPTIONS_CONJURED_FIRST_DESCRIPTION_FORMAT"] =
 	'Deine Essen- und Wasser-Makros verwenden herbeigezaubertes Essen und Wasser vor allem anderen, auch wenn etwas in deinen Taschen mehr wiederherstellt, denn es kostet nichts und verschwindet kurz nach dem Ausloggen. Solange dir "%s" fehlt, isst dein Essen-Makro zuerst Buff-Essen.'
 L["OPTIONS_CONJURED_FIRST_MODE_DESCRIPTION"] =
-	"Legt fest, auf welchen Stufen herbeigezaubertes Essen und Wasser Vorrang haben: auf jeder Stufe, nur beim Leveln oder nur auf Höchststufe. Die Kästchen darunter legen fest, in welchen Gruppen."
+	"Legt fest, auf welchen Stufen herbeigezaubertes Essen und Wasser Vorrang haben. Wähle jede Stufe, nur beim Leveln oder nur auf Höchststufe. Die Kästchen darunter legen fest, in welchen Gruppen."
 
 -- Use Restock List Food & Water Last, the second option under Which Food Comes First.
 L["OPTIONS_RESTOCK_LAST"] = "Essen und Wasser der Nachschubliste zuletzt verwenden"
@@ -763,7 +763,7 @@ L["EXPLOSIVES_MODE_TOSS"] = "Linksklick Werfen"
 ]]
 L["TAB_FISHING_LURE"] = "Angelköder"
 L["OPTIONS_FISHING_LURE_DESCRIPTION"] =
-	"Jeder Druck erledigt den nächsten fehlenden Schritt: legt deine Angelausrüstung an, isst Angelessen und bringt dann deinen besten Köder an."
+	"Jeder Druck erledigt den nächsten fehlenden Schritt. Er legt deine Angelausrüstung an, isst Angelessen und bringt dann deinen besten Köder an."
 -- The page's three section headers.
 L["OPTIONS_FISHING_HEADER_GEAR"] = "Ausrüstung"
 L["OPTIONS_FISHING_HEADER_FOOD"] = "Essen"
@@ -797,7 +797,7 @@ L["OPTIONS_FISHING_USE_LURE_DESCRIPTION"] =
 ]]
 L["TAB_CLASS_MACROS"] = "Klassenmakros"
 L["OPTIONS_CLASS_MACROS_DESCRIPTION"] =
-	"Diese Optionen gestalten die Makros einer bestimmten Klasse: Tier füttern, Seelenstein und Gifte werden unter Verbrauchsgüter-Makros eingeschaltet, und jeder Abschnitt wird auf jedem Charakter angezeigt."
+	"Optionen für Makros, die nur manche Klassen nutzen. Tier füttern, Seelenstein und Gifte schaltest du unter Verbrauchsgüter-Makros ein. Der Abschnitt jeder Klasse wird auf jedem Charakter angezeigt."
 
 -- The class and race sections' headers; %s is the client's name for the class or race.
 L["OPTIONS_CLASS_HEADER_FORMAT"] = "Klassenoptionen: %s"
@@ -1053,7 +1053,7 @@ L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION"] =
 	"Meldet eine Waffe in der Waffenhand ohne temporäre Verzauberung. Jede Verzauberung zählt, und der Bericht schweigt dazu, wenn ein Schamane in deiner Gruppe ist."
 L["OPTIONS_READINESS_OFF_HAND"] = "Schildhand"
 L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION"] =
-	"Meldet eine Waffe in der Schildhand ohne temporäre Verzauberung. Jede Verzauberung zählt: ein Stein, ein Öl, ein Gift oder ein Schamanen-Waffenbuff."
+	"Meldet eine Waffe in der Schildhand ohne temporäre Verzauberung. Jede Verzauberung zählt. Ein Stein, ein Öl, ein Gift oder ein Schamanen-Waffenbuff reichen alle."
 -- WoW Forever, where an imbue sits beside an oil or stone (ns.WEAPON_ENCHANTS_STACK).
 L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION_STACKED"] =
 	"Meldet eine Waffe in der Waffenhand, der eine temporäre Verzauberung fehlt. Schurken und Schamanen brauchen zwei, ein Gift oder eine Waffenverzauberung neben einem Öl oder Stein; alle anderen eine beliebige."
@@ -1210,11 +1210,11 @@ L["RANK_WATCH_OPT_OUT_DESCRIPTION"] =
     Who whispers for your group: a silver line under Whisper Group Members. %s is one of the three answers
     below, RANK_WATCH_WHISPERER_SELF, _OTHER or _NONE.
 ]]
-L["RANK_WATCH_WHO_WHISPERS_FORMAT"] = "Wer gerade für deine Gruppe flüstert: %s"
+L["RANK_WATCH_WHO_WHISPERS_FORMAT"] = "Wer flüstert gerade für deine Gruppe? %s"
 L["RANK_WATCH_WHISPERER_SELF"] = "Du selbst."
 -- %s is the player whose Rank Watch or Rank Sentinel whispers for the group.
 L["RANK_WATCH_WHISPERER_OTHER"] = "%s, daher siehst du nur die Chatmeldung."
-L["RANK_WATCH_WHISPERER_NONE"] = 'Niemand: "Gruppenmitglieder anflüstern" ist aus.'
+L["RANK_WATCH_WHISPERER_NONE"] = 'Niemand. "Gruppenmitglieder anflüstern" ist aus.'
 
 --[[
     Ability Alerts While Leveling: the panel for the level-up prints (LEVEL_UP_SPELLS and the rest), its own
@@ -1235,7 +1235,7 @@ L["RANK_WATCH_LEVEL_UP_PET_DESCRIPTION"] =
 	"Fügt die Fähigkeiten des Tierausbilders für Jäger oder die Grimoires des Dämonenausbilders für Hexenmeister hinzu, die mit deiner neuen Stufe verfügbar werden."
 L["RANK_WATCH_LEVEL_UP_PET_PAST"] = "Übersprungene Begleiterfähigkeiten einbeziehen"
 L["RANK_WATCH_LEVEL_UP_PET_PAST_DESCRIPTION"] =
-	"Nur Jäger: Fügt eine Zeile für Fähigkeiten des Tierausbilders früherer Stufen hinzu, die du noch nicht erlernt hast. Hexenmeister erhalten diese Zeile nicht, da das Spiel nicht verrät, welche Grimoires ein Dämon gelernt hat, solange er nicht beschworen ist."
+	"Fügt eine Zeile für Fähigkeiten des Tierausbilders früherer Stufen hinzu, die du noch nicht erlernt hast. Nur für Jäger. Hexenmeister erhalten diese Zeile nicht, da das Spiel nicht verrät, welche Grimoires ein Dämon gelernt hat, solange er nicht beschworen ist."
 
 -- Ignored Players, under Rank Watch.
 L["RANK_WATCH_IGNORED_HEADER"] = "Ignorierte Spieler"
@@ -1303,11 +1303,11 @@ L["RESTOCKER_STOPPED_BANK_FULL"] =
 L["RESTOCKER_STOPPED_BAG_FULL"] =
 	"Auffüllen gestoppt. Deine Taschen sind voll; mache einen Platz frei und öffne die Bank erneut."
 L["RESTOCKER_STOPPED_NO_PROGRESS"] = "Auffüllen gestoppt. Es konnte kein Fortschritt erzielt werden."
-L["RESTOCKER_STOPPED_COULD_NOT_MOVE"] = "Auffüllen gestoppt. Konnte nicht verschieben: %s."
+L["RESTOCKER_STOPPED_COULD_NOT_MOVE"] = "Auffüllen gestoppt. %s konnte nicht verschoben werden."
 -- { count, item name }
 L["RESTOCKER_STUCK_ITEM_FORMAT"] = "%dx %s"
 L["RESTOCKER_STUCK_ITEM_EXTRA_FORMAT"] = "%dx %s (überschüssig)"
-L["RESTOCKER_STOPPED_ERROR"] = "Auffüllen wegen eines Fehlers gestoppt: %s"
+L["RESTOCKER_STOPPED_ERROR"] = "Auffüllen wegen eines Fehlers gestoppt. %s"
 --[[
     Printed during a merchant restock when the crafting-reagent buyer stands
     down: this merchant stocks some of the reagents the Restock List needs but
@@ -1330,13 +1330,15 @@ L["RESTOCKER_TOWN_REMINDER"] = "Denk daran, deine Vorräte aufzufüllen, solange
     anything from one to a full stack. In SHORT_BUY the first %d is the short
     rows and the second the ones with Buy on. With none to buy, the rest come
     from the bank. SHORT_ITEMS_TITLE titles the line's hover, which lists
-    every short item with have/keep.
+    every short item with SHORT_ITEMS_COUNT, { have, keep }, then MENU_MORE
+    when the list is longer than it shows.
 ]]
 L["RESTOCKER_SHORT_BUY"] = "%d Gegenstände fehlen, %d zu kaufen."
 L["RESTOCKER_SHORT_ONE_BUY"] = "1 Gegenstand fehlt, 1 zu kaufen."
 L["RESTOCKER_SHORT_NONE_TO_BUY"] = "%d Gegenstände fehlen. Hol sie aus deiner Bank."
 L["RESTOCKER_SHORT_ONE_NONE_TO_BUY"] = "1 Gegenstand fehlt. Hol ihn aus deiner Bank."
 L["RESTOCKER_SHORT_ITEMS_TITLE"] = "Fehlende Gegenstände"
+L["RESTOCKER_SHORT_ITEMS_COUNT"] = "%d/%d"
 
 --[[
     The counts sentence every reminder's headline is built on
@@ -1516,16 +1518,16 @@ L["STARTER_POPUP_ARROWS"] = "Pfeile"
 --[[
     The Reagents & Tools section: the Hearthstone, plus each class's tools and
     spell reagents. Rogues additionally get a Poisons section of their own,
-    whose note under the header opens with the client's name for the class
+    whose note under the header names the class with the client's name for it
     (rogue-colored at the call site) to say the ingredients take care of
     themselves. Both sections name their rows with the client's own item
     names, so neither has row labels here.
 ]]
 L["STARTER_POPUP_REAGENTS_HEADER"] = "Reagenzien und Werkzeuge"
 L["STARTER_POPUP_POISONS_HEADER"] = "Gifte"
--- %s is the client's name for the Rogue class, rogue-colored, and the colon follows it directly.
+-- %s is the client's name for the Rogue class, rogue-colored.
 L["STARTER_POPUP_POISONS_NOTE"] =
-	"%s: Setze das fertige Gift auf deine Liste, und Good to Go kauft die Zutaten automatisch bei jedem Händler, der sie alle führt."
+	"Setze als %s das fertige Gift auf deine Liste, und Good to Go kauft die Zutaten automatisch bei jedem Händler, der sie alle führt."
 --[[
     Checkbox tooltips: { item name, amount }. The first is for ladder items;
     the second for single-tier reagents, which never upgrade.
@@ -1565,7 +1567,7 @@ L["RESTOCKER_ADD_BUTTON"] = "Hinzufügen"
 ]]
 L["RESTOCKER_PICK_STAPLES_BUTTON"] = "Grundvorräte wählen"
 L["RESTOCKER_PICK_STAPLES_TOOLTIP"] =
-	"Wähle aus den Grundvorräten für deine Klasse und Stufe: Essen, Wasser, Munition, Gifte und Reagenzien. Was du anhakst, wird dieser Liste hinzugefügt, und was du abwählst, wird entfernt."
+	"Wähle aus den Grundvorräten für deine Klasse und Stufe. Dazu gehören Essen, Wasser, Munition, Gifte und Reagenzien. Was du anhakst, wird dieser Liste hinzugefügt, und was du abwählst, wird entfernt."
 L["RESTOCKER_ADD_TOOLTIP_TITLE"] = "Gegenstand hinzufügen"
 L["RESTOCKER_ADD_TOOLTIP_BODY"] =
 	"Ziehe einen Gegenstand aus deinen Taschen hierher oder irgendwo auf dieses Fenster, oder gib eine Gegenstands-ID ein und drücke Enter."
@@ -1601,15 +1603,19 @@ L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "Nichts in deinen Taschen zum Hinzufügen"
     the list, and Manage Lists.
 
     USED_BY's %s is those characters, the client's own names joined with
-    LIST_SEPARATOR, which also joins them on the selector's menu and in the
-    delete confirmation. Each name is colored by its class at the call site.
-    Keep USED_BY short: the line shares its row with the selector and the
-    Manage Lists button, and truncates when it outgrows the space. MANAGE is
-    that button's caption and the title of its tooltip.
+    LIST_SEPARATOR, which also joins them in the delete confirmation. Each
+    name is colored by its class at the call site. Keep USED_BY short: the
+    line shares its row with the selector and the Manage Lists button, and
+    truncates when it outgrows the space. LIST_USED_BY_NOTE is the gray note
+    under each list on the selector's menu, a sentence: its %s is the same
+    names joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("Katz and Aiek"),
+    or one name alone. MANAGE is that button's caption and the title of its
+    tooltip.
 ]]
 L["RESTOCKER_PROFILE_LABEL"] = "Liste"
 L["RESTOCKER_PROFILE_TOOLTIP"] = "Weist diesem Charakter eine andere Nachschubliste zu oder legt eine neue an."
 L["RESTOCKER_USED_BY"] = "Genutzt von %s"
+L["RESTOCKER_LIST_USED_BY_NOTE"] = "Genutzt von %s."
 L["RESTOCKER_MANAGE"] = "Listen verwalten"
 L["RESTOCKER_MANAGE_TOOLTIP"] = "Lege eine neue Liste an oder kopiere diese, benenne sie um oder lösche sie."
 --[[
@@ -1699,12 +1705,14 @@ L["RESTOCKER_COLUMN_REPUTATION"] = "Ruf"
 L["RESTOCKER_COLUMN_AMOUNT"] = "Behalten"
 
 --[[
-    A toggle column's heading sets the column for every item shown. HINT closes
-    the heading's tooltip; ON and OFF are the two entries of the menu a click on
+    A toggle column's heading sets the column for every item shown. CLICK is
+    the click line that closes the heading's tooltip, with TOOLTIP_KEY_CLICK
+    gray on its right; ON and OFF are the two entries of the menu a click on
     the heading opens; SHOWN, gray on their right, is how many of the items shown
-    the column can be set on. Menu entries: title case, no terminal punctuation.
+    the column can be set on. Click lines and menu entries: title case, no
+    terminal punctuation.
 ]]
-L["RESTOCKER_COLUMN_BULK_HINT"] = "Die Überschrift legt dies für alle angezeigten Gegenstände fest."
+L["RESTOCKER_COLUMN_BULK_CLICK"] = "Für jeden angezeigten Gegenstand festlegen"
 L["RESTOCKER_BULK_ON"] = "Einschalten"
 L["RESTOCKER_BULK_OFF"] = "Ausschalten"
 L["RESTOCKER_BULK_SHOWN"] = "%d angezeigt"
@@ -1741,9 +1749,7 @@ L["RESTOCKER_NO_MATCH_GROUP"] = "In dieser Kategorie ist nichts mehr übrig."
     rest above, and the all-stocked line is MINIMAP_RESTOCKER_STOCKED, so the
     window and the mini-map menu say the same thing in the same words.
 
-    LIST_MORE_SENTENCE closes the Short Items tooltip when the list is longer than
-    it shows. REMOVED_ITEM is a removed row's text, gray
-    in its place on the list: %s is the item's name. UNDO is the button where
+    REMOVED_ITEM is a removed row's text, gray in its place on the list: %s is the item's name. UNDO is the button where
     its remove button was, which puts the item back; UNDO_TOOLTIP renders in
     the title slot.
 ]]
@@ -1808,7 +1814,7 @@ L["RESTOCKER_REPUTATION_TOOLTIP_TITLE"] = "Benötigter Ruf beim Händler"
     last sentence names the dash; "Any" is still the menu's first entry.
 ]]
 L["RESTOCKER_REPUTATION_TOOLTIP_DISCOUNTS"] =
-	"Legt fest, welchen Ruf ein Händler voraussetzt, bevor Good to Go bei ihm kauft, was auch den Preis senkt: %s 5%%, %s 10%%, %s 15%%, %s 20%%. Mit einem Strich wird bei jedem Händler gekauft."
+	"Legt fest, welchen Ruf ein Händler voraussetzt, bevor Good to Go bei ihm kauft. Jeder Ruf senkt auch den Preis, %s um 5%%, %s um 10%%, %s um 15%% und %s um 20%%. Mit einem Strich wird bei jedem Händler gekauft."
 
 --[[
     Why a cell cannot be set on its row: the tooltip a dimmed cell shows under
@@ -1827,9 +1833,6 @@ L["POPUP_REPLACED_RELOAD"] =
 	"Good to Go hat %s abgeschaltet, das es ersetzt. Jetzt neu laden, damit die alte Version nicht mehr läuft?"
 L["POPUP_REPLACED_RELOAD_ACCEPT"] = "Jetzt neu laden"
 L["POPUP_REPLACED_LATER"] = "Später"
--- The Spellbook's confirm buttons, each naming what it does; the other button is the client's Cancel.
-L["POPUP_DELETE"] = "Löschen"
-L["POPUP_RESET"] = "Zurücksetzen"
 
 -- MIGRATION (remove after 2026-12-08): the import from the add-ons this one replaces.
 L["CHAT_LEGACY_IMPORTED"] = "Deine Einstellungen aus %s wurden kopiert."
@@ -1847,8 +1850,10 @@ L["POPUP_LEGACY_IMPORT_DECLINE"] = "Nein, danke"
 -- Options: Group Buffs and Reported Ranks
 --------------------------------------------------------------------------------
 
--- The Group Buffs and Reported Ranks panels' titles, and the stand-in for a spell whose name the client hasn't loaded
--- yet (an item's is LOADING_ITEM).
+--[[
+    The Group Buffs and Reported Ranks panels' titles, and the stand-in for a spell whose name the client hasn't loaded
+    yet (an item's is LOADING_ITEM).
+]]
 L["BUFF_DUTY_TRACKED_HEADER"] = "Gruppenbuffs"
 L["RANK_WATCH_TRACKED_HEADER"] = "Gemeldete Ränge"
 L["TRACKED_SPELL_PENDING"] = "Zauber #%d"
@@ -1869,7 +1874,7 @@ L["BUFF_DUTY_WHEN_NONE"] = "Nichts ist angehakt, daher erscheint das Fenster nie
 L["BUFF_DUTY_AURAS_HIDDEN"] =
 	"Buff-Dienst kann hier keine Buffs sehen. Das Spiel verbirgt sie in diesem Gebiet vor Add-ons."
 L["BUFF_DUTY_WHERE_DESCRIPTION"] =
-	"Legt fest, wo das Fenster erscheint: überall oder nur in einer Instanz, etwa einem Dungeon oder Schlachtzug."
+	"Legt fest, wo das Fenster erscheint. Wähle überall oder nur in einer Instanz, etwa einem Dungeon oder Schlachtzug."
 L["BUFF_DUTY_WHERE_ALWAYS"] = "Überall"
 L["BUFF_DUTY_WHERE_INSTANCE"] = "In Instanz"
 L["BUFF_DUTY_CLASSES_DESCRIPTION"] = "Zeigt das Fenster, wenn du eine dieser Klassen spielst."
@@ -1918,7 +1923,7 @@ L["BUFF_DUTY_ASK_TARGET_MESSAGE_DESCRIPTION"] =
 L["BUFF_DUTY_ASK_TARGET_TOKENS"] = "Platzhalter: %s sein Name, %s die Buffs"
 L["BUFF_DUTY_ASK_OTHERS"] = "Um Buffs bitten"
 L["BUFF_DUTY_ASK_OTHERS_DESCRIPTION"] =
-	'Fügt dem Fenster eine Zeile "Um Buffs bitten" hinzu: die Schlachtzugsbuffs, die deiner Gruppe fehlen, und wie viele Spieler jeweils einen brauchen. Linksklicke auf einen, um deine Gruppe darum zu bitten, oder rechtsklicke, um die Spieler anzuflüstern, die ihn wirken können.'
+	'Fügt dem Fenster eine Zeile "Um Buffs bitten" hinzu. Sie zeigt die Schlachtzugsbuffs, die deiner Gruppe fehlen, und wie viele Spieler jeweils einen brauchen. Linksklicke auf einen, um deine Gruppe darum zu bitten, oder rechtsklicke, um die Spieler anzuflüstern, die ihn wirken können.'
 --[[
     The whispered ask's composer, under Ask for Buffs.
     TRANSLATORS: keep {names} and {spell} exactly as written; they are the tokens players type into the whisper.
@@ -1959,18 +1964,18 @@ L["BUFF_DUTY_BUFFS_DESCRIPTION"] =
 -- The Self-Buffs panel, under Buff Duty: its name and description.
 L["BUFF_DUTY_SELF_HEADER"] = "Selbstbuffs"
 L["BUFF_DUTY_SELF_DESCRIPTION"] =
-	"Jeder Buff, den du dir selbst geben kannst, oben im Fenster angeheftet. Auch deine Gruppenbuffs stehen hier, für dich selbst: Wer sie sonst bekommt, legst du unter Gruppenbuffs fest."
+	"Jeder Buff, den du dir selbst geben kannst, oben im Fenster angeheftet. Auch deine Gruppenbuffs stehen hier, für die Zeit, in der sie auf dir sind. Wer sie sonst bekommt, legst du unter Gruppenbuffs fest."
 --[[
     Muted note after a class name on the Self-Buffs panel, for a family of self
     buffs only one of which can be up at a time. Keyed by the family.
 ]]
-L["BUFF_DUTY_SELF_NOTE_ASPECT"] = "ein beliebiger Aspekt genügt"
-L["BUFF_DUTY_SELF_NOTE_BLESSING"] = "einer deiner Segen genügt"
-L["BUFF_DUTY_SELF_NOTE_MAGE_ARMOR"] = "eine beliebige Rüstung genügt"
-L["BUFF_DUTY_SELF_NOTE_PALADIN_AURA"] = "eine beliebige Aura genügt"
-L["BUFF_DUTY_SELF_NOTE_SHAMAN_SHIELD"] = "ein beliebiger Schild genügt"
-L["BUFF_DUTY_SELF_NOTE_WARLOCK_ARMOR"] = "eine beliebige Rüstung genügt"
-L["BUFF_DUTY_SELF_NOTE_WARLOCK_DEMON"] = "einer der beiden Dämonenbuffs genügt"
+L["BUFF_DUTY_SELF_NOTE_ASPECT"] = "Ein beliebiger Aspekt genügt."
+L["BUFF_DUTY_SELF_NOTE_BLESSING"] = "Einer deiner Segen genügt."
+L["BUFF_DUTY_SELF_NOTE_MAGE_ARMOR"] = "Eine beliebige Rüstung genügt."
+L["BUFF_DUTY_SELF_NOTE_PALADIN_AURA"] = "Eine beliebige Aura genügt."
+L["BUFF_DUTY_SELF_NOTE_SHAMAN_SHIELD"] = "Ein beliebiger Schild genügt."
+L["BUFF_DUTY_SELF_NOTE_WARLOCK_ARMOR"] = "Eine beliebige Rüstung genügt."
+L["BUFF_DUTY_SELF_NOTE_WARLOCK_DEMON"] = "Einer der beiden Dämonenbuffs genügt."
 L["BUFF_DUTY_SELF_REFRESH_OFF"] = "Aus"
 L["BUFF_DUTY_SELF_REFRESH_MISSING"] = "Bei Fehlen"
 --[[
@@ -1984,7 +1989,7 @@ L["BUFF_DUTY_ROW_OTHER"] = "Andere Buffs"
 -- Each category's page opens with When to Use, a dropdown of when the window shows that category.
 L["BUFF_DUTY_ROW_WHEN"] = "Wann nutzen"
 L["BUFF_DUTY_ROW_WHEN_DESCRIPTION"] =
-	"Legt fest, wann das Fenster diese Buffs zeigt: immer, in jeder Gruppe oder jedem Schlachtzug, oder nur im Schlachtzug."
+	"Legt fest, wann das Fenster diese Buffs zeigt. Wähle immer, in jeder Gruppe oder jedem Schlachtzug, oder nur im Schlachtzug."
 L["BUFF_DUTY_ROW_WHEN_ALWAYS"] = "Immer"
 L["BUFF_DUTY_ROW_WHEN_GROUP"] = "In Gruppe oder Schlachtzug"
 L["BUFF_DUTY_ROW_WHEN_RAID"] = "Im Schlachtzug"
@@ -2000,8 +2005,10 @@ L["BUFF_DUTY_FOOD_PAGE_DESCRIPTION"] = "Buff-Essen, das du dabeihast, angeboten 
 ]]
 L["BUFF_DUTY_WELL_FED_DESCRIPTION_FORMAT"] =
 	'Wird angezeigt, solange dir "%s" fehlt und du Buff-Essen dabeihast. Klicke im Fenster darauf, um dein bestes zu essen.'
--- The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
--- SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
+--[[
+    The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
+    SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
+]]
 L["BUFF_DUTY_SCROLLS"] = "Schriftrollen"
 -- The heading over Well Fed, Scrolls, Flasks & Elixirs and Other Buffs in the window.
 L["BUFF_DUTY_CONSUMABLES"] = "Verbrauchsgüter"
@@ -2035,14 +2042,16 @@ L["BUFF_DUTY_WEAPON_PICK_DESCRIPTION"] =
 	"Bietet %s für die Waffe in deiner %s an. Solange die Waffe keine deiner angehakten Optionen trägt, wird jede angeboten, die du hast."
 L["BUFF_DUTY_SELF_ENABLE"] = "Selbstbuffs"
 L["BUFF_DUTY_SELF_ENABLE_DESCRIPTION"] =
-	"Zeigt oben im Fenster deine eigenen Buffs, wenn sie fehlen oder bald ablaufen: die, die nur du dir selbst geben kannst, etwa eine Rüstung oder Inneres Feuer, und deine Gruppenbuffs auf dir. Welche, legst du unter Selbstbuffs fest."
+	"Zeigt oben im Fenster deine eigenen Buffs, wenn sie fehlen oder bald ablaufen. Das sind die, die nur du dir selbst geben kannst, etwa eine Rüstung oder Inneres Feuer, und deine Gruppenbuffs auf dir. Welche, legst du unter Selbstbuffs fest."
 L["BUFF_DUTY_WEAPON_ENABLE"] = "Waffenbuffs"
 L["BUFF_DUTY_WEAPON_ENABLE_DESCRIPTION"] =
 	"Zeigt die Gifte, Waffenverzauberungen, Öle, Steine und Köder, die deinen Waffen fehlen oder bald ablaufen, zusammen mit deinen Selbstbuffs oben im Fenster. Klicke auf einen Eintrag, um ihn aufzutragen. Welche, legst du unter Waffenbuffs fest."
 
 -- The window itself
--- A buff icon's tooltip, a line per click: the job on the left, the click (TOOLTIP_KEY_CLICK, TOOLTIP_KEY_RIGHT_CLICK)
--- on the right. %s is who the cast lands on; TAKE_OFF is a Return the Favor icon's right-click.
+--[[
+    A buff icon's tooltip, a line per click: the job on the left, the click (TOOLTIP_KEY_CLICK, TOOLTIP_KEY_RIGHT_CLICK)
+    on the right. %s is who the cast lands on; TAKE_OFF is a Return the Favor icon's right-click.
+]]
 L["BUFF_DUTY_TOOLTIP_CAST"] = "Auf %s wirken"
 L["BUFF_DUTY_TOOLTIP_TAKE_OFF"] = "Von der Liste entfernen"
 -- %s is the client's "Main Hand" or "Off Hand".
@@ -2059,26 +2068,17 @@ L["BUFF_DUTY_TOOLTIP_READ"] = "Liest eine aus deinen Taschen."
     consumables and weapon buffs. %s in the weapon row's hover is the poison, imbue, oil, stone or lure.
 ]]
 L["BUFF_DUTY_MENU_OPTIONS"] = "Optionen"
-L["BUFF_DUTY_MENU_WEAPON_DESCRIPTION_FORMAT"] = "Bietet %s im Fenster an, wenn einer Waffe ihr Buff fehlt."
 L["BUFF_DUTY_MENU_ALL_SETTINGS"] = "Alle Buff-Dienst-Einstellungen"
-L["BUFF_DUTY_MENU_ALL_SETTINGS_DESCRIPTION"] =
-	"Öffnet die Einstellungen des Buff-Dienstes, mit jedem Zeitpunkt, jeder Klasse und jedem Buff, den das Fenster zeigen kann."
 -- The Options menu's Window Opacity row, and its flyout of 0% to 100%. %d is the percent.
 L["BUFF_DUTY_MENU_OPACITY"] = "Fensterdeckkraft"
-L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"] =
-	"Legt fest, wie deckend der Hintergrund des Fensters ist. Text und Symbole bleiben immer klar."
 L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
 -- The Options menu's Font and Font Size rows. Font's flyout lists Game Default, then SharedMedia's fonts by their own names; Font Size's lists bare numbers.
 L["BUFF_DUTY_MENU_FONT"] = "Schriftart"
-L["BUFF_DUTY_MENU_FONT_DESCRIPTION"] =
-	"Legt die Schriftart des Fenstertexts fest. Schriftarten, die andere Add-ons über SharedMedia teilen, stehen auch zur Wahl."
 L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "Spielstandard"
 L["BUFF_DUTY_MENU_FONT_SIZE"] = "Schriftgröße"
-L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"] =
-	"Legt die Größe des Fenstertexts fest. Die Zahlen auf den Symbolen behalten ihre eigene Größe."
 --[[
     The window's category menus, each opened by its category line's arrow:
-    Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
+    When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
     the category uses, each On or Off. The Options menu's Show in Window lists
     every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
@@ -2105,6 +2105,10 @@ L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] =
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "Andere Spieler"
 -- The Options menu's group over Refresh Under and Group Buffs.
 L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "Gruppe oder Schlachtzug"
+-- The Options menu's group over a toggle per raid group (%d is 1 to 8), then Skip Offline Players.
+L["BUFF_DUTY_MENU_RAID_GROUPS"] = "Schlachtzugsgruppen"
+L["BUFF_DUTY_MENU_GROUP_NUMBER"] = "Gruppe %d"
+L["BUFF_DUTY_MENU_SKIP_OFFLINE"] = "Offline-Spieler überspringen"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] = "Bietet %s im Fenster an, wenn dir sein Buff fehlt. Aus überspringt es."
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.
 L["BUFF_DUTY_MENU_BUFF_FOOD"] = "Buff-Essen"
@@ -2117,23 +2121,12 @@ L["BUFF_DUTY_TOOLTIP_NEEDS"] = "Gebraucht von %s."
 L["BUFF_DUTY_ASK_TARGET_ROW"] = "%s fragen"
 L["BUFF_DUTY_TOOLTIP_ASK_TARGET"] = "Flüstert %s eine freundliche Anfrage."
 L["BUFF_DUTY_TOOLTIP_ASKED"] = "%s schon gefragt. Du kannst in %d Min. erneut fragen."
--- An Ask for Buffs icon's menu, its ask rows: a click asks the group for the buff (PARTY, RAID, BATTLEGROUND or INSTANCE, the client's own word), a right-click whispers the players who can cast it: %s is one or two names (LIST_PAIR_FORMAT), or BUFF_DUTY_OTHERS_ASK_PEOPLE past two.
+-- An Ask for Buffs icon's menu, its ask rows: one asks the group for the buff (PARTY, RAID, BATTLEGROUND or INSTANCE, the client's own word), the other whispers the players who can cast it, as a Right-Click on the icon does (MENU_CLICK_RIGHT on its right): %s is one or two names (LIST_PAIR_FORMAT), or BUFF_DUTY_OTHERS_ASK_PEOPLE past two.
 L["BUFF_DUTY_OTHERS_HINT_ASK"] = "In %s fragen"
 L["BUFF_DUTY_OTHERS_HINT_WHISPER"] = "%s anflüstern"
-L["BUFF_DUTY_OTHERS_SHORTCUT_LEFT"] = "Kurzbefehl: Linksklick auf das Symbol des Buffs."
-L["BUFF_DUTY_OTHERS_SHORTCUT_RIGHT"] = "Kurzbefehl: Rechtsklick auf das Symbol des Buffs."
 -- An Ask for Buffs menu's name row, on the right: the whole minutes left on that player's buff, or Missing once there is none.
 L["BUFF_DUTY_OTHERS_MINUTES"] = "%d Min."
 L["BUFF_DUTY_OTHERS_MISSING"] = "Fehlt"
---[[
-    The ask either click sends, signed off like every sent message ({star} ... // GtG), and it
-    asks, so it ends in a question mark. Up to five missing players are named (ONE for one,
-    NAMES for two to five, joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT), then the buff's link;
-    past five, COUNT gives how many, then the link.
-]]
-L["BUFF_DUTY_OTHERS_ASK_ONE"] = "Könnte bitte jemand %s %s geben?"
-L["BUFF_DUTY_OTHERS_ASK_NAMES"] = "Könnte bitte jemand %s %s geben?"
-L["BUFF_DUTY_OTHERS_ASK_COUNT"] = "Könnte bitte jemand %d Spielern %s geben?"
 -- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d Spieler"
 -- The window's close button.
@@ -2145,16 +2138,20 @@ L["BUFF_KEY"] = "Nächsten Buff wirken"
 -- %s is a player's name.
 L["BUFF_KEY_WAITING"] = "Warte, bis %s in Reichweite kommt."
 L["BUFF_KEY_DONE"] = "Alle sind gebufft. Good to Go!"
+--[[
+    Shown when a press's cast fails for line of sight or range, and the key moves that player to
+    the end of its list. %s is a player's name. MOVING_ON follows after a space, naming who the
+    next press goes to, and is left off when nobody else is left.
+]]
+L["BUFF_KEY_OUT_OF_SIGHT"] = "%s ist außer Sicht."
+L["BUFF_KEY_OUT_OF_RANGE"] = "%s ist außer Reichweite."
+L["BUFF_KEY_MOVING_ON"] = "Weiter mit %s."
 -- Printed when Buff Duty or the key skips a PvP-flagged player. %s is the player's name.
 L["BUFF_DUTY_PVP_FLAGGED"] =
 	"%s übersprungen, da PvP aktiv ist. Um trotzdem zu buffen, schalte PvP-aktive Spieler buffen ein."
 L["BUFF_KEY_OFF"] = "Buff-Dienst ist aus."
---[[
-    The Buff Duty window's last line, under Options, while the Cast Next Buff key has none: the options
-    command (OPTIONS_COMMAND), then the key's name (BUFF_KEY). Kept to about three lines at the window's
-    narrowest, with the command near the start so a line never breaks inside it.
-]]
-L["BUFF_DUTY_KEY_TIP"] = "Tipp: Belege in %s eine Taste mit %s, um all diese mit einer Taste zu wirken."
+-- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; /gtg is OPTIONS_COMMAND. One row that never wraps.
+L["BUFF_DUTY_KEY_ROW"] = '"Nächsten Buff wirken" in /gtg belegen'
 
 --------------------------------------------------------------------------------
 -- Spellbook
@@ -2174,11 +2171,7 @@ L["MACRO_NAME_RANK_SUFFIX"] = " R%s"
 L["MACRO_TEXT"] = "Makrotext"
 L["MENU_GROUP_MACRO_STORAGE"] = "Makro-Speicherort"
 L["MENU_MACRO_TAB_CHARACTER"] = "Charakter"
-L["MENU_MACRO_TAB_CHARACTER_DESCRIPTION"] =
-	"Speichert dieses Makro bei den Makros deines Charakters, die nur dieser Charakter sieht. Nutzt Allgemein, solange diese Plätze voll sind."
 L["MENU_MACRO_TAB_GENERAL"] = "Allgemein"
-L["MENU_MACRO_TAB_GENERAL_DESCRIPTION"] =
-	"Speichert dieses Makro bei den allgemeinen Makros, die dein ganzer Account teilt, und spart so Charakterplätze. Nutzt die deines Charakters, solange Allgemein voll ist."
 L["MENU_MACRO_TAB_NOTE"] = "Verschiebt das Makro sofort und behält es auf deinen Aktionsleisten."
 L["MENU_MACRO_LENGTH"] = "%d / %d"
 L["MENU_DYNAMIC_RANK"] = "Dynamischer Rang"
@@ -2193,7 +2186,7 @@ L["MENU_LEAVE_FORM_BEFORE"] = "Vor dem Wirken Gestalt verlassen"
 L["MENU_RIGHT_CLICK_FOR"] = "Rechtsklick für %s"
 -- the category menu's version of it, for spells with different group versions
 L["MENU_RIGHT_CLICK_GROUP"] = "Rechtsklick für Gruppenversion"
--- TRANSLATORS: the category menu's title and its gear's tooltip; %d is how many spells it lists, %s its name ("All 6 Heals").
+-- TRANSLATORS: the category menu's title; %d is how many spells it lists, %s its name ("All 6 Heals").
 L["MENU_CATEGORY_TITLE"] = "Alle %d %s"
 L["MENU_ONCE_PER_COMBAT"] = "Einmal pro Kampf wirken"
 L["MENU_ONCE_PER_TARGET"] = "Einmal pro Ziel wirken"
@@ -2214,14 +2207,9 @@ L["MENU_DUPLICATE"] = "Duplizieren"
 L["MENU_DELETE"] = "Löschen"
 L["MENU_DELETE_USED_ONE"] = "Auf 1 Leiste"
 L["MENU_DELETE_USED"] = "Auf %d Leisten"
-L["MENU_DELETE_DESCRIPTION"] =
-	"Löscht dieses Makro, wodurch es von deinen Aktionsleisten verschwindet, und setzt alle seine Optionen zurück. Klicke oder ziehe es auf der Seite, um es neu zu erstellen."
-L["MENU_DELETE_COPY_DESCRIPTION"] =
-	"Nimmt diese Kopie von der Seite und löscht sie aus deinen Makros, wodurch sie von deinen Aktionsleisten verschwindet."
-L["MENU_DELETE_CONFIRM"] =
-	"%s löschen? Es verschwindet von deinen Aktionsleisten, und seine Optionen werden zurückgesetzt."
--- The same ask for a macro on none of your bars.
-L["MENU_DELETE_CONFIRM_UNUSED"] = "%s löschen? Seine Optionen werden zurückgesetzt."
+-- the spell menu's gold headings over its Cast group (Conditionals to Rank) and its Macro group (Storage, Text)
+L["MENU_HEADING_CAST"] = "Wirken"
+L["MENU_HEADING_MACRO"] = "Makro"
 L["MENU_GROUP_RANK"] = "Rang"
 L["MENU_GROUP_WHEN"] = "Wann"
 L["MENU_GROUP_FIRST"] = "Zuerst"
@@ -2232,56 +2220,34 @@ L["MENU_GROUP_TARGET"] = "Ziel"
 L["MENU_PRIORITY_1"] = "Erste Priorität"
 L["MENU_PRIORITY_2"] = "Zweite Priorität"
 L["MENU_PRIORITY_3"] = "Dritte Priorität"
-L["MENU_PRIORITY_DESCRIPTION"] =
-	"Wen das Makro der Reihe nach versucht. Wer den Zauber nicht erhalten kann, wird übersprungen, und kann es keiner, wirkt es wie der einfache Zauber."
 L["MENU_UNIT_NONE"] = "Keine"
-L["MENU_UNIT_NONE_DESCRIPTION"] = "Beendet die Liste hier."
 L["MENU_UNIT_TARGET"] = "Ziel"
-L["MENU_UNIT_TARGET_DESCRIPTION"] = "Wirkt auf dein Ziel, wenn es den Zauber erhalten kann."
 L["MENU_UNIT_SELF"] = "Selbst"
-L["MENU_UNIT_SELF_DESCRIPTION"] =
-	"Wirkt auf dich. Du kannst ihn immer erhalten, daher wird nach Selbst nichts mehr versucht."
 L["MENU_UNIT_PET"] = "Begleiter"
-L["MENU_UNIT_PET_DESCRIPTION"] = "Wirkt auf deinen Begleiter, wenn er draußen ist und den Zauber erhalten kann."
 L["MENU_UNIT_FOCUS"] = "Fokus"
-L["MENU_UNIT_FOCUS_DESCRIPTION"] = "Wirkt auf deinen Fokus, wenn du einen hast und er den Zauber erhalten kann."
 L["MENU_UNIT_TARGETS_TARGET"] = "Ziel des Ziels"
-L["MENU_UNIT_TARGETS_TARGET_DESCRIPTION"] =
-	"Wirkt auf das Ziel deines Ziels, etwa den Tank, auf den der Feind in deinem Ziel einschlägt, wenn es den Zauber erhalten kann."
 L["MENU_UNIT_MOUSEOVER"] = "Mauszeiger"
-L["MENU_UNIT_MOUSEOVER_DESCRIPTION"] =
-	"Wirkt auf den, der unter deinem Mauszeiger ist, in der Welt oder auf einem Einheitenfenster, wenn er den Zauber erhalten kann."
+--[[
+    TRANSLATORS: the note under Target naming the targets after the first ("Then Target, then Self."); %s is the
+    second target, followed by MENU_TARGET_THEN_NEXT for each one after it.
+]]
+L["MENU_TARGET_THEN"] = "Danach %s."
+L["MENU_TARGET_THEN_NEXT"] = ", dann %s"
 L["MENU_OPTIONS_COUNT"] = "%d Optionen"
+-- the Conditionals row's value: how many rows are set
+L["MENU_CONDITIONS_COUNT_ONE"] = "%d Bedingung"
+L["MENU_CONDITIONS_COUNT"] = "%d Bedingungen"
 L["MENU_HIGHEST"] = "Höchster Rang"
-L["MENU_HIGHEST_DESCRIPTION"] = "Wirkt den höchsten Rang, den du kennst."
-L["MENU_FIXED_RANK_DESCRIPTION"] = "Wirkt immer %s, auf jeder Stufe."
 L["MENU_ANY_TIME"] = "Jederzeit"
-L["MENU_ANY_TIME_DESCRIPTION"] = "Wirkt im Kampf und außerhalb des Kampfes."
 L["MENU_IN_COMBAT"] = "Im Kampf"
-L["MENU_IN_COMBAT_DESCRIPTION"] =
-	"Wirkt nur im Kampf. Außerhalb des Kampfes tut das Makro nichts, auch seine Gegenstände nicht."
-L["MENU_OUT_OF_COMBAT_DESCRIPTION"] =
-	"Wirkt nur außerhalb des Kampfes. Im Kampf tut das Makro nichts, auch seine Gegenstände nicht."
 L["MENU_EVERY_PRESS"] = "Bei jedem Drücken"
-L["MENU_EVERY_PRESS_DESCRIPTION"] = "Wirkt jedes Mal, wenn du es drückst."
-L["MENU_GROUP_VERSION_DESCRIPTION"] = "Ein Rechtsklick wirkt %s. Ein Linksklick wirkt weiterhin %s."
-L["MENU_GROUPED_SPELL_DESCRIPTION"] =
-	"Lässt das Makro %s wirken. Von den hier angehakten Zaubern wirkt es den, den du zuletzt erlernt hast, sodass es mit deinem Training aufsteigt."
 L["MENU_GROUPED_SPELL_NOT_LEARNED"] =
 	"Noch nicht erlernt. Hake ihn jetzt an, und das Makro übernimmt ihn, sobald du ihn erlernst."
-L["MENU_PET_DESCRIPTION"] = "Solange dein %s draußen ist, wirkt das Makro %s, statt ihn erneut zu beschwören."
-L["MENU_STANCE_DESCRIPTION"] = "Wechselt zuerst zu %s, sofern du nicht schon darin bist."
-L["MENU_USE_ITEM_DESCRIPTION"] =
-	"Benutzt ihn vor dem Zauber. Gegenstände werden in der Reihenfolge benutzt, in der du sie anhakst, und die Zahl dahinter zeigt ihren Platz."
 -- an equipped item with a Use effect, in the First menu and the tooltip ("Use Trinket 1: Burst of Knowledge")
 L["MENU_USE_SLOT"] = "%s benutzen"
-L["MENU_DUPLICATE_DESCRIPTION"] =
-	"Fügt der Seite eine weitere Kopie dieses Makros mit diesen Optionen hinzu, damit du sie anders einrichten kannst."
 
 -- Page: Conditionals
 L["MENU_GROUP_CONDITIONALS"] = "Bedingungen"
-L["MENU_CONDITIONALS_DESCRIPTION"] =
-	"Öffnet neben dem Fenster des Erweiterten Zauberbuchs den Bereich Bedingungen, in dem das Makro einen anderen Zauber wirken kann, wenn eine Bedingung zutrifft, etwa gehaltenes Shift oder Skillung 2."
 L["MENU_RIGHT_CLICK_TAKEN"] = "Eine Bedingung nutzt den Rechtsklick. Entferne sie, um dies einzuschalten."
 -- TRANSLATORS: the panel's title after the spell's name and "//" ("Fireball // Conditionals").
 L["CONDITIONALS_TITLE"] = "Bedingungen"
@@ -2290,9 +2256,7 @@ L["CONDITIONALS_OTHERWISE"] = "Sonst"
 -- TRANSLATORS: joins a row's two conditions ("Spec 2 and Alt Held").
 L["CONDITIONALS_AND"] = "und"
 L["CONDITIONALS_AND_MENU"] = "Zweite Bedingung hinzufügen"
-L["CONDITIONALS_AND_DESCRIPTION"] = "Fügt eine zweite Bedingung hinzu. Die Zeile wirkt nur, wenn beide zutreffen."
 L["CONDITIONALS_DROP_SECOND"] = "Diese Bedingung entfernen"
-L["CONDITIONALS_DROP_SECOND_DESCRIPTION"] = "Die Zeile prüft wieder nur ihre erste Bedingung."
 L["CONDITIONALS_ADD"] = "+ Bedingung hinzufügen"
 L["CONDITIONALS_ADD_DESCRIPTION"] =
 	"Fügt unten eine Zeile hinzu. Wähle ihre Bedingung und dann den Zauber, den sie wirkt."
@@ -2306,7 +2270,7 @@ L["CONDITIONALS_CANNOT_PICK"] = "Nur ein erlernter Zauber kann von einer Bedingu
 L["CONDITIONALS_EMPTY"] =
 	"Noch keine Bedingungen. Füge eine hinzu, um bei gehaltenem Shift, im Kampf und mehr einen anderen Zauber zu wirken."
 L["CONDITIONALS_SHADOWED"] =
-	"Wird nie gewirkt: Zeile %d darüber trifft immer zu, wenn diese zutrifft, und wird zuerst gewirkt."
+	"Wird nie gewirkt. Zeile %d darüber trifft immer zu, wenn diese zutrifft, und wird zuerst gewirkt."
 L["CONDITIONALS_KEY_DRAG"] = "Zauber hierher ziehen"
 L["CONDITIONALS_ACTION_DROP"] = "In dieser Zeile wirken"
 L["CONDITIONALS_ACTION_PICK"] = "Von der Seite wählen"
@@ -2351,8 +2315,6 @@ L["SUBTEXT_CONDITIONALS"] = "%d Bedingungen"
 
 -- Page: Cast Sequence
 L["MENU_GROUP_CAST_SEQUENCE"] = "Zauberfolge"
-L["MENU_CAST_SEQUENCE_DESCRIPTION"] =
-	"Öffnet neben dem Fenster des Erweiterten Zauberbuchs den Bereich Zauberfolge, in dem jedes Drücken des Makros den nächsten Zauber der Reihe nach wirkt, etwa Verderbnis, dann Fluch der Pein, dann Feuerbrand."
 -- TRANSLATORS: how many spells a Cast Sequence casts in turn, the macro's own included ("3 Steps").
 L["MENU_CAST_SEQUENCE_STEPS"] = "%d Schritte"
 -- TRANSLATORS: the panel's title after the spell's name and "//" ("Corruption // Cast Sequence").
@@ -2373,32 +2335,22 @@ L["CAST_SEQUENCE_REMOVE_DESCRIPTION"] = "Entfernt diesen Schritt."
 L["CAST_SEQUENCE_REORDER_DESCRIPTION"] = "Ziehe ihn auf einen anderen Schritt, um ihn dorthin zu verschieben."
 L["CAST_SEQUENCE_END"] = "Nach dem letzten Schritt"
 L["CAST_SEQUENCE_END_LOOP"] = "Von vorn beginnen"
-L["CAST_SEQUENCE_END_LOOP_DESCRIPTION"] =
-	"Das nächste Drücken wirkt wieder den eigenen Zauber des Makros, und die Folge beginnt von vorn."
 L["CAST_SEQUENCE_END_STOP"] = "Stopp"
-L["CAST_SEQUENCE_END_STOP_DESCRIPTION"] =
-	"Endet auf NULL, einem Zauber, den niemand kennt, sodass weiteres Drücken nichts wirkt, bis ein Zurücksetzen die Folge neu startet."
 L["CAST_SEQUENCE_RESET"] = "Neu starten, wenn"
 L["CAST_SEQUENCE_RESET_NEVER"] = "Nie"
 L["CAST_SEQUENCE_RESET_TARGET"] = "Ziel wechselt"
-L["CAST_SEQUENCE_RESET_TARGET_DESCRIPTION"] = "Startet die Folge beim ersten Schritt neu, wenn du das Ziel wechselst."
 L["CAST_SEQUENCE_RESET_COMBAT"] = "Kampf endet"
-L["CAST_SEQUENCE_RESET_COMBAT_DESCRIPTION"] = "Startet die Folge beim ersten Schritt neu, wenn du den Kampf verlässt."
 L["CAST_SEQUENCE_RESET_SHIFT"] = "Shift gehalten"
 L["CAST_SEQUENCE_RESET_CTRL"] = "Strg gehalten"
 L["CAST_SEQUENCE_RESET_ALT"] = "Alt gehalten"
-L["CAST_SEQUENCE_RESET_MODIFIER_DESCRIPTION"] =
-	"Drückst du das Makro mit dieser gehaltenen Taste, startet die Folge neu und wirkt ihren ersten Schritt."
 L["CAST_SEQUENCE_RESET_SECONDS_MENU"] = "Sekunden ohne Drücken"
-L["CAST_SEQUENCE_RESET_SECONDS_MENU_DESCRIPTION"] =
-	"Startet die Folge neu, wenn das Makro so lange nicht gedrückt wurde."
 L["CAST_SEQUENCE_RESET_SECONDS_OFF"] = "Aus"
 -- TRANSLATORS: a Cast Sequence reset after this many seconds without a press ("5 Seconds Idle").
 L["CAST_SEQUENCE_RESET_SECONDS"] = "%d Sekunden ohne Drücken"
 -- TRANSLATORS: the Seconds Idle row's value, the seconds it waits ("5 Seconds").
 L["CAST_SEQUENCE_RESET_SECONDS_VALUE"] = "%d Sekunden"
 L["CAST_SEQUENCE_STOP_NO_RESET"] =
-	'Stoppt endgültig: Ohne etwas, das sie neu startet, bleibt die Folge auf NULL, bis sich das Makro ändert oder du dein Interface neu lädst. Wähle unter "Neu starten, wenn" einen Auslöser.'
+	'Stoppt endgültig. Ohne etwas, das sie neu startet, bleibt die Folge auf NULL, bis sich das Makro ändert oder du dein Interface neu lädst. Wähle unter "Neu starten, wenn" einen Auslöser.'
 L["CAST_SEQUENCE_PET_BLOCKED"] =
 	'Wartet, solange "Wirken, wenn beschworen" %s wirkt, das eine eigene Zauberzeile schreibt. Schalte das ab, um die Folge zu nutzen.'
 L["CAST_SEQUENCE_SLOT_DESCRIPTION"] =
@@ -2414,12 +2366,8 @@ L["SETTINGS_MARK_ALL_PLACED"] = "Alle Zauber als platziert markieren"
 L["SETTINGS_MARK_ALL_PLACED_DESCRIPTION"] =
 	'Kein Makro auf dieser Seite leuchtet mehr, ob es auf deinen Leisten liegt oder nicht. Ein Zauber, den du später erlernst, leuchtet weiter, bis du ihn platzierst. "Nicht platzierte Zauber wieder hervorheben" im Zahnradmenü macht das rückgängig.'
 L["SETTINGS_HIGHLIGHT_AGAIN"] = "Nicht platzierte Zauber wieder hervorheben"
-L["SETTINGS_HIGHLIGHT_AGAIN_DESCRIPTION"] =
-	'Macht "Alle Zauber als platziert markieren" rückgängig, sodass jeder Zauber, der nicht auf deinen Leisten liegt, wieder leuchtet.'
 L["SORT_BY_CATEGORY"] = "Nach Kategorie sortieren"
 L["SORT_BY_SCHOOL"] = "Nach Schule sortieren"
-L["SORT_DESCRIPTION"] =
-	"Gruppiert die Makros der Seite nach Kategorie, also wofür ein Zauber da ist, etwa Angriffe, Heilungen oder Defensive Abklingzeiten, oder nach Schule, also den Zauberbuch-Reitern, aus denen sie stammen."
 L["CATEGORY_ATTACKS"] = "Angriffe"
 L["CATEGORY_FINISHERS"] = "Finishing-Moves"
 L["CATEGORY_CROWD_CONTROL"] = "Massenkontrolle"
@@ -2491,7 +2439,7 @@ L["TOOLTIP_NOT_LEARNED"] = "Noch nicht erlernt"
 L["TOOLTIP_LEARN_LEVEL"] = "Dein Klassenlehrer bringt ihn dir auf Stufe %d bei."
 L["TOOLTIP_LEARN_TALENT"] = "Wird über deine Talente erlernt."
 L["TOOLTIP_NOT_ON_BARS"] = "Nicht auf deinen Aktionsleisten"
-L["TOOLTIP_TOO_LONG"] = "Zu lang: %d / %d Bytes. Schalte eine Option ab, um es zu kürzen."
+L["TOOLTIP_TOO_LONG"] = "Zu lang mit %d / %d Bytes. Schalte eine Option ab, um es zu kürzen."
 L["TOOLTIP_OPTIONS_ON"] = "Aktive Optionen: %s"
 L["TOOLTIP_KEY_CLICK_DRAG"] = "Klicken oder ziehen"
 L["TOOLTIP_ACTION_PLACE_ON_BAR"] = "Auf deine Aktionsleisten legen"
@@ -2503,12 +2451,6 @@ L["TOOLTIP_ACTION_RESET_OPTIONS"] = "Makrooptionen zurücksetzen"
 L["TOOLTIP_ACTION_RESET_CATEGORY"] = "Alle %d %s zurücksetzen"
 L["CHAT_MACRO_OPTIONS_RESET"] = "%s hat wieder seine Standardoptionen."
 L["CHAT_CATEGORY_OPTIONS_RESET"] = "Jedes Makro in %s hat wieder seine Standardoptionen."
-L["MENU_RESET_CATEGORY_DESCRIPTION"] =
-	"Verwirft die Optionen, die du bei jedem Zauber hier eingestellt hast, sodass alle wieder ihren Standards folgen. Fokus-Kopien und Duplikate bleiben erhalten."
-L["MENU_RESET_CATEGORY_CONFIRM"] =
-	"Die Optionen zurücksetzen, die du bei jedem Zauber in %s eingestellt hast? Alle folgen dann wieder ihren Standards."
--- A middle-click on a macro, asked first. %s is the macro.
-L["MENU_RESET_MACRO_CONFIRM"] = "Die Optionen von %s zurücksetzen? Es folgt dann wieder seinen Standards."
 
 -- TRANSLATORS: %s is a spell's name, the gold title of its macro's part of a tile's tooltip, "GtG" on its right ("Immolate Macro").
 L["TOOLTIP_MACRO_HEADING"] = "%s-Makro"
@@ -2534,10 +2476,6 @@ L["TOOLTIP_MACRO_SLOTS"] =
 L["PAGE_MACRO_GENERAL"] = "Allgemein"
 L["PAGE_MACRO_CHARACTER"] = "Charakter"
 L["PAGE_NO_MATCHES_FOR"] = 'Keine Zauber passen zu "%s".'
--- The body of the page's Settings gear tooltip, under its title SETTINGS.
-L["TOOLTIP_PAGE_SETTINGS_DESCRIPTION"] = "Wähle, welche Zauber die Seite zeigt."
-L["PAGE_CATEGORY_SETTINGS_DESCRIPTION"] =
-	"Schaltet eine Option für jeden Zauber dieser Kategorie auf einmal ein oder aus. Zauber, die noch nicht auf deinen Leisten liegen, behalten die Einstellung für den Moment, in dem du sie platzierst."
 -- after a category's count, where it carries on from the column before
 L["PAGE_CONTINUED"] = "(Fortsetzung)"
 
@@ -2551,15 +2489,24 @@ L["WHATS_NEXT_ALL_SOURCES"] = "Alle Quellen"
 L["WHATS_NEXT_ANY_LEVEL"] = "Jede Stufe"
 -- TRANSLATORS: %s is a spell's rank or "Passive", after its name ("Rend (Rank 2)").
 L["WHATS_NEXT_SUBTEXT"] = "(%s)"
+-- at the top while a class trainer's window is open with spells to learn: the count follows the first
+L["WHATS_NEXT_TRAIN_AVAILABLE"] = "Jetzt verfügbar"
+L["WHATS_NEXT_TRAIN_ALL"] = "Alle trainieren"
+-- before their summed cost, in coins
+L["WHATS_NEXT_TRAIN_TOTAL"] = "Gesamt"
+-- TRANSLATORS: asked before Train All buys; %d is how many spells, %s their summed cost in coins.
+L["WHATS_NEXT_TRAIN_ALL_CONFIRM"] = "%d Zauber für %s trainieren?"
 
--- TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
--- LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("[Bash], [Moonfire] (Rank 3), and [Rejuvenation]").
+--[[
+    TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
+    LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("[Bash], [Moonfire] (Rank 3), and [Rejuvenation]").
+]]
 L["LEVEL_UP_SPELLS"] = "Du kannst jetzt %s erlernen."
 -- printed under it: %s is the spells from earlier levels still not learned, joined the same way
-L["LEVEL_UP_SPELLS_NOT_LEARNED"] = "Nicht vergessen: Du kannst auch %s erlernen."
+L["LEVEL_UP_SPELLS_NOT_LEARNED"] = "Nicht vergessen, du kannst auch %s erlernen."
 -- the same two for a hunter's pet, and a warlock's grimoires (the first only)
 L["LEVEL_UP_PET_SPELLS"] = "Dein Begleiter kann jetzt %s erlernen."
-L["LEVEL_UP_PET_SPELLS_NOT_LEARNED"] = "Nicht vergessen: Dein Begleiter kann auch %s erlernen."
+L["LEVEL_UP_PET_SPELLS_NOT_LEARNED"] = "Nicht vergessen, dein Begleiter kann auch %s erlernen."
 L["LEVEL_UP_DEMON_SPELLS"] = "Deine Dämonen können jetzt %s erlernen."
 
 -- What's Next? Tab: section headers, and the counts in the footer
@@ -2606,14 +2553,9 @@ L["TOOLTIP_ACTION_LINK_IN_CHAT"] = "Im Chat verlinken"
 -- What's Next? Tab: the sort dropdown and the settings menu
 L["WHATS_NEXT_SORT_AVAILABILITY"] = "Nach Verfügbarkeit sortieren"
 L["WHATS_NEXT_SORT_LEVEL"] = "Nach Stufe sortieren"
-L["WHATS_NEXT_SORT_DESCRIPTION"] =
-	"Nach Verfügbarkeit sortieren listet die Zauber, die du jetzt erlernen kannst, zuerst und die bekannten zuletzt. Nach Stufe sortieren listet jeden Zauber unter der Stufe, auf der er erlernt wird."
 L["WHATS_NEXT_SHOW_KNOWN"] = "Bekannte Zauber anzeigen"
-L["WHATS_NEXT_SHOW_KNOWN_DESCRIPTION"] = "Listet auch die Zauber, die du bereits erlernt hast, nach den übrigen."
 L["WHATS_NEXT_SHOW_TALENTS"] = "Nicht gewählte Talente anzeigen"
 L["WHATS_NEXT_SHOW_TALENTS_RUNES"] = "Nicht gewählte Talente und Runen anzeigen"
-L["WHATS_NEXT_SHOW_TALENTS_DESCRIPTION"] =
-	"Listet auch die Talentzauber, die du nicht gewählt hast. Diese erlernst du, indem du Talentpunkte ausgibst, nicht bei einem Lehrer."
 
 -- Pet Spellbook Tab: a pet class's third tab and its title before "// GtG"
 L["PET_SPELLBOOK_TITLE"] = "Begleiter-Zauberbuch"
@@ -2634,9 +2576,9 @@ L["WHATS_NEXT_PET_EMPTY"] = "Keine Begleiterfähigkeiten aufzulisten."
 L["WHATS_NEXT_PET_FOOTER"] = "%1$s, %3$s der Stufe %2$d"
 -- TRANSLATORS: the first %d is the training points the pet has left, the second its total.
 L["WHATS_NEXT_PET_FOOTER_TRAINING_POINTS"] = "Trainingspunkte: %d von %d"
-L["WHATS_NEXT_PET_NO_PET"] = "Kein Begleiter draußen: Angezeigt wird, was du mit Wildtierausbildung gelernt hast."
-L["WHATS_NEXT_PET_NO_PET_SUMMON"] = "Kein Begleiter draußen: Rufe deinen Begleiter, um zu sehen, was er bereits kann."
-L["WHATS_NEXT_PET_NO_DEMON"] = "Kein Dämon draußen: Beschwöre einen, um zu sehen, was er bereits kann."
+L["WHATS_NEXT_PET_NO_PET"] = "Kein Begleiter draußen. Angezeigt wird, was du mit Wildtierausbildung gelernt hast."
+L["WHATS_NEXT_PET_NO_PET_SUMMON"] = "Kein Begleiter draußen. Rufe deinen Begleiter, um zu sehen, was er bereits kann."
+L["WHATS_NEXT_PET_NO_DEMON"] = "Kein Dämon draußen. Beschwöre einen, um zu sehen, was er bereits kann."
 
 -- Pet What's Next? Tab: the pet's own section headers (the rest are the What's Next? tab's)
 L["WHATS_NEXT_PET_STATUS_TEACH"] = "Bereit zum Lehren"
@@ -2671,14 +2613,8 @@ L["WHATS_NEXT_PET_TOOLTIP_OTHER"] = "Dein Begleiter kann sie nicht lernen."
 L["WHATS_NEXT_PET_TOOLTIP_BEASTS"] = "Wildtiere, die sie kennen"
 
 -- Pet What's Next? Tab: the sort's tooltip and the settings menu
-L["WHATS_NEXT_PET_SORT_DESCRIPTION"] =
-	"Nach Verfügbarkeit sortieren listet die Fähigkeiten, die dein Begleiter jetzt lernen kann, zuerst und die bekannten zuletzt. Nach Stufe sortieren listet jede Fähigkeit unter der Begleiterstufe, die sie braucht."
 L["WHATS_NEXT_PET_SHOW_KNOWN"] = "Bekannte Fähigkeiten anzeigen"
-L["WHATS_NEXT_PET_SHOW_KNOWN_DESCRIPTION"] =
-	"Listet auch die Fähigkeiten, die dein Begleiter bereits kennt, nach den übrigen. Ein Jäger ohne Begleiter sieht die, die er selbst gelernt hat."
 L["WHATS_NEXT_PET_SHOW_OTHER"] = "Fähigkeiten anderer Familien anzeigen"
-L["WHATS_NEXT_PET_SHOW_OTHER_DESCRIPTION"] =
-	"Listet auch die Fähigkeiten, die dein Begleiter nicht lernen kann, etwa Schleichen einer Katze für einen Wolf oder die eines anderen Dämons."
 
 L["OPTIONS_KEY_BINDINGS_HEADER"] = "Tastenbelegung"
 L["OPTIONS_KEY_SET"] = "Taste festlegen"
@@ -2688,13 +2624,24 @@ L["OPTIONS_KEY_BINDING_TOGGLE_DESCRIPTION"] =
 	"Öffnet und schließt das Erweiterte Zauberbuch. Es hat außerdem einen eigenen Reiter in deinem Zauberbuch."
 -- The macro line, /click GtGBuffKey, sits in a box under this to copy (a translation may still place it with %s).
 L["OPTIONS_KEY_BINDING_BUFF_DESCRIPTION"] =
-	"Wirkt außerhalb des Kampfes den nächsten Buff, den dein Buff-Dienst-Fenster anbietet, einen pro Tastendruck. Um die Taste aus einem Makro zu drücken, kopiere die Zeile unten hinein: Klicke sie an und drücke dann Strg+A und Strg+C."
+	"Wirkt außerhalb des Kampfes den nächsten Buff, den dein Buff-Dienst-Fenster anbietet, einen pro Tastendruck. Um die Taste aus einem Makro zu drücken, kopiere die Zeile unten hinein. Klicke sie an und drücke dann Strg+A und Strg+C."
 L["OPTIONS_ABILITY_TOOLTIPS_HEADER"] = "Zauberrang-Tooltips"
 L["OPTIONS_ABILITY_TOOLTIPS_DESCRIPTION"] =
-	"Der Tooltip jeder Fähigkeit listet ihre Ränge und die Stufe, die jeder braucht: weiß für Ränge, die du kennst, grün für Ränge, die du jetzt trainieren könntest, und grau für Ränge, die noch kommen. So prüfst du schnell selbst, ob du deinen besten Rang nutzt, damit du immer dein Bestes geben kannst. Im Kampf werden die Ränge nicht angezeigt, damit deine Tooltips kurz bleiben, wenn es darauf ankommt."
+	"Der Tooltip jeder Fähigkeit listet ihre Ränge und die Stufe, die jeder braucht. Ränge, die du kennst, sind weiß, Ränge, die du jetzt trainieren könntest, grün, und Ränge, die noch kommen, grau. So prüfst du schnell selbst, ob du deinen besten Rang nutzt, damit du immer dein Bestes geben kannst. Im Kampf werden die Ränge nicht angezeigt, damit deine Tooltips kurz bleiben, wenn es darauf ankommt."
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE"] = "Zauberrang-Tooltips aktivieren"
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE_DESCRIPTION"] =
 	"Fügt die Ränge jeder Fähigkeit ihrem Tooltip auf deinen Aktionsleisten, im Zauberbuch des Spiels und in anderen Add-ons hinzu. Ausgeschaltet bleiben diese Tooltips so, wie das Spiel sie zeigt. Das eigene Fenster des Erweiterten Zauberbuchs zeigt die Ränge in jedem Fall."
+L["OPTIONS_SWAP_NEW_RANKS"] = "Neue Ränge auf deine Leisten legen"
+L["OPTIONS_SWAP_NEW_RANKS_DESCRIPTION"] =
+	"Wenn du das Fenster eines Klassenlehrers schließt, ersetzt jeder Zauber, den du gerade gelernt hast, seine niedrigeren Ränge auf deinen Aktionsleisten. Im Kampf wartet das, bis der Kampf endet."
+--[[
+    TRANSLATORS: printed once a trainer visit's new ranks are on the bars. %s is the spell's link, then its old and
+    new rank numbers; the BARS form ends with the number of action bar slots.
+]]
+L["SPELLBOOK_RANK_SWAP_ONE_BAR"] = "%s Rang %d durch Rang %d ersetzt, auf 1 Leiste."
+L["SPELLBOOK_RANK_SWAP_BARS"] = "%s Rang %d durch Rang %d ersetzt, auf %d Leisten."
+-- the same for several spells: how many spells, then how many action bar slots
+L["SPELLBOOK_RANK_SWAP_SPELLS"] = "Neue Ränge von %d Zaubern auf %d Leisten gelegt."
 L["OPTIONS_DELETE_MACROS_HEADER"] = "Makros löschen"
 L["OPTIONS_DELETE_MACROS_DESCRIPTION"] =
 	"Löscht die Makros, die das Erweiterte Zauberbuch erstellt hat, und nimmt sie damit auch von deinen Aktionsleisten. Deine eigenen Makros bleiben unberührt, und die Seite erstellt jedes davon neu, wenn du es anklickst oder ziehst."
@@ -2709,43 +2656,6 @@ L["OPTIONS_DELETE_GENERAL_MACROS_DESCRIPTION"] =
 	"Löscht die Makros des Erweiterten Zauberbuchs aus dem Reiter Allgemeine Makros, den alle Charaktere deines Accounts teilen, sodass auch deine anderen Charaktere ihre dort verlieren."
 L["OPTIONS_DELETE_GENERAL_MACROS_CONFIRM"] =
 	"Alle allgemeinen Makros des Erweiterten Zauberbuchs löschen? Alle Charaktere deines Accounts verlieren sie, und sie verschwinden auch von deinen Aktionsleisten."
-
--- Options: Spellbook Page Panel
-L["OPTIONS_SHOW_ALL_RANKS_DESCRIPTION"] =
-	"Listet nach dem Zauber selbst ein Makro für jeden niedrigeren Rang auf, den du von ihm kennst, und jedes wirkt immer seinen Rang."
-L["OPTIONS_SHOW_GROUPED_SPELLS_DESCRIPTION"] =
-	"Listet jeden Zauber auf, den du aus einer Zaubergruppe kennst, etwa Läutern und Reinigung des Glaubens. Ausgeschaltet wird nur der zuletzt erlernte aufgelistet, die Makros der anderen werden aber weiterhin aktualisiert."
-L["OPTIONS_SHOW_UNLEARNED_DESCRIPTION"] =
-	"Listet die Klassenzauber, die du noch nicht erlernt hast, im Abschnitt Nicht erlernt auf, damit du ihre Makros schon vorher platzieren kannst."
-
--- Macro Option Descriptions
-L["OPTIONS_DEFAULT_CURSOR_DESCRIPTION"] = "Setzt den Zauber dorthin, wo dein Cursor hinzeigt, ohne Zielkreis."
-L["OPTIONS_DEFAULT_DYNAMIC_RANK_DESCRIPTION"] =
-	"Wirkt den höchsten Rang, den die Stufe des freundlichen Spielers zulässt."
-L["OPTIONS_DEFAULT_STOP_CASTING_DESCRIPTION"] =
-	"Bricht zuerst ab, was du gerade wirkst, damit dieser Zauber sofort losgeht."
-L["OPTIONS_DEFAULT_STOP_ATTACK_DESCRIPTION"] = "Beendet zuerst deinen automatischen Nahkampfangriff."
-L["OPTIONS_DEFAULT_STOP_IF_CHANNELING_DESCRIPTION"] =
-	"Tut nichts, während du einen Zauber kanalisierst, damit ein Tastendruck das Kanalisieren nie unterbricht."
-L["OPTIONS_DEFAULT_STOP_IF_STEALTHED_DESCRIPTION"] =
-	"Tut nichts, während du verstohlen bist, damit ein Tastendruck Verstohlenheit oder Schleichen nie beendet."
-L["OPTIONS_DEFAULT_LEAVE_FORM_DESCRIPTION"] =
-	"Verlässt zuerst deine aktuelle Gestalt, damit der Zauber gewirkt werden kann."
-L["OPTIONS_DEFAULT_TARGET_ENEMY_DESCRIPTION"] =
-	"Visiert zuerst den nächsten Feind an, wenn du keinen lebenden Feind im Ziel hast."
-L["OPTIONS_DEFAULT_TARGET_FRIEND_DESCRIPTION"] =
-	"Visiert zuerst den nächsten Verbündeten an, wenn du keinen lebenden Verbündeten im Ziel hast."
-L["OPTIONS_DEFAULT_PET_ATTACK_DESCRIPTION"] = "Schickt auch deinen Begleiter los, um dein Ziel anzugreifen."
-L["OPTIONS_DEFAULT_START_ATTACK_DESCRIPTION"] = "Startet nach dem Wirken deinen automatischen Nahkampfangriff."
-L["OPTIONS_DEFAULT_AUTO_SHOT_DESCRIPTION"] = "Startet nach dem Wirken den Automatischen Schuss oder deinen Zauberstab."
-L["OPTIONS_DEFAULT_ONCE_PER_TARGET_DESCRIPTION"] = "Wirkt einmal und dann erst wieder, wenn dein Ziel wechselt."
-L["OPTIONS_DEFAULT_ONCE_PER_COMBAT_DESCRIPTION"] =
-	"Wirkt einmal und dann erst wieder, wenn der Kampf endet oder dein Ziel wechselt."
-L["OPTIONS_DEFAULT_NEVER_TURN_OFF_DESCRIPTION"] =
-	"Lässt Gestalt oder Aspekt an, wenn du das Makro erneut drückst, statt sie auszuschalten."
-L["OPTIONS_DEFAULT_HIDE_ERRORS_DESCRIPTION"] =
-	"Entfernt den roten Fehlertext, den das Makro auf dem Bildschirm hinterlässt."
-L["OPTIONS_DEFAULT_MUTE_ERRORS_DESCRIPTION"] = "Schaltet das Fehlergeräusch stumm, während das Makro läuft."
 
 -- Key Bindings
 L["BINDING_TOGGLE_PAGE"] = "Erweitertes Zauberbuch ein-/ausblenden"
@@ -2774,7 +2684,7 @@ L["CURRENCY_REPLENISH_OPEN"] = "Währungsauffüllung öffnen"
 L["CURRENCY_REPLENISH_OPTIONS"] = "Optionen"
 L["CURRENCY_REPLENISH_ALL_SETTINGS"] = "Alle Einstellungen der Währungsauffüllung"
 
--- The window's Bank line and its column heads. RECORDED_AGO is Current Amount's tooltip; %s is how long ago.
+-- The window's Bank line and its column heads. RECORDED_AGO is the note atop a character's Target Amount menu; %s is how long ago.
 L["CURRENCY_REPLENISH_BANK"] = "Bank"
 L["CURRENCY_REPLENISH_NO_BANK"] = "Keine"
 L["CURRENCY_REPLENISH_CHARACTER"] = "Charakter"
@@ -2796,7 +2706,7 @@ L["CURRENCY_REPLENISH_SKIP_SMALL_DESCRIPTION"] =
 -- The window's red button, Replenish on the bank and Send Excess to Bank anywhere else. The reasons show under it while it can't be pressed; in AT_KEEPS, %s is what the character keeps.
 L["CURRENCY_REPLENISH_REPLENISH"] = "Auffüllen"
 L["CURRENCY_REPLENISH_SEND_EXCESS"] = "Überschuss an die Bank senden"
-L["CURRENCY_REPLENISH_REASON_SENDING"] = "Wird gesendet..."
+L["CURRENCY_REPLENISH_REASON_SENDING"] = "Wird gesendet."
 L["CURRENCY_REPLENISH_REASON_NO_BANK"] = "Wähle zuerst eine Bank."
 L["CURRENCY_REPLENISH_REASON_NO_KEEPS"] = "Lege zuerst deinen Zielbetrag fest."
 L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "Bei oder unter %s."
@@ -2809,9 +2719,9 @@ L["CURRENCY_REPLENISH_REPLENISHED"] = "%d Charaktere mit %s aufgefüllt."
 L["CURRENCY_REPLENISH_REPLENISHED_ONE"] = "%d Charakter mit %s aufgefüllt."
 L["CURRENCY_REPLENISH_SHORT_BY"] = "%s fehlen %s"
 L["CURRENCY_REPLENISH_OUT_OF_GOLD"] = "Kein Gold mehr. %s."
-L["CURRENCY_REPLENISH_STOPPED_FAILED"] = "Bei %s angehalten: Der Brief ging nicht raus."
-L["CURRENCY_REPLENISH_STOPPED_MAILBOX"] = "Bei %s angehalten: Der Briefkasten wurde geschlossen."
-L["CURRENCY_REPLENISH_STOPPED_GOLD"] = "Bei %s angehalten: Nicht genug Gold für den Brief."
+L["CURRENCY_REPLENISH_STOPPED_FAILED"] = "Bei %s angehalten. Der Brief ging nicht raus."
+L["CURRENCY_REPLENISH_STOPPED_MAILBOX"] = "Bei %s angehalten. Der Briefkasten wurde geschlossen."
+L["CURRENCY_REPLENISH_STOPPED_GOLD"] = "Bei %s angehalten. Nicht genug Gold für den Brief."
 
 -- The feature's switch, and the description at the top of its options page.
 L["SWITCH_CURRENCY_REPLENISH"] = "Währungsauffüllung aktivieren"

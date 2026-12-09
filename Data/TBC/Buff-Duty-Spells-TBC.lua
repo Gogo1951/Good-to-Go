@@ -675,7 +675,7 @@ ns.BUFF_DUTY_RESURRECTIONS = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-08, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Every buff one player can put on another that lasts more than two minutes: the ones worth keeping up on a group, and the ones a player may want to hand out on request. Only the rows for the player's own class are read, and only the ranks the player knows are cast.
@@ -754,6 +754,8 @@ wago.tools
 	https://wago.tools/db2/SpellItemEnchantment?build=2.5.6.70577
 	https://wago.tools/db2/SpellEquippedItems?build=2.5.6.70577
 	https://wago.tools/db2/SpellCastingRequirements?build=2.5.6.70577
+	https://wago.tools/db2/Item?build=2.5.6.71321
+	https://wago.tools/db2/SpellName?build=2.5.6.71321
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/TBC/tbcItemDB.lua

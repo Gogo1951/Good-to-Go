@@ -20,7 +20,7 @@ ns.MANA_RUNES = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-08, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- ns.MANA_GEMS holds the mage's mana gems, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Mana Gem macro and by the Readiness Report. Mana Amount is the low end of the restore.
@@ -74,6 +74,7 @@ wago.tools
 	https://wago.tools/db2/Item?build=2.5.6.70577
 	https://wago.tools/db2/ItemEffect?build=2.5.6.70577
 	https://wago.tools/db2/SpellEffect?build=2.5.6.70577
+	https://wago.tools/db2/Item?build=2.5.6.71321
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/TBC/tbcItemDB.lua

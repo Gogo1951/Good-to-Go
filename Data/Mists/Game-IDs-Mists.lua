@@ -66,6 +66,12 @@ ns.SAMPLE_RESTOCK_ITEM_ID = 159
 ns.DEMONIC_RUNE_ITEM_ID = 12662
 ns.DARK_RUNE_ITEM_ID = 20520
 
+-- Options Examples
+-- No RANK_SWAP_SAMPLE_SPELL_ID: this client has no Renew (Rank 6), and no spell ranks to swap.
+-- The two pet foods the Avoid Crafting Reagents tooltip names, read for their names.
+ns.BIG_BEAR_MEAT_ITEM_ID = 3730
+ns.OILY_BLACKMOUTH_ITEM_ID = 6358
+
 -- Pet Buff Food
 -- [itemID] = { buffSpellID, rank, settingKey, requiredLevel }, -- Item Name
 ns.PET_BUFF_FOODS = {}
@@ -100,7 +106,7 @@ ns.DRINK_SPELL_ID = 430
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, Mists of Pandaria Classic 5.5.4.71089
+	2026-12-08, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Single spell, item, race and skill-line IDs the feature code reads by name, grouped by use. The client supplies every name the player sees from these IDs.
@@ -114,6 +120,7 @@ Notes
 	- Well Fed (19705) is read for the buff's name, which is Well Fed in every locale on every client. The two mana runes are read for the names the Mana Gem panel shows; both items are still on this client.
 	- ns.PET_BUFF_FOODS is empty: Kibler's Bits (33874) now only makes a pet bigger (65247), and Sporeling Snack (27656) has no use.
 	- The profession skill lines are the ones the usability gates read ranks from; each is found in the skill list by the name the client gives its ID. All four are on this client. The Goblin Engineer specialization is what Diagnostics checks the player for.
+	- RANK_SWAP_SAMPLE_SPELL_ID is left out: Renew (Rank 6, 6078) isn't in this client's spell tables (SpellName, build 5.5.4.71317), and this client has no spell ranks, so the Spellbook's Swap New Ranks option and its Example are hidden here. Big Bear Meat (3730) and Oily Blackmouth (6358), the pet foods the Avoid Crafting Reagents tooltip names, are both still on this client.
 	- Buff Duty: PHASE_SHIFT_SPELL_ID is left out: the imp's abilities on this client (skill line 188) have no Phase Shift, and the Buff Window reads a missing ID as never shifted.
 	- Buff Duty: BLOODRAGE_SPELL_ID is left out: Bloodrage (2687) isn't in this client's spell tables (SpellName, build 5.5.4.71060), and Buff Duty reads a missing ID as never known, so a warrior's Battle Shout never casts it first.
 
@@ -155,6 +162,8 @@ wago.tools
 	https://wago.tools/db2/CreatureType?build=5.5.4.71089
 	https://wago.tools/db2/SpellFlyoutItem?build=5.5.4.71089
 	https://wago.tools/db2/SpellEffect?build=5.5.4.71089
+	https://wago.tools/db2/Item?build=5.5.4.71317
+	https://wago.tools/db2/SpellName?build=5.5.4.71317
 
 QuestieDB
 	None.

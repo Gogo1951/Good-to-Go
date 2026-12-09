@@ -1,10 +1,14 @@
 local _, ns = ...
 
 --[[
-    A warrior short on rage for a self buff casts Bloodrage, then the buff,
-    from one macro. The rage often isn't there yet for the buff's line on
-    that press, so the next press casts it; Bloodrage on its cooldown by then
-    just errors and the buff still goes off.
+    Bloodrage first, as a warlock's Soulstone icon conjures the stone it
+    lacks: a warrior without the rage for a self buff that costs it (Battle
+    Shout) has its icon cast Bloodrage, then the buff, from one macro. The
+    rage often isn't there yet for the buff's line on that same press, so
+    the next press casts it; Bloodrage on its cooldown by then just errors
+    and the buff still goes off. Read when the window draws and at each Buff
+    Key press; while Bloodrage is on its own cooldown, the icon casts the
+    buff alone.
 ]]
 
 local BuffDuty = ns.BuffDuty
@@ -22,7 +26,11 @@ local function RageCost(spellId)
 	return nil
 end
 
--- The client's own answer first, then the rage cost against your rage, for a client that leaves either unread.
+--[[
+    Short on rage for it: the client's own answer first (usable false,
+    noMana true, as the Buff Key reads it), then the spell's rage cost
+    against your rage, for a client that leaves either unread.
+]]
 local function ShortOnRage(spellId)
 	local usable, noMana = C_Spell.IsSpellUsable(spellId)
 	if ns.IsPlain(usable) and ns.IsPlain(noMana) and noMana and not usable then
@@ -54,9 +62,12 @@ local function NeedsRageFirst(spellId)
 end
 
 --[[
-    Spell id -> the NeedsRageFirst answer each icon was drawn with. The
-    window isn't redrawn on rage alone, so CheckRageFirst asks for a redraw
-    only when one of these would change.
+    Spell id -> the NeedsRageFirst answer the window drew each rage-costing
+    self buff's icon with. The window isn't redrawn on rage alone, so rage
+    decaying after a fight, or Bloodrage coming off its cooldown, asks for a
+    redraw only when one of these answers would change
+    (BuffDuty.CheckRageFirst). The check is skipped in combat, when the
+    window can't be redrawn; leaving combat redraws it whole.
 ]]
 local rageFirstDrawn = {}
 

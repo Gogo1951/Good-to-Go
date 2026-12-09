@@ -1,5 +1,11 @@
 local _, ns = ...
 
+--[[
+    Buff-Duty-Groups -- your group's sections of the Buff Duty window, one per
+    party with something missing; Buff-Duty.lua's BuffDuty.BuildSections adds
+    them after your own and the outsiders'.
+]]
+
 local BuffDuty = ns.BuffDuty
 local buffs = BuffDuty.buffs
 local GroupMembers = BuffDuty.GroupMembers
@@ -18,7 +24,10 @@ local PetUnitOf = BuffDuty.PetUnitOf
 -- Group Sections
 --------------------------------------------------------------------------------
 
--- A group buff lands on its target's party, so any member in range will do.
+--[[
+    A group buff lands on its target's party, so any member who needs it will
+    do; one in range is the one worth clicking.
+]]
 local function PickGroupTarget(units, spellName)
 	for _, unit in ipairs(units) do
 		if ns.IsBuffInRange(unit, spellName) then
@@ -35,7 +44,8 @@ end
 --[[
     A raid's groups and a party both start folded. Kept until you
     leave the raid, or the group for a party, so roster churn or the window
-    hiding doesn't undo a fold.
+    hiding doesn't undo a fold. Clicking the header (Buff-Duty-Layout.lua's
+    fold buttons) unfolds it to its members.
 ]]
 local unfolded = {}
 local partyFolded = true
@@ -72,9 +82,11 @@ local function ResurrectionRows(rows)
 end
 
 --[[
-    Each other buff's icon is one member's own single cast, in range if any
-    is, so each click buffs the next one and the count drops. Sorted by
-    column, so the Buff Key weighs them in the window's order.
+    A folded group's header: the group icons the Buff Key would choose, then
+    one icon for each other buff a member still needs (Thorns, or a group
+    buff not worth casting), counted like them. That icon is one member's own single cast, in range if any is, so
+    each click buffs the next one and the count drops. Sorted by column, so
+    the Buff Key weighs them in the window's order.
 ]]
 local function FoldedIcons(icons, rows)
 	local grouped, singles, order = {}, {}, {}
@@ -123,7 +135,11 @@ local function FoldedIcons(icons, rows)
 	return folded
 end
 
--- A member left with nothing drops off, unless their pet's row follows: it keeps them listed.
+--[[
+    An unfolded raid group's rows less the single icons the group casts it
+    shows cover (BuffDuty.GroupChoices). A member left with nothing drops off,
+    unless their pet's row follows: it keeps them listed.
+]]
 local function UncoveredRows(rows, covered)
 	local kept = {}
 	for index, row in ipairs(rows) do
@@ -146,10 +162,29 @@ local function UncoveredRows(rows, covered)
 end
 
 --[[
-    A raid buffs party by party, so a party of one still gets its own group
-    icon; solo there is none, since the single does the same for no reagent.
-    Pets don't count toward a group icon: the group versions are cast to be
-    sure of the players.
+    One section per party with something missing: the party's group-buff icons
+    on its header, then a row per member with their single-target icons. Every
+    party gets its own group icon once any of its members is missing the buff
+    -- a raid buffs party by party, so a party of one in a raid still needs its
+    own. Only solo, outside any group, is there none: the single version does
+    the same for no reagent.
+
+    A member's pet sits on its own row under them, and keeps the member listed
+    -- with no icons of their own, if they need nothing -- until the pet is
+    buffed too. Pets don't count toward a group icon: the group versions are
+    cast to be sure of the players.
+
+    A dead member you can resurrect gets a row with that one icon, in its own
+    column on the left, and drops off once they're back up (or a resurrection
+    is waiting on them to accept).
+
+    You are left out: your own buffs show under Self Buffs (Buff-Duty-Self.lua).
+
+    A raid is drawn smaller: each group icon carries a count of the members
+    who need it. Both kinds show only the group casts the Buff Key would
+    choose: a folded group (Folding, above) adds one counted icon per other
+    buff (FoldedIcons), and an unfolded one takes the singles they cover off
+    its rows.
 ]]
 function BuffDuty.AddGroupSections(sections)
 	local grouped = IsInGroup()
@@ -167,7 +202,11 @@ function BuffDuty.AddGroupSections(sections)
 		local _, class = UnitClass(unit)
 		local name = GetUnitName(unit, false) or ""
 		local row
-		-- Your own buffs are Self Buffs': your row only holds your pet's place, and never counts toward a group icon.
+		--[[
+		    Your own buffs are the Self Buffs section's, by the Self-Buffs
+		    panel's timing (BuffDuty.BuildBuffs), so your row here only holds
+		    your pet's place, and you never count toward a group icon.
+		]]
 		if member.isPlayer then
 			row = nil
 		elseif CanBuff(unit) then
@@ -182,7 +221,11 @@ function BuffDuty.AddGroupSections(sections)
 					local missing = party.missing[buff] or {}
 					party.missing[buff] = missing
 					missing[#missing + 1] = unit
-					-- Time left only while every member it is for has some: the soonest of theirs.
+					--[[
+					    The group icon shows time left only while every member it
+					    is for has some: the soonest of theirs. One with none
+					    makes it whole.
+					]]
 					local low = party.low[buff] or { count = 0 }
 					party.low[buff] = low
 					if expires then
@@ -250,6 +293,7 @@ function BuffDuty.AddGroupSections(sections)
 					label = raid and GROUP_NUMBER:format(subgroup) or PARTY,
 					icons = icons,
 					rows = party.rows,
+					-- The frame lays parties out two to a row.
 					party = true,
 				}
 				-- Solo, your pet's line stands alone: nothing to fold.

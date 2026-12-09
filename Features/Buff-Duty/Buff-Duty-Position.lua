@@ -1,5 +1,10 @@
 local _, ns = ...
 
+--[[
+    Where the Buff Duty window stands: restoring its saved corner onto the anchor
+    frame Buff-Duty-Frame.lua creates, and saving it after a drag.
+]]
+
 --------------------------------------------------------------------------------
 -- Position
 --------------------------------------------------------------------------------
@@ -19,7 +24,11 @@ local function RestorePosition(anchor)
 end
 ns.RestoreBuffDutyPosition = RestorePosition
 
--- The top-right corner, so the window grows left and down and its close button stays where the player put it.
+--[[
+    Saved as the top-right corner, so a window that grows or shrinks with the
+    list keeps its title bar's close button where the player put it: the
+    window grows left and down from it.
+]]
 function ns.SaveBuffDutyPosition(anchor)
 	ns.db.global.buffWindow.point = { anchor:GetRight(), anchor:GetTop(), corner = TOP_RIGHT }
 end
@@ -28,7 +37,11 @@ function ns.HasSavedBuffDutyPosition()
 	return ns.db ~= nil and ns.db.global.buffWindow.point ~= nil
 end
 
--- Out of combat only: the anchor is protected in combat.
+--[[
+    Reset Position (Options-Buff-Duty.lua): forgets the saved corner and puts the
+    window back where it first appears. Out of combat only, since the anchor is
+    protected then; the panel grays the button in combat.
+]]
 function ns.ResetBuffDutyPosition()
 	if InCombatLockdown() then
 		return

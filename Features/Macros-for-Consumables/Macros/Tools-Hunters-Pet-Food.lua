@@ -22,12 +22,29 @@ local function BuildActiveQuestSet()
 	end
 end
 
+--[[
+    Every quest some pet food is an objective for, gathered from ns.PET_FOOD_DATA
+    on first use. Only those quests joining or leaving the log can change which
+    food the Feed Pet macro picks.
+]]
 local petFoodQuestIDs
 
--- Two tables swapped every call, so QUEST_LOG_UPDATE's many firings allocate nothing.
+--[[
+    The pet-food quests active at the last call and at this one, [questID] =
+    true, and the last call's count. Two tables swapped on every call, so the
+    comparison allocates nothing on QUEST_LOG_UPDATE's many firings. The last
+    set starts nil, so the first call counts as a change.
+]]
 local lastActiveFoodQuests, lastActiveFoodQuestCount
 local currentActiveFoodQuests = {}
 
+--[[
+    Whether the active quests that matter to pet food changed since the last
+    call, so the dispatcher can skip the rebuild for QUEST_LOG_UPDATE's many
+    firings that change nothing. ns.ScanPetFood calls it too, discarding the
+    answer, whenever it reads the quest log, so the signature always matches
+    the quests the last food pick was made from.
+]]
 function ns.PetFoodQuestsChanged()
 	if not petFoodQuestIDs then
 		petFoodQuestIDs = {}
@@ -73,9 +90,29 @@ local function IsNeededForQuest(questIDs)
 end
 
 --[[
-    The lowest food level still giving full happiness (0-10 below the pet);
-    failing that, the closest food above it. Reads the same pass's ScanBags
-    snapshot rather than walking the bags again.
+    Selects the lowest-itemLevel food that still gives maximum happiness
+    (petLevel - foodItemLevel between 0 and 10). Ties broken by sell price
+    (lower wins), then total count in bags (fewer wins).
+
+    If no food sits in the max-happiness bracket, falls back to the food
+    closest to (but above) the pet's level. Pets eat above-level food, just
+    wastefully — better than letting the pet go hungry.
+
+    Note: there is no upper cap on how far above pet level the fallback can
+    reach. Confirmed empirically on Classic Era (1.15.x): a level-8 cat will
+    happily eat level-70 meat. The fallback ranks by lowest food level first,
+    so the *least* wasteful option still wins when multiple are available.
+
+    Every food's own facts (itemLevel, dietID, sellPrice, questIDs) come from
+    the stored ns.PET_FOOD_DATA table, and what is in the bags comes from
+    ns.scannedItemCounts / ns.scannedItemLinks -- the walk ns.ScanBags just
+    finished in this same update pass. Walking the containers again here would
+    cost a second full pass per rebuild on every Hunter with a pet out. No
+    server queries are needed.
+
+    Quest objective foods are skipped whenever the player has that quest in
+    their log (including completed-but-not-turned-in), since turn-in consumes
+    the items.
 ]]
 function ns.ScanPetFood()
 	ns.bestPetFoodID = nil
@@ -108,14 +145,23 @@ function ns.ScanPetFood()
 		end
 	end
 
+	--[[
+	    Empty bags, so there is nothing to pick from: this runs only inside the
+	    update pass, right after ns.ScanBags refilled the snapshot. Leave both
+	    published fields nil, exactly as the no-pet path above does, and skip the
+	    quest-log walk with them.
+	]]
 	if next(ns.scannedItemCounts) == nil then
 		return
 	end
 	ns.petFoodScanned = true
 
 	--[[
-	    Re-records the signature too: the dispatcher skips the diff in combat, so
-	    a change undone after the fight would otherwise read as no change.
+	    Snapshot the player's active quests once per scan, through
+	    ns.PetFoodQuestsChanged so the scan also records the signature the
+	    QUEST_LOG_UPDATE diff compares against. The dispatcher skips that diff in
+	    combat, so a quest change made mid-fight and undone after it would
+	    otherwise read as no change against a pre-fight signature.
 	]]
 	ns.PetFoodQuestsChanged()
 
@@ -172,7 +218,15 @@ function ns.ScanPetFood()
 							elseif totalCount ~= bestCount then
 								isBetter = totalCount < bestCount
 							else
-								-- pairs() order isn't stable, so full ties would swap picks and churn rewrites.
+								--[[
+								    Never-equal last resort. The scan snapshot is
+								    walked with pairs(), whose order is not stable
+								    between passes, so two foods matching on every
+								    field above would otherwise swap the pick from
+								    one rebuild to the next and churn a macro
+								    rewrite. Same reason RANKING_PRIORITY in
+								    Scanner-Ranking.lua ends on itemID.
+								]]
 								isBetter = id < bestID
 							end
 
@@ -195,6 +249,7 @@ function ns.ScanPetFood()
 							elseif totalCount ~= fallbackCount then
 								isBetter = totalCount < fallbackCount
 							else
+								-- Deterministic last resort; see the note on the bracket chain above.
 								isBetter = id < fallbackID
 							end
 
@@ -225,8 +280,17 @@ end
 -- Pet Buff Override
 --------------------------------------------------------------------------------
 
+--[[
+    Written by ScanBags on every rescan (forced nil in a PvP Arena); Food.lua's
+    macro hooks read it to splice the pet-buff-food line into the Food macro.
+]]
 ns.petBuffOverrideID = nil
 
+--[[
+    ns.PET_BUFF_FOODS best-first (highest rank), sorted once from the flavor
+    folder's Game-IDs file, which loads before this file, since row order there
+    carries no meaning.
+]]
 local PET_BUFF_FOODS_BY_RANK = {}
 for itemID, row in pairs(ns.PET_BUFF_FOODS) do
 	PET_BUFF_FOODS_BY_RANK[#PET_BUFF_FOODS_BY_RANK + 1] =
@@ -236,8 +300,20 @@ table.sort(PET_BUFF_FOODS_BY_RANK, function(a, b)
 	return a.rank > b.rank
 end)
 
+--[[
+    Returns the item ID of the pet food buff that should be used, or nil.
+    Called by ScanBags with its per-scan bag item counts. The aura probe it
+    consults, ns.HasPetFoodBuff, stays in Scanner-Auras.lua: it shares
+    that file's private early-reapply helper (BuffCountsAsActive) with the
+    scroll probe.
+]]
 function ns.FindPetBuffOverride(bagItemCounts)
-	-- The Readiness Report shares this gate.
+	--[[
+	    A pet buff food on this flavor, the feature toggle, group restriction,
+	    level, and a live pet all live in ns.ShouldTrackPetFood
+	    (Scanner-Auras.lua) so the readiness report applies exactly the same
+	    gate.
+	]]
 	if not ns.ShouldTrackPetFood() then
 		return nil
 	end
@@ -248,7 +324,10 @@ function ns.FindPetBuffOverride(bagItemCounts)
 
 	local petTypes = ns.db.profile.petBuffTypes
 
-	-- Raw bag counts skip the scanner's ignore filter, so check the Ignore List here.
+	--[[
+	    The pet-buff override path never passes the scanner's ignore filter
+	    (it reads the raw bag counts), so it honors the Ignore List itself.
+	]]
 	local playerLevel = ns.cachedPlayerLevel or 1
 	for _, food in ipairs(PET_BUFF_FOODS_BY_RANK) do
 		local itemID = food.itemID

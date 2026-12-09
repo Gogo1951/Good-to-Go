@@ -1,13 +1,22 @@
 local _, ns = ...
 
+--[[
+	The class spells for the What's Next? tab (Features/Enhanced-Spellbook/Whats-Next/Whats-Next-Page.lua): every rank the class
+	trainers, books, quests and talents teach this character, each with where it's learned, the level it asks
+	for, and whether it can be learned now. The rows come from the trainer data (Data/), the trainers this
+	character recorded (Features/Enhanced-Spellbook/Trainer-Recording.lua), and the class lists' extraSpells with their
+	sources (ns.EXTRA_SPELL_SOURCES).
+]]
+
 local NO_IDS = {}
 
 -- Within this many levels of the player's, an unlearned spell is Coming Soon rather than Not Yet Available.
 local SOON_LEVELS = 2
 
 --[[
-	In Sort By Availability's order. MISSING needs another spell first, at any level; TALENT is a talent not
-	taken, a choice rather than something coming.
+	The statuses in the order Sort By Availability lists them: the spells to go and learn first, Known last.
+	MISSING is a spell that needs another spell first, at any level (or a talent not taken);
+	TALENT a talent not taken, which is a choice rather than something coming.
 ]]
 ns.WHATS_NEXT_STATUSES = { "AVAILABLE", "SOON", "LATER", "MISSING", "TALENT", "KNOWN" }
 
@@ -17,7 +26,10 @@ ns.WHATS_NEXT_SOURCES = { "START", "TRAINER", "BOOK", "QUEST", "TALENT", "RUNE" 
 -- Settings
 --------------------------------------------------------------------------------
 
--- "availability" or "level"
+--[[
+	How the tab orders its spells: "availability", under each status in ns.WHATS_NEXT_STATUSES' order, or
+	"level", under each learn level.
+]]
 function ns.WhatsNextSort()
 	return ns.db.profile.whatsNextSort
 end
@@ -48,8 +60,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	By talent name: a point a level from 10, and five in the tree for each tier down. Empty from MoP on, whose
-	talents have no such tree.
+	The level a talent's tier opens at, by the talent's name, from the client's talent tree: a point a level
+	from 10, and five in the tree for each tier down. Empty from MoP on, whose talents have no such tree.
 ]]
 local function TalentLevels()
 	local levels = {}
@@ -69,8 +81,9 @@ local function TalentLevels()
 end
 
 --[[
-	A talent row on Season of Discovery is one of WoW Forever's talents that reuses a rune spell, which this
-	client learns by engraving, so it's a rune unless the talent tree has it.
+	A row's source: a book, a quest (a rank only a class quest teaches) or a talent, as the trainer data marks
+	it, else the trainer. A talent row on Season of Discovery is one of WoW Forever's talents that reuses a rune
+	spell, which this client learns by engraving, so it's a rune unless the talent tree has it.
 ]]
 local function RowSource(row, name, talentLevels)
 	if row.book then
@@ -87,9 +100,11 @@ local function RowSource(row, name, talentLevels)
 end
 
 --[[
-	Unsorted { id, name, icon, subtext, level, source, requires, extra, ids }. An extraSpells entry listing
-	alternatives ({ 13819, 34769 }: Summon Warhorse and its Blood Elf version) is one row with every alternative in
-	ids, so whichever the character knows counts. A spell whose data isn't loaded yet is skipped:
+	Every row for this character, unsorted, as { id, name, icon, subtext, level, source, requires, extra, ids }:
+	the trainer data's rows for its faction and race, the recorded trainer spells the data lacks, the
+	extraSpells entries (extra), and the rank 1s no list names. An extraSpells entry listing alternatives
+	({ 13819, 34769 }: Summon Warhorse, and its Blood Elf version) is one row under its first ID, with every
+	alternative in ids, so whichever the character knows counts. A spell whose data isn't loaded yet is skipped:
 	SPELL_DATA_LOAD_RESULT redraws the tab.
 ]]
 local function CollectRows(talentLevels)
@@ -208,14 +223,19 @@ local function AnyKnown(ids)
 end
 
 --[[
-	MISSING where a spell it needs can't come first (a talent not taken, or one from another source), at any level.
-	A rank whose earlier rank the same trainer teaches now is AVAILABLE too: both are learned in the one visit.
+	Gives each row its status for a character at level, and the rows it waits on (row.waitsOn, the spells its
+	requires names that aren't known): KNOWN once learned; TALENT for a talent or rune not taken; MISSING
+	where a spell it needs can't come first (a talent not taken, or a spell from another source not learned
+	yet), at any level, since it can't be learned until that changes; then by level, AVAILABLE once reached,
+	SOON within SOON_LEVELS, LATER beyond. A rank whose earlier rank the same trainer teaches now is
+	AVAILABLE too: both are learned in the one visit.
 ]]
 local function SetStatuses(rows, level)
 	--[[
-		A later rank known counts: a client whose spellbook keeps only the highest rank no longer reports the ones
-		it replaced. Only trainer rows count, since an extraSpells entry can share a trainer spell's name
-		(Polymorph (Pig) and Polymorph) without being one of its ranks.
+		A rank counts as known when it is, or when a later rank of the same spell is: a client whose spellbook
+		keeps only the highest rank no longer reports the ones it replaced. Only the ranks of the trainer rows
+		count: an extraSpells entry can share a trainer spell's name (Polymorph (Pig) and Polymorph) without
+		being one of its ranks. An extraSpells row is known when any of its alternatives (row.ids) is.
 	]]
 	local byId, highestKnown = {}, {}
 	for _, row in ipairs(rows) do
@@ -275,7 +295,11 @@ local function SetStatuses(rows, level)
 	end
 end
 
--- level is for PLAYER_LEVEL_UP, whose new level UnitLevel doesn't report yet.
+--[[
+	The rows for this character as { id, name, icon, subtext, level, source, status, waitsOn }, unsorted.
+	level is the level to read the statuses against, for PLAYER_LEVEL_UP, whose new level UnitLevel doesn't
+	report yet; it defaults to the player's.
+]]
 function ns.WhatsNextRows(level)
 	local rows = CollectRows(TalentLevels())
 	SetStatuses(rows, level or UnitLevel("player"))

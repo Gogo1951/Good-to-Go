@@ -8,6 +8,7 @@ local CreateGearButton = ns.CreateSpellbookGearButton
 local Layout = ns.LayoutSpellbookPage
 local Refresh = ns.RefreshSpellbookPage
 
+-- The window's bands, in UI units from its edges, as Features/Enhanced-Spellbook/Spellbook-Page.lua sets them.
 local TITLE_HEIGHT, CONTROLS_HEIGHT = ns.SPELLBOOK_TITLE_HEIGHT, ns.SPELLBOOK_CONTROLS_HEIGHT
 local FOOTER_HEIGHT, FRAME_BORDER = ns.SPELLBOOK_FOOTER_HEIGHT, ns.SPELLBOOK_FRAME_BORDER
 
@@ -41,7 +42,7 @@ end
 
 ns.UpdateSpellbookMacroCount = UpdateMacroCount
 
-local AddMenuTooltip = ns.AddSpellbookMenuTooltip
+-- Shared with the What's Next? tab's controls row (Features/Enhanced-Spellbook/Spellbook-Widgets.lua).
 local ApplyElvUISkin = ns.ApplySpellbookElvUISkin
 local CreateDropdown = ns.CreateSpellbookDropdown
 local CreateFilterBox = ns.CreateSpellbookFilterBox
@@ -64,55 +65,39 @@ local function BuildLegend(page)
 	page.legendLabel = label
 end
 
+--[[
+	Builds the page's controls row and footer, after its parchment and before its page strip; the page's
+	Layout and Refresh redraw what they show.
+]]
 function ns.BuildSpellbookControls(page)
 	local function SetupSettingsMenu(_, rootDescription)
 		rootDescription:CreateHeader(SETTINGS, L["ADDON_SHORT_NAME"])
 		-- the page's list toggles, each changing which macros it lists, so it starts again from its first page
-		local function listToggle(labelKey, descKey, getter, setter)
-			AddMenuTooltip(
-				rootDescription:CreateCheckbox(L[labelKey], getter, function()
-					setter(not getter())
-					page.pagingControls:SetCurrentPage(1)
-					Refresh(page)
-				end),
-				labelKey,
-				descKey
-			)
+		local function listToggle(labelKey, getter, setter)
+			rootDescription:CreateCheckbox(L[labelKey], getter, function()
+				setter(not getter())
+				page.pagingControls:SetCurrentPage(1)
+				Refresh(page)
+			end)
 		end
 		if ns.HAS_SPELL_RANKS then
-			listToggle(
-				"SETTINGS_SHOW_ALL_RANKS",
-				"OPTIONS_SHOW_ALL_RANKS_DESCRIPTION",
-				ns.ShowsAllRanks,
-				ns.SetShowAllRanks
-			)
+			listToggle("SETTINGS_SHOW_ALL_RANKS", ns.ShowsAllRanks, ns.SetShowAllRanks)
 		end
-		listToggle(
-			"SETTINGS_SHOW_GROUPED_SPELLS",
-			"OPTIONS_SHOW_GROUPED_SPELLS_DESCRIPTION",
-			ns.ShowsGroupedSpells,
-			ns.SetShowGroupedSpells
-		)
+		listToggle("SETTINGS_SHOW_GROUPED_SPELLS", ns.ShowsGroupedSpells, ns.SetShowGroupedSpells)
 		if ns.ForEachUnlearnedSpell then
-			listToggle(
-				"SETTINGS_SHOW_UNLEARNED",
-				"OPTIONS_SHOW_UNLEARNED_DESCRIPTION",
-				ns.ShowsUnlearned,
-				ns.SetShowUnlearned
-			)
+			listToggle("SETTINGS_SHOW_UNLEARNED", ns.ShowsUnlearned, ns.SetShowUnlearned)
 		end
-		-- Listed only while something is marked, since there's nothing to undo otherwise.
+		--[[
+			Highlight Unplaced Spells Again: undoes Mark All Spells as Placed, so every spell not on the bars
+			glows again. Listed only while something is marked, since there's nothing to undo otherwise.
+		]]
 		if ns.HasPlacedMarks() then
 			rootDescription:CreateSpacer()
 			rootDescription:CreateDivider()
-			AddMenuTooltip(
-				rootDescription:CreateButton(L["SETTINGS_HIGHLIGHT_AGAIN"], function()
-					ns.ClearPlacedMarks()
-					ns:OnActionbarSlotChanged() -- redraws the glows, and brings Mark All Spells as Placed back
-				end),
-				"SETTINGS_HIGHLIGHT_AGAIN",
-				"SETTINGS_HIGHLIGHT_AGAIN_DESCRIPTION"
-			)
+			rootDescription:CreateButton(L["SETTINGS_HIGHLIGHT_AGAIN"], function()
+				ns.ClearPlacedMarks()
+				ns:OnActionbarSlotChanged() -- redraws the glows, and brings Mark All Spells as Placed back
+			end)
 		end
 	end
 
@@ -123,15 +108,12 @@ function ns.BuildSpellbookControls(page)
 	local options = CreateGearButton(page, 16)
 	page.options = options
 	options:SetPoint("RIGHT", page, "TOPRIGHT", -8, rowY)
+	local menu = ns.MacroMenuGear(options, SetupSettingsMenu)
 	options:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-		GameTooltip:SetText(SETTINGS, TITLE.r, TITLE.g, TITLE.b, 1, true)
-		GameTooltip:AddLine(L["TOOLTIP_PAGE_SETTINGS_DESCRIPTION"], BODY.r, BODY.g, BODY.b, true)
-		GameTooltip:Show()
+		menu:Show(self, "hover")
 	end)
-	options:SetScript("OnClick", function(self)
-		HideTooltip(self)
-		ns.OpenMacroMenuPanels(self, SetupSettingsMenu, true)
+	options:SetScript("OnClick", function(self, button)
+		menu:HandleClick(self, button)
 	end)
 
 	local filterBox = CreateFilterBox(page, L["PAGE_FILTER"], function(text)
@@ -143,7 +125,11 @@ function ns.BuildSpellbookControls(page)
 	end)
 	page.filterBox = filterBox
 
-	-- Offers only the groups the page's macros fill, in page order, and forgets its pick when the sort changes.
+	--[[
+		The filter dropdown: under Sort By Category it shows one school (spellbook tab), under Sort By School one
+		category, or all of them (page.groupFilter nil). It offers only those the page's macros fill, in page
+		order, and forgets its pick when the sort changes.
+	]]
 	local function FilterChoices()
 		local choices, seen = {}, {}
 		if ns.PageSort() == "category" then
@@ -180,9 +166,7 @@ function ns.BuildSpellbookControls(page)
 	local filterButton
 	local function pickFilter(value)
 		page.groupFilter = value
-		if not filterButton.SetupMenu then
-			filterButton:SetText(FilterLabel())
-		end
+		filterButton:SetText(FilterLabel())
 		page.pagingControls:SetCurrentPage(1)
 		Layout(page)
 	end
@@ -207,11 +191,7 @@ function ns.BuildSpellbookControls(page)
 		if FilterLabel() == AllLabel() then
 			page.groupFilter = nil
 		end
-		if filterButton.GenerateMenu then
-			filterButton:GenerateMenu()
-		else
-			filterButton:SetText(FilterLabel())
-		end
+		filterButton:SetText(FilterLabel())
 	end
 	page.UpdateFilterButton()
 
@@ -227,28 +207,20 @@ function ns.BuildSpellbookControls(page)
 	local sortButton
 	sortButton = CreateDropdown(page, 160, function(_, rootDescription)
 		for _, sort in ipairs(SORTS) do
-			AddMenuTooltip(
-				rootDescription:CreateRadio(L[sort[2]], function()
-					return ns.PageSort() == sort[1]
-				end, function()
-					ns.SetPageSort(sort[1])
-					if not sortButton.SetupMenu then
-						sortButton:SetText(SortLabel())
-					end
-					-- the filter dropdown offers the other grouping now, so its pick no longer applies
-					page.groupFilter = nil
-					page.UpdateFilterButton()
-					page.pagingControls:SetCurrentPage(1)
-					Layout(page)
-				end),
-				sort[2],
-				"SORT_DESCRIPTION"
-			)
+			rootDescription:CreateRadio(L[sort[2]], function()
+				return ns.PageSort() == sort[1]
+			end, function()
+				ns.SetPageSort(sort[1])
+				sortButton:SetText(SortLabel())
+				-- the filter dropdown offers the other grouping now, so its pick no longer applies
+				page.groupFilter = nil
+				page.UpdateFilterButton()
+				page.pagingControls:SetCurrentPage(1)
+				Layout(page)
+			end)
 		end
 	end)
-	if not sortButton.SetupMenu then
-		sortButton:SetText(SortLabel())
-	end
+	sortButton:SetText(SortLabel())
 	-- at the row's right, beside the settings gear: how the page is ordered, apart from what it shows
 	sortButton:SetPoint("RIGHT", page.options, "LEFT", -8, 0)
 	page.sortButton = sortButton
@@ -257,7 +229,11 @@ function ns.BuildSpellbookControls(page)
 	-- the footer: the legend at its left, the macro slot counts at its right
 	BuildLegend(page)
 
-	-- At once and without asking, since the settings menu undoes it; shown only while some macro glows.
+	--[[
+		Stops every macro glowing, whether or not it's on the bars, at once and without asking: the settings
+		menu undoes it. A spell learned later still glows until it is placed. It sits in the footer beside the
+		legend for the glow it clears, shown only while some macro glows (ns.UpdateMarkPlacedButton).
+	]]
 	local markPlaced = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
 	page.markPlaced = markPlaced
 	markPlaced:SetText(L["SETTINGS_MARK_ALL_PLACED"])
@@ -293,7 +269,10 @@ function ns.BuildSpellbookControls(page)
 	slotsHover:SetScript("OnHide", HideTooltip)
 end
 
--- bars is ns.ScanActionBars's result when the caller has it.
+--[[
+	Shows Mark All Spells as Placed only while some macro glows; bars is ns.ScanActionBars's result when the
+	caller has it. Run on every layout and every glow redraw.
+]]
 function ns.UpdateMarkPlacedButton(page, bars)
 	page.markPlaced:SetShown(ns.AnyMacroGlows(bars or ns.ScanActionBars()))
 end

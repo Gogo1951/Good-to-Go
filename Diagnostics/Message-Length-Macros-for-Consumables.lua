@@ -7,11 +7,18 @@ local GetClientHeader = ns.GetDiagnosticClientHeader
 --------------------------------------------------------------------------------
 
 --[[
-    Each standard macro is built at its longest (longest item ID, every line,
-    each conjure shape, with and without the item) and the bags-empty tip can
-    outgrow a /use line. The builder trims its own body, so a length over the
-    ceiling is one the trim could not fit. Feed Pet, Poisons, Fishing Lure and
-    Druid Macro Helper bodies read live state, so they show only as written.
+    The add-on sends no chat, so Message Length is the macros alone, against
+    ns.MACRO_BODY_MAX_LENGTH in bytes. First every macro as it stands in the
+    General tab now. Then each standard macro built through
+    ns.BuildStandardBody at its longest, nothing written: the longest item ID
+    this data folder holds in every /use line, every ranked and stacked line,
+    each shape its conjure clicks can take, and the stealth, Cannibalize and
+    out-of-combat food or water lines, all with this client's spell names, and
+    again with none of the item in bags, whose tip line can outgrow one /use
+    line. The builder trims its own body, so a length over the ceiling is one
+    the trim could not fit, and every line it shed is counted.
+    Feed Pet, Poisons, Fishing Lure and the Druid Macro Helper bodies come from
+    builders that read the character's own state, so they show only as written.
 ]]
 local ConjureCastName = ns.DiagnosticConjureCastName
 local SortedKeys = ns.DiagnosticSortedKeys
@@ -164,7 +171,12 @@ local function CountUseLines(body)
 	return count
 end
 
--- shed counts the /use lines the trim dropped, plus one when it dropped Cannibalize.
+--[[
+    One macro's longest body for one character, as (body, shed): shed counts
+    the /use lines the trim dropped, plus one when it dropped Cannibalize.
+    Every conjure shape is built with the item in bags and with none, where
+    the out-of-combat food or water still is.
+]]
 local function LongestBodyFor(definition, character, itemID)
 	local typeName = definition.typeName
 	local useIDs = ns.MULTI_USE_MACRO_TYPES[typeName] and Repeat(itemID, ns.MULTI_USE_MAX_ITEMS) or nil

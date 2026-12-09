@@ -3,8 +3,11 @@
     by .pkgmeta. Run from the add-on root with Lua 5.1, the version WoW embeds:
     lua5.1 Tests/Run.lua
 
-    An event missing from ns.EVENT_NAMES stops a feature's load at a player's
-    login, so these fail on one here first.
+    Event subscriptions: ns.SetModuleEvent asserts on any event missing from
+    ns.EVENT_NAMES in Features/Core.lua, and that assert stops the feature's
+    load at a player's login. This reads every Lua file the TOCs load and fails
+    on any event a feature subscribes to, handles or lists that ns.EVENT_NAMES
+    doesn't name, so the gap shows here instead.
 ]]
 
 local failures = 0
@@ -30,7 +33,11 @@ end
 -- Tokenizer
 --------------------------------------------------------------------------------
 
--- Escapes are left as written, since an event name never holds one.
+--[[
+    Just enough of Lua 5.1's lexer to read names, strings and punctuation with
+    their line numbers. Comments are dropped, and escapes are left as written,
+    since an event name never holds one.
+]]
 
 local function CountNewlines(source, first, last)
 	local _, count = source:sub(first, last):gsub("\n", "")
@@ -115,7 +122,11 @@ local function NamesEvents(name)
 	return name:lower():find("event", 1, true) ~= nil
 end
 
--- The Diagnostics log's own entries (ns:LogEventNow("RESTOCKER_TRACE", ...)) are not events and don't match.
+--[[
+    A call that subscribes to an event or attaches its handler: ns.SetModuleEvent and the features' wrappers,
+    ns.SetEventRegistered, ns.SetRankWatchEvent, ns.SetBuffDutyEventHandler, ns.SetRankWatchHandler. The
+    Diagnostics log's own entries (ns:LogEventNow("RESTOCKER_TRACE", ...)) are not events and don't match.
+]]
 local function SubscribesEvents(name)
 	return name:find("^Set%w*Event") ~= nil or name:find("^Set%w*Handler$") ~= nil
 end
@@ -428,8 +439,11 @@ end
 
 --[[
     Registering COMBAT_LOG_EVENT_UNFILTERED on WoW Forever raises
-    ADDON_ACTION_FORBIDDEN, so a Camelot-listed file may name it only behind a
-    flavor check against "Camelot".
+    ADDON_ACTION_FORBIDDEN, so Rank Watch's combat-log detection must stay out
+    of Good-to-Go_Camelot.toc. A shared file may still name the event, but only
+    behind a flavor check against "Camelot" (as Features/Core.lua and
+    Buff-Duty-Events.lua do), so a Camelot-listed file that names it without
+    one fails here.
 ]]
 do
 	local TOC = "Good-to-Go_Camelot.toc"
@@ -455,8 +469,11 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Core's prune is lifted out by its source text and run in a sandbox, so
-    nothing else in the file loads.
+    Features/Core.lua's prune of characters copied in from another game
+    version (Style Guide: SAVED VARIABLES, Other-Client Characters), run in
+    both directions against AceDB-shaped tables. Its functions are lifted out
+    of Core by their source text and run in a sandbox, so nothing else in the
+    file loads.
 ]]
 local function LoadPrune()
 	local source = ReadFile("Features/Core.lua")
@@ -526,7 +543,12 @@ end
 -- Event Log Noise
 --------------------------------------------------------------------------------
 
--- ns.IsCorrelatedMessage stands in for Buff Duty's allowlist, correlating only CORRELATED_ID.
+--[[
+    Diagnostics/Event-Log.lua's capture filter (Build Reference: Event Log
+    Noise), run in a sandbox against UI_ERROR_MESSAGE, which carries its
+    message id first. ns.IsCorrelatedMessage stands in for Buff Duty's
+    allowlist, correlating only CORRELATED_ID.
+]]
 local CORRELATED_ID = 300
 local NOISE_ID = 51
 

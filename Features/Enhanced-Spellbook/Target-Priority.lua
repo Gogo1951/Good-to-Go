@@ -7,7 +7,13 @@ local NO_SLOTS = ns.NO_SLOTS
 -- Target Priority
 --------------------------------------------------------------------------------
 
--- In Target submenu order. Each unit in a list is tried only when it can take the spell, then a plain cast.
+--[[
+	Who a macro casts on, in turn: a list of up to TARGET_PRIORITY_SLOTS units ("targetPriority"), each tried
+	only when it can take the spell, then a plain cast. Each unit is { unit, menu label key }, in the order the
+	Target submenu lists them. A macro follows its kind's list (kindDefaults[kind].targetPriority) until it is
+	given its own. A list nobody set is the target alone, or for a helpful spell (a heal, a buff, a
+	resurrection) the mouseover, then the target, then the player.
+]]
 ns.TARGET_UNITS = {
 	{ "target", "MENU_UNIT_TARGET" },
 	{ "player", "MENU_UNIT_SELF" },
@@ -19,15 +25,26 @@ ns.TARGET_UNITS = {
 ns.TARGET_PRIORITY_SLOTS = 3
 
 local DEFAULT_PRIORITY = { "target" }
--- A heal lands on whoever is under the cursor, else the friendly target, else the player.
+--[[
+	A helpful kind's list until one is set: "[@mouseover,help,nodead][help,nodead][@player]", so a heal lands on
+	whoever is under the cursor, else the friendly target, else the player. A resurrection leaves the player
+	out (LEFT_OUT_UNITS), so it tries the mouseover, then the target.
+]]
 local HELPFUL_PRIORITY = { "mouseover", "target", "player" }
 local HELPFUL_KINDS = { friendly = true, buff = true, resurrect = true }
--- A resurrection can't raise the player casting it or a pet, nor reach a dead target's target.
+--[[
+	The units a kind can't pick: an enemy spell can't go on the player or the pet, nor a resurrection, which
+	can't raise the player casting it or a pet, nor reach the target's target of a dead target
+]]
 local LEFT_OUT_UNITS = {
 	enemy = { player = true, pet = true },
 	resurrect = { player = true, pet = true, targettarget = true },
 }
 
+--[[
+	Whether a kind's macros cast on someone, so take a target priority: a spell cast on an enemy, a friend,
+	a dead friend or either. Ground spells, forms and the rest have no one to pick.
+]]
 local PRIORITY_KINDS = { enemy = true, friendly = true, buff = true, resurrect = true, anyone = true }
 
 function ns.KindOffersTargetPriority(kind)
@@ -82,6 +99,7 @@ function ns.TargetPriority(macro)
 	return ns.KindTargetPriority(macro.kind)
 end
 
+-- Whether the macro tries a unit, such as the mouseover, which rewrites its Dynamic Rank as that unit changes.
 function ns.TriesUnit(macro, unit)
 	for _, tried in ipairs(ns.TargetPriority(macro)) do
 		if tried == unit then
@@ -110,8 +128,9 @@ local function SameList(a, b)
 end
 
 --[[
-	A unit taken lower down moves up to place; the rest shift down, the last dropping off past the slots. nil
-	(None) ends the list here.
+	A list with unit picked at a place in it, from 1: a unit taken lower down moves up to this place, the one
+	it replaces and those after it move down a place (the last drops off past three), and nil (None, never
+	for the first) ends the list here.
 ]]
 local function PlaceUnit(current, place, unit)
 	local list = {}

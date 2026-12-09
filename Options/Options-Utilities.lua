@@ -6,8 +6,15 @@ local Kit = ns.OptionsKit
 -- Options Layout Grid
 --------------------------------------------------------------------------------
 
--- The grid itself is the Options-Kit's; these widths are Good to Go's own, built on it.
+--[[
+    The grid itself (ns.OPTIONS_ROW_WIDTH, ns.OPTIONS_LABEL_WIDTH,
+    ns.OPTIONS_CONTROL_WIDTH and the rest) is the Options-Kit's
+    (Options/Options-Kit.lua), which loads first in the Options group. These
+    widths are Good to Go's own, built on it, and only its options panels read
+    them.
+]]
 
+-- The item lists' promote column, sized to hold its button caption.
 ns.OPTIONS_PROMOTE_WIDTH = 0.9
 
 ns.OPTIONS_LINK_WIDTH = ns.OPTIONS_ROW_WIDTH / 3
@@ -16,6 +23,16 @@ ns.OPTIONS_LINK_WIDTH = ns.OPTIONS_ROW_WIDTH / 3
 -- Shared Options Helpers
 --------------------------------------------------------------------------------
 
+--[[
+    The standard pieces every panel is built from (headers, rows, switches,
+    Example lines, item lists, registration) are the Options-Kit's
+    (Options/Options-Kit.lua). This file hands the kit its strings and holds
+    the helpers only Good to Go's panels share. The feature switches, the
+    widget types and the whisper composer have files of their own beside this
+    one: Options-Feature-Switches.lua, Options-Widgets.lua and
+    Options-Message-Composer.lua. A feature's own helpers live beside its
+    panels, in Options/<Feature>/Options-<Feature>-Utilities.lua.
+]]
 Kit.SetText({
 	example = L["SAMPLE_EXAMPLE"],
 	loading = L["LOADING_ITEM"],
@@ -24,11 +41,12 @@ Kit.SetText({
 	reset = L["OPTIONS_RESET"],
 })
 
--- The Consumable Macros panels' settings table.
+-- The character's AceDB profile, the Consumable Macros panels' settings table, or nil before the database is open.
 function ns.OptionsProfileSettings()
 	return ns.db and ns.db.profile
 end
 
+-- A label or hover text that names a spell, formatKey's %s, read from the client when it shows.
 function ns.OptionsSpellDescription(formatKey, spellID)
 	return function()
 		return string.format(L[formatKey], C_Spell.GetSpellName(spellID) or "")

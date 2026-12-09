@@ -9,7 +9,11 @@ local function NameBefore(a, b)
 	return a < b
 end
 
--- filter is folded once by PageOrder, or nil for none.
+--[[
+	Whether a macro passes the page's filters: its name holds the filter box's text (filter, folded once by
+	PageOrder, or nil for none), and it is in the school the filter dropdown picked under Sort By Category, or in
+	the category it picked under Sort By School.
+]]
 local function PassesFilters(page, filter, macro)
 	if filter and not ns.FilterLower(macro.label or macro.name):find(filter, 1, true) then
 		return false
@@ -27,9 +31,14 @@ end
 local CONSUMABLES_RANK = 1000000
 
 --[[
-	{ macro, header, sub } entries. By category: ns.PAGE_CATEGORIES order, then macros with no page category,
-	then Consumable Macros, then Unlearned. A Duplicate or rank copy follows its spell; within a category, each
-	form's run follows its own spells, then the basic attacks.
+	The macros in page order as { macro, header, sub } entries. Sorted by category, the spell macros go under
+	their page category (ns.PageCategory), in ns.PAGE_CATEGORIES' order and alphabetically within each, any
+	macro without a page category after them under its own section, then Consumable Macros (Consumable Macros'
+	macros, see ns.ConsumablePageMacros), and the Unlearned section last, those keeping ns.macros' order; a
+	Duplicate or rank copy still follows its spell. Within a page category, the spells needing a form (sub, from
+	ns.PageSubCategory) follow its own, a run for each form, the forms alphabetically, then the basic attacks. A
+	macro the page hides (a grouped spell a later one replaced, see ns.ShowsGroupedSpells) or that the page's
+	filters leave out (PassesFilters) is left out.
 ]]
 local function PageOrder(page)
 	local entries = {}
@@ -132,5 +141,5 @@ function ns.SpellbookPageCategories(page)
 	return Categories(PageOrder(page))
 end
 
--- shared with the What's Next? rows
+-- the What's Next? tab's row order (Features/Enhanced-Spellbook/Whats-Next/Whats-Next-Layout.lua) shares the name order
 ns.SpellNameBefore = NameBefore

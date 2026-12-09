@@ -1,13 +1,26 @@
 local _, ns = ...
 
--- Handlers take the event's own arguments, no event name. Item answers come through Features/Item-Info.lua.
+--[[
+    Handlers keyed by event name, read by the Restocker's dispatcher at the end
+    of this file. Each takes the event's own arguments with no leading
+    event-name. Filled by ns.InitializeRestockerEvents. GET_ITEM_INFO_RECEIVED
+    is the one exception: the item cache's owner hands it on in a fixed order
+    (Features/Item-Info.lua).
+]]
 ns.restockerEventHandlers = {}
 
 --------------------------------------------------------------------------------
 -- Bags
 --------------------------------------------------------------------------------
 
--- Repaints only while the window is shown: it redraws itself on the way back in.
+--[[
+    The open window's yellow Keep marks and the orders counted under its list are
+    read from the bags, so they follow the bags: a merchant or bank visit fills
+    them with the window up, and the marks should clear as it does. A repaint of
+    those two things only (ns.RefreshRestockShortfall), and none while the window
+    is shut -- it redraws itself on the way back in. A merchant run waiting on
+    its buys is checked first, window or not (ns.SettleMerchantBuys).
+]]
 function ns.OnRestockerBagUpdateDelayed()
 	ns.SettleMerchantBuys()
 	if ns.restockWindow and ns.restockWindow:IsShown() then
@@ -19,7 +32,16 @@ end
 -- Level
 --------------------------------------------------------------------------------
 
--- The level is passed on: UnitLevel still returns the previous one during this event.
+--[[
+    A ding is the usual thing that moves a staple onto its next tier. The new
+    level is handed on rather than read back off the player: UnitLevel("player")
+    still returns the PREVIOUS level during this event (see
+    ns.UpgradeRestockList), so reading it here makes the ding a no-op.
+
+    Classic Era's ladders top out at level 60, so a Classic character sees this a
+    handful of times and then never again: each flavor folder holds only the tiers
+    its own client sells.
+]]
 function ns.OnRestockerLevelUp(newLevel)
 	ns.UpgradeRestockList(newLevel)
 end
@@ -37,9 +59,17 @@ function ns.OnRestockerEnteringWorld(isInitialLogin, isReloadingUi)
 	ns.OnStarterListEnteringWorld(isInitialLogin, isReloadingUi)
 
 	--[[
-	    Catch-up: levels gained with the add-on off, or a list copied from a
-	    higher character, would otherwise strand an entry, since nothing else
-	    re-checks.
+	    Catch-up for a list that is behind the player's level. A ding is not the
+	    only way that happens -- levels gained with the add-on disabled, a list
+	    copied off a higher character, a ding that arrived while the list was
+	    mid-load -- and without this, a single missed level-up would strand the
+	    entry for good, since nothing else re-checks.
+
+	    Safe here: ns.InflateSavedRestockItems has already turned the saved one-line entries back
+	    into tables (it runs at PLAYER_LOGIN, ahead of this event), and the check
+	    is silent and free once nothing is behind, so the zone-in case costs a walk
+	    of the list. A cold item cache at login needs no special handling: the move
+	    defers and rides GET_ITEM_INFO_RECEIVED like any other.
 	]]
 	ns.UpgradeRestockList()
 end
@@ -48,6 +78,7 @@ end
 -- Handlers
 --------------------------------------------------------------------------------
 
+-- A handler that runs only while the Restocker is on.
 local function WhileEnabled(handler)
 	return function(...)
 		if ns.IsRestockerEnabled() then
@@ -57,9 +88,15 @@ local function WhileEnabled(handler)
 end
 
 --[[
-    One handler per event: a second use calls from the existing handler, as
-    ns.OnRestockerEnteringWorld does. Only logout runs while the Restocker is
-    off, since it still packs the lists.
+    This table holds ONE handler per event name, so anything else wanting an
+    event already in it shares the existing entry rather than adding a second
+    one. That is why the arrival check, the Starter List pop-up and the
+    upgrade catch-up all hang off ns.OnRestockerEnteringWorld: each is called from
+    inside that handler rather than registering a second one of its own.
+
+    Every handler but one stops while the Restocker is off: the logout handler
+    still packs the lists for the saved-variables file. Item answers reach the
+    Restocker through Features/Item-Info.lua, not this table.
 
     MIGRATION (remove after 2026-12-13): the in-town handlers are
     Restocker-Town-Reminder.lua's, new this release, so a /reload after an
@@ -88,7 +125,12 @@ end
 
 local MODULE = "Restocker"
 
--- The Restocker's and the Inventory Report's; PLAYER_REGEN_ENABLED is the report's alone.
+--[[
+    Every event the Restocker and the Inventory Report handle. Login and logout
+    are heard for as long as the add-on runs; the rest only while a feature
+    that handles them is switched on (ns.SyncRestockerEvents). PLAYER_REGEN_ENABLED
+    is the report's alone.
+]]
 local EVENTS = {
 	"BAG_UPDATE_DELAYED",
 	"BANKFRAME_CLOSED",
@@ -104,7 +146,14 @@ local EVENTS = {
 	"PLAYER_UPDATE_RESTING",
 }
 
--- No combat guard: nothing here touches a protected function, and a mid-combat logout must still pack.
+--[[
+    The Restocker's dispatcher. Features/Core.lua hands it every event it
+    subscribed to, after Core's own handling: by PLAYER_LOGIN the database
+    exists. Nothing here touches a protected function -- a merchant or bank
+    window cannot open in combat, and a logout mid-combat must still pack the
+    Restock List and this character's bags for the saved-variables file -- so
+    there is no combat guard.
+]]
 ns.RegisterEventModule(MODULE, function(event, ...)
 	if event == "PLAYER_LOGIN" then
 		ns.InitializeRestocker()
@@ -128,7 +177,11 @@ ns.RegisterEventModule(MODULE, function(event, ...)
 		handler(...)
 	end
 
-	-- ns.db is nil at logout when login setup errored first, so that logout leaves the file alone.
+	--[[
+	    The Inventory Report's recorders only read containers and write saved
+	    variables. ns.db is nil at logout when PLAYER_LOGIN's setup errored
+	    before the database opened, so that logout leaves the file alone.
+	]]
 	local inventoryHandler = ns.inventoryEventHandlers and ns.inventoryEventHandlers[event]
 	if inventoryHandler and ns.db and ns.db.global.inventoryReport then
 		inventoryHandler(...)
@@ -137,7 +190,11 @@ end)
 
 local ALWAYS_EVENTS = { PLAYER_LOGIN = true, PLAYER_LOGOUT = true }
 
--- So neither feature reads the bags while it is off.
+--[[
+    Subscribes each event while the Restocker or the Inventory Report handles
+    it and is switched on, so neither reads the bags while it is off. Called at
+    login, once both have built their handler tables, and by each switch.
+]]
 function ns.SyncRestockerEvents()
 	local restocker = ns.IsRestockerEnabled() and ns.restockerEventHandlers
 	local report = ns.db and ns.db.global.inventoryReport and ns.inventoryEventHandlers

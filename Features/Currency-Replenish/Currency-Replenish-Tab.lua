@@ -10,8 +10,8 @@ local CR = ns.CurrencyReplenish
     stays protected for good, and anything written to the panel taints it.
 ]]
 
-CR.TAB_SIZE = 40
-CR.TAB_TOP = 96 -- down from the mail window's top: Play It Forward's gift tab is at 48
+CR.TAB_SIZE = 32
+CR.TAB_TOP = 64 -- down from the mail window's top: Play It Forward's gift tab is at 48
 local ICON_SIZE = 32
 local EDGE_SIZE = 16
 local INSET = 4
@@ -111,7 +111,11 @@ end
 -- Which Mailbox Window
 --------------------------------------------------------------------------------
 
--- TSM's mail window has no name, so it is found by the file that made it (GetSourceLocation).
+--[[
+    TSM's mail window has no name and its API says only whether it is up, so
+    the tab finds it by the file that made it, as Play It Forward does. Without
+    GetSourceLocation it finds nothing and the tab stays off TSM's window.
+]]
 local TSM_SOURCE = "TradeSkillMaster"
 
 local tsmFrame
@@ -165,16 +169,84 @@ function CR.TabHost()
 	if not (CR.IsEnabled() and CR.AtMailbox()) then
 		return nil
 	end
+	-- TSM first: its mailbox leaves Blizzard's mail window shown, moved far off screen.
+	if TSMMailUp() then
+		local frame = FindTSMFrame()
+		if frame then
+			return frame
+		end
+	end
 	if MailFrame and MailFrame:IsShown() then
 		return MailFrame
-	end
-	if TSMMailUp() then
-		return FindTSMFrame()
 	end
 	return nil
 end
 
-local anchoredTo
+--------------------------------------------------------------------------------
+-- Stacking Under Other Add-ons' Tabs
+--------------------------------------------------------------------------------
+
+-- In screen pixels: a frame whose left edge is this close to the mail window's right edge sits on it.
+local EDGE_SLOP = 2
+-- Wider or taller than this, a frame on that edge is a window, not a tab.
+local MAX_SIDE_TAB = 64
+local NUDGE = 0.5
+
+local function ScreenBox(frame)
+	local left, top = frame:GetLeft(), frame:GetTop()
+	if not (left and top) then
+		return nil
+	end
+	local scale = frame:GetEffectiveScale()
+	return left * scale, top * scale, frame:GetWidth() * scale, frame:GetHeight() * scale
+end
+
+-- Shown frames on the mail window's right edge, as screen top and bottom.
+local function SideTabs(host, edge, scale)
+	local found = {}
+	for _, parent in ipairs({ UIParent, host }) do
+		for _, child in ipairs({ parent:GetChildren() }) do
+			-- IsForbidden first: any other call on a frame the game locks away is an error.
+			if child ~= tab and not child:IsForbidden() and child:IsShown() then
+				local left, top, width, height = ScreenBox(child)
+				if
+					left
+					and math.abs(left - edge) <= EDGE_SLOP
+					and width <= MAX_SIDE_TAB * scale
+					and height <= MAX_SIDE_TAB * scale
+				then
+					found[#found + 1] = { top = top, bottom = top - height }
+				end
+			end
+		end
+	end
+	return found
+end
+
+-- From the mail window's top: CR.TAB_TOP, or just under the last tab already in the way.
+local function StackTop(host)
+	local hostLeft, hostTop, hostWidth = ScreenBox(host)
+	if not hostLeft then
+		return CR.TAB_TOP
+	end
+	local scale = host:GetEffectiveScale()
+	local others = SideTabs(host, hostLeft + hostWidth, scale)
+	local tabHeight = CR.TAB_SIZE * tab:GetEffectiveScale()
+	local top = hostTop - CR.TAB_TOP * scale
+	local moved = true
+	while moved do
+		moved = false
+		for _, other in ipairs(others) do
+			if other.top > top - tabHeight + NUDGE and other.bottom < top - NUDGE then
+				top = other.bottom
+				moved = true
+			end
+		end
+	end
+	return (hostTop - top) / scale
+end
+
+local anchoredTo, anchoredTop
 
 function CR.SyncTab()
 	local host = CR.TabHost()
@@ -185,10 +257,11 @@ function CR.SyncTab()
 		Build()
 	end
 	if host then
-		if anchoredTo ~= host then
+		local top = StackTop(host)
+		if anchoredTo ~= host or anchoredTop ~= top then
 			tab:ClearAllPoints()
-			tab:SetPoint("TOPLEFT", host, "TOPRIGHT", 0, -CR.TAB_TOP)
-			anchoredTo = host
+			tab:SetPoint("TOPLEFT", host, "TOPRIGHT", 0, -top)
+			anchoredTo, anchoredTop = host, top
 		end
 		tab:Show()
 		Light(CR.WindowShown())
@@ -200,13 +273,27 @@ function CR.SyncTab()
 	end
 end
 
--- A mail add-on can put its window up a frame or two after the mailbox opens, so the tab asks again.
-local SETTLE = 0.5
+--[[
+    Asked again while the mailbox is open: a mail add-on can put its window up
+    late or swap it for Blizzard's (TSM's WoW UI button), and another add-on's
+    tab can arrive after this one, without an event saying so.
+]]
+local RECHECK = 0.5
+local ticker
+
+local function Recheck()
+	CR.SyncTab()
+	if not CR.AtMailbox() and ticker then
+		ticker:Cancel()
+		ticker = nil
+	end
+end
 
 local function SyncTabSoon()
 	CR.SyncTab()
-	C_Timer.After(0, CR.SyncTab)
-	C_Timer.After(SETTLE, CR.SyncTab)
+	if not ticker then
+		ticker = C_Timer.NewTicker(RECHECK, Recheck)
+	end
 end
 
 CR.On("MAIL_SHOW", SyncTabSoon)

@@ -12,9 +12,15 @@ local Spacer = Kit.Spacer
 --------------------------------------------------------------------------------
 
 --[[
-    Set Key opens the game's own Key Bindings list, so the key is set where the
-    game's are. Cast Next Buff's macro line gets its own copy box, and is also
-    passed as the description's %s, for a translation still written around it.
+    Each row shows the key the player bound, or a muted Not Bound, and a Set Key
+    button that opens the game's Key Bindings list through ns:OpenKeyBindings
+    (Features/Key-Bindings.lua), so the key is set where the game's own are.
+    The binding name is Bindings.xml's name attribute; the caption is the same
+    string the Key Bindings list prints. OnUpdateBindings (Features/Key-Bindings.lua)
+    repaints this panel when the player changes a key.
+
+    Cast Next Buff's macro line gets its own copy box, and is also passed as
+    the description's %s, for a translation still written around it.
 ]]
 local function KeyBindings()
 	return {
@@ -105,8 +111,13 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The root page, in the Style Guide's Main Page Layout order. Order values sit
-    in spaced blocks so a section can grow without renumbering its neighbors.
+    The root page, in the Style Guide's Main Page Layout order. Every toggle on
+    this page is account-wide (ns.db.global). Each Features switch is the same
+    toggle that heads its feature's own panel (Kit.FeatureSwitch, from
+    ns.FEATURES).
+
+    Order values sit in spaced blocks so a section can grow without
+    renumbering its neighbors.
 ]]
 function ns.BuildGeneralOptions()
 	local args = {

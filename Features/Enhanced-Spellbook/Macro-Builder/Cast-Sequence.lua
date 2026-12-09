@@ -4,9 +4,17 @@ local SpellSettings = ns.SpellSettings
 local SettingsKey = ns.SettingsKey
 
 --[[
-	NULL is a spell no one knows, so the line casts nothing more until a reset. Three per-spell settings hold it,
-	each flat so a Duplicate copy gets its own: "castSequence" the added steps, "castSequenceEnd" "stop" or nil,
-	and "castSequenceReset" the reset keys and seconds.
+	A page macro's Cast Sequence: the macro's own spell as step 1, then the steps added after it, each pressed
+	in turn, as a /castsequence. When the last step has cast, the sequence starts over, or stops on NULL (a
+	spell no one knows, so the line casts nothing more) until a reset starts it over: the target changing,
+	combat ending, Shift, Ctrl or Alt held on a press, or some seconds without a press. A step that fails (out
+	of range, on cooldown) doesn't move the sequence on, so the next press tries it again.
+
+	Three per-spell settings (Features/Enhanced-Spellbook/Macro-Settings.lua) hold it, each flat so a Duplicate copy
+	gets its own (Features/Enhanced-Spellbook/Macro-Copies.lua): "castSequence" the added steps, "castSequenceEnd"
+	"stop" or nil for starting over, and "castSequenceReset" the resets, keys and a number of seconds.
+	Features/Enhanced-Spellbook/Macro-Body.lua writes them into the cast line, and
+	Features/Enhanced-Spellbook/Macro-Builder/Cast-Sequence-Panel.lua is the panel docked beside the Spellbook that sets them.
 ]]
 
 local NO_STEPS = {}
@@ -16,15 +24,15 @@ ns.CAST_SEQUENCE_MAX_STEPS = 7
 
 --[[
 	The resets a sequence can take, in the order its menu lists them, as { key, what reset= writes and what is
-	stored; labelKey; descKey, the explanation }; a number of seconds without a press is the other kind, from
+	stored; labelKey }; a number of seconds without a press is the other kind, from
 	CAST_SEQUENCE_SECONDS.
 ]]
 ns.CAST_SEQUENCE_RESETS = {
-	{ key = "target", labelKey = "CAST_SEQUENCE_RESET_TARGET", descKey = "CAST_SEQUENCE_RESET_TARGET_DESCRIPTION" },
-	{ key = "combat", labelKey = "CAST_SEQUENCE_RESET_COMBAT", descKey = "CAST_SEQUENCE_RESET_COMBAT_DESCRIPTION" },
-	{ key = "shift", labelKey = "CAST_SEQUENCE_RESET_SHIFT", descKey = "CAST_SEQUENCE_RESET_MODIFIER_DESCRIPTION" },
-	{ key = "ctrl", labelKey = "CAST_SEQUENCE_RESET_CTRL", descKey = "CAST_SEQUENCE_RESET_MODIFIER_DESCRIPTION" },
-	{ key = "alt", labelKey = "CAST_SEQUENCE_RESET_ALT", descKey = "CAST_SEQUENCE_RESET_MODIFIER_DESCRIPTION" },
+	{ key = "target", labelKey = "CAST_SEQUENCE_RESET_TARGET" },
+	{ key = "combat", labelKey = "CAST_SEQUENCE_RESET_COMBAT" },
+	{ key = "shift", labelKey = "CAST_SEQUENCE_RESET_SHIFT" },
+	{ key = "ctrl", labelKey = "CAST_SEQUENCE_RESET_CTRL" },
+	{ key = "alt", labelKey = "CAST_SEQUENCE_RESET_ALT" },
 }
 ns.CAST_SEQUENCE_SECONDS = { 3, 5, 10, 30 }
 
@@ -41,14 +49,17 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	A consumable's is Consumable Macros'; the Shoot macro's attack follows the weapon worn by a clause per weapon,
-	which a sequence can't take.
+	Every spell macro offers a Cast Sequence but a consumable's, which is Consumable Macros', and the Shoot macro's, whose attack follows the
+	weapon worn by a clause per weapon, which a sequence can't take.
 ]]
 function ns.OffersCastSequence(macro)
 	return ns.HasOptions(macro) and not macro.rangedAttacks
 end
 
--- A summon macro casting its pet's ability while the pet is out writes a cast line of its own.
+--[[
+	Why a macro's sequence writes nothing, as the line the panel shows, or nil when it casts. A summon macro
+	casting its pet's ability while the pet is out writes a cast line of its own.
+]]
 function ns.CastSequenceBlockReason(macro)
 	if ns.IsOptionOn(macro, "pet") then
 		return L["CAST_SEQUENCE_PET_BLOCKED"]:format(macro.petAbility)
@@ -57,8 +68,9 @@ function ns.CastSequenceBlockReason(macro)
 end
 
 --[[
-	Each { spellID, fixed }: fixed casts that rank rather than the highest known. Steps are never changed in
-	place, only replaced: the setters store a fresh list.
+	The steps after the macro's own, in order, each { spellID, fixed }: spellID the rank's own ID, fixed when
+	the step casts that rank rather than the highest known. A step with no spell is waiting for one, and
+	writes nothing. Steps are never changed in place, only replaced: the setters store a fresh list.
 ]]
 function ns.CastSequenceSteps(macro)
 	if not ns.OffersCastSequence(macro) then
@@ -79,8 +91,9 @@ function ns.CastSequenceStepCount(macro)
 end
 
 --[[
-	The macro's own spell then NULL is a sequence of its own: it casts once, then nothing until a reset,
-	"/castsequence reset=target Rend, NULL".
+	Whether the macro casts a sequence: it offers one, nothing blocks it, and a step after its own has a spell or
+	it stops on NULL. The macro's own spell then NULL is a sequence of its own: it casts once, then nothing until
+	a reset, "/castsequence reset=target Rend, NULL".
 ]]
 function ns.IsCastSequenceOn(macro)
 	return (ns.CastSequenceStepCount(macro) > 0 or ns.CastSequenceStops(macro))
@@ -115,7 +128,10 @@ function ns.CastSequenceSeconds(macro)
 	return nil
 end
 
--- "5/target/combat": the seconds first, then the keys in the menu's order.
+--[[
+	What reset= writes for the macro, the seconds first then the keys in the menu's order ("5/target/combat"),
+	or nil for none, when the sequence never starts over by itself.
+]]
 function ns.CastSequenceResetText(macro)
 	local parts = { ns.CastSequenceSeconds(macro) }
 	for _, reset in ipairs(ns.CAST_SEQUENCE_RESETS) do
@@ -126,7 +142,7 @@ function ns.CastSequenceResetText(macro)
 	return #parts > 0 and table.concat(parts, "/") or nil
 end
 
--- "Target Changes, 5 Seconds"
+-- The resets by their labels, for the panel's dropdown: "Target Changes, 5 Seconds".
 function ns.CastSequenceResetLabels(macro)
 	local labels = {}
 	for _, reset in ipairs(ns.CAST_SEQUENCE_RESETS) do
@@ -141,7 +157,7 @@ function ns.CastSequenceResetLabels(macro)
 	return labels
 end
 
--- "Corruption", or "Immolate(Rank 1)" for a step fixed to a rank
+-- What a step casts, as the macro text names it: "Corruption", or "Immolate(Rank 1)" for a step fixed to a rank.
 local function StepText(step)
 	return step.spellID and ns.ConditionalSpellText(step)
 end
@@ -161,7 +177,10 @@ function ns.CastSequenceTail(macro)
 	return table.concat(tail)
 end
 
--- "Fireball, Frostbolt, Stop"
+--[[
+	The sequence in short words, for the menu's value and the tile's tooltip: "Fireball, Frostbolt, Stop", the
+	macro's own spell first.
+]]
 function ns.CastSequenceSummary(macro)
 	local names = { ns.CastSpellName(macro) }
 	for _, step in ipairs(ns.CastSequenceSteps(macro)) do
@@ -180,7 +199,10 @@ end
 -- Changes
 --------------------------------------------------------------------------------
 
--- The setters only change the stored settings; the panel then rebuilds the page, which rewrites the macro.
+--[[
+	The setters below only change the stored settings; the panel then rebuilds the page, which rewrites the
+	macro (ns.RefreshSpellbookPage), as the menu does.
+]]
 
 local function CopySteps(macro)
 	local steps = {}
@@ -218,7 +240,7 @@ function ns.MoveCastSequenceStep(macro, from, to)
 	StoreSteps(macro, steps)
 end
 
--- pick is { spellID, fixed }
+-- Sets the spell a step casts, from a { spellID, fixed } pick (ns.CastSequenceSpellOf).
 function ns.SetCastSequenceStepSpell(macro, index, pick)
 	local steps = CopySteps(macro)
 	if not steps[index] then
@@ -269,7 +291,10 @@ function ns.SetCastSequenceSeconds(macro, seconds)
 	StoreResets(macro, resets)
 end
 
--- The Shoot macro can't be picked: its attack depends on the weapon worn.
+--[[
+	The spell a page macro gives a step, as { spellID, fixed }, or nil for one that can't be picked: the ones
+	ns.ConditionalSpellOf turns down, and the Shoot macro, whose attack depends on the weapon worn.
+]]
 function ns.CastSequenceSpellOf(macro)
 	local pick = ns.ConditionalSpellOf(macro)
 	return pick and not pick.ranged and pick or nil

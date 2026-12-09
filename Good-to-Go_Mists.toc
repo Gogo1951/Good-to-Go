@@ -23,8 +23,7 @@
 ## X-Curse-Project-ID: 1782775
 ## X-Wago-ID: mKOa1PNx
 
-## SavedVariables: GoodToGoDB, BagsBuffsButtonsDB
-# MIGRATION (remove after 2026-12-03): BagsBuffsButtonsDB is the table from before the rename to Good to Go (Features/Core.lua MoveRenamedSettings).
+## SavedVariables: GoodToGoDB
 
 # Includes
 Includes/Libraries/LibStub/LibStub.lua

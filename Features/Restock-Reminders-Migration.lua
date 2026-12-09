@@ -19,11 +19,15 @@ local _, ns = ...
     Simple once, for everyone; the marker keeps a later Verbose pick from
     being undone on the next login.
 
-    The settings are account-wide (ns.db.global.restocker): one table, not one
-    per profile. AceDB has already copied the defaults into the active table,
-    so each mode is written as Simple rather than cleared (a cleared key reads
-    nil until the next login); AceDB drops it on logout as it matches the
-    default.
+    The Restocker's settings are account-wide (ns.db.global.restocker), so
+    there is one table to fix, not one per profile. AceDB has already copied
+    the defaults into the active table, so each mode is written as Simple
+    rather than cleared -- a cleared key would read as nil until the next
+    login -- and AceDB drops it from saved data on logout, since it now
+    matches the default.
+
+    Called from InitializeDatabase in Features/Core.lua, right after AceDB
+    loads.
 ]]
 
 local MODE_KEYS = { "restockReminderMode", "merchantReminderMode", "bankReminderMode" }

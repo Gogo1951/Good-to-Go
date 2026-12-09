@@ -4,19 +4,24 @@ local L = ns.L
 
 local Kit = ns.MenuKit
 
+--[[
+    Buff-Duty-Party-Buffs -- the Buff Duty window's Party-Buffs icons: a raid
+    buff, any class's, numbered with how many in your group need it
+    (Buff-Duty-Other-Classes.lua counts). Buff-Duty-Layout.lua places the icons on
+    the Party-Buffs header.
+]]
+
 local ICON_SIZE = Data.BUFF_DUTY_ICON_SIZE
 
--- The Menu Kit's HOVER_CLOSE_DELAY, so the mouse can reach the menu's rows.
-local CLOSE_DELAY = 0.5
-
--- The Menu Kit's MENU_GAP.
-local MENU_GAP = 2
-
--- So minutes count down and a cooling ask comes back while the menu is open.
+--[[
+    How often an open menu redraws, so the minutes count down, a buff that runs
+    out turns to Missing, an ask greyed by its cooldown comes back, and a redraw
+    of the window (new count, icon gone) shows up while it's open.
+]]
 local REFRESH_INTERVAL = 0.5
 
 local menu
-local state = { owner = nil, idle = 0, sinceRefresh = 0 }
+local sinceRefresh = 0
 -- Plain buttons, since a chat line isn't protected.
 local otherIcons, usedOtherIcons = {}, 0
 
@@ -52,22 +57,15 @@ local function TimeLeft(expires)
 	return L["BUFF_DUTY_OTHERS_MISSING"], "MUTED"
 end
 
-local Render
-
-local function AskRow(text, shortcut, ready, run)
-	return {
+-- click names the icon's own click that does the same job, drawn gray on the row's right ("Right-Click").
+local function AskRow(entries, text, click, ready, run)
+	entries[#entries + 1] = {
 		kind = "action",
 		left = text,
+		click = click,
 		disabled = not ready,
-		tooltip = function(tooltip)
-			local title, help = ns.COLORS_RGB.TITLE, ns.COLORS_RGB.HELP
-			tooltip:SetText(text, title.r, title.g, title.b, 1, true)
-			tooltip:AddLine(shortcut, help.r, help.g, help.b, true)
-		end,
-		onClick = function()
-			run()
-			menu:Hide()
-		end,
+		closes = true,
+		onClick = run,
 	}
 end
 
@@ -96,19 +94,22 @@ local function BuildEntries(spec)
 
 	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = { kind = "separator" }
-	entries[#entries + 1] = AskRow(
+	-- A Left-Click opens this menu, so asking the group is this row's job alone.
+	AskRow(
+		entries,
 		L["BUFF_DUTY_OTHERS_HINT_ASK"]:format(GroupChatName()),
-		L["BUFF_DUTY_OTHERS_SHORTCUT_LEFT"],
+		nil,
 		ns.CanAskForBuff("group", spec.key),
 		function()
 			ns.AskGroupForBuff(spec)
 		end
 	)
-	-- Your own class's buff, with nobody else of it in the group, has no one to whisper.
+	-- Your own class's buff, with nobody else of it in the group, has no one to whisper, so that row is left out.
 	if spec.recipients[1] then
-		entries[#entries + 1] = AskRow(
+		AskRow(
+			entries,
 			L["BUFF_DUTY_OTHERS_HINT_WHISPER"]:format(WhisperTargets(spec.recipients)),
-			L["BUFF_DUTY_OTHERS_SHORTCUT_RIGHT"],
+			"RightButton",
 			ns.CanAskForBuff("whisper", spec.key),
 			function()
 				ns.WhisperOtherClassBuff(spec)
@@ -124,46 +125,30 @@ function ns.HideBuffDutyRoster()
 	end
 end
 
-function Render()
-	local owner = state.owner
-	if not menu or not menu:IsShown() then
-		return
-	end
-	if not owner or not owner:IsVisible() or not owner.spec then
-		menu:Hide()
-		return
-	end
-	state.sinceRefresh = 0
-	menu:Render(BuildEntries(owner.spec))
-end
-
-local function OnMenuUpdate(self, elapsed)
-	local owner = state.owner
-	if not owner or not owner:IsVisible() or not owner.spec then
-		self:Hide()
-		return
-	end
-	if Kit.IsCursorOver(owner) or Kit.IsCursorOver(self) then
-		state.idle = 0
-	else
-		state.idle = state.idle + elapsed
-		if state.idle >= CLOSE_DELAY then
+-- The kit opens, places and closes it, as every Gogo menu (Style Guide → MENUS → Opening and Closing).
+local function CreateMenu()
+	menu = Kit.CreateMenu({
+		name = "GoodToGoPartyBuffsMenu",
+		publish = false,
+		build = function()
+			local owner = menu.state.anchor
+			if not (owner and owner.spec) then
+				return {}
+			end
+			sinceRefresh = 0
+			return BuildEntries(owner.spec)
+		end,
+	})
+	menu.frame:HookScript("OnUpdate", function(self, elapsed)
+		local owner = menu.state.anchor
+		if not (owner and owner.spec) then
 			self:Hide()
 			return
 		end
-	end
-	state.sinceRefresh = state.sinceRefresh + elapsed
-	if state.sinceRefresh >= REFRESH_INTERVAL then
-		Render()
-	end
-end
-
-local function CreateMenu()
-	menu = Kit.CreatePanel("GoodToGoPartyBuffsMenu", UIParent)
-	table.insert(UISpecialFrames, menu:GetName())
-	menu:SetScript("OnUpdate", OnMenuUpdate)
-	menu:SetScript("OnHide", function()
-		state.owner = nil
+		sinceRefresh = sinceRefresh + elapsed
+		if sinceRefresh >= REFRESH_INTERVAL then
+			menu:Refresh()
+		end
 	end)
 end
 
@@ -171,35 +156,12 @@ end
 -- Icons
 --------------------------------------------------------------------------------
 
-local function OnOtherIconEnter(self)
-	if not self.spec then
-		return
-	end
-	if not menu then
-		CreateMenu()
-	end
-	state.idle = 0
-	if state.owner ~= self or not menu:IsShown() then
-		state.owner = self
-		-- Away from the screen's nearest edges, as the mini-map menu opens off its button.
-		local x, y = self:GetCenter()
-		local scale = self:GetEffectiveScale() / UIParent:GetEffectiveScale()
-		local openLeft = (x or 0) * scale > UIParent:GetWidth() / 2
-		local openDown = (y or 0) * scale > UIParent:GetHeight() / 2
-		menu:ClearAllPoints()
-		menu:SetPoint(
-			(openDown and "TOP" or "BOTTOM") .. (openLeft and "RIGHT" or "LEFT"),
-			self,
-			(openDown and "BOTTOM" or "TOP") .. (openLeft and "LEFT" or "RIGHT"),
-			openLeft and -MENU_GAP or MENU_GAP,
-			openDown and -MENU_GAP or MENU_GAP
-		)
-		menu.tooltipAnchor = openLeft and "ANCHOR_LEFT" or "ANCHOR_RIGHT"
-	end
-	menu:Show()
-	Render()
-end
-
+--[[
+    Hovering opens nothing. A Left-Click makes the window active and opens the
+    menu as a window line's flyout (Kit.OpenRowMenu): beside the window, and
+    held while the cursor heads into another line's open flyout. A Right-Click
+    whispers, as the menu's Whisper row does.
+]]
 local function OnOtherIconClick(self, mouseButton)
 	local spec = self.spec
 	if not spec then
@@ -207,12 +169,16 @@ local function OnOtherIconClick(self, mouseButton)
 	end
 	if mouseButton == "RightButton" then
 		ns.WhisperOtherClassBuff(spec)
-	else
-		ns.AskGroupForBuff(spec)
+		if menu and menu.state.anchor == self then
+			menu:Refresh()
+		end
+		return
 	end
-	if state.owner == self then
-		Render()
+	if not menu then
+		CreateMenu()
 	end
+	Kit.FocusWindow(self.window)
+	Kit.OpenRowMenu(self, menu)
 end
 
 function ns.AcquireBuffDutyOtherIcon(parent)
@@ -233,8 +199,17 @@ function ns.AcquireBuffDutyOtherIcon(parent)
 		local red = ns.COLORS_RGB.OFF
 		button.count:SetTextColor(red.r, red.g, red.b)
 		button:SetHighlightTexture("Interface/Buttons/ButtonHilight-Square", "ADD")
-		button:SetScript("OnEnter", OnOtherIconEnter)
+		--[[
+		    The kit's line driver sets a pending line's row.highlight alpha (Kit.OpenRowMenu
+		    while the cursor heads into another line's flyout), so it's the texture the gate
+		    below lights, set to the same 1 or 0. The icon stays out of the window's focus
+		    rows (Kit.AddWindowRow), which the kit lights and darkens all at once.
+		]]
+		button.highlight = button:GetHighlightTexture()
+		button.window = parent -- the Buff Duty window, whose focus gates the menu
 		button:SetScript("OnClick", OnOtherIconClick)
+		-- Lit under the cursor only while the window is active, as its lines are.
+		ns.GateBuffDutyHighlight(button, parent)
 		otherIcons[usedOtherIcons] = button
 	end
 	return button

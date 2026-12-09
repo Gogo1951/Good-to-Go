@@ -1626,7 +1626,7 @@ ns.TRAINER_SPELLS = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-08, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Every class spell this client's class trainers teach, one row per rank, so the spellbook page can list the spells a character hasn't learned yet. Features/Enhanced-Spellbook/Unlearned-Spells.lua shows only each spell's rank 1; the higher ranks keep the list in level order and let it tell rank 1 apart.
@@ -1661,6 +1661,7 @@ wago.tools
 	https://wago.tools/db2/SpellEffect?build=2.5.6.70577
 	https://wago.tools/db2/ItemEffect?build=2.5.6.70006
 	https://wago.tools/db2/Talent?build=2.5.6.70577
+	https://wago.tools/db2/SpellName?build=2.5.6.71321
 
 QuestieDB
 	None.

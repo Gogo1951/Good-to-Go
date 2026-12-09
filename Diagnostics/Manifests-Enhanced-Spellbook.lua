@@ -35,8 +35,14 @@ local function Template(name)
 end
 
 --[[
-	Existence and shape checks only. Every pair the add-on picks between at load is listed as both halves, and a
-	FAIL on one half is the report working: it says which branch this client took.
+	Existence and shape checks only: read-only, no side effects. One row per API the Spellbook calls or
+	guards. Every pair the add-on picks between at load is listed as both halves, and a FAIL on one half is
+	the report working: it says which branch this client took. The spellbook read (C_SpellBook's skill lines,
+	or the spell tab globals) picks ns.ForEachClassSpell; the tooltip reads (C_TooltipInfo's getters, or the
+	hidden scan tooltip's Set methods) pick ns.ReadTooltipLines and ns.GetTrainerServiceSpellId; the macro
+	slot limits come from Constants.MacroConsts or the MAX_*_MACROS globals; the spellbook itself is
+	Blizzard_PlayerSpells with Features/Enhanced-Spellbook/Spellbook-Tabs.lua on the Retail engine, SpellBookFrame on the Classic engine;
+	the page's header, settings cog and paging arrows each fall back without their template.
 ]]
 ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 	-- { label, testFunction }
@@ -174,6 +180,12 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(Enum) == "table" and type(Enum.TrainerType) == "table"
 		end,
 	},
+	-- Train All on the What's Next? tab: what the window offers, what it costs, and the buy.
+	Global("GetTrainerServiceInfo"),
+	Global("GetTrainerServiceCost"),
+	Global("BuyTrainerService"),
+	-- A trainer visit's new ranks placed over their lower ranks on the action bars.
+	Method("C_Spell", "PickupSpell"),
 
 	-- The Retail-engine spellbook and Features/Enhanced-Spellbook/Spellbook-Tabs.lua, whose tab hides under the gamepad UI.
 	Global("PlayerSpellsFrame"),
@@ -237,8 +249,13 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 		end,
 	},
 	--[[
-		The Conditionals: the spec group count is read from the first of these three the client has; the active
-		spec Retail-engine first, then Classic-engine.
+		The Conditionals (Features/Enhanced-Spellbook/Macro-Builder/Conditionals.lua and Features/Enhanced-Spellbook/Macro-Builder/Conditionals-Panel.lua,
+		with the shared Docked-Panel.lua and Panel-Widgets.lua): the
+		Spec conditions are offered only where a talent group count says the character has two specs, read from
+		the first of C_SpecializationInfo.GetNumSpecGroups, GetNumSpecGroups and GetNumTalentGroups the client
+		has, and the menu marks the spec active now, the Retail-engine read first, then the Classic-engine one;
+		a spell dropped on a slot is read off the cursor;
+		the panel docks with its own close and Add Condition buttons.
 	]]
 	Method("C_SpecializationInfo", "GetNumSpecGroups", "C_SpecializationInfo.GetNumSpecGroups (guarded)"),
 	Global("GetNumSpecGroups"),
@@ -251,8 +268,9 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 	Template("UIPanelCloseButton"),
 	Template("UIPanelButtonTemplate"),
 	--[[
-		The What's Next? tab: talent tiers, chat links, and the window's tabs (the Classic tab template first, then
-		the shared panel tab).
+		The What's Next? tab (Features/Enhanced-Spellbook/Whats-Next/Whats-Next.lua and Features/Enhanced-Spellbook/Whats-Next/Whats-Next-Page.lua): a
+		talent's level is read off its tier in the Classic-engine talent tree; shift-click links a row's spell
+		in chat; the window's tabs under its bottom edge, the Classic tab first, then the shared panel tab.
 	]]
 	{
 		"GetNumTalentTabs (guarded, ns.GetNumTalentTabs)",
@@ -270,7 +288,13 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 	Global("PanelTemplates_SelectTab"),
 	Global("PanelTemplates_DeselectTab"),
 	Global("PanelTemplates_TabResize"),
-	-- The Pet What's Next? tab; UnitCreatureFamily's second return is read only where the client gives it.
+	--[[
+		The Pet What's Next? tab (Features/Enhanced-Spellbook/Whats-Next/Whats-Next-Pet.lua): the hunter's pet out, its family's ID
+		(UnitCreatureFamily's second return, read where the client gives it), the abilities the pet knows from
+		its spellbook (C_SpellBook.IsSpellKnown, listed above), its training points where the client has them,
+		whether a warlock's grimoire is in the bags, and the zones the tooltip names for the beasts that teach
+		an ability.
+	]]
 	{
 		"HasPetUI (guarded)",
 		function()
@@ -297,8 +321,10 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 	},
 	Method("C_Map", "GetAreaInfo"),
 	--[[
-		The Pet Spell Book tab: C_SpellBook's item calls on the Retail engine, else the older globals (Era and TBC).
-		One route passing whole is enough; the report says which one this client has.
+		The Pet Spell Book tab (Features/Enhanced-Spellbook/Whats-Next/Pet-Spellbook.lua): how many spells the pet's book holds, then
+		each slot read, its autocast read and the slot picked up through C_SpellBook where the client has its
+		item calls (the Retail engine), else through the older globals (Era and TBC). One route passing whole is
+		enough; the report says which one this client has.
 	]]
 	{
 		"C_SpellBook.HasPetSpells or HasPetSpells",
@@ -326,8 +352,10 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 
 	Method("Settings", "OpenToCategory"),
 	--[[
-		The key binding, then the three routes ns:OpenKeyBindings tries for Set Key, in its order; one route
-		passing whole is enough, and the report says which one this client has.
+		The key binding: its toggle (GoodToGo_ToggleSpellbook) opens the add-on's own page, and the
+		General panel's Key Bindings row shows the bound key. Then the three routes ns:OpenKeyBindings tries for the
+		Set Key button, in its order; one route passing whole is enough, and the report says which one this
+		client has.
 	]]
 	Global("GetBindingKey"),
 	{
@@ -360,10 +388,6 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 		end,
 	},
 	Global("ShowUIPanel"),
-	-- MIGRATION (remove after 2026-12-03): moving a key from the binding's old name at login.
-	Global("SetBinding"),
-	Global("SaveBindings"),
-	Global("GetCurrentBindingSet"),
 	Method("C_Timer", "After"),
 })
 
@@ -551,8 +575,11 @@ local PER_SPELL_OPTIONS = {
 --------------------------------------------------------------------------------
 
 --[[
-	The spells the page gates options on for the player's class, built from the flavor's data so it follows
-	the data folder this client loaded. Rows are { spellID, label }, the shape of ns.DIAGNOSTIC_SPELLS.
+	The spells the page gates options on for the player's class: the ranged attack the after-cast option
+	starts, the Warrior stances a stance option switches to, each summon spell with the pet ability it
+	casts while that pet is out, and the ranged weapon attacks the Shoot macro folds when more than one is
+	known. Built from the flavor's data, so it follows the data folder this client loaded. Each row is
+	{ spellID, label }, the shape of the shared ns.DIAGNOSTIC_SPELLS, which lists them too.
 ]]
 local SPELLBOOK_SPELLS = {}
 do
@@ -588,7 +615,11 @@ end
 -- Page Context
 --------------------------------------------------------------------------------
 
--- The Retail-engine tab hides while the book isn't visible, the gamepad UI is on or the Spellbook is off.
+--[[
+	The Retail-engine tab hides whenever the book isn't visible, the gamepad UI is on or the Spellbook is off
+	(SpellbookTabs:Sync in Features/Enhanced-Spellbook/Spellbook-Tabs.lua), and steps around other add-ons' launchers,
+	each watched for showing.
+]]
 local function RetailBookLine(lines, spellbookTabs, tab)
 	local book = spellbookTabs.book
 	if not book then
@@ -614,6 +645,10 @@ local function RetailBookLine(lines, spellbookTabs, tab)
 	)
 end
 
+--[[
+	The Classic-engine tab lines up under the class's last skill line tab, falling back to the last one shown,
+	and hides over the pet book or another of the book's tabs (Features/Enhanced-Spellbook/Spellbook-Host-Classic.lua).
+]]
 -- The Classic-engine tab has no name and no ns handle: it is the UIParent button whose click opens the window.
 local function FindClassicTab()
 	local toggle = ns.ToggleSpellbookWindow
@@ -749,8 +784,9 @@ local function ClassListLines(lines)
 end
 
 --[[
-	The ranged attack's Start option is the one the class lists decide, and the focus copy the one a flavor
-	decides; every other option is offered to every class.
+	The one option the class lists still decide, read off ns.ClassConfig, which resolves them on first use: a
+	ranged attack named on this client offers its Start option. The focus copy is the one option a flavor
+	decides, asked of ns.OffersOption with an enemy spell. Every other option is offered to every class.
 ]]
 local function ClassGateLines(lines)
 	local config = ns.ClassConfig()
@@ -781,7 +817,10 @@ local function TrainerRowsForPlayer()
 	return count
 end
 
--- Offered only when this client names both halves of the pair and the spellbook holds the group version.
+--[[
+	Right-Click For Group Version is offered on a spell only when this client names both halves of its
+	GROUP_VERSIONS pair and the spellbook holds the group version, both read by name as the page reads them.
+]]
 local function GroupVersionLines(lines)
 	local learned = {}
 	pcall(ns.ForEachClassSpell, function(name)
@@ -839,8 +878,10 @@ local function SpellbookLines(lines)
 end
 
 --[[
-	Read the same way ns.ForEachClassSpell reads the book. A spell in none of these that is still missing from
-	the page is one the client gave no name.
+	What ns.ForEachClassSpell (Features/Enhanced-Spellbook/Class-Spells.lua) leaves out of the book, read the same way
+	it reads it: passives, other entry types, hidden or off-spec skill lines and entries, and, on Classic Era
+	outside Season of Discovery, the season's rune abilities its book can list (ID ns.SOD_FIRST_SPELL_ID and
+	up). A spell in none of these that is still missing from the page is one the client gave no name.
 ]]
 local function BookSkipLines(lines)
 	local hidesOtherSeason = ns.FLAVOR == "Vanilla" and not ns.IS_DISCOVERY
@@ -903,8 +944,9 @@ local function BookSkipLines(lines)
 end
 
 --[[
-	The Call Pet flyout: one macro casting the first of its spells the player knows; with none known it is left
-	out. MoP Classic's book holds it; Era and TBC have none.
+	The Call Pet flyout (flyout 9, as Data/Game-IDs names it), which the Classic-engine read lists as
+	one macro under its book name, cast as the first of its spells the player knows, and leaves its spells
+	out; with none known, the flyout is left out too. MoP Classic's book holds it; Era and TBC have none.
 ]]
 
 local function CallPetFlyoutLines(lines)
@@ -1014,7 +1056,10 @@ local function PageListLines(lines)
 		byKind[#byKind + 1] = kind.key .. "=" .. count
 	end
 	lines[#lines + 1] = "  by kind: " .. table.concat(byKind, ", ")
-	-- a rank choice needs more than one rank and a known learn level
+	--[[
+		A rank choice is offered only on a spell with more than one rank whose learn level is known (the trainer
+		data, this character's trainers, then the client's own C_Spell.GetSpellLevelLearned)
+	]]
 	local fixed, dynamic = 0, 0
 	for _, macro in ipairs(ns.macros or {}) do
 		fixed = fixed + (ns.OffersFixedRank(macro) and 1 or 0)
@@ -1046,8 +1091,9 @@ local function CountBy(rows, field, order)
 end
 
 --[[
-	The What's Next? pages are found among the window's children by the rows they carry. A row a filter leaves
-	out, or on another page of the strip, is missing only from that page.
+	The filter box text and the filter each open page holds: the Spell Book page's (ns.spellbookPages), with
+	the page of its strip it shows, and, found among the window's children by the rows they carry, the What's
+	Next? pages'. A row a filter leaves out, or on another page of the strip, is missing only from that page.
 ]]
 local function PageFilterLines(lines)
 	local filters = {}
@@ -1094,8 +1140,12 @@ local function WhatsNextSourceIds()
 end
 
 --[[
-	Pet spells among the class rows would list as the player's and never read as learned. Read from the bundled
-	rows and the raw recorded table, so the probe writes nothing; a pet out also catches what the pet data misses.
+	The pet's spells that sit among this class's own rows, where What's Next? and Ability Alerts While Leveling
+	would list them as the player's and never see them as learned (the player's spellbook doesn't hold them).
+	A spell counts as the pet's when the pet data has it (PET_ABILITIES' id, Rank Watch's pet ladders) or the
+	pet out has a spell of its name. Read from the bundled trainer rows and the raw recorded table, so the probe
+	writes nothing. Empty when there are none. Without a pet out, only the pet data marks a spell; a pet out also
+	catches the ones the data misses.
 ]]
 local PET_SPELL_EXAMPLES = 8
 
@@ -1196,7 +1246,12 @@ function ns.PetSpellsInClassRowsLine()
 	)
 end
 
--- A spell whose name isn't loaded yet is skipped until it arrives, and counted here.
+--[[
+	What's Next? (Features/Enhanced-Spellbook/Whats-Next/Whats-Next.lua): its settings, the talent tree its talent
+	levels come from (none on the Retail engine), and the rows it builds now by status and source. A spell
+	whose name isn't loaded yet is skipped until it arrives, and counted here; Known and talent rows show only
+	with their settings on.
+]]
 local function WhatsNextLines(lines, profile)
 	if not ns.WhatsNextRows then
 		lines[#lines + 1] = "What's Next?: not loaded"
@@ -1226,8 +1281,9 @@ local function WhatsNextLines(lines, profile)
 	)
 	lines[#lines + 1] = ns.PetSpellsInClassRowsLine()
 	--[[
-		skipped in combat, while a page's tooltip adds its own ranks, and for a spell with fewer than two rows of
-		its name
+		The rank lines under the game's own spell tooltips (Spell-Ranks-Tooltip.lua), skipped in combat, while a
+		page's own tooltip holds the flag that says it adds its ranks itself, and for a spell with fewer than two
+		rows of its name.
 	]]
 	local hook = (TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum.TooltipDataType)
 			and "TooltipDataProcessor post-call"
@@ -1251,7 +1307,12 @@ local function WhatsNextLines(lines, profile)
 	)
 end
 
--- With no pet out, a hunter's statuses are its own Beast Training, and nothing reads as known for a warlock.
+--[[
+	The pet tabs (Features/Enhanced-Spellbook/Whats-Next/Whats-Next-Pet.lua and Pet-Spellbook.lua): the pet out as they
+	read it, its spellbook's size and the rows the Pet Spell Book lists from it, and the Pet What's Next?
+	settings and rows by status, with the abilities skipped while their names aren't loaded. With no pet out, a
+	hunter's statuses are its own Beast Training, and nothing reads as known for a warlock.
+]]
 local function PetLines(lines, profile)
 	if not ns.WhatsNextPet then
 		return
@@ -1416,12 +1477,10 @@ function ns:BuildPageContextReport()
 		settingsRoute and "Settings.OpenToCategory" or "AceConfigDialog:Open"
 	)
 	local keys = { GetBindingKey("GOODTOGO_TOGGLE_SPELLBOOK") }
-	local oldKeys = { GetBindingKey("MACROSPELLBOOK_TOGGLE") }
 	lines[#lines + 1] = string.format(
-		"Key binding: GOODTOGO_TOGGLE_SPELLBOOK %s (listed in Key Bindings %s); old name MACROSPELLBOOK_TOGGLE %s (moved over at an out-of-combat login); it calls GoodToGo_ToggleSpellbook (present %s), which opens %s",
+		"Key binding: GOODTOGO_TOGGLE_SPELLBOOK %s (listed in Key Bindings %s); it calls GoodToGo_ToggleSpellbook (present %s), which opens %s",
 		keys[1] and table.concat(keys, ", ") or "not bound",
 		YesNo(_G.BINDING_NAME_GOODTOGO_TOGGLE_SPELLBOOK ~= nil),
-		oldKeys[1] and table.concat(oldKeys, ", ") or "not bound",
 		YesNo(type(GoodToGo_ToggleSpellbook) == "function"),
 		not ns.ToggleSpellbookPage and "nothing, Spellbook-Window.lua not loaded" or "the page's window"
 	)
@@ -1477,8 +1536,10 @@ end
 local DYNAMIC_RANK_MACROS_SHOWN = 12
 
 --[[
-	Placed means a bar holds the WoW macro by its tag (or by name when the bar's macro has none). A focus copy
-	tries its focus, then the target, but no focus change rewrites it. The text it would write now, against its
+	Dynamic Rank (Features/Enhanced-Spellbook/Dynamic-Rank.lua): a macro counts as placed when its WoW macro exists and a
+	bar holds it by the tag its body carries (or by name when the bar's macro has none), as the rewrite reads it; with none placed a new target
+	rewrites nothing, and a new mouseover, focus, pet or target's target rewrites only when a placed macro tries
+	that unit. A focus copy tries its focus, then the target, but no focus change rewrites it. The text it would write now, against its
 	WoW macro's, says whether a rewrite is still due.
 ]]
 local DYNAMIC_RANK_UNITS = { "target", "mouseover", "focus", "pet", "targettarget" }
@@ -1634,6 +1695,46 @@ local function TrainerWindowLine(lines)
 	)
 end
 
+local function SpellIdNames(ids)
+	local names = {}
+	for id in pairs(ids) do
+		names[#names + 1] = string.format("%s (%d)", Shown(C_Spell.GetSpellName(id) or "?"), id)
+	end
+	table.sort(names)
+	return names[1] and table.concat(names, ", ") or "none"
+end
+
+--[[
+	For "Train All isn't there" or "Train All stopped early", and "my bars kept the old rank": Train All shows on
+	the What's Next? tab only while a class trainer's window lists something to learn, and stops at the first spell
+	it can't afford; the rank swap runs when the trainer window closes, on spells learned in that visit, and waits
+	for combat to end.
+]]
+local function TrainAllLines(lines)
+	if not ns.TrainerVisitState then
+		lines[#lines + 1] = "Train All: not loaded"
+		return
+	end
+	local trainerOpen, training, offered, learned = ns.TrainerVisitState()
+	local count, cost = ns.TrainAllSummary()
+	lines[#lines + 1] = string.format(
+		"Train All: trainer window open as the add-on saw it %s; buying now %s; shows %s; your money %s copper",
+		YesNo(trainerOpen),
+		YesNo(training),
+		count and string.format("yes, %d spells for %s copper", count, ns:FormatCommaNumber(cost))
+			or "no (no class trainer open, or nothing it lists is available)",
+		ns:FormatCommaNumber(GetMoney())
+	)
+	lines[#lines + 1] = string.format(
+		"Rank swap onto action bars: setting %s; offered on this client %s (needs spell ranks); this visit: offered and not learned yet %d, learned %s; waiting for combat to end: %s",
+		YesNo(ns.SwapsNewRanks and ns.SwapsNewRanks()),
+		YesNo(ns.HAS_SPELL_RANKS),
+		CountKeys(offered),
+		SpellIdNames(learned),
+		ns.HeldRankSwaps and SpellIdNames(ns.HeldRankSwaps()) or "not loaded"
+	)
+end
+
 --[[
 	For "clicking a macro does nothing", "my own macro was left alone" or "the macro didn't update". The game's
 	macro window holds every write back while it is open. Existence/value reads only.
@@ -1740,8 +1841,10 @@ function ns:BuildMacroContextReport()
 		.. (leftAlone[1] and table.concat(leftAlone, ", ") or "none")
 
 	--[[
-		A row whose spell isn't loaded yet, or a ranged row with no ranged attack known, is left out too; a Cast
-		Sequence a pet summon blocks writes nothing.
+		A Conditionals row without a spell or a condition this client knows, or one the panel shows faded (a
+		condition the macro can't use, or shadowed by an earlier row), is left out of the macro text, and so is
+		a row whose spell isn't loaded yet or a ranged row with no ranged attack known. A Cast Sequence step
+		whose spell isn't loaded is left out, and a Cast Sequence a pet summon blocks writes nothing.
 	]]
 	local withRows, rowsWritten, rowsSkipped, rowsUnloaded = 0, 0, 0, 0
 	local sequences, sequencesBlocked, stepsUnloaded = 0, 0, 0
@@ -1838,6 +1941,7 @@ function ns:BuildMacroContextReport()
 		CountKeys((ns.db.profile.trainerSpells or {})[PlayerClass()])
 	)
 	TrainerWindowLine(lines)
+	TrainAllLines(lines)
 	return table.concat(lines, "\n")
 end
 
@@ -2069,8 +2173,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	The class lists and trainer spells are keyed by class token, so their collectors walk every class and answer
-	once per spell ID (once per rank for a multi-rank entry).
+	One entry per data file, and one report row per entry on the Data tab. The class lists and trainer spells
+	are keyed by class token, so their collectors walk every class and answer once per spell ID, keeping the
+	class and where the ID sits as its DATA_* values; a class list entry with several rank IDs answers once
+	per rank. The group versions answer once per half of each pair, naming the other half.
 ]]
 local function KeyValue(key)
 	return key

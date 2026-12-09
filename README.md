@@ -76,7 +76,7 @@ Auto-updating macros for your best food, water, potions, and healthstones, a Res
 
 * **Pro Macros, Zero Typing** // Every class spell becomes a smart button in one click, and it stays up to date as you level and train.
 * **One Button, Many Jobs** // Heal whoever your mouse is over, cast the rank that fits a lower-level friend, or pop a trinket and send in your pet, all from one button.
-* **What's Next?** // Each time you level, chat lists the new abilities your trainer has for you, and the tab shows what's coming soon.
+* **What's Next?** // Each time you level, chat lists the new abilities you can learn, from your trainer or a class quest, and the tab shows what's coming soon.
 * **Your Rules** // Choose what each button does, or hide the tab entirely.
 
 > Sample Messages
@@ -109,11 +109,11 @@ The menu shows the food your Food macro will eat, what your Restock List is stil
 * **Inventory Report** // Item tooltips show how many you have in your bags, your bank, and on your other characters on the same realm.
 * **Currency Replenish** // Pick a bank character, and one click at the mailbox tops up your alts' gold or sends the extra to the bank.
 * **Druids** // With DruidMacroHelper, your potion and Healthstone buttons hop you out of Bear or Cat Form and back in one press.
-* **Forsaken, Night Elves and Trolls** // Forsaken can Cannibalize instead of eating, Night Elves can Shadowmeld before they eat or drink, and Trolls on WoW Forever can use Rapid Regeneration, even in combat.
+* **Rogues, Forsaken, Night Elves and Trolls** // Rogues and Night Elves can slip into Stealth or Shadowmeld before they eat or drink, Forsaken can Cannibalize instead of eating, and Trolls on WoW Forever can use Rapid Regeneration, even in combat.
 
 ## Testing & Localization Status
 
-🔴 World of Warcraft // 12.1.0
+🔴 World of Warcraft // 12.1.7
 
 🟢 Mists of Pandaria Classic // 5.5.4
 

@@ -1,7 +1,13 @@
 local _, ns = ...
 local L = ns.L
 
--- A General macro still belongs to the character that made it: its tag is that character's, so no other finds it.
+--[[
+	Which of the game's macro lists a page macro's WoW macro is kept in: the character's own (the default,
+	"character"), or the General list every character on the account shares ("general"), chosen per macro from
+	its menu's Macro Storage (Features/Enhanced-Spellbook/Macro-Menu.lua). The choice is stored in the "macroTab"
+	setting (Features/Enhanced-Spellbook/Macro-Settings.lua) under the macro's settings key. A General macro still belongs to the character that made it:
+	its tag is that character's (ns.MacroTag), so no other character finds or rewrites it.
+]]
 
 local MaxAccountMacros, MaxCharacterMacros = ns.MaxAccountMacros, ns.MaxCharacterMacros
 local OwnedList, OwnerRecord = ns.OwnedMacroList, ns.MacroOwnerRecord
@@ -14,7 +20,7 @@ function ns.MacroTab(macro)
 	return ns.GetMacroSetting(macro, "macroTab") == GENERAL and GENERAL or CHARACTER
 end
 
--- Indexes run General first, then the character's.
+-- The list the WoW macro at index is in: indexes run General first, then the character's.
 local function TabOf(index)
 	return index <= MaxAccountMacros() and GENERAL or CHARACTER
 end
@@ -27,7 +33,10 @@ local function FreeSlots(tab)
 	return MaxCharacterMacros() - numCharacter
 end
 
--- CreateMacro's perCharacter, a real boolean: the macro's own list while it has room, else the other; nil when full.
+--[[
+	CreateMacro's perCharacter argument, a real boolean, for a new WoW macro for the page macro: its own list
+	while that has a free slot, else the other one; nil when both are full.
+]]
 function ns.MacroCreatePerCharacter(macro)
 	local first = ns.MacroTab(macro)
 	local second = first == GENERAL and CHARACTER or GENERAL
@@ -39,7 +48,7 @@ function ns.MacroCreatePerCharacter(macro)
 	return nil
 end
 
--- They share one settings key, so one choice.
+-- The page macros that share the macro's settings key, so its choice.
 local function SharingMacros(macro)
 	local key, list = SettingsKey(macro), {}
 	for _, other in ipairs(ns.macros) do
@@ -68,6 +77,8 @@ local function SharesName(index, name)
 end
 
 --[[
+	Moves the WoW macro at index into the other list: a new macro with the same name and text there, put back
+	in every action slot that held the old one, which is then deleted with its ownership record.
 	Creating in one list never shifts the other's indexes, so index still names the old macro after the create.
 	The icon is set, not read: GetMacroInfo gives a question-mark macro the spell's icon. Bar slots showing a spell
 	match by 16-byte-cut name, so a macro sharing this one's ("-Greater Blessin") is renamed aside first.
@@ -100,8 +111,10 @@ local function MoveTo(page, index, tab)
 end
 
 --[[
-	Refused, with the choice left as it was, in combat, while the Macro UI is open, or when the list lacks free
-	slots for every macro that moves.
+	The menu's Macro Storage: stores the choice and moves the macro's WoW macro into that list now,
+	keeping it on the action bars. A macro not made yet just goes there when it is placed. Refused,
+	with the choice left as it was, in combat, while the Blizzard Macro UI is open, or when the list has too few
+	free slots for the macros to move.
 ]]
 function ns.SetMacroTab(macro, tab)
 	if ns.MacroTab(macro) == tab then

@@ -237,7 +237,7 @@ ns.RANK_WATCH_PET_ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-08, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Built by Tools/Build-Rank-Watch-Pet-Abilities.py from Pet-Abilities-TBC.lua: PET_ABILITIES under HUNTER, DEMON_ABILITIES under WARLOCK, grouped by each row's comment.
@@ -254,6 +254,7 @@ wago.tools
 	https://wago.tools/db2/SpellName?build=2.5.6.70577
 	https://wago.tools/db2/Spell?build=2.5.6.70577
 	https://wago.tools/db2/SpellLevels?build=2.5.6.70577
+	https://wago.tools/db2/SpellName?build=2.5.6.71321
 
 QuestieDB
 	None.

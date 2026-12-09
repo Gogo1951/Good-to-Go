@@ -5,7 +5,11 @@ local BuffDuty = ns.BuffDuty
 
 local GetItemCount = C_Item.GetItemCount
 
--- Live bag counts, so a scroll just looted counts on the next redraw without waiting on the macros' bag scan.
+--[[
+    Bag counts read live, in the shape ns.FindBestScroll takes, so a scroll
+    just looted or read counts on the next redraw (BAG_UPDATE_DELAYED asks
+    for one) without waiting on the macros' bag scan.
+]]
 local liveItemCounts = setmetatable({}, {
 	__index = function(_, itemId)
 		if ns.db.global.buffWindow.scrollOff[itemId] then
@@ -16,9 +20,15 @@ local liveItemCounts = setmetatable({}, {
 })
 
 --[[
-    A stronger elixir or class buff already on you covers a scroll type, as
-    it does for the Food macro. The icons sit a tenth apart in Scrolls'
-    column so the grid keeps them together and in order.
+    Scrolls: an icon per scroll type you carry and lack the buff of, or have
+    it running low by your own time for Scrolls, in the Food macro's order
+    (ns.SCROLL_CHECK_ORDER). Only the ticked types (scrollTypes) count. Each
+    reads the strongest scroll of its type in your bags that the Scrolls menu
+    leaves on (scrollOff; ns.FindBestScroll keeps to the Ignore List), and a
+    stronger elixir or class buff already on you covers its type, as it does
+    for the macro. Nothing while auras can't be read (WoW Forever), as with
+    Well Fed. The icons share Scrolls' column, a tenth apart, so the grid
+    keeps them together and in order.
 ]]
 function BuffDuty.AddScrollIcons(buff, icons)
 	local types = ns.db.profile.scrollTypes
@@ -51,7 +61,11 @@ function BuffDuty.AddScrollIcons(buff, icons)
 	end
 end
 
--- Says no while auras can't be read (secret on WoW Forever, in combat).
+--[[
+    Scrolls: a ticked kind whose buff is gone, with nothing stronger
+    covering it, and no scroll of that kind left on in your bags. Says no
+    while auras can't be read (secret on WoW Forever, in combat).
+]]
 function BuffDuty.ScrollsMissing()
 	local types = ns.db.profile.scrollTypes
 	if not types or ns.AreAurasSecret() then

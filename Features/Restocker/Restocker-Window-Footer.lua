@@ -25,6 +25,11 @@ local TITLE = ns.COLORS_RGB.TITLE
 -- Orders Tooltip
 --------------------------------------------------------------------------------
 
+--[[
+    An item as this line and its tooltip name one: its icon, then its name in
+    its quality color, with no brackets (ns.GetItemLabel, which shows the
+    loading placeholder while the cache is cold).
+]]
 local UNKNOWN_ICON = ns.QUESTION_MARK_ICON
 
 local function ItemWithIcon(itemID)
@@ -32,7 +37,14 @@ local function ItemWithIcon(itemID)
 	return string.format("|T%s:16:16|t %s", icon, ns.GetItemLabel(itemID))
 end
 
--- Built on hover, so it is as current as the bags. Nothing to list draws no tooltip.
+--[[
+    Every short item, Buy on or off, in the mini-map Restocker Report's row form
+    under "Short Items": the item, then have/keep, the ratio the verbose
+    reminder prints.
+
+    Built on hover rather than kept, so it is as current as the bags are.
+    Nothing to list draws no tooltip: the line above has already said so.
+]]
 local function ShowOrdersTooltip(owner)
 	local groceries = ns.BuildRestockShortfallList()
 	if #groceries == 0 then
@@ -45,12 +57,13 @@ local function ShowOrdersTooltip(owner)
 		local entry = groceries[index]
 		GameTooltip:AddDoubleLine(
 			ItemWithIcon(entry.itemID),
-			GetColor("BODY") .. string.format(L["MINIMAP_RESTOCKER_ITEM_COUNT"], entry.have, entry.wanted) .. "|r"
+			GetColor("BODY") .. string.format(L["RESTOCKER_SHORT_ITEMS_COUNT"], entry.have, entry.wanted) .. "|r"
 		)
 	end
+	-- Closed as Menu-Kit closes a list cut short: "4 more", gray.
 	if #groceries > ORDERS_TOOLTIP_MAX_ROWS then
 		GameTooltip:AddLine(
-			GetColor("MUTED") .. string.format(L["LIST_MORE_SENTENCE"], #groceries - ORDERS_TOOLTIP_MAX_ROWS) .. "|r"
+			GetColor("MUTED") .. string.format(L["MENU_MORE"], #groceries - ORDERS_TOOLTIP_MAX_ROWS) .. "|r"
 		)
 	end
 	GameTooltip:Show()
@@ -60,6 +73,7 @@ end
 -- Status Text
 --------------------------------------------------------------------------------
 
+-- Every short row, Buy or not, as the rows' Keep marks show, and how many of them it buys.
 local function StatusText(list)
 	if next(list) == nil then
 		return ""
@@ -72,7 +86,14 @@ local function StatusText(list)
 	return GetColor("ON") .. L["MINIMAP_RESTOCKER_STOCKED"] .. "|r"
 end
 
--- Sized to its text, so the hover sits on the words.
+--[[
+    Repaint the line. Called at the end of every redraw, and on its own wherever
+    the count can move without the rows moving: a Buy cell clicked, a Keep amount
+    typed, the bags changing with the window open.
+
+    The count's button is sized to its text, so the hover is over the words
+    and not over the empty run of footer beside them.
+]]
 function ns.UpdateRestockStatus()
 	local window = ns.restockWindow
 	local footer = window.footer
@@ -93,7 +114,10 @@ function ns.CreateRestockWindowFooter(addonFrame)
 	footer:SetPoint("BOTTOMRIGHT", addonFrame, "BOTTOMRIGHT", -FOOTER_RIGHT_INSET, FOOTER_Y)
 	footer:SetHeight(STATUS_LINE_HEIGHT)
 
-	-- A button only so it can be hovered: a FontString takes no mouse.
+	--[[
+	    A button only so it can be hovered: a FontString takes no mouse. A click
+	    does nothing but take an item dropped on it.
+	]]
 	local status = CreateFrame("Button", nil, footer)
 	status:SetPoint("LEFT", footer, "LEFT", 0, 0)
 	status:SetHeight(STATUS_LINE_HEIGHT)

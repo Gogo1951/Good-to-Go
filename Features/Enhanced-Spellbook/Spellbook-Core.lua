@@ -4,7 +4,10 @@ local _, ns = ...
 -- Profile Changes
 --------------------------------------------------------------------------------
 
--- A profile switch, reset or copy changes every macro option and the What's Next? sort.
+--[[
+	A profile switch, reset or copy changes every macro option and the What's Next? sort, so the page, the
+	macros it made and an open What's Next? tab follow it.
+]]
 function ns.ApplySpellbookProfile()
 	if ns.IsSpellbookEnabled() then
 		ns.InvalidateSpellRankRows()
@@ -17,13 +20,17 @@ end
 -- Master Switch
 --------------------------------------------------------------------------------
 
-local SubscribeSpellbookEvents
+local SubscribeSpellbookEvents -- defined with the events below
 
 function ns.IsSpellbookEnabled()
 	return ns.db ~= nil and ns.db.global.spellbookEnabled
 end
 
--- Off drops the events, so the macros freeze as last written; on catches up at once.
+--[[
+	Off closes the window and hides its tab in the game's spellbook, and the events below are dropped, so
+	nothing rewrites its macros: they stay as they last were. On brings the macros up to date at once,
+	as the events missed while off would have.
+]]
 function ns.SetSpellbookEnabled(value)
 	ns.db.global.spellbookEnabled = value
 	SubscribeSpellbookEvents(value)
@@ -60,6 +67,7 @@ local EVENT_HANDLERS = {
 	PLAYER_REGEN_DISABLED = "OnPlayerRegenDisabled",
 	TRAINER_SHOW = "OnTrainerShow",
 	TRAINER_UPDATE = "OnTrainerUpdate",
+	TRAINER_CLOSED = "OnTrainerClosed",
 	PLAYER_LEVEL_UP = "OnPlayerLevelUp",
 	UNIT_PET = "OnSpellbookUnitPet",
 	UNIT_LEVEL = "OnSpellbookUnitLevel",
@@ -72,11 +80,11 @@ if ns.FLAVOR ~= "Vanilla" then
 end
 
 -- Trainer-Recording.lua's events subscribe only once login shows its handlers loaded.
-local LOGIN_REGISTERED_EVENTS = { TRAINER_SHOW = true, TRAINER_UPDATE = true }
+local LOGIN_REGISTERED_EVENTS = { TRAINER_SHOW = true, TRAINER_UPDATE = true, TRAINER_CLOSED = true }
 -- Spellbook-Tabs.lua subscribes ADDON_LOADED itself, only where it loads.
 local OWNER_REGISTERED_EVENTS = { ADDON_LOADED = true }
 
--- Heard with the Spellbook off, so the tab is attached when switching on later.
+-- Heard with the Spellbook off: the spellbook tab attaches whenever the game's book loads, so switching on later finds it there.
 local WHILE_OFF_EVENTS = { ADDON_LOADED = true }
 
 -- UNIT_TARGET on "target" feeds Dynamic Rank's target-of-target.
@@ -115,8 +123,6 @@ local function OnPlayerLogin()
 			end
 		end
 	end
-	-- MIGRATION (remove after 2026-12-03)
-	ns.MigrateSpellbookBinding()
 	SubscribeSpellbookEvents(ns.IsSpellbookEnabled())
 end
 

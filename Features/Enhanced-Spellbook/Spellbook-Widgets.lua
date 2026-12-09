@@ -1,21 +1,16 @@
 local _, ns = ...
-local TITLE, BODY, TEXT = ns.COLORS_RGB.TITLE, ns.COLORS_RGB.BODY, ns.COLORS_RGB.TEXT
-local L = ns.L
+local TEXT = ns.COLORS_RGB.TEXT
 local HasTemplate = ns.HasTemplate
 
+--[[
+	The controls both of the Spell Book window's controls rows are built from: the Spell Book page's
+	(Features/Enhanced-Spellbook/Spellbook-Controls.lua) and the What's Next? tab's
+	(Features/Enhanced-Spellbook/Whats-Next/Whats-Next-Controls.lua).
+]]
+
+-- The window's bands, in UI units from its edges, as Features/Enhanced-Spellbook/Spellbook-Page.lua sets them.
 local TITLE_HEIGHT, CONTROLS_HEIGHT = ns.SPELLBOOK_TITLE_HEIGHT, ns.SPELLBOOK_CONTROLS_HEIGHT
 local CONTROLS_LEFT = 64 -- clear of the portrait
-
--- Builds whose menus can't take a tooltip show the entry bare.
-local function AddMenuTooltip(element, labelKey, descKey)
-	if not element.SetTooltip then
-		return
-	end
-	element:SetTooltip(function(tooltip)
-		tooltip:SetText(L[labelKey], TITLE.r, TITLE.g, TITLE.b, 1, true)
-		tooltip:AddLine(L[descKey], BODY.r, BODY.g, BODY.b, true)
-	end)
-end
 
 --[[
 	ElvUI's Skins module is another add-on's API, so each call is guarded: a change to it leaves a control in
@@ -28,34 +23,34 @@ local function ApplyElvUISkin(page)
 		return
 	end
 	pcall(skins.HandleEditBox, skins, page.filterBox)
-	for _, dropdown in ipairs({ page.filterButton, page.sortButton }) do
-		if dropdown.SetupMenu then
-			pcall(skins.HandleDropDownBox, skins, dropdown, dropdown:GetWidth())
-		else
-			pcall(skins.HandleButton, skins, dropdown)
-		end
-	end
 	pcall(skins.HandleButton, skins, page.markPlaced)
+	pcall(skins.HandleButton, skins, page.trainAll)
 end
 
--- Without the game's dropdown template, a plain button opens the same menu, labeled by the caller.
-local function CreateDropdown(parent, width, setup)
-	local dropdown
-	if HasTemplate("WowStyle1DropdownTemplate") then
-		dropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
-		dropdown:SetWidth(width)
-		ns.SetupKitDropdown(dropdown, setup)
-	else
-		dropdown = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-		dropdown:SetSize(width, 22)
-		dropdown:SetScript("OnClick", function(self)
-			ns.MenuKit.OpenContextMenu(self, setup)
-		end)
+-- setup(owner, root) lists the choices with root:CreateRadio(label, isOn, onPick), as the game's menus are described.
+local function Choices(owner, setup)
+	local entries, root = {}, {}
+	function root.CreateRadio(_, label, isOn, onPick)
+		entries[#entries + 1] = { kind = "choice", left = label, selected = isOn() and true or false, onClick = onPick }
 	end
-	return dropdown
+	setup(owner, root)
+	return entries
 end
 
--- The hint is white, readable on either box art, and clears as soon as the box takes the cursor.
+-- The kit's own field and list (Kit.CreateDropdownField); the caller writes the pick on it with SetText.
+local function CreateDropdown(parent, width, setup)
+	local field
+	field = ns.MenuKit.CreateDropdownField(parent, width, function()
+		return Choices(field, setup)
+	end)
+	return field
+end
+
+--[[
+	The filter box at the controls row's left, with hint as its hint, calling onChange(text) with the trimmed
+	text as it is typed. Its hint is white, readable on the dark box ElvUI or the default art gives it, and
+	clears as soon as the box takes the cursor rather than once something is typed.
+]]
 local function CreateFilterBox(page, hint, onChange)
 	local filterBox
 	if HasTemplate("SearchBoxTemplate") then
@@ -89,5 +84,4 @@ end
 
 ns.CreateSpellbookFilterBox = CreateFilterBox
 ns.CreateSpellbookDropdown = CreateDropdown
-ns.AddSpellbookMenuTooltip = AddMenuTooltip
 ns.ApplySpellbookElvUISkin = ApplyElvUISkin

@@ -27,6 +27,11 @@ local Data = ns.Data
     never edits it gets the same grammar as the ask said to the group:
       buffAskOne          one player missing the buff
       buffAskCount        more players missing it than the ask names
+    and the Party Buffs ask said to the group, which no player edits, so it
+    goes out in the same language as the whispers:
+      partyAskOne         one player missing the buff
+      partyAskNames       two to five players, named
+      partyAskCount       more players missing it than the ask names
 
     TRANSLATORS: keep {names}, {spell}, {count}, {level}, {pet}, {name} and
     {spells} exactly as written; Good to Go swaps in the missing players' names
@@ -42,6 +47,9 @@ Data.MESSAGE_LANGUAGES = {
 		buffAsk = "Could you give {names} {spell}, please?",
 		buffAskOne = "Could you give {names} {spell}, please?",
 		buffAskCount = "Could you give {count} people {spell}, please?",
+		partyAskOne = "Could someone give {names} {spell}, please?",
+		partyAskNames = "Could someone give {names} {spell}, please?",
+		partyAskCount = "Could someone give {count} people {spell}, please?",
 		buffAskTarget = "Hey Mate, any chance I could snag a {spells}? Pretty please?",
 		rankWatchTip = "FYI, no biggie, but you used {spell}. There's a newer rank at level {level}. Update your action bars or visit your trainer and you'll be Good to Go.",
 		rankWatchTipPet = "FYI, no biggie, but your pet {pet} used {spell}. There's a newer rank at pet level {level}. Teach it with Beast Training and you'll be Good to Go.",
@@ -55,6 +63,9 @@ Data.MESSAGE_LANGUAGES = {
 		buffAsk = "Könntest du bitte {names} {spell} geben?",
 		buffAskOne = "Könntest du bitte {names} {spell} geben?",
 		buffAskCount = "Könntest du bitte {count} Spielern {spell} geben?",
+		partyAskOne = "Könnte bitte jemand {names} {spell} geben?",
+		partyAskNames = "Könnte bitte jemand {names} {spell} geben?",
+		partyAskCount = "Könnte bitte jemand {count} Spielern {spell} geben?",
 		buffAskTarget = "Hey, könnte ich mir vielleicht {spells} schnappen? Bitte bitte?",
 		rankWatchTip = "Nur als Info, nichts Wildes, aber du hast {spell} benutzt. Ab Stufe {level} gibt es einen neueren Rang. Aktualisiere deine Aktionsleisten oder besuch deinen Lehrer, und du bist Good to Go.",
 		rankWatchTipPet = "Nur als Info, nichts Wildes: Dein Begleiter {pet} hat {spell} benutzt. Ab Begleiterstufe {level} gibt es einen neueren Rang. Per Wildtierausbildung beibringen, und du bist Good to Go.",
@@ -68,6 +79,9 @@ Data.MESSAGE_LANGUAGES = {
 		buffAsk = "¿Podrías darles a {names} {spell}, por favor?",
 		buffAskOne = "¿Podrías darle a {names} {spell}, por favor?",
 		buffAskCount = "¿Podrías darles a {count} personas {spell}, por favor?",
+		partyAskOne = "¿Alguien podría darle a {names} {spell}, por favor?",
+		partyAskNames = "¿Alguien podría darles a {names} {spell}, por favor?",
+		partyAskCount = "¿Alguien podría darles a {count} personas {spell}, por favor?",
 		buffAskTarget = "¡Hola! ¿Me podrías echar {spells}? ¿Porfa, porfa?",
 		rankWatchTip = "Por cierto, nada grave, pero has usado {spell}. Hay un rango más alto desde el nivel {level}. Actualiza tus barras de acción o visita a tu instructor y estarás Good to Go.",
 		rankWatchTipPet = "Por cierto, nada grave, pero tu mascota {pet} ha usado {spell}. Hay un rango más alto desde el nivel de mascota {level}. Enséñaselo con Adiestrar bestia y estarás Good to Go.",
@@ -81,6 +95,9 @@ Data.MESSAGE_LANGUAGES = {
 		buffAsk = "¿Podrías darles a {names} {spell}, por favor?",
 		buffAskOne = "¿Podrías darle a {names} {spell}, por favor?",
 		buffAskCount = "¿Podrías darles a {count} personas {spell}, por favor?",
+		partyAskOne = "¿Alguien podría darle a {names} {spell}, por favor?",
+		partyAskNames = "¿Alguien podría darles a {names} {spell}, por favor?",
+		partyAskCount = "¿Alguien podría darles a {count} personas {spell}, por favor?",
 		buffAskTarget = "¡Hola! ¿Me podrías echar {spells}? ¿Porfa, porfa?",
 		rankWatchTip = "Oye, no pasa nada, pero usaste {spell}. Hay un rango más alto desde el nivel {level}. Actualiza tus barras de acción o visita a tu instructor y estarás Good to Go.",
 		rankWatchTipPet = "Oye, no pasa nada, pero tu mascota {pet} usó {spell}. Hay un rango más alto desde el nivel de mascota {level}. Enséñaselo con Adiestramiento de bestias y estarás Good to Go.",
@@ -94,6 +111,9 @@ Data.MESSAGE_LANGUAGES = {
 		buffAsk = "Tu pourrais donner à {names} {spell}, s'il te plaît ?",
 		buffAskOne = "Tu pourrais donner à {names} {spell}, s'il te plaît ?",
 		buffAskCount = "Tu pourrais donner à {count} joueurs {spell}, s'il te plaît ?",
+		partyAskOne = "Quelqu'un pourrait-il donner à {names} {spell}, s'il vous plaît ?",
+		partyAskNames = "Quelqu'un pourrait-il donner à {names} {spell}, s'il vous plaît ?",
+		partyAskCount = "Quelqu'un pourrait-il donner à {count} joueurs {spell}, s'il vous plaît ?",
 		buffAskTarget = "Salut ! Tu pourrais me filer {spells} ? S'il te plaît ?",
 		rankWatchTip = "Pour info, rien de grave : tu as utilisé {spell}, mais il y a un rang supérieur dès le niveau {level}. Mets à jour tes barres ou passe voir ton maître, et tu seras Good to Go.",
 		rankWatchTipPet = "Pour info, rien de grave : ton familier {pet} a utilisé {spell}, mais il y a un rang supérieur dès son niveau {level}. Enseigne-le-lui avec Dressage des bêtes et tu seras Good to Go.",
@@ -107,6 +127,9 @@ Data.MESSAGE_LANGUAGES = {
 		buffAsk = "Potresti dare a {names} {spell}, per favore?",
 		buffAskOne = "Potresti dare a {names} {spell}, per favore?",
 		buffAskCount = "Potresti dare a {count} giocatori {spell}, per favore?",
+		partyAskOne = "Qualcuno potrebbe dare a {names} {spell}, per favore?",
+		partyAskNames = "Qualcuno potrebbe dare a {names} {spell}, per favore?",
+		partyAskCount = "Qualcuno potrebbe dare a {count} giocatori {spell}, per favore?",
 		buffAskTarget = "Ciao! Per caso mi passeresti {spells}? Per favore?",
 		rankWatchTip = "Ehi, niente di grave, ma hai usato {spell}. C'è un grado più alto al livello {level}. Aggiorna le barre delle azioni o passa dal tuo istruttore e sarai Good to Go.",
 		rankWatchTipPet = "Ehi, niente di grave, ma il tuo famiglio {pet} ha usato {spell}. C'è un grado più alto al livello {level} del famiglio. Insegnaglielo con Addestramento bestie e sarai Good to Go.",
@@ -120,6 +143,9 @@ Data.MESSAGE_LANGUAGES = {
 		buffAsk = "{names} 님에게 {spell} 버프를 걸어 주실 수 있나요?",
 		buffAskOne = "{names} 님에게 {spell} 버프를 걸어 주실 수 있나요?",
 		buffAskCount = "{count}명에게 {spell} 버프를 걸어 주실 수 있나요?",
+		partyAskOne = "{names} 님에게 {spell} 버프를 걸어 주실 분 있나요?",
+		partyAskNames = "{names} 님에게 {spell} 버프를 걸어 주실 분 있나요?",
+		partyAskCount = "{count}명에게 {spell} 버프를 걸어 주실 분 있나요?",
 		buffAskTarget = "안녕하세요! 혹시 {spells} 하나 받을 수 있을까요? 제발요?",
 		rankWatchTip = "참고로 {spell}을(를) 쓰셨는데, {level}레벨부터 상위 레벨이 있어요. 단축바를 바꾸시거나 상급자에게 들르시면 바로 Good to Go!",
 		rankWatchTipPet = "참고로 소환수 {pet}이(가) {spell}을(를) 썼는데, 소환수 {level}레벨부터 상위 레벨이 있어요. 야수 조련으로 가르쳐 주시면 바로 Good to Go!",
@@ -133,6 +159,9 @@ Data.MESSAGE_LANGUAGES = {
 		buffAsk = "Pode ajudar {names} com {spell}, por favor?",
 		buffAskOne = "Pode ajudar {names} com {spell}, por favor?",
 		buffAskCount = "Pode ajudar {count} pessoas com {spell}, por favor?",
+		partyAskOne = "Alguém pode ajudar {names} com {spell}, por favor?",
+		partyAskNames = "Alguém pode ajudar {names} com {spell}, por favor?",
+		partyAskCount = "Alguém pode ajudar {count} pessoas com {spell}, por favor?",
 		buffAskTarget = "Opa, rola um {spells}? Por favorzinho?",
 		rankWatchTip = "Só um toque, nada demais: você usou {spell}. Tem um grau mais novo no nível {level}. Atualize suas barras de ação ou visite seu instrutor e você vai estar Good to Go.",
 		rankWatchTipPet = "Só um toque, nada demais: seu ajudante {pet} usou {spell}. Tem um grau mais novo no nível {level} do ajudante. Ensine com Treinamento de Feras e você vai estar Good to Go.",
@@ -146,6 +175,9 @@ Data.MESSAGE_LANGUAGES = {
 		buffAsk = "{names}: нужен {spell}. Поможешь, пожалуйста?",
 		buffAskOne = "{names}: нужен {spell}. Поможешь, пожалуйста?",
 		buffAskCount = "{count} чел. без {spell}. Поможешь, пожалуйста?",
+		partyAskOne = "{names}: нужен {spell}. Кто-нибудь поможет, пожалуйста?",
+		partyAskNames = "{names}: нужен {spell}. Кто-нибудь поможет, пожалуйста?",
+		partyAskCount = "{count} чел. без {spell}. Кто-нибудь поможет, пожалуйста?",
 		buffAskTarget = "Привет! Не подкинешь {spells}? Ну пожалуйста?",
 		rankWatchTip = "Вы применили {spell}, а с {level} ур. есть ранг выше. Обновите панели или зайдите к учителю, и будете Good to Go.",
 		rankWatchTipPet = "Ваш питомец {pet} применил {spell}, а с {level} ур. есть ранг выше. Обучите его, и будете Good to Go.",
@@ -159,6 +191,9 @@ Data.MESSAGE_LANGUAGES = {
 		buffAsk = "能麻烦你给{names}加个{spell}吗？",
 		buffAskOne = "能麻烦你给{names}加个{spell}吗？",
 		buffAskCount = "能麻烦你给{count}名玩家加个{spell}吗？",
+		partyAskOne = "麻烦谁能给{names}加个{spell}吗？",
+		partyAskNames = "麻烦谁能给{names}加个{spell}吗？",
+		partyAskCount = "麻烦谁能给{count}名玩家加个{spell}吗？",
 		buffAskTarget = "你好！能给我加个{spells}吗？拜托啦？",
 		rankWatchTip = "友情提示，没啥大不了的：你刚才用的是{spell}，{level}级就有更新的等级了。更新一下动作条或者去找训练师，马上就 Good to Go。",
 		rankWatchTipPet = "友情提示，没啥大不了的：你的宠物{pet}刚才用的是{spell}，宠物{level}级就有更新的等级了。用训练野兽教给它，马上就 Good to Go。",
@@ -172,6 +207,9 @@ Data.MESSAGE_LANGUAGES = {
 		buffAsk = "能麻煩你幫{names}加個{spell}嗎？",
 		buffAskOne = "能麻煩你幫{names}加個{spell}嗎？",
 		buffAskCount = "能麻煩你幫{count}名玩家加個{spell}嗎？",
+		partyAskOne = "麻煩誰能幫{names}加個{spell}嗎？",
+		partyAskNames = "麻煩誰能幫{names}加個{spell}嗎？",
+		partyAskCount = "麻煩誰能幫{count}名玩家加個{spell}嗎？",
 		buffAskTarget = "你好！能幫我加個{spells}嗎？拜託啦？",
 		rankWatchTip = "小提醒，沒什麼大不了的：你剛剛用的是{spell}，{level}級就有更新的等級了。更新一下快捷列或去找訓練師，馬上就 Good to Go。",
 		rankWatchTipPet = "小提醒，沒什麼大不了的：你的寵物{pet}剛剛用的是{spell}，寵物{level}級就有更新的等級了。用訓練野獸教牠，馬上就 Good to Go。",
@@ -219,10 +257,11 @@ function ns.GetMessageLanguage()
 	return Data.DEFAULT_MESSAGE_LANGUAGE
 end
 
+-- A language not listed, or a row missing the field, reads as the default language's text.
 function ns.GetDefaultMessage(field, locale)
-	local language = languageByLocale[locale or ns.GetMessageLanguage()]
-		or languageByLocale[Data.DEFAULT_MESSAGE_LANGUAGE]
-	return language[field]
+	local fallback = languageByLocale[Data.DEFAULT_MESSAGE_LANGUAGE]
+	local language = languageByLocale[locale or ns.GetMessageLanguage()] or fallback
+	return language[field] or fallback[field]
 end
 
 local function MessageSettings(field)

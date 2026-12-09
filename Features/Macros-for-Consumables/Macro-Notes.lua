@@ -4,6 +4,16 @@ local L = ns.L
 
 local KnowsAny = ns.KnowsAny
 
+--[[
+    The class notes for the consumable macros: for a hunter, mage, rogue or
+    warlock, the items their class's macros will use and what each click on
+    those macros does. The mini-map menu reads them whole
+    (ns.GetClassMacroNotes, for its [Class] Macros row, its item rows and its
+    flyout, in Features/Minimap-Menu.lua), and the Spellbook page draws one
+    macro's worth under a consumable macro's tooltip
+    (ns.AddConsumableMacroNotes).
+]]
+
 --------------------------------------------------------------------------------
 -- Class Notes
 --------------------------------------------------------------------------------
@@ -29,9 +39,13 @@ local function KnownSpellName(spellList)
 end
 
 --[[
-    Each builder returns item blocks { itemID, itemLink, slot }, then a notes
-    block { title, rows, note, types } per macro, types naming the consumable
-    macros it covers. A row { click, job } is listed only for a known spell.
+    Each builder returns its class's blocks in order, or nothing while the
+    character has none: an item block ({ itemID, itemLink, slot }) for each
+    item the class's own macro will use, slot saying what it is for (a hand,
+    or pet food), then a notes block ({ title, rows, note, types }) per macro,
+    types naming the consumable macros it is about. A row is { click, job },
+    the job a verb or what it fills, and is listed only for a spell the
+    character knows.
 ]]
 local function HunterNotes()
 	if not ns.feedPetSpellName then
@@ -42,8 +56,13 @@ local function HunterNotes()
 	if ns.mendPetSpellName then
 		tinsert(rows, { L["NOTE_PET_MEND_CLICK"], ns.mendPetSpellName })
 	end
-	tinsert(rows, { L["NOTE_HOLD_SHIFT"], L["NOTE_PET_FORCE_REVIVE"] })
-	tinsert(rows, { L["NOTE_HOLD_CONTROL"], L["NOTE_PET_DISMISS"] })
+	-- A long-named client's body can drop these branches to fit (BuildFeedPetBody); before the first build both show.
+	if ns.feedPetKeepsRevive ~= false then
+		tinsert(rows, { L["NOTE_HOLD_SHIFT"], L["NOTE_PET_FORCE_REVIVE"] })
+	end
+	if ns.feedPetKeepsDismiss ~= false then
+		tinsert(rows, { L["NOTE_HOLD_CONTROL"], L["NOTE_PET_DISMISS"] })
+	end
 
 	return {
 		{
@@ -166,7 +185,13 @@ local CLASS_NOTES = {
 	WARLOCK = WarlockNotes,
 }
 
--- Built fresh every call: the items and known spells change as the player plays.
+--[[
+    The player's class, by the client's name and its token, and its blocks in
+    order, for the mini-map menu; nil when the class has no notes or the
+    character knows none of the spells they are about, so a warrior gets no
+    [Class] Macros row at all. The blocks are built fresh on every call, since
+    the items and the known spells change as the player plays.
+]]
 function ns.GetClassMacroNotes()
 	local className, playerClass = UnitClass("player")
 	local buildNotes = CLASS_NOTES[playerClass]
@@ -177,6 +202,12 @@ function ns.GetClassMacroNotes()
 	return className, playerClass, blocks
 end
 
+--[[
+    The class-colored header and the notes block for one consumable macro
+    type, as the mini-map menu's flyout lists them, for the Spellbook page's tooltip
+    under the macro's text. False, drawing nothing, when the player's class
+    has no notes for that macro.
+]]
 function ns.AddConsumableMacroNotes(tooltip, macroType)
 	local className, playerClass = UnitClass("player")
 	local buildNotes = CLASS_NOTES[playerClass]
