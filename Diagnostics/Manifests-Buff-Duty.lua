@@ -14,6 +14,7 @@ end
 -- Buff Duty Context
 --------------------------------------------------------------------------------
 
+-- The group the Buff Duty window reads, in its order: the raid by subgroup, or you and your party.
 local function GroupUnits()
 	local members = {}
 	if IsInRaid() then
@@ -100,6 +101,7 @@ local function CountUnnamed(ids)
 	return unnamed
 end
 
+-- The buffs Buff Duty holds off a pet or NPC (BuffDuty.IsHeld), by name.
 local function HeldBuffs(BW, unit)
 	local guid = UnitGUID(unit)
 	if not (ns.IsPlain(guid) and guid) then
@@ -566,7 +568,10 @@ function ns:BuildBuffDutyContextReport()
 		tostring(class),
 		tostring(ns.BuffDutyHasClassRows and ns.BuffDutyHasClassRows())
 	)
-	-- The mini-map menu shows a closed-this-session window as Paused, from the same read.
+	--[[
+	    The close button saves nothing and lasts until a login, a reload or joining a group; the mini-map menu
+	    shows that close as Paused, from the same read (ns.IsBuffDutyHiddenThisSession).
+	]]
 	local onForClass = ns.IsBuffDutyOnForClass and ns.IsBuffDutyOnForClass()
 	lines[#lines + 1] = string.format(
 		"Switches: enabled=%s onForYourClass=%s closedThisSession (menu: Paused)=%s hideInCombat=%s locked=%s selfBuffs=%s returnTheFavor=%s target=%s targetNPCs=%s askTarget=%s askOtherClasses=%s buffPvPFlagged=%s",
@@ -597,6 +602,7 @@ function ns:BuildBuffDutyContextReport()
 		end
 	end
 	table.sort(hiddenClasses)
+	-- The read BW.ShowsHere's In Instance takes, and the kind of instance it says this is.
 	local inInstance, instanceType = IsInInstance()
 	local showIn, showWhere = db.showIn or {}, db.showWhere or {}
 	lines[#lines + 1] = string.format(
@@ -626,11 +632,23 @@ function ns:BuildBuffDutyContextReport()
 		tostring(db.refreshMinutes),
 		#tankWhen > 0 and table.concat(tankWhen, " ") or "none"
 	)
+	--[[
+	    This flavor's data switches: whether the consumable icons (Well Fed,
+	    scrolls) start as Missing rather than off (Buff-Duty-Lookups.lua), and
+	    whether a pet takes only the buffs its data row marks (Buff-Duty-Pets.lua).
+	]]
 	lines[#lines + 1] = string.format(
 		"Flavor data: consumablesShownByDefault=%s petsTakeMarkedBuffsOnly=%s",
 		tostring(ns.BUFF_DUTY_ITEM_BUFFS_SHOWN),
 		tostring(ns.BUFF_DUTY_PETS_FLAGGED_ONLY)
 	)
+	--[[
+	    While you aren't PvP-flagged and Buff PvP-Flagged Players is off, a cast
+	    that would reach a flagged player (its target, anyone in a group buff's
+	    party, or your party for Battle Shout) is held back on the window and
+	    passed over by the Buff Key (BuffDuty.PvPFlaggedTarget). Each member's
+	    and your target's flag shows on their line below.
+	]]
 	lines[#lines + 1] = string.format(
 		"Gates now: inCombat=%s aurasSecret=%s cooldownsSecret=%s youDead=%s youPvPFlagged=%s anythingToOffer=%s castableBuffs=%d castableSelfBuffs=%d castableConsumables=%d weaponHands=%d soulstone=%s resurrection=%s",
 		tostring(InCombatLockdown() and true or false),
@@ -646,14 +664,23 @@ function ns:BuildBuffDutyContextReport()
 		tostring(BW.soulstoneBuff ~= nil),
 		tostring(BW.resurrection ~= nil)
 	)
-	-- The refresh hides the window unless one of these holds.
+	--[[
+	    The refresh hides the window unless one of these holds: something of
+	    yours to cast or use, Party-Buffs watching (in a group, with
+	    Ask for Buffs on), or Ask Your Target for Buffs watching (Your Target
+	    and its Ask switch both on).
+	]]
 	lines[#lines + 1] = string.format(
 		"Anything to show: yoursToCast=%s partyBuffsWatching=%s targetAsksWatching=%s",
 		tostring(BW.HasAnythingToOffer()),
 		tostring((IsInGroup() and db.askOtherClasses) and true or false),
 		tostring((db.targetEnabled and db.askTarget) and true or false)
 	)
-	-- Where it stands, and whether that is on screen, are on the Display Context report.
+	--[[
+	    Where it stands and whether that is on screen are on the Display Context
+	    report. Icons dim while a roster or target change in combat leaves them
+	    naming the old one, until the next redraw.
+	]]
 	local pool = ns.buffDutyIconPool
 	local content = pool and pool.content
 	lines[#lines + 1] = content
@@ -765,6 +792,7 @@ function ns:BuildBuffDutyContextReport()
 	if not any then
 		lines[#lines + 1] = "  (none for this class on this client)"
 	end
+	-- A self buff that needs a pet (Soul Link) waits for one that is out and alive.
 	local petState = "none"
 	if UnitExists("pet") then
 		local petDead = UnitIsDeadOrGhost("pet")
@@ -798,6 +826,7 @@ function ns:BuildBuffDutyContextReport()
 		tostring(db.rowShow.weapons),
 		classHands and #classHands > 0 and table.concat(classHands, " ") or "no hand"
 	)
+	-- An imbue is offered only once you know a rank of it.
 	local hasImbues = false
 	for _, entry in ipairs(BW.weaponEntries) do
 		if entry.row.class == class and entry.ranks then
@@ -867,6 +896,7 @@ function ns:BuildBuffDutyContextReport()
 		local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
 		return classID == weaponClass and subclassID or nil
 	end
+	-- Where you are, by the instance map GetInstanceInfo reports and the zone map, as a zone-limited item asks.
 	local instanceID = select(8, GetInstanceInfo())
 	local uiMapID = C_Map.GetBestMapForUnit("player")
 	local function InZones(zones)
@@ -939,6 +969,7 @@ function ns:BuildBuffDutyContextReport()
 			)
 		end
 	end
+	-- An imbue picks its own hand: the main, unless it has an imbue and a bare off-hand weapon waits.
 	if hasImbues then
 		local landsOn = BW.ImbueLandsOn(worn)
 		lines[#lines + 1] = "  next imbue lands on: " .. (landsOn == ns.Data.WEAPON_HAND_SLOTS.OFF and "OFF" or "MAIN")
@@ -955,6 +986,7 @@ function ns:BuildBuffDutyContextReport()
 		for _, rank in ipairs(stone.ranks) do
 			createIds[#createIds + 1] = rank.id
 		end
+		-- With no stone in your bags the button makes one; with one, it goes on a healer or you.
 		local stonesCarried, bestStone = 0, nil
 		for _, id in ipairs(stone.items or {}) do
 			local count = C_Item.GetItemCount(id)
@@ -1127,13 +1159,33 @@ function ns:BuildBuffDutyContextReport()
 	else
 		lines[#lines + 1] = "  not loaded"
 	end
-	local oldGroup = { GetBindingKey("CLICK TFTBBuffGroup:LeftButton") }
-	if #oldGroup > 0 then
-		lines[#lines + 1] = "  old Group Buff key still bound: " .. table.concat(oldGroup, " ")
-	end
-	local oldKey = { GetBindingKey("CLICK TFTBBuffIndividual:LeftButton") }
-	if #oldKey > 0 then
-		lines[#lines + 1] = "  old Buff Key command still bound: " .. table.concat(oldKey, " ")
+	--[[
+	    A press sets nothing while a spell waits for a target, a cast or channel is going, or you're eating, so it
+	    can't cut one short; a cast or channel this client won't read counts as going.
+	]]
+	lines[#lines + 1] = string.format(
+		"  busy now: awaitingTarget=%s casting=%s channeling=%s eating=%s",
+		tostring(SpellIsTargeting() and true or false),
+		PlainText(UnitCastingInfo("player")),
+		PlainText(UnitChannelInfo("player")),
+		tostring(BW.IsEating and BW.IsEating())
+	)
+	--[[
+	    Who a press passes over for now: a target and buff a cast just went off on or failed on, until the time
+	    shown, and a target a cast failed on for line of sight or range, tried after everyone else until a cast
+	    on them goes off or the group changes. Keys are "<GUID or party>:<spell name>" and "reach:<target>".
+	]]
+	if BW.BuffKeyRecent then
+		local now, skipped = GetTime(), {}
+		for key, expires in pairs(BW.BuffKeyRecent()) do
+			if expires == math.huge then
+				skipped[#skipped + 1] = key .. " (out of reach, tried last)"
+			elseif expires > now then
+				skipped[#skipped + 1] = string.format("%s (skipped %.1fs more)", key, expires - now)
+			end
+		end
+		table.sort(skipped)
+		lines[#lines + 1] = "  passed over now: " .. (skipped[1] and table.concat(skipped, " | ") or "none")
 	end
 
 	lines[#lines + 1] = ""
@@ -1149,6 +1201,19 @@ function ns:BuildBuffDutyContextReport()
 		tostring(IsInRaid() and true or false),
 		#members,
 		IsInRaid() and " (groups fold to their header until clicked open)" or ""
+	)
+	-- Raid Groups and Skip Offline Players, both in the window's Options flyout; you are always kept.
+	local offGroups = {}
+	for subgroup = 1, 8 do
+		if db.raidGroups and db.raidGroups[subgroup] == false then
+			offGroups[#offGroups + 1] = tostring(subgroup)
+		end
+	end
+	lines[#lines + 1] = string.format(
+		"  Raid Groups switched off: %s (applies in a raid only); Skip Offline Players: %s; members the window reads: %d",
+		offGroups[1] and table.concat(offGroups, ",") or "none",
+		tostring(db.skipOffline and true or false),
+		#BW.GroupMembers()
 	)
 	local first = BW.buffs[1]
 	local rangeSpell = first and (first.singleName or first.groupName)
@@ -1197,6 +1262,11 @@ function ns:BuildBuffDutyContextReport()
 			PlainText(not UnitIsPlayer("target") and UnitPlayerControlled("target")),
 			PlainText(UnitIsPVP("target"))
 		)
+		--[[
+		    Who the Target list takes: a player outside your group who isn't
+		    you, or a pet outside it that isn't yours and whose owner isn't in
+		    your group (a group's own sit under their owners).
+		]]
 		lines[#lines + 1] = string.format(
 			"  outsider: isYou=%s isYourPet=%s playerOrPetInParty=%s playerOrPetInRaid=%s",
 			PlainText(UnitIsUnit("target", "player")),
@@ -1301,11 +1371,19 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Existence checks only, with no protected calls: one row per API the
-    add-on calls or guards. A modern/legacy pair lists both halves, so a FAIL
-    on one half is the report working: it tells a bug report which branch
-    that client took. Hidden tooltips are probed through the GameTooltip
-    methods they inherit, so the check creates nothing.
+    Existence and shape checks only: read-only, no side effects, no protected
+    calls. One row per API Good to Go actually calls or guards, wherever it lives --
+    nothing incidental, and nothing the add-on does not use. Buff Duty's own
+    reads sit here beside the ones every feature shares.
+
+    Every modern/legacy pair the add-on still picks between is listed as both
+    halves: the unit tooltip the Buff Duty window reads a pet's owner from
+    (C_TooltipInfo.GetUnit or a hidden tooltip's SetUnit), Validate Data's stat
+    read, and its tooltip-text read (C_TooltipInfo.GetItemByID and
+    GetSpellByID, or the hidden scan tooltip). The hidden tooltips are probed
+    through the GameTooltip methods they inherit, so the check creates nothing.
+    A FAIL on one half is the report working rather than a defect: the pair
+    tells a bug report which branch that client took.
 ]]
 local function HasFunction(namespace, name)
 	return function()
@@ -1355,6 +1433,8 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 	{ "C_Spell.GetSpellSubtext", HasFunction("C_Spell", "GetSpellSubtext") },
 	{ "C_Item.GetItemInfo", HasFunction("C_Item", "GetItemInfo") },
 	{ "C_Item.GetItemIconByID", HasFunction("C_Item", "GetItemIconByID") },
+	-- The Options flyout's item names, in their quality's color.
+	{ "C_Item.GetItemQualityByID", HasFunction("C_Item", "GetItemQualityByID") },
 	{ "C_UnitAuras.GetBuffDataByIndex", HasFunction("C_UnitAuras", "GetBuffDataByIndex") },
 	{ "C_UnitAuras.GetAuraCasterGUID", HasFunction("C_UnitAuras", "GetAuraCasterGUID") },
 	{ "C_Secrets.ShouldUnitIdentityBeSecret", HasFunction("C_Secrets", "ShouldUnitIdentityBeSecret") },
@@ -1386,6 +1466,10 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 	{ "UnitInRange", HasGlobalFunction("UnitInRange") },
 	-- The Buff Key holds a group buff for a member out of sight unless they're AFK.
 	{ "UnitIsAFK", HasGlobalFunction("UnitIsAFK") },
+	-- The Buff Key sets nothing while a spell awaits a target or a cast or channel is going.
+	{ "SpellIsTargeting", HasGlobalFunction("SpellIsTargeting") },
+	{ "UnitCastingInfo", HasGlobalFunction("UnitCastingInfo") },
+	{ "UnitChannelInfo", HasGlobalFunction("UnitChannelInfo") },
 	-- A borrowed pet (Mind Control, Enslave Demon) takes no Buff Duty buff.
 	{ "UnitIsCharmed", HasGlobalFunction("UnitIsCharmed") },
 	-- Ask Your Target for Buffs leaves a player who is DND alone.
@@ -1535,8 +1619,14 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 --------------------------------------------------------------------------------
 
 --[[
-    The "more powerful spell" refusal's error type is learned from its text
-    the first time Buff Duty acts on one, which logs that firing itself.
+    The event log's per-id filter asks this whether a firing of an id-filtered
+    event (ns.MESSAGE_ID_FILTERED_EVENTS) is one Buff Duty acts on. For
+    UNIT_SPELLCAST_SUCCEEDED that is any rank of a spell the window can cast,
+    which is what a Buff Key press waits to hear go off (the set built from
+    this client's Buff-Duty-Spells data, on the first firing while logging).
+    For UI_ERROR_MESSAGE it is the "more powerful spell" refusal, whose error type
+    Buff Duty learns from its text the first time it acts on one and logs that
+    firing itself (ns.IsBuffBounceError). Everything else is counted.
 ]]
 local IsBuffDutySpell -- defined under Validate Data Sources, from the same collectors
 
@@ -1667,6 +1757,7 @@ end
 -- Message Length
 --------------------------------------------------------------------------------
 
+-- The longest name a character can have, in letters.
 local CHARACTER_NAME_MAX_LETTERS = 12
 
 --[[
@@ -1778,10 +1869,14 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Each entry's label is the table-name part of its file name, so
-    ns.DataSourceFileName can name the file. collect(tbl) returns
-    { id, key, row } entries; dataColumns is { header, getter(key, row) }, so
-    the export sets what the file says beside what the client says.
+    One entry per data file, and one report row per entry on the Data tab
+    (Diagnostics/Options-Diagnostics.lua). Each entry's label is the table-name
+    part of its file name, so ns.DataSourceFileName can name the file this
+    client's folder built. Each source names the static table on ns and its kind,
+    and reaches its ids through collect(tbl), which returns { id, key, row }
+    entries. dataColumns carries the shipped row's own values as
+    { header, getter(key, row) }, so the export sets what the file says beside
+    what the client says.
 ]]
 local function BuffRowField(field)
 	return function(_, row)

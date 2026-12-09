@@ -1,5 +1,5 @@
 local _, ns = ...
-local TITLE, BODY = ns.COLORS_RGB.TITLE, ns.COLORS_RGB.BODY
+local TITLE, BODY, TEXT = ns.COLORS_RGB.TITLE, ns.COLORS_RGB.BODY, ns.COLORS_RGB.TEXT
 local L = ns.L
 local GetColor = ns.GetColor
 local MUTED = ns.COLORS_RGB.MUTED
@@ -13,8 +13,9 @@ local function Bright(status, text)
 end
 ns.WhatsNextBright = Bright
 
+-- a row of the tooltip's What's Next? block: the label in C_BODY, the value in C_TEXT on the right
 local function AddPair(label, value)
-	GameTooltip:AddDoubleLine(label, value, TITLE.r, TITLE.g, TITLE.b, BODY.r, BODY.g, BODY.b)
+	GameTooltip:AddDoubleLine(label, value, BODY.r, BODY.g, BODY.b, TEXT.r, TEXT.g, TEXT.b)
 end
 
 local function AddBody(text)
@@ -23,7 +24,7 @@ end
 
 --[[
 	What each page lists and how, as { rows, statuses, sources, counts, statusLabel, shortLabel, sourceLabel,
-	shows, toggles, sortDescription, empty, addTooltip, footer, rightText, pickup, hideTooltipStatus }:
+	shows, toggles, sorted, empty, addTooltip, footer, rightText, pickup, hideTooltipStatus }:
 	  rows(level)         the rows and a context the footer reads; level as ns.RefreshWhatsNext takes it
 	  statuses, sources   in the order Sort By Availability and the source filter list them; no sources, no
 	                      source filter
@@ -32,15 +33,15 @@ end
 	  shortLabel(status)  a status's short name, at a row's right
 	  sourceLabel(source) a source's name, for the source filter and the tooltip
 	  shows(row)          whether the settings let a row show
-	  toggles             the settings gear's checkboxes, each { label key, description key, getter, setter },
+	  toggles             the settings gear's checkboxes, each { label key, getter, setter },
 	                      or a function giving them when the gear opens; none, no gear
-	  sortDescription     the sort dropdown's tooltip; none, no sort, the rows only under their statuses
+	  sorted              true: the sort dropdown; none, no sort, the rows only under their statuses
 	  empty               the empty note's key, or a function of the context giving its text
 	  addTooltip(row, model) the tooltip's lines after the status
 	  footer(context)     the text at the footer's right, or nil
 	  rightText(row)      the text at a row's right in place of its level, where given
 	  pickup(row)         puts the row's spell on the cursor for a click or drag, where given
-	  hideTooltipStatus   leaves the status line out of the tooltip
+	  hideTooltipStatus   leaves the What's Next? title and status line out of the tooltip
 ]]
 
 local CLASS_MODEL = {
@@ -72,18 +73,17 @@ local CLASS_MODEL = {
 	toggles = {
 		{
 			"WHATS_NEXT_SHOW_KNOWN",
-			"WHATS_NEXT_SHOW_KNOWN_DESCRIPTION",
 			ns.WhatsNextShowsKnown,
 			ns.SetWhatsNextShowKnown,
 		},
 		{
 			ns.IS_DISCOVERY and "WHATS_NEXT_SHOW_TALENTS_RUNES" or "WHATS_NEXT_SHOW_TALENTS",
-			"WHATS_NEXT_SHOW_TALENTS_DESCRIPTION",
 			ns.WhatsNextShowsTalents,
 			ns.SetWhatsNextShowTalents,
 		},
 	},
-	sortDescription = "WHATS_NEXT_SORT_DESCRIPTION",
+	sorted = true,
+	-- With known spells hidden, an empty page points at the toggle that lists them.
 	empty = function()
 		if ns.WhatsNextShowsKnown() then
 			return L["WHATS_NEXT_EMPTY"]
@@ -111,13 +111,17 @@ local CLASS_MODEL = {
 				if subtext and subtext ~= "" then
 					name = name .. " " .. L["WHATS_NEXT_SUBTEXT"]:format(subtext)
 				end
-				GameTooltip:AddLine(Bright("MISSING", L["WHATS_NEXT_TOOLTIP_NEEDS"]:format(name)), nil, nil, nil, true)
+				AddBody(L["WHATS_NEXT_TOOLTIP_NEEDS"]:format(name))
 			end
 		end
 	end,
 }
 
--- Tameable now first, highest first so the nearest to the hunter's level lead; then the rest from the lowest.
+--[[
+	The beasts that teach a pet ability rank by taming, the ones the hunter can tame by now first (highest
+	first, so the nearest to its level lead), then the rest from the lowest: "Forest Spider (5-6)" with its
+	zone at the right, up to MAX_BEASTS of them and a count of the rest.
+]]
 local function AddBeasts(beasts)
 	local level = UnitLevel("player")
 	local list = {}
@@ -156,7 +160,11 @@ local function AddBeasts(beasts)
 	end
 end
 
--- With no pet out, the statuses read the hunter's Beast Training, or nothing where there's none (WoW Forever).
+--[[
+	The footer of both pet tabs: the pet out, its level and family, and its training points left; or that there's
+	none out, and what the statuses read instead: the hunter's Beast Training, or nothing where there's none
+	(WoW Forever).
+]]
 local function PetFooter(pet)
 	if not pet then
 		return L[ns.WhatsNextPetUsesBeastTraining() and "WHATS_NEXT_PET_NO_PET" or "WHATS_NEXT_PET_NO_PET_SUMMON"]
@@ -171,7 +179,11 @@ end
 
 local PET_STATUSES = { TEACH = true, OTHER = true }
 
--- The shared GET_ITEM_INFO_RECEIVED subscription is held only while a grimoire is waited on.
+--[[
+	A grimoire whose name hasn't loaded reads as loading, and the item is asked for; when it arrives, the row
+	tooltip still showing it is drawn again. The shared GET_ITEM_INFO_RECEIVED subscription (Features/Item-Info.lua)
+	is held only while a grimoire is waited on.
+]]
 local GRIMOIRE_WAITER = "WhatsNextGrimoire"
 local waitingGrimoires = {}
 
@@ -200,19 +212,20 @@ function ns.OnWhatsNextItemInfoReceived(itemID)
 	end
 end
 
--- WoW Forever's hunter trainer teaches the pet out directly, so there's no Ready to Teach count.
+--[[
+	A rank is ready to teach only through a warlock's grimoire or a hunter's Beast Training; WoW Forever's hunter
+	trainer teaches the pet out directly, so there the footer has no Ready to Teach count.
+]]
 local PET_COUNTS = { "TEACH", "AVAILABLE", "SOON", "LATER" }
 local PET_COUNTS_NO_TEACH = { "AVAILABLE", "SOON", "LATER" }
 
 local SHOW_KNOWN_TOGGLE = {
 	"WHATS_NEXT_PET_SHOW_KNOWN",
-	"WHATS_NEXT_PET_SHOW_KNOWN_DESCRIPTION",
 	ns.WhatsNextPetShowsKnown,
 	ns.SetWhatsNextPetShowKnown,
 }
 local SHOW_OTHER_TOGGLE = {
 	"WHATS_NEXT_PET_SHOW_OTHER",
-	"WHATS_NEXT_PET_SHOW_OTHER_DESCRIPTION",
 	ns.WhatsNextPetShowsOtherFamilies,
 	ns.SetWhatsNextPetShowOtherFamilies,
 }
@@ -252,7 +265,7 @@ local PET_MODEL = {
 		end
 		return { SHOW_KNOWN_TOGGLE }
 	end,
-	sortDescription = "WHATS_NEXT_PET_SORT_DESCRIPTION",
+	sorted = true,
 	empty = "WHATS_NEXT_PET_EMPTY",
 	addTooltip = function(row, model)
 		AddPair(L["WHATS_NEXT_TOOLTIP_SOURCE"], model.sourceLabel(row.source))
@@ -274,7 +287,10 @@ local PET_MODEL = {
 		if row.ready then
 			AddBody(L[row.item and "WHATS_NEXT_PET_TOOLTIP_GRIMOIRE_IN_BAGS" or "WHATS_NEXT_PET_TOOLTIP_HUNTER_KNOWS"])
 		else
-			-- WoW Forever has no Beast Training and no grimoires
+			--[[
+				WoW Forever has no Beast Training, so a taming rank comes only with the beast tamed, and no grimoires,
+				so the demon trainer teaches a demon's rank itself
+			]]
 			local how = "WHATS_NEXT_PET_TOOLTIP_HOW_" .. row.source
 			if row.source == "TAMING" and not ns.WhatsNextPetUsesBeastTraining() then
 				how = "WHATS_NEXT_PET_TOOLTIP_HOW_TAMING_NEW_PET"

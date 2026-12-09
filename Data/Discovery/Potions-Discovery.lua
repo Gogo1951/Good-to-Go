@@ -42,7 +42,7 @@ ns.POTIONS = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, Season of Discovery 1.15.9.70576
+	2026-12-08, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- Every potion this client knows that restores health or mana instantly on the potion cooldown, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Health Potion and Mana Potion macros. Healing Amount and Mana Amount are each effect's low end; requiredAlchemy is the Alchemy rank the tooltip requires.
@@ -76,6 +76,7 @@ wago.tools
 	https://wago.tools/db2/Spell?build=1.15.9.70576
 	https://wago.tools/db2/SpellMisc?build=1.15.9.70576
 	https://wago.tools/db2/SpellDuration?build=1.15.9.70576
+	https://wago.tools/db2/Item?build=1.15.9.71313
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicItemDB.lua

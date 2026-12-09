@@ -7,7 +7,7 @@ ns.TRAINER_SPELLS = {}
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, Mists of Pandaria Classic 5.5.4.71089
+	2026-12-08, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Empty on purpose. On this client every class spell is learned on reaching its level, and class trainers teach none, so there are no trainer rows to list.

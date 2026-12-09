@@ -91,7 +91,7 @@
 ### Buff Duty's window settings live in its flyout
 
 - **Departs from:** MINIMAP MENU → Two Homes for Every Setting, the options panel is complete.
-- **Instead:** Buff Duty's Window Opacity, Font, Font Size and its choices to skip a buff food, scroll or elixir are set only in the Options flyout on its window.
+- **Instead:** Buff Duty's Window Opacity, Font, Font Size, Raid Groups, Skip Offline Players and its choices to skip a buff food, scroll or elixir are set only in the Options flyout on its window.
 - **Why:** They are about the window itself, so they are changed while looking at it.
 
 ### Escape leaves Buff Duty open
@@ -111,3 +111,18 @@
 - **Departs from:** DATA → Default-Settings.lua, a macro the add-on writes starts on.
 - **Instead:** The Fishing Lure and Poisons macros start off, and a player ticks them on in Consumable Macros.
 - **Why:** Most characters never fish, and Buff Duty already offers poisons.
+
+### Currency Replenish docks beside the mailbox
+
+- **Departs from:** WINDOWS, a window moves, reopens where the player left it and has a Reset Position.
+- **Instead:** The Currency Replenish window opens docked beside the mailbox every time and doesn't move.
+- **Why:** It belongs to the mailbox, so the maintainer keeps it beside it.
+
+## Tabled
+
+- Move the Restock List, Staples and Enhanced Spellbook windows off the game's framed window onto the menu plate, drawn on the wireframe before any code.
+
+## Rejected Ideas
+
+- **Lowercase "Hey mate" in the default target ask:** declined. "Hey Mate" stays, because "Mate" is a name there, as in "Hey Joe".
+- **An unhappy hunter pet shows a Feed Pet line in Buff Duty:** declined in the UX Review of 2026-12-08.

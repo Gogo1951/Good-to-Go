@@ -10,9 +10,10 @@ local GetItemCount = C_Item.GetItemCount
 --------------------------------------------------------------------------------
 
 --[[
+    Eating or drinking: the aura a meal or a drink puts on you while you sit.
     Matched by name, since every food and drink has an aura id of its own:
-    the generic Food and Drink, plus the buff food's own spell for one whose
-    aura is named for itself.
+    the generic Food and Drink nearly all of them show, and the buff food's
+    own spell (by id and name) for one whose aura is named for itself.
 ]]
 local function EatingMatcher()
 	local names = {}
@@ -37,7 +38,12 @@ local function EatingMatcher()
 	end
 end
 
--- Nil while auras are secret. The Buff Key stays silent while eating: a press would restart the meal or stand you up.
+--[[
+    Whether you're eating or drinking right now; nil when your auras can't be
+    read (secret on WoW Forever, in combat). The Buff Key does nothing while
+    you are (Buff-Duty-Keys.lua): another press would start the meal over,
+    or stand you up for a cast.
+]]
 function BuffDuty.IsEating()
 	if ns.AreAurasSecret() then
 		return nil
@@ -63,9 +69,12 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Matched by icon too, for a food the tables don't list, as the Food macro
-    does. had is nil when an aura is secret, so the window doesn't nag about
-    a buff that may be there.
+    Well Fed's time left on you: the longest Well Fed aura, matched by spell
+    id or, for a food the tables don't list, by its icon, as the Food macro
+    matches it (Scanner-Auras.lua). Returns had, expires, duration, eating;
+    had is nil when an aura can't be read (secret on WoW Forever), so the
+    window doesn't nag about a buff that may be there. eating is true while
+    you're eating or drinking (EatingMatcher), before Well Fed lands.
 ]]
 local function WellFedAura()
 	local had, expires, duration, eating = false, nil, nil, false
@@ -95,9 +104,12 @@ local function WellFedAura()
 end
 
 --[[
-    ns.bestBuffFoodID already applies the Ignore List and arena. Nothing while
-    eating: Well Fed lands when the meal ends, and another click would spend
-    a second food.
+    Well Fed: offered while it's missing or running low, by your own time for
+    it, with the buff food the Food macro would eat. It uses that item, so
+    the Ignore List and the arena already keep it out (ns.bestBuffFoodID).
+    Nothing while you're eating it: Well Fed lands when the meal ends, and
+    another bite would only spend a second one. The Buff Key eats it too,
+    last of all (wellFed, Buff-Duty-Key-Picker.lua).
 ]]
 function BuffDuty.WellFedIcon(buff)
 	local itemId = ns.bestBuffFoodID

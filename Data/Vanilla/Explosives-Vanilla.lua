@@ -31,7 +31,7 @@ ns.EXPLOSIVES = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, Classic Era 1.15.9.70576
+	2026-12-08, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- Every Engineering explosive this client knows that deals damage, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Explosive macro. The family is the items sharing Coarse Dynamite's (4365) use category and its class and subclass (Trade Goods, Explosives).
@@ -85,6 +85,7 @@ wago.tools
 	https://wago.tools/db2/SpellEffect?build=1.15.9.70576
 	https://wago.tools/db2/SpellMisc?build=1.15.9.70576
 	https://wago.tools/db2/SpellDuration?build=1.15.9.70576
+	https://wago.tools/db2/Item?build=1.15.9.71313
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicItemDB.lua

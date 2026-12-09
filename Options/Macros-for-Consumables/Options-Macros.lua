@@ -11,15 +11,31 @@ local Spacer = Kit.Spacer
 -- Active-State Predicates
 --------------------------------------------------------------------------------
 
--- This panel's settings are account-wide (Data/Default-Settings.lua says why); each macro's page is per profile.
+--[[
+    Settings live on the AceDB profile, which is the character's own unless
+    the player put it on another. The exceptions on this panel are
+    account-wide and read ns.db.global directly: the Macros master switch,
+    Macro Names on Buttons and the Which Macros to Create toggles (see
+    Data/Default-Settings.lua for why each one stays there). Each macro's own
+    settings are on a page of its own under this one.
+]]
 local function MacrosOff()
 	return not (ns.db and ns.db.global.macrosEnabled)
 end
 
 --[[
-    The MACRO_* name minus its leading "- "; LABEL_* can't stand in, since three
-    name the item, not the macro. The icon is the macro's empty-bags default,
-    as a fresh character's action bar shows it.
+    One factory for the Which Macros to Create toggles.
+
+    macroName is the macro's own MACRO_* name, shown without the "- " every
+    locale leads it with: the macros keep the dash, the panel drops it. The
+    LABEL_* strings can't stand in, since three of them name the item rather
+    than the macro (Explosive, Pet Food, Poison).
+
+    The row wears the macro's default icon between the box and the name: the
+    icon of the item the macro shows while the bags hold nothing it can use
+    (ns.MACRO_DEFAULT_ITEM_IDS, keyed by the same macro type as `key`), which
+    is how the macro looks on a fresh character's action bar. The checkbox is
+    the icon checkbox (Options-Widgets.lua), for the gap between the two.
 ]]
 local function MacroToggle(macroName, key, order)
 	return {
@@ -49,9 +65,13 @@ local function MacroToggle(macroName, key, order)
 end
 
 --[[
-    Settings closes first, or the Macros window opens behind it. MacroFrame_LoadUI
-    is the one loader every client ships. Both windows are protected in combat,
-    so a press then gets the options command's own refusal line.
+    The Macros Window row's Open button. The Settings window closes first, since the
+    Macros window would otherwise open behind it. MacroFrame_LoadUI is the
+    loader every client ships (Classic's UIParent and Forever's MacroUI
+    bootstrap; Classic has no ShowMacroFrame), and the window always opens on
+    its General tab (MacroFrameMixin:OnShow). A panel opened before a fight
+    stays open into it, and both windows are protected in combat, so a press
+    then is refused with the same message the options command gives.
 ]]
 local function OpenMacroWindow()
 	if InCombatLockdown() then
@@ -71,6 +91,27 @@ end
 -- Consumable Macros Panel
 --------------------------------------------------------------------------------
 
+--[[
+    Which macros Consumable Macros builds: the Macros master switch, then
+    Which Macros to Create with the Macros Window row and an example (hidden
+    while the Food macro is off, since it shows that macro's line), and
+    Action Bars at the foot with Macro Names on Buttons. How each macro picks its item is on a page of its
+    own nested under this one: Food & Drinks (Options-Food-Drinks.lua);
+    Potions & Mana Gems, Bandages, Healthstone, Explosives and Fishing Lure
+    (a file each, as Options-Bandages.lua); Class Macros (Options-Class-Macros.lua); and
+    the Ignore List (Options-Ignore-List.lua). While the switch is off, only
+    the description, the switch and Action Bars stay (Kit.HideAllExcept):
+    the names switch hides every button's name, not only this feature's, and
+    applies at once and at each login whether the feature is on or off.
+
+    Order values are spaced blocks so a section can be reordered or extended
+    without renumbering its neighbors. The switch atop the panel is also in the
+    root panel's Features section.
+
+    Registered as this builder function rather than a built table (see
+    Options/Options.lua), so AceConfig re-invokes it on every open and every
+    NotifyChange, matching how every panel here registers.
+]]
 function ns.BuildMacrosOptions()
 	local args = {
 		descIntro = Desc(L["OPTIONS_MACROS_DESCRIPTION"], 1),
@@ -101,6 +142,12 @@ function ns.BuildMacrosOptions()
 				enableWater = MacroToggle(L["MACRO_WATER"], "Water", 12),
 			},
 		},
+		-- Food's line, under the switches Food's is one of; it hides while that macro is off.
+		exampleNoItem = Kit.Example(15.5, function()
+			return not ns.IsMacroEnabled("Food")
+		end, function()
+			return ns.PrintedExampleLines(ns.BuildNoItemLine("Food"))
+		end),
 		spaceEnable3 = Spacer(16),
 		-- In the control column, as every button on a page sits, not a lone button at the left edge.
 		openMacroWindow = Kit.LabelRow(17, nil, L["OPTIONS_MACROS_WINDOW"], {
@@ -109,12 +156,6 @@ function ns.BuildMacrosOptions()
 			desc = L["OPTIONS_OPEN_MACRO_WINDOW_DESCRIPTION"],
 			func = OpenMacroWindow,
 		}),
-		-- Shows the Food macro's line, so it hides while that macro is off.
-		exampleNoItem = Kit.Example(19, function()
-			return not ns.IsMacroEnabled("Food")
-		end, function()
-			return ns.PrintedExampleLines(ns.BuildNoItemLine("Food"))
-		end),
 
 		-- Action Bars: shown even while Consumable Macros is off, since the names it hides aren't only this feature's.
 		toggleMacroNames = {

@@ -3,8 +3,18 @@ local L = ns.L
 local COPPER_PER_GOLD = ns.COPPER_PER_GOLD
 
 --[[
-    A purse that started at or under the Gold Reserve gets a line naming the
-    reserve, so a player who forgot setting it knows why the vendor was skipped.
+    What a merchant run prints, and the wait for its buys to land before it
+    does. Restocker-Merchant.lua sends the run and hands it over through
+    ns.AwaitMerchantRun.
+]]
+
+--[[
+    The line a merchant run prints when gold turned a chunk away. money is the
+    purse before the run. When the Gold Reserve is on and the purse started at
+    or below it, the line says buying waits on the reserve, naming it, so a
+    player who forgot setting it knows why the vendor was skipped; a purse above
+    the reserve that simply ran short gets the plain line. The Restocker panel's
+    Example draws it too.
 ]]
 function ns.BuildOutOfGoldLine(settings, money)
 	if settings.goldReserve and (money or 0) <= (settings.goldReserveAmount or 0) * COPPER_PER_GOLD then
@@ -53,9 +63,11 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The server answers after the run is sent and may turn buys away, so the
-    summary waits for the bags; the timeout reports whatever arrived, which
-    catches a buy that never comes.
+    The server answers a run's buys after the run has been sent, and may turn
+    some away (a limited slot emptied by someone else, a stack refused), so the
+    summary waits for the bags: each BAG_UPDATE_DELAYED checks whether every
+    order's buys have arrived, and BUY_SETTLE_TIMEOUT seconds report whatever
+    has, which is what catches a buy that never comes.
 ]]
 local BUY_SETTLE_TIMEOUT = 3
 
@@ -85,8 +97,11 @@ local function ReportRun(run)
 	end
 
 	--[[
-	    The > 0 test guards a zero-amount order (a reagent, or a fully stocked
-	    Extra row): nothing arriving must never read as an order filled.
+	    Each order counts once, however many slots it bought from. The > 0 test
+	    matters for a zero-amount order, which both the crafting-reagent path and a
+	    fully stocked Extra row can create: nothing arriving must never read as an
+	    order filled. An Extra row that did clear a slot passes on the same test,
+	    since anything at all covers a zero target.
 	]]
 	local ordersFilled = 0
 	local ordersPartlyFilled = 0
@@ -112,7 +127,11 @@ local function ReportRun(run)
 		cost = cost + DeliveredCost(entry.order, entry.units)
 	end
 
-	-- This run only: what is still outstanding is the closing reminder's job, so the summary never repeats it.
+	--[[
+	    Report this run, and nothing more. What is still outstanding is the
+	    closing reminder's job (ns.RemindRestockShortfallAfterVisit) and the
+	    mini-map's Restocker Report's, so the summary never repeats them.
+	]]
 	local summary = ns.BuildRestockSummaryLine(ordersFilled, ordersPartlyFilled, purchased, cost)
 	if summary then
 		ns:PrintMessage(summary)
@@ -154,6 +173,10 @@ function ns.ReportPendingMerchantRun()
 	end
 end
 
+--[[
+    A run ns.RestockFromMerchant has just sent waits here for its buys to land,
+    and reports at once when it sent none.
+]]
 function ns.AwaitMerchantRun(run)
 	local anySent = false
 	for _, order in pairs(run.orders) do

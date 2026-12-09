@@ -5,7 +5,10 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-    Each feature's Diagnostics/Manifests-<Feature>.lua appends its own rows:
+    The manifest tables the framework reads. Each feature's
+    Diagnostics/Manifests-<Feature>.lua appends its own rows, so every report
+    covers the whole add-on and a feature's rows sit beside the probes that
+    describe it:
 
       ns.DIAGNOSTIC_API_CHECKS     { label, check } per API the add-on calls or guards
       ns.DIAGNOSTIC_SPELLS         the spells the context probes report on

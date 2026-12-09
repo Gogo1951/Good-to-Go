@@ -4,9 +4,15 @@ local REPUTATION_STANDINGS = ns.REPUTATION_STANDINGS
 local ReputationTooltipBody = ns.RestockReputationTooltipBody
 
 --[[
-    Header and rows must line up exactly, so their widths, gaps and colors are
-    defined once here and one layout walk places both. Loads after
-    Restocker-Window-Reputation.lua.
+    The grid the Restock List is drawn on: which columns exist, how wide each one
+    has to be, and where every cell sits.
+
+    Restocker-Window-Rows.lua builds the controls that fill this grid, and
+    Restocker-Window-Column-Header.lua the header above it. The split is
+    deliberate: the header and the rows have to line up exactly, so the widths,
+    the gaps and the colors they share are defined once here, and the layout walk
+    that places them is called by both. The reputation wording is
+    Restocker-Window-Reputation.lua, which loads before this file.
 ]]
 
 --------------------------------------------------------------------------------
@@ -14,14 +20,23 @@ local ReputationTooltipBody = ns.RestockReputationTooltipBody
 --------------------------------------------------------------------------------
 
 --[[
-    Controls measure the font they draw with, so a larger UI font or a longer
-    locale word widens them instead of clipping. These starting values are what
-    the stock font measures to.
+    Nothing in a row carries a hardcoded size: a caption that outgrows its button
+    is clipped, not wrapped. Every control measures the font it actually draws
+    with, so a larger UI font, or a longer word in another locale, widens the
+    control instead of overflowing it.
+
+    ns.restockRowHeight and ns.restockButtonHeight start at the stock font's measurements
+    and are recomputed by ns.RefreshRestockRowMetrics when the window is built. With the
+    stock font the measurement lands back on exactly these numbers.
 ]]
 ns.restockRowHeight = 28
 ns.restockButtonHeight = 22
 
--- Shared with the category pane so the two halves can't drift apart.
+--[[
+    The font every control in the window measures itself against, shared with the
+    category pane so the two halves cannot drift apart. On ns rather than a
+    file-local for that reason alone.
+]]
 ns.RESTOCK_BUTTON_FONT = "GameFontNormal"
 local BUTTON_FONT = ns.RESTOCK_BUTTON_FONT
 local BUTTON_PAD_X = 16 -- caption to button edge, both sides together
@@ -30,6 +45,7 @@ local BUTTON_MIN_WIDTH = 32
 local ROW_PAD_Y = 4 -- breathing room above and below the tallest control
 local ROW_MIN_HEIGHT = 28 -- the row's floor, the table row height; a larger font grows it past
 
+-- Scratch FontString used only to measure BUTTON_FONT; never shown.
 local measureFontString
 
 local function MeasureFontString()
@@ -44,7 +60,10 @@ local function FontLineHeight()
 	local fontString = MeasureFontString()
 	fontString:SetText("Wg")
 	local lineHeight = fontString:GetStringHeight()
-	-- 0 before the font resolves; 14 gives the stock 22px button.
+	--[[
+	    GetStringHeight reads 0 before the font is resolved; fall back to the
+	    height that produces today's 22px button.
+	]]
 	if not lineHeight or lineHeight <= 0 then
 		return 14
 	end
@@ -56,13 +75,29 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    A column is as wide as its caption; the item name absorbs the rest. The
-    `group` band is load-bearing, not taste: "Take" and "Store" are exact only
-    under "Bank", and six full captions leave the name about 58 pixels at the
-    minimum width.
+    One definition drives the header and every row, so the two cannot drift apart:
+    each walks this list from the right edge inward, and a column is as wide as
+    its own header caption. A longer word in another locale widens that column and
+    takes the room out of the item name, which is the only thing on the row that
+    can absorb it.
 
-    Never hide a row's state behind an expander: the list must read at a glance.
-    A body line naming game records is a function, not a key.
+    `group` names the band of columns it opens, drawn once above them. That band is what buys
+    the short captions: "Take" and "Store" would be vague on their own and are
+    exact under "Bank", and the width they save is width the item name gets. Six
+    full-length captions do not fit beside a readable name at the minimum window
+    width (they leave the name about 58 pixels), so this is load-bearing, not taste.
+
+    A row is one line and shows everything about its item: its six toggles sit in
+    fixed columns under a header that names them, five as lit or dim glyphs and
+    Rep as its standing's text, so the list answers "which of these buy from
+    vendors?" by being looked at. Never hide a row's state behind an expander --
+    with only the open row showing anything, the list needs a marker to say which
+    rows are worth opening and a panel to say where an open one stops, and it
+    still cannot be read at a glance.
+
+    Every column carries its tooltip keys, so the header cell and the row cell
+    explain themselves from one place. A body line that names game records is a
+    function returning the finished line instead of a key.
 ]]
 local COLUMNS = {
 	{
@@ -93,7 +128,10 @@ local COLUMNS = {
 		body = { "RESTOCKER_EXTRA_TOOLTIP_STOCK" },
 	},
 	{
-		-- Text, not a glyph: five states, not two.
+		--[[
+		    The only column that draws text rather than a glyph: reputation has five
+		    states, not two, so the cell has to name the one it is in.
+		]]
 		key = "reputation",
 		caption = "RESTOCKER_COLUMN_REPUTATION",
 		title = "RESTOCKER_REPUTATION_TOOLTIP_TITLE",
@@ -109,24 +147,39 @@ local COLUMNS = {
 	},
 }
 
-local COLUMN_GAP = 4 -- between columns inside a group
-local COLUMN_GROUP_GAP = 16 -- where the grouping changes
+local COLUMN_GAP = 32 -- between columns inside a group, the Spacing Scale's table gap
+local COLUMN_GROUP_GAP = 32 -- where the grouping changes
+local KEEP_GAP = 16 -- leftmost column to the Keep box
 local COLUMN_PAD_X = 8 -- caption to column edge, both sides together
 local COLUMN_MIN_WIDTH = 24
 
 --[[
+    A starting width, replaced once the font resolves (see ResolveColumns).
+    The Keep box -- the row's amount, which is the name the code and the saved
+    rows still use for it -- is measured like every other column: against its
+    own caption AND against a four-digit count, since the edit box under it has
+    to hold what the caption names. A fixed width truncates a longer locale's
+    heading, so this one is measured too.
+
     Keep (the row's `amount`) is measured against its caption and four digits in
     GameFontHighlight, the font every text box in the window draws in, as the
     rows do. Four digits is what a hunter's ammo needs; the padding is wider for
     the template's border art.
 ]]
 ns.restockAmountWidth = 44
+-- The Keep box takes at most this many digits, and is measured to show them all.
 ns.RESTOCK_KEEP_MAX_DIGITS = 4
 local AMOUNT_DIGITS_SAMPLE = string.rep("8", ns.RESTOCK_KEEP_MAX_DIGITS)
 local AMOUNT_BOX_FONT = "GameFontHighlight"
 local AMOUNT_BOX_PAD_X = 16 -- digits to box edge, both sides together
 
--- English starting widths until the font resolves; cells chain off each other, so SetWidth reflows the row.
+--[[
+    Starting widths are the English measurement, replaced once the font
+    resolves (see ResolveColumns). Cells re-read them on every update (see
+    UpdateRestockListRow), and because each cell is anchored to its
+    neighbor's edge rather than to a fixed x, setting a new width is all it
+    takes to reflow the whole chain.
+]]
 ns.restockColumnWidths = {
 	withdraw = 38,
 	deposit = 42,
@@ -139,6 +192,7 @@ ns.restockColumnWidthSerial = 0 -- bumped when the widths change, so rows notice
 
 local columnsResolved = false
 
+-- Scratch FontString used only to measure the Keep box's own font; never shown.
 local digitsFontString
 
 local function MeasureDigitsFontString()
@@ -149,7 +203,7 @@ local function MeasureDigitsFontString()
 	return digitsFontString
 end
 
--- Nil while the font is unresolved.
+-- Measure every column from its caption, or nil while the font is unresolved.
 local function MeasureColumns()
 	local fontString = MeasureFontString()
 	local widths = {}
@@ -157,7 +211,10 @@ local function MeasureColumns()
 		fontString:SetText(L[column.caption])
 		local width = fontString:GetStringWidth() or 0
 		if column.isText then
-			-- Its widest value too: "Rep" is three letters, "Exalted" seven.
+			--[[
+			    A text column has to hold its widest VALUE, not just its caption:
+			    "Rep" is three letters and "Exalted" is seven.
+			]]
 			for _, standing in ipairs(REPUTATION_STANDINGS) do
 				fontString:SetText(ns.GetStandingLabel(standing.value))
 				local standingWidth = fontString:GetStringWidth() or 0
@@ -167,7 +224,7 @@ local function MeasureColumns()
 			end
 		end
 		if width <= 0 then
-			return nil -- the next list refresh measures again
+			return nil -- font not resolved yet; the next list refresh measures again
 		end
 		widths[column.key] = math.max(COLUMN_MIN_WIDTH, math.ceil(width) + COLUMN_PAD_X)
 	end
@@ -185,7 +242,11 @@ local function MeasureColumns()
 		math.max(COLUMN_MIN_WIDTH, math.ceil(captionWidth) + COLUMN_PAD_X, math.ceil(digitsWidth) + AMOUNT_BOX_PAD_X)
 end
 
--- Cached: the strings never change after load, and header and every row cell ask.
+--[[
+    A column's tooltip body, resolved from its locale keys. Cached on the column:
+    the strings never change after load, and both the header cell and every pooled
+    row cell ask for the same list.
+]]
 local function TooltipBody(column)
 	if not column.bodyText then
 		local lines = {}
@@ -197,7 +258,10 @@ local function TooltipBody(column)
 	return column.bodyText
 end
 
--- Measures on every list refresh until the font resolves; a no-op after.
+--[[
+    Measure the column widths. Until the font resolves this measures again on
+    every call (each list refresh makes one); a cheap no-op after that.
+]]
 local function ResolveColumns()
 	if columnsResolved then
 		return
@@ -211,6 +275,10 @@ local function ResolveColumns()
 	end
 end
 
+--[[
+    Recompute the row and button heights from the font currently in use. Called
+    once, when the window is built.
+]]
 function ns.RefreshRestockRowMetrics()
 	local line = FontLineHeight()
 	ns.restockButtonHeight = math.max(22, math.ceil(line + BUTTON_PAD_Y))
@@ -222,6 +290,11 @@ end
 
 ns.restockColumnHeaderHeight = 32
 
+--[[
+    Size a button to the caption it is currently showing. The button keeps its
+    anchor, so a row's controls chain from the right edge and simply push the
+    item name's cutoff further left as they grow.
+]]
 local function FitButton(button)
 	local fontString = button:GetFontString()
 	if not fontString then
@@ -229,7 +302,7 @@ local function FitButton(button)
 	end
 	local width = fontString:GetStringWidth()
 	if not width or width <= 0 then
-		return -- font unresolved; keeps its width
+		return -- font not resolved yet; the button keeps the width it already has
 	end
 	button:SetWidth(math.max(BUTTON_MIN_WIDTH, math.ceil(width) + BUTTON_PAD_X))
 	button:SetHeight(ns.restockButtonHeight)
@@ -244,9 +317,19 @@ ns.FitRestockButton = FitButton
 --[[
     [icon] Item Name ....  [40]  [Take][Store]  [Buy][Extra][Rep]  [Upgrade] [x]
 
-    Keep sits beside the name: it defines the row and turns yellow when short,
-    so it belongs where the eye already is. Cells anchor to neighbors, never a
-    fixed x.
+    The Keep box leads the strip, beside the name it belongs to. It is the one
+    number that defines a row, and it turns yellow when the bags hold fewer, so it
+    has to sit where the eye already is rather than six columns away.
+
+    Everything right of it is laid out by walking COLUMNS from the remove
+    control inward, which is exactly what the header does, so the two line up by
+    construction rather than by matching offsets in two places. The Keep box
+    then hangs off the leftmost column.
+
+    Each cell anchors to its neighbor's edge, never to a fixed x. That is what
+    lets a late column measurement reflow the row with nothing but SetWidth calls,
+    and what lets the item name -- anchored on both sides -- absorb whatever the
+    columns leave.
 ]]
 local REMOVE_ICON_SIZE = 16
 -- The row's inset from both its edges: the icon on the left, this on the right.
@@ -264,8 +347,14 @@ local REMOVE_GAP = 8 -- last column to the remove control
 --------------------------------------------------------------------------------
 
 --[[
-    Off is a dash, not blank: a row reads as answers, the target shows before
-    hover, and not-applicable (a dimmer dash, no clicks) stays a different fact.
+    On is the game's own check glyph in the gold every other lit control uses. Off
+    is a short dash rather than an empty cell, so a row reads as a row of answers
+    instead of a row of holes, and so the click target is visible before it is
+    hovered.
+
+    Not-applicable is a third state, and it is the reason off cannot simply be
+    blank: an item with no upgrade ladder and an item with upgrading switched off
+    are different facts. It draws the same dash, dimmer, and takes no clicks.
     Off is the palette's gray; not-applicable's dimmer gray is this window's own.
 ]]
 local GOLD = ns.COLORS_RGB.TITLE
@@ -280,7 +369,12 @@ local CELL_HIGHLIGHT = "Interface\\Buttons\\UI-Listbox-Highlight2"
 local CELL_HIGHLIGHT_ALPHA = 0.30
 local REPUTATION_SET = ns.COLORS_RGB.VALUE -- a set standing reads as a value
 
--- The one walk rows and header share, so a column can't sit in two places. Returns the leftmost cell.
+--[[
+    Lay the cells out right to left from the remove control, and hand back the
+    leftmost one, which the Keep box hangs off (ns.RESTOCK_KEEP_GAP). Used by both
+    the rows and the header, which is the whole point: one walk, one set of gaps,
+    so a column can never sit in two different places.
+]]
 local function LayoutColumns(anchorTo, build)
 	local cells = {}
 	local anchor = anchorTo
@@ -296,6 +390,7 @@ local function LayoutColumns(anchorTo, build)
 	return cells, anchor
 end
 
+-- Push the current column widths into a set of cells. Cheap and idempotent.
 local function ApplyColumnWidths(cells)
 	for _, column in ipairs(COLUMNS) do
 		local cell = cells[column.key]
@@ -309,6 +404,10 @@ end
 -- Shared With The Rows And The Header
 --------------------------------------------------------------------------------
 
+--[[
+    The grid's surface for Restocker-Window-Rows.lua and Restocker-Window-Column-Header.lua.
+    Everything else above is private to this file: the measurement and the resolved widths.
+]]
 ns.RESTOCK_COLUMNS = COLUMNS
 ns.RESTOCK_REMOVE_ICON_SIZE = REMOVE_ICON_SIZE
 ns.RESTOCK_COLUMN_MIN_WIDTH = COLUMN_MIN_WIDTH
@@ -317,7 +416,7 @@ ns.RESTOCK_ICON_SIZE = ICON_SIZE
 ns.RESTOCK_ICON_TEXT_GAP = ICON_TEXT_GAP
 ns.RESTOCK_NAME_COLUMN_GAP = NAME_COLUMN_GAP
 ns.RESTOCK_NAME_INSET = NAME_INSET
-ns.RESTOCK_KEEP_GAP = COLUMN_GROUP_GAP -- leftmost column to the Keep box
+ns.RESTOCK_KEEP_GAP = KEEP_GAP
 ns.RESTOCK_CELL_GOLD = GOLD
 ns.RESTOCK_CELL_WHITE = WHITE
 ns.RESTOCK_CELL_DASH_OFF = DASH_OFF

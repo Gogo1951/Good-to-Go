@@ -1,8 +1,15 @@
 local _, ns = ...
 local L = ns.L
-local Kit = ns.MenuKit
 
-local SetTip, OptionTip = ns.MenuSetTip, ns.MenuOptionTip
+local OptionNote = ns.MenuOptionNote
+
+--[[
+	A page macro's right-click options menu, opened from its button on the page (Features/Enhanced-Spellbook/Macro-Button.lua).
+	The options themselves live in Features/Enhanced-Spellbook/Macro-Options.lua, their kinds' defaults in
+	Features/Enhanced-Spellbook/Macro-Kinds.lua. Its submenu layout and option tables are shared with a category's
+	menu, in Features/Enhanced-Spellbook/Menu-Utilities.lua. The sections from Conditionals to Error Messages are built in
+	Features/Enhanced-Spellbook/Macro-Menu-Sections.lua, and the helpers both use live in Features/Enhanced-Spellbook/Macro-Menu-Utilities.lua.
+]]
 
 function ns.ShowMacroMenu(button)
 	local macro = button.macro
@@ -10,6 +17,7 @@ function ns.ShowMacroMenu(button)
 		return
 	end
 	local page = button.page
+	-- the menu its sections build (Features/Enhanced-Spellbook/Macro-Menu-Sections.lua), its macro kept current by change
 	local menuState = { button = button, page = page, macro = macro }
 	-- the rebuild replaces every macro entry, so the menu re-finds its own
 	local function change(set)
@@ -20,11 +28,23 @@ function ns.ShowMacroMenu(button)
 	end
 	menuState.change = change
 
+	-- drawn on Menu-Kit's panels (Features/Enhanced-Spellbook/Macro-Menu-Panels.lua), described as the game's menus are
 	ns.OpenMacroMenuPanels(button, function(_, root)
 		root:CreateHeader(macro.label or macro.name, L["ADDON_SHORT_NAME"])
-		-- groups of rows sit apart by a gap, as the mini-map menu's do; the actions sit under a line as well
+		-- each group of rows opens with its gold heading; the actions sit apart under a line
 		local function gap()
 			root:CreateSpacer()
+		end
+		-- a group's heading waits for its first row, so a group with nothing to show has no heading
+		local pending
+		local function heading(labelKey)
+			pending = labelKey
+		end
+		local function section()
+			if pending then
+				root:CreateTitle(L[pending])
+				pending = nil
+			end
 		end
 
 		local function checkbox(menu, key, label)
@@ -35,24 +55,23 @@ function ns.ShowMacroMenu(button)
 					ns.ToggleOption(macro, key)
 				end)
 			end)
-			OptionTip(element, key, label)
+			OptionNote(menu, key)
 			return element
 		end
-		local function radio(menu, label, isOn, set, tip, note)
-			local element = menu:CreateRadio(label, isOn, function()
+		-- a choice of one: radio buttons that keep the menu open
+		local function radio(menu, label, isOn, set)
+			return menu:CreateRadio(label, isOn, function()
 				change(set)
 				return MenuResponse.Refresh
 			end)
-			SetTip(element, label, tip, note)
-			return element
 		end
-		-- onLabels lists what is on, re-read on each redraw; color, when given, is a palette key for the value
-		local function group(labelKey, onLabels, color)
+		-- onLabels lists what is on, re-read on each redraw
+		local function group(labelKey, onLabels)
+			section()
 			local menu = root:CreateButton(L[labelKey])
 			menu:SetSetting()
 			menu:SetValue(function()
-				local value = ns.MacroMenuGroupValue(onLabels())
-				return value and color and Kit.Color(color, value) or value
+				return ns.MacroMenuGroupValue(onLabels())
 			end)
 			return menu
 		end
@@ -60,17 +79,24 @@ function ns.ShowMacroMenu(button)
 			local menu = root:CreateButton(L["MACRO_TEXT"])
 			menu:SetSetting()
 			menu:SetValue(function()
-				local length = #macro.body
-				return Kit.Color(
-					length > ns.MACRO_BODY_MAX_LENGTH and "OFF" or "VALUE",
-					L["MENU_MACRO_LENGTH"]:format(length, ns.MACRO_BODY_MAX_LENGTH)
-				)
+				return L["MENU_MACRO_LENGTH"]:format(#macro.body, ns.MACRO_BODY_MAX_LENGTH)
 			end)
 			menu:CreateText(function()
 				return table.concat(ns.MacroMenuBodyLines(macro), "\n")
 			end)
+			-- Too long reads as a note under the row, never as a red value
+			root:CreateNote(function()
+				local length = #macro.body
+				if length > ns.MACRO_BODY_MAX_LENGTH then
+					return L["TOOLTIP_TOO_LONG"]:format(length, ns.MACRO_BODY_MAX_LENGTH)
+				end
+			end)
 		end
 
+		--[[
+			Macro Storage: which macro list the WoW macro is kept in, the character's own or General, as radio
+			buttons; choosing one moves the WoW macro there now (ns.SetMacroTab)
+		]]
 		local function addMacroStorage()
 			local menu = group("MENU_GROUP_MACRO_STORAGE", function()
 				local general = ns.MacroTab(macro) == ns.MACRO_TAB_GENERAL
@@ -85,94 +111,84 @@ function ns.ShowMacroMenu(button)
 					return ns.MacroTab(macro) == tab
 				end, function()
 					ns.SetMacroTab(macro, tab)
-				end, L[labelKey .. "_DESCRIPTION"], L["MENU_MACRO_TAB_NOTE"])
+				end)
 			end
+			menu:CreateNote(L["MENU_MACRO_TAB_NOTE"])
 		end
 
-		-- always asked first, the ask saying whether it comes off the bars
+		--[[
+			acts at once, the red row last under the line; its value says how many bars it comes off. It deletes
+			the WoW macro and resets every option, so the macro starts over (a Duplicate copy leaves the page).
+		]]
 		local function addDelete()
 			local index = ns.FindMacroIndex(macro)
 			local used = index ~= 0 and ns.MacroBarCount(index) or 0
 			local note = used == 1 and L["MENU_DELETE_USED_ONE"] or used > 1 and L["MENU_DELETE_USED"]:format(used)
 			local element = root:CreateButton(L["MENU_DELETE"], function()
-				ns.ConfirmDelete(macro.label or macro.name, function()
-					ns.DeletePageMacro(macro)
-					ns.RefreshSpellbookPage(page)
-				end, used == 0)
+				ns.DeletePageMacro(macro)
+				ns.RefreshSpellbookPage(page)
 			end)
 			element:SetValue(note)
 			element:SetDestructive()
-			SetTip(
-				element,
-				L["MENU_DELETE"],
-				L[macro.copy and "MENU_DELETE_COPY_DESCRIPTION" or "MENU_DELETE_DESCRIPTION"]
-			)
 		end
 
-		-- groups up to When sit a gap apart; sections within a group follow straight on
-		local above, opened = false, false
-		local function section()
-			if above and not opened then
-				gap()
-			end
-			above, opened = true, true
-		end
-		local function closeGroup()
-			opened = false
-		end
 		local isFeatured = {}
 		menuState.root, menuState.checkbox, menuState.radio, menuState.group, menuState.section =
 			root, checkbox, radio, group, section
 		menuState.isFeatured = isFeatured
 
+		heading("MENU_HEADING_CAST")
 		ns.MacroMenuConditionals(menuState)
 		ns.MacroMenuCastSequence(menuState)
-		closeGroup()
 
 		-- what this kind of spell is for, one click away
 		for _, option in ipairs(ns.MacroMenuFeaturedOptions(macro)) do
 			local key, label = option[1], option[2]
 			section()
 			isFeatured[key] = true
-			local element = root:CreateCheckbox(label, function()
+			root:CreateCheckbox(label, function()
 				return ns.IsOptionOn(macro, key)
 			end, function()
 				change(function()
 					ns.ToggleOption(macro, key)
 				end)
 			end)
-			ns.MacroMenuFeaturedTip(element, macro, key, label)
+			OptionNote(root, key)
 		end
-		closeGroup()
 
 		ns.MacroMenuTarget(menuState)
 		ns.MacroMenuGroupedSpells(menuState)
 		ns.MacroMenuRank(menuState)
-		-- When alone, First and Then together, Error Messages alone, each group a gap apart
-		if above then
-			gap()
-		end
+		-- When alone, First and Then together under First, Error Messages alone
+		heading("MENU_GROUP_WHEN")
 		ns.MacroMenuWhen(menuState)
-		gap()
-		local first = ns.MacroMenuFirst(menuState)
-		if ns.MacroMenuThen(menuState) or first then
-			gap()
-		end
+		heading("MENU_GROUP_FIRST")
+		ns.MacroMenuFirst(menuState)
+		ns.MacroMenuThen(menuState)
+		heading("MENU_GROUP_ERRORS")
 		ns.MacroMenuErrorMessages(menuState)
 
-		gap()
+		heading("MENU_HEADING_MACRO")
 		addMacroStorage()
 		addMacroText()
 
+		--[[
+			the actions: Duplicate adds a macro to the page, and Delete takes this one's WoW macro off the bars (and a
+			Duplicate copy off the page)
+		]]
 		gap()
 		root:CreateDivider()
 		if ns.OffersDuplicate(macro) then
-			local element = root:CreateButton(L["MENU_DUPLICATE"], function()
+			root:CreateButton(L["MENU_DUPLICATE"], function()
 				ns.DuplicateMacro(macro)
 				ns.RefreshSpellbookPage(page)
 			end)
-			SetTip(element, L["MENU_DUPLICATE"], L["MENU_DUPLICATE_DESCRIPTION"])
 		end
+		-- red, and acts at once as a tile's middle-click does
+		local reset = root:CreateButton(L["TOOLTIP_ACTION_RESET_OPTIONS"], function()
+			ns.ResetMacroToDefaults(macro)
+		end)
+		reset:SetDestructive()
 		addDelete()
 	end)
 end

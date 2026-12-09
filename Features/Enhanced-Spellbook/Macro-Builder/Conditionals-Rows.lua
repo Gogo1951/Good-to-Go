@@ -1,12 +1,17 @@
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
-local SetTip = ns.MenuSetTip
 local HideTooltip = ns.HideTooltip
 local Widgets = ns.PanelWidgets
+local Kit = ns.MenuKit
 local Box, ShowTip = Widgets.Box, Widgets.ShowTip
 local UI = ns.ConditionalsUI
 local CurrentMacro, Change, RedrawPage, Update = UI.CurrentMacro, UI.Change, UI.RedrawPage, UI.Update
+
+--[[
+	The Conditionals panel's rows (Features/Enhanced-Spellbook/Macro-Builder/Conditionals-Panel.lua): a grip to drag a row up or down,
+	one or two condition dropdowns joined by "and", the spell the row casts and its remove button.
+]]
 
 local INNER_WIDTH = ns.DockedPanel.INNER_WIDTH
 local ROW_HEIGHT, ROW_GAP = UI.ROW_HEIGHT, UI.ROW_GAP
@@ -19,7 +24,7 @@ local ROW_FILL, ROW_EDGE = COLORS.ROW_FILL, COLORS.ROW_EDGE
 local ARROW_INK = COLORS.ARROW_INK
 local SKIPPED_ALPHA = 0.5 -- a row the macro text leaves out (ns.ConditionalSkipReason)
 
--- pick mode's owner
+-- The Conditionals panel as pick mode's owner (Features/Enhanced-Spellbook/Macro-Builder/Spell-Pick.lua): a row's spell slot, filled by ns.SetConditionalSpell.
 local conditionals = {
 	actionKey = "CONDITIONALS_ACTION_USE",
 	cannotPickKey = "CONDITIONALS_CANNOT_PICK",
@@ -39,7 +44,10 @@ local conditionals = {
 	end,
 }
 
--- Read when pick mode starts: the panel's frame is built only when it first opens.
+--[[
+	The owner reads the panel when pick mode starts: Conditionals-Panel.lua loads first, but builds its frame
+	(UI.panel) only when the panel first opens.
+]]
 local function Conditionals()
 	conditionals.panel = UI.panel
 	return conditionals
@@ -54,6 +62,7 @@ UI.SetPicking = function(index)
 end
 UI.PickOwner = Conditionals
 
+-- A condition's label, or a question mark for a key this client doesn't know.
 local function ConditionLabel(key)
 	local condition = ns.ConditionRow(key)
 	return condition and L[condition.labelKey] or "?"
@@ -64,67 +73,87 @@ local function RowAt(index)
 	return macro, macro and ns.Conditionals(macro)[index]
 end
 
--- Leaves out the row's other condition and the one that can never match beside it.
-local function OpenConditionMenu(owner, index, place)
-	if not select(2, RowAt(index)) then
-		return
+-- The choices for a row's condition at place at: leaves out its other one and the one that can never match beside it.
+local function ConditionChoices(index, at, closes)
+	local macro, row = RowAt(index)
+	if not row then
+		return {}
 	end
-	-- the row is read afresh each time it draws, since a pick redraws it in place
-	ns.OpenMacroMenuPanels(owner, function(_, root)
-		local macro, row = RowAt(index)
-		if not row then
-			return
-		end
-		local function AddChoices(menu, at)
-			local other = row.when[at == 1 and 2 or 1]
-			local opposite = other and ns.ConditionRow(other) and ns.ConditionRow(other).opposite
-			for _, condition in ipairs(ns.CONDITIONS) do
-				local key = condition.key
-				local current = row.when[at] == key
-				if (current or ns.OffersCondition(key)) and key ~= other and key ~= opposite then
-					local label = ns.ConditionMenuLabel(condition)
-					local element = menu:CreateRadio(label, function()
-						return row.when[at] == key
-					end, function()
-						Change(function(own)
-							ns.SetConditionalCondition(own, index, at, key)
-						end)
+	local entries = {}
+	local other = row.when[at == 1 and 2 or 1]
+	local opposite = other and ns.ConditionRow(other) and ns.ConditionRow(other).opposite
+	for _, condition in ipairs(ns.CONDITIONS) do
+		local key = condition.key
+		local current = row.when[at] == key
+		if (current or ns.OffersCondition(key)) and key ~= other and key ~= opposite then
+			local entry = {
+				kind = "choice",
+				left = ns.ConditionMenuLabel(condition),
+				selected = current,
+				closes = closes,
+				onClick = function()
+					Change(function(own)
+						ns.SetConditionalCondition(own, index, at, key)
 					end)
-					local reason = ns.ConditionBlockReason(macro, key)
-					SetTip(element, label, L[condition.descKey], reason)
-					if reason and not current then
-						element:SetEnabled(false)
-					end
-				end
+				end,
+			}
+			entries[#entries + 1] = entry
+			-- what it waits on, as a note under it, while that keeps it from being picked
+			local reason = ns.ConditionBlockReason(macro, key)
+			if reason and not current then
+				entry.disabled = true
+				entries[#entries + 1] = { kind = "note", left = reason }
 			end
 		end
-		AddChoices(root, place)
-		-- a gap before the And submenu, a group of its own; a gap and a line before Drop, an action at the foot
-		if place == 1 and #row.when < ns.CONDITIONALS_MAX_CONDITIONS then
-			root:CreateSpacer()
-			local andMenu = root:CreateButton(L["CONDITIONALS_AND_MENU"])
-			SetTip(andMenu, L["CONDITIONALS_AND_MENU"], L["CONDITIONALS_AND_DESCRIPTION"])
-			AddChoices(andMenu, 2)
-		elseif place == 2 then
-			root:CreateSpacer()
-			root:CreateDivider()
-			local element = root:CreateButton(L["CONDITIONALS_DROP_SECOND"], function()
+	end
+	return entries
+end
+
+-- Read afresh each time the list opens; a pick closes it and the row redraws.
+local function ConditionEntries(index, place)
+	local _, row = RowAt(index)
+	if not row then
+		return {}
+	end
+	local entries = ConditionChoices(index, place)
+	-- a gap before the And picker, a group of its own; a gap and a line before Remove, red at the foot
+	if place == 1 and #row.when < ns.CONDITIONALS_MAX_CONDITIONS then
+		entries[#entries + 1] = { kind = "spacer" }
+		entries[#entries + 1] = {
+			kind = "value",
+			left = L["CONDITIONALS_AND_MENU"],
+			submenu = "and",
+			flyout = function()
+				return ConditionChoices(index, 2, true)
+			end,
+		}
+	elseif place == 2 then
+		entries[#entries + 1] = { kind = "spacer" }
+		entries[#entries + 1] = { kind = "separator" }
+		entries[#entries + 1] = {
+			kind = "action",
+			left = L["CONDITIONALS_DROP_SECOND"],
+			leftColor = "OFF",
+			onClick = function()
 				Change(function(own)
 					ns.SetConditionalCondition(own, index, 2, nil)
 				end)
-			end)
-			SetTip(element, L["CONDITIONALS_DROP_SECOND"], L["CONDITIONALS_DROP_SECOND_DESCRIPTION"])
-		end
-	end, true)
+			end,
+		}
+	end
+	return entries
 end
 
 -- As wide as its name needs, so "Out Of Combat" reads whole and the spell slot keeps the rest of the row.
+local function FitDropdown(width)
+	return math.max(DROPDOWN_MIN_WIDTH, width)
+end
+
 local function CreateDropdown(row, place)
-	local dropdown = Widgets.CreateDropdown(row, function(width)
-		return math.max(DROPDOWN_MIN_WIDTH, width)
-	end, function(self)
-		OpenConditionMenu(self, row.index, place)
+	local dropdown = Kit.CreateDropdownField(row, DROPDOWN_MIN_WIDTH, function()
+		return ConditionEntries(row.index, place)
 	end)
+	dropdown:HookScript("OnClick", HideTooltip)
 	dropdown:SetScript("OnEnter", function(self)
 		local macro, conditional = RowAt(row.index)
 		local key = conditional and conditional.when[place]
@@ -140,6 +169,10 @@ end
 
 local function CreateSlot(row)
 	local slot = Widgets.CreateSlot(row, SLOT_HEIGHT, SLOT_ICON, 8, UI.PickOwner)
+	--[[
+		the spell's own tooltip, as a tile shows it, or what to do while the slot is empty; then why the row never
+		casts, if it doesn't, and the clicks
+	]]
 	slot:SetScript("OnEnter", function(self)
 		local macro, conditional = RowAt(row.index)
 		if not conditional then
@@ -198,14 +231,19 @@ local function CreateRow(parent, index)
 	return row
 end
 
+--[[
+	Draws a row: its conditions, the "and" and second dropdown only when it has two, and its spell, or the slot
+	waiting in pick mode, or the slot asking for one. A row the macro text leaves out (ns.ConditionalSkipReason)
+	is drawn faded; its tooltips say why.
+]]
 local function UpdateRow(row, macro, conditional)
 	row:SetAlpha(ns.ConditionalSkipReason(macro, row.index) and SKIPPED_ALPHA or 1)
 	local when = conditional.when or {}
-	row.first:SetLabel(ConditionLabel(when[1]))
+	Widgets.SetFieldLabel(row.first, ConditionLabel(when[1]), FitDropdown)
 	local two = when[2] ~= nil
 	row.andText:SetShown(two)
 	row.second:SetShown(two)
-	row.second:SetLabel(two and ConditionLabel(when[2]) or "")
+	Widgets.SetFieldLabel(row.second, two and ConditionLabel(when[2]) or "", FitDropdown)
 	row.arrow:ClearAllPoints()
 	row.arrow:SetPoint("LEFT", two and row.second or row.first, "RIGHT", 8, 0)
 	local slot = row.slot

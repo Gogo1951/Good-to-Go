@@ -87,6 +87,6 @@ local function DrawParchment(parchment)
 	strip("TOPLEFT", "TOPRIGHT", false, clear, dark)
 end
 
--- shared with the What's Next? pages
+-- the What's Next? tab's page (Features/Enhanced-Spellbook/Whats-Next/Whats-Next-Page.lua) shares the parchment and its drawing
 ns.SpellbookPixelLine = PixelLine
 ns.DrawSpellbookParchment = DrawParchment

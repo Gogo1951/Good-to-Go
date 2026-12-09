@@ -404,7 +404,7 @@ ns.BUFF_DUTY_RESURRECTIONS = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, Mists of Pandaria Classic 5.5.4.71089
+	2026-12-08, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Built offline from this client's game tables, not yet checked against a Validate Data run from a Mists client. Every ID below is in this build's SpellName or ItemSparse, under the name its comment gives.
@@ -484,6 +484,8 @@ wago.tools
 	https://wago.tools/db2/SpecializationSpells?build=5.5.4.71089
 	https://wago.tools/db2/Map?build=5.5.4.71089
 	https://wago.tools/db2/UiMap?build=5.5.4.71089
+	https://wago.tools/db2/Item?build=5.5.4.71317
+	https://wago.tools/db2/SpellName?build=5.5.4.71317
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/MoP/mopItemDB.lua

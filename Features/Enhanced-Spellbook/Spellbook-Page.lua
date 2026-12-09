@@ -1,22 +1,40 @@
 local _, ns = ...
-local TITLE, BODY = ns.COLORS_RGB.TITLE, ns.COLORS_RGB.BODY
 local L = ns.L
-local HideTooltip = ns.HideTooltip
 local FramePool = ns.SpellbookFramePool
 local CreateGearButton = ns.CreateSpellbookGearButton
 local SpellbookPageCategories = ns.SpellbookPageCategories
+
+--[[
+	Lays ns.macros (built by Features/Enhanced-Spellbook/Macro-Builder/Macro-Builder.lua) out in the page's window (Features/Enhanced-Spellbook/Spellbook-Window.lua):
+	the parchment with two columns and the page strip, between the controls along its top and the legend and macro
+	slot counts along its bottom, which Features/Enhanced-Spellbook/Spellbook-Controls.lua builds. Each category is a block under its header; its spells flow two to a row into the
+	very next free slot, a form's run labeled above its own tiles. Features/Enhanced-Spellbook/Macro-Button.lua owns each tile,
+	Features/Enhanced-Spellbook/Macro-Menu.lua the right-click menu, Features/Enhanced-Spellbook/Category-Menu.lua the category menu, and Features/Enhanced-Spellbook/Spellbook-Paging.lua the page strip.
+	Features/Enhanced-Spellbook/Spellbook-Events.lua redraws the page as the game changes. Features/Enhanced-Spellbook/Spellbook-Page-Parchment.lua
+	draws the parchment, Features/Enhanced-Spellbook/Spellbook-Page-Layout.lua packs the rows and fills the columns,
+	and Features/Enhanced-Spellbook/Spellbook-Page-Order.lua puts the macros in page order.
+]]
 
 -- The window's bands, in UI units from its edges, inside the portrait frame's border.
 local TITLE_HEIGHT, CONTROLS_HEIGHT = 24, 32
 local FOOTER_HEIGHT, FRAME_BORDER = 32, 4
 local PARCHMENT_SIDE = 8
 local PAGER_HEIGHT = 32
--- Split so each column has room at the fold as well as at the page's outer edge, after the spine shift.
+--[[
+	Each column's padding inside the parchment. A page is half the paper (the window's width less its borders);
+	at 1056 wide that leaves about 52 beside each 464-wide column, split so the column has room at the fold as
+	well as at the page's outer edge (with the spine shift: about 15 at the fold, 37 at the edge).
+]]
 local COLUMN_TOP, COLUMN_SIDE = 16, 32
 
+-- The flow inside a column (see PackRows and Paginate, in Features/Enhanced-Spellbook/Spellbook-Page-Layout.lua).
 local SLOTS, GAP_X = 2, 16
 local TILE_WIDTH, TILE_HEIGHT = ns.TILE_WIDTH, ns.TILE_HEIGHT
--- Sized so the space between one row's icons and the next is one icon tall.
+--[[
+	The strip above each row of tiles: 8 clear, then a form's label, then 8 to the tiles it names. The strip is
+	sized so the space between one row's icons and the next is one icon tall (a 32 tile holds a 32 icon), rows
+	stepping 64 apart.
+]]
 local ROW_STRIP_HEIGHT = 32
 local LABEL_HEIGHT, LABEL_GAP = 16, 8
 local LABEL_TOP_GAP = ROW_STRIP_HEIGHT - LABEL_HEIGHT - LABEL_GAP
@@ -24,7 +42,11 @@ local HEADER_HEIGHT = 16
 local CONTINUED_GAP = 8 -- a header's name to its "(Continued)"
 local COLUMN_WIDTH = SLOTS * TILE_WIDTH + (SLOTS - 1) * GAP_X
 
--- Every row carries the label strip, labeled or not, so rows step down evenly.
+--[[
+	Every row is the same height: a label strip over its tiles, holding a form's label where the row has one and
+	left empty otherwise, so rows step down evenly whether or not they're labeled. The strip is also the space
+	between rows and under the header.
+]]
 local ROW_HEIGHT = LABEL_TOP_GAP + LABEL_HEIGHT + LABEL_GAP + TILE_HEIGHT
 
 -- The ink on the parchment: oxblood for the headers and form labels, set apart from the spell names' near-black.
@@ -47,17 +69,16 @@ local function CreateHeader(page)
 	local gear = CreateGearButton(header, 16)
 	header.gear = gear
 	gear:SetPoint("RIGHT")
-	gear:SetScript("OnEnter", function(self)
-		ns.SetTooltipOwner(self)
-		GameTooltip:SetText(ns.CategoryMenuTitle(header.name, header.macros), TITLE.r, TITLE.g, TITLE.b, 1, true)
-		GameTooltip:AddLine(L["PAGE_CATEGORY_SETTINGS_DESCRIPTION"], BODY.r, BODY.g, BODY.b, true)
-		GameTooltip:Show()
-	end)
-	gear:SetScript("OnClick", function(self)
-		HideTooltip(self)
-		ns.ShowCategoryMenu(self, header.name, header.macros, function()
+	local menu = ns.MacroMenuGear(gear, function(_, root)
+		ns.BuildCategoryMenu(root, header.name, header.macros, function()
 			page.Refresh()
 		end)
+	end)
+	gear:SetScript("OnEnter", function(self)
+		menu:Show(self, "hover")
+	end)
+	gear:SetScript("OnClick", function(self, button)
+		menu:HandleClick(self, button)
 	end)
 	return header
 end
@@ -173,7 +194,11 @@ end
 
 local refreshListeners = {}
 
--- The docked panels follow the macros each refresh rebuilt.
+--[[
+	Calls fn(page) after each refresh, so the Conditionals and Cast Sequence panels docked beside the window
+	(Features/Enhanced-Spellbook/Macro-Builder/Conditionals-Panel.lua, Cast-Sequence-Panel.lua) follow the macros the
+	refresh rebuilt.
+]]
 function ns.OnSpellbookPageRefreshed(fn)
 	refreshListeners[#refreshListeners + 1] = fn
 end
@@ -183,11 +208,7 @@ local function Refresh(page)
 	ns.SyncAllMacros()
 	ns.UpdateSpellbookMacroCount(page)
 	-- the sort can change outside the dropdown (the options panel, a profile change)
-	if page.sortButton.GenerateMenu then
-		page.sortButton:GenerateMenu()
-	else
-		page.sortButton:SetText(page.sortButton.SortLabel())
-	end
+	page.sortButton:SetText(page.sortButton.SortLabel())
 	page.UpdateFilterButton() -- the schools or categories on offer follow the new list
 	Layout(page)
 	for _, fn in ipairs(refreshListeners) do
@@ -254,8 +275,10 @@ local function BuildPage(page)
 end
 
 --[[
-	By name, since a What's Next row may name another rank; a spell the filter hides has no page. Paginated once
-	for every spell, so a What's Next page reads it once per draw.
+	Which page of the book each spell's tile is on, by the spell's name (a What's Next row may name another rank),
+	as the book now stands: its filter and settings, so a spell the filter hides has no page. Paginated as Layout
+	does, once for every spell, so a What's Next page reads it once per draw. The macro list is collected first when
+	the book has not been opened yet this session.
 ]]
 function ns.SpellbookPagesBySpellName()
 	local found = {}

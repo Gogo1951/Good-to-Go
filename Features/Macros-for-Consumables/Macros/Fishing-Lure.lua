@@ -5,7 +5,11 @@ local MACRO_CONFIG = ns.MACRO_CONFIG
 -- Fishing Lure Macro
 --------------------------------------------------------------------------------
 
--- What the body reads beyond the bags is watched here, since no bag event covers it.
+--[[
+    The body is the first step the character still misses (gear, then fishing
+    food, then lure), so each press does one step and a done step drops out.
+    What it reads beyond the bags is watched here, since no bag event covers it.
+]]
 
 local HANDS_SLOT = 10
 local MAIN_HAND_SLOT = 16

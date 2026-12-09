@@ -2,16 +2,22 @@ local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
 
-local SetTip = ns.MenuSetTip
-local DESCRIPTIONS, NOTES = ns.MENU_DESCRIPTIONS, ns.MENU_NOTES
+local NOTES = ns.MENU_NOTES
 local COMBAT, REPEAT, FIRST, ERRORS = ns.MENU_COMBAT, ns.MENU_REPEAT, ns.MENU_FIRST, ns.MENU_ERRORS
 
 --[[
+	The sections of a page macro's right-click menu (Features/Enhanced-Spellbook/Macro-Menu.lua) from Target to Error Messages,
+	each added to the menu in turn by ns.ShowMacroMenu.
 	Each section takes menuState from ns.ShowMacroMenu: root, macro (change re-points it at the rebuilt entry),
 	button, page, and the checkbox, radio, group, section and change helpers.
 ]]
 
--- A pick redraws the whole menu, so the priorities below it follow.
+--[[
+	Target: who the macro tries, in turn, as up to three priorities, each a submenu of the units it can
+	pick. A lower priority leaves out the units a higher one took, and Third waits for Second.
+	A pick redraws the whole menu, so the priorities below it follow. The value names the first target; a note
+	under the row names the rest ("Then Target, then Self.").
+]]
 function ns.MacroMenuTarget(menuState)
 	local section, group, change = menuState.section, menuState.group, menuState.change
 	if ns.OffersTargetPriority(menuState.macro) then
@@ -24,15 +30,22 @@ function ns.MacroMenuTarget(menuState)
 			end
 		end
 		local targetMenu = group("MENU_GROUP_TARGET", function()
-			local on = {}
-			if ns.HasTargetPriority(menuState.macro) then
-				local labels = {}
-				for i, unit in ipairs(ns.TargetPriority(menuState.macro)) do
-					labels[i] = unitLabel(unit)
-				end
-				on[1] = table.concat(labels, L["LIST_SEPARATOR"])
+			local first = ns.HasTargetPriority(menuState.macro) and ns.TargetPriority(menuState.macro)[1]
+			return first and { unitLabel(first) } or {}
+		end)
+		menuState.root:CreateNote(function()
+			if not ns.HasTargetPriority(menuState.macro) then
+				return nil
 			end
-			return on
+			local units = ns.TargetPriority(menuState.macro)
+			if #units < 2 then
+				return nil
+			end
+			local rest = unitLabel(units[2])
+			for i = 3, #units do
+				rest = rest .. L["MENU_TARGET_THEN_NEXT"]:format(unitLabel(units[i]))
+			end
+			return L["MENU_TARGET_THEN"]:format(rest)
 		end)
 		local list = ns.TargetPriority(menuState.macro)
 		local function pick(place, unit)
@@ -53,31 +66,32 @@ function ns.MacroMenuTarget(menuState)
 				local unit = ns.TargetPriority(menuState.macro)[place]
 				return unitLabel(unit) or L["MENU_UNIT_NONE"]
 			end)
-			SetTip(slotMenu, L[placeKey], L["MENU_PRIORITY_DESCRIPTION"])
 			local taken = {}
 			for i = 1, place - 1 do
 				taken[list[i]] = true
 			end
 			if place > 1 then
-				local element = slotMenu:CreateRadio(L["MENU_UNIT_NONE"], function()
+				slotMenu:CreateRadio(L["MENU_UNIT_NONE"], function()
 					return ns.TargetPriority(menuState.macro)[place] == nil
 				end, pick(place, nil))
-				SetTip(element, L["MENU_UNIT_NONE"], L["MENU_UNIT_NONE_DESCRIPTION"])
 			end
 			for _, row in ipairs(ns.TARGET_UNITS) do
 				local unit = row[1]
 				if not taken[unit] and ns.KindOffersUnit(menuState.macro.kind, unit) then
-					local element = slotMenu:CreateRadio(L[row[2]], function()
+					slotMenu:CreateRadio(L[row[2]], function()
 						return ns.TargetPriority(menuState.macro)[place] == unit
 					end, pick(place, unit))
-					SetTip(element, L[row[2]], L[row[2] .. "_DESCRIPTION"])
 				end
 			end
 		end
 	end
 end
 
--- The class's What's Next? row when there is one, so each rank reads as the tooltip's ranks do.
+--[[
+	The ranks a group's spells or a spell's ranks are, for the Grouped Spells and Rank submenus: the class's
+	What's Next? row for id (or the spell named name) when there is one, so each reads as the tooltip's ranks
+	do (ns.RankLabel, ns.RankNote); else known, or one the trainer teaches at level.
+]]
 local function MenuRank(known, id, name, level)
 	if known then
 		return { status = "KNOWN", level = level }
@@ -99,16 +113,16 @@ end
 
 -- A group's spells can be ticked ahead of learning them.
 function ns.MacroMenuGroupedSpells(menuState)
-	local section, group, change = menuState.section, menuState.group, menuState.change
+	local section, root, change = menuState.section, menuState.root, menuState.change
 	local rightClick = ns.RightClickSpell(menuState.macro)
 	local offersRightClick = ns.OffersOption(menuState.macro, "groupVersion")
 	if offersRightClick or ns.OffersGroupedSpells(menuState.macro) then
 		section()
-		-- On in green, as a switch's On reads
-		local groupedMenu = group("MENU_GROUP_GROUPED", function()
-			local on = ns.IsOptionOn(menuState.macro, "groupVersion") or ns.IsGrouped(menuState.macro)
-			return on and { L["MENU_ON"] } or {}
-		end, "ON")
+		-- the kit's switch, On while either is on, its flyout holding both
+		local groupedMenu = root:CreateButton(L["MENU_GROUP_GROUPED"])
+		groupedMenu:SetToggle(function()
+			return ns.IsOptionOn(menuState.macro, "groupVersion") or ns.IsGrouped(menuState.macro)
+		end)
 		if offersRightClick then
 			local label = L["MENU_RIGHT_CLICK_FOR"]:format(rightClick)
 			local element = groupedMenu:CreateCheckbox(label, function()
@@ -121,20 +135,16 @@ function ns.MacroMenuGroupedSpells(menuState)
 			-- off while a Conditionals row checks Right-Click, which has the right-click already (see ns.ConditionBlockReason)
 			local taken = not ns.IsOptionOn(menuState.macro, "groupVersion")
 				and ns.ConditionalsUseRightClick(menuState.macro)
-			SetTip(
-				element,
-				label,
-				L["MENU_GROUP_VERSION_DESCRIPTION"]:format(rightClick, menuState.macro.name),
-				taken and L["MENU_RIGHT_CLICK_TAKEN"] or nil
-			)
 			if taken then
 				element:SetEnabled(false)
+				groupedMenu:CreateNote(L["MENU_RIGHT_CLICK_TAKEN"])
 			end
 		end
 		if ns.OffersGroupedSpells(menuState.macro) then
 			if offersRightClick then
 				groupedMenu:CreateSpacer()
 			end
+			local unlearned = false
 			for _, member in ipairs(menuState.macro.groupMembers) do
 				local name = member.name
 				local rank = MenuRank(member.learned, nil, name)
@@ -150,19 +160,22 @@ function ns.MacroMenuGroupedSpells(menuState)
 				element:SetLabel(function()
 					return isOn() and ns.RankLabel(rank, name) or name
 				end)
-				SetTip(
-					element,
-					name,
-					L["MENU_GROUPED_SPELL_DESCRIPTION"]:format(name),
-					not member.learned and L["MENU_GROUPED_SPELL_NOT_LEARNED"] or nil
-				)
 				AddRankNote(element, rank)
+				unlearned = unlearned or not member.learned
+			end
+			-- once under the list, for any spell not learned yet
+			if unlearned then
+				groupedMenu:CreateNote(L["MENU_GROUPED_SPELL_NOT_LEARNED"])
 			end
 		end
 	end
 end
 
--- Unlearned ranks are listed disabled, each with where or when it is learned.
+--[[
+	Rank: Max Rank, naming the rank it casts now, Dynamic (a friendly spell's Dynamic Rank), or a known rank; the
+	rest disabled, gray and unclickable, each with its note (MenuRank): where to learn it for one the character
+	could have now, its level for one still to come
+]]
 function ns.MacroMenuRank(menuState)
 	local section, group, radio = menuState.section, menuState.group, menuState.radio
 	if ns.OffersFixedRank(menuState.macro) or ns.OffersTargetRank(menuState.macro) then
@@ -181,21 +194,15 @@ function ns.MacroMenuRank(menuState)
 				ns.SetAbilityRank(menuState.macro, choice)
 			end
 		end
-		local highest = radio(rankMenu, L["MENU_HIGHEST"], isRank(nil), setRank(nil), L["MENU_HIGHEST_DESCRIPTION"])
+		local highest = radio(rankMenu, L["MENU_HIGHEST"], isRank(nil), setRank(nil))
 		-- the rank Max Rank casts today, so a rank still to learn reads as not in use yet (ranks lists highest first)
 		local casts = menuState.macro.ranks and menuState.macro.ranks[1]
 		if casts then
 			highest:SetNote(GetColor("MUTED") .. casts.text .. "|r")
 		end
 		if ns.OffersTargetRank(menuState.macro) then
-			radio(
-				rankMenu,
-				L["MENU_DYNAMIC_RANK"],
-				isRank("targetRank"),
-				setRank("targetRank"),
-				L[DESCRIPTIONS.targetRank],
-				L[NOTES.targetRank]
-			)
+			radio(rankMenu, L["MENU_DYNAMIC_RANK"], isRank("targetRank"), setRank("targetRank"))
+			rankMenu:CreateNote(L[NOTES.targetRank])
 		end
 		if menuState.macro.ranks then
 			rankMenu:CreateSpacer()
@@ -220,19 +227,16 @@ function ns.MacroMenuRank(menuState)
 				element:SetEnabled(false)
 				AddRankNote(element, state)
 			else
-				radio(
-					rankMenu,
-					rank.text,
-					isRank(rank.text),
-					setRank(rank.text),
-					L["MENU_FIXED_RANK_DESCRIPTION"]:format(rank.text)
-				)
+				radio(rankMenu, rank.text, isRank(rank.text), setRank(rank.text))
 			end
 		end
 	end
 end
 
--- The value names the one row set ("Shift: Frost Nova") or counts them.
+--[[
+	Conditionals: opens the panel docked beside the window (Features/Enhanced-Spellbook/Macro-Builder/Conditionals-Panel.lua), where
+	the rows are set. The value counts the rows set ("1 Condition", "2 Conditions"), or says nothing while there are none.
+]]
 function ns.MacroMenuConditionals(menuState)
 	local section, root, page = menuState.section, menuState.root, menuState.page
 	if ns.OffersConditionals(menuState.macro) then
@@ -241,13 +245,19 @@ function ns.MacroMenuConditionals(menuState)
 			ns.ShowConditionalsPanel(menuState.macro, page)
 		end)
 		element:SetValue(function()
-			return ns.MacroMenuGroupValue(ns.ConditionalSummaries(menuState.macro))
+			local count = #ns.ConditionalSummaries(menuState.macro)
+			if count == 0 then
+				return nil
+			end
+			return L[count == 1 and "MENU_CONDITIONS_COUNT_ONE" or "MENU_CONDITIONS_COUNT"]:format(count)
 		end)
-		SetTip(element, L["MENU_GROUP_CONDITIONALS"], L["MENU_CONDITIONALS_DESCRIPTION"])
 	end
 end
 
--- The value counts the steps, the macro's own included.
+--[[
+	Cast Sequence: opens its panel, docked where the Conditionals panel docks
+	(Features/Enhanced-Spellbook/Macro-Builder/Cast-Sequence-Panel.lua); the value counts the steps, the macro's own included
+]]
 function ns.MacroMenuCastSequence(menuState)
 	local section, root, page = menuState.section, menuState.root, menuState.page
 	if ns.OffersCastSequence(menuState.macro) then
@@ -264,7 +274,6 @@ function ns.MacroMenuCastSequence(menuState)
 					or ns.CastSequenceSummary(menuState.macro)
 				)
 		end)
-		SetTip(element, L["MENU_GROUP_CAST_SEQUENCE"], L["MENU_CAST_SEQUENCE_DESCRIPTION"])
 	end
 end
 
@@ -299,7 +308,7 @@ function ns.MacroMenuWhen(menuState)
 			return ns.CombatCheck(menuState.macro) == check
 		end, function()
 			ns.SetCombatCheck(menuState.macro, check)
-		end, L[choice[3]])
+		end)
 	end
 	if ns.OffersOption(menuState.macro, "oncePerTarget") then
 		whenMenu:CreateSpacer()
@@ -309,7 +318,7 @@ function ns.MacroMenuWhen(menuState)
 				return ns.RepeatRule(menuState.macro) == rule
 			end, function()
 				ns.SetRepeatRule(menuState.macro, rule)
-			end, L[choice[3]])
+			end)
 		end
 	end
 	whenMenu:CreateSpacer()
@@ -317,7 +326,11 @@ function ns.MacroMenuWhen(menuState)
 	checkbox(whenMenu, "stopIfStealthed", L["MENU_STOP_IF_STEALTHED"])
 end
 
--- Lists any slot already ticked, so it can be unticked after a gear swap. True when it added its submenu.
+--[[
+	First: what runs before the cast, the items last, each labeled with its place in the order. The
+	slots are the equipped on-use items, plus any slot already ticked so it can be unticked after a gear
+	swap. True when it added its submenu.
+]]
 function ns.MacroMenuFirst(menuState)
 	local group, checkbox, change = menuState.group, menuState.checkbox, menuState.change
 	local slots = {}
@@ -367,7 +380,10 @@ function ns.MacroMenuFirst(menuState)
 					ns.ToggleUseSlot(menuState.macro, slot)
 				end)
 			end)
-			-- the slot's place in the order, in On's place, read on each redraw
+			--[[
+				the icon at line height, and the slot's place in the order light yellow on the right in On's place,
+				read each time the menu redraws
+			]]
 			element:SetLabel(function()
 				local icon = GetInventoryItemTexture("player", slot)
 				return (icon and "|T" .. icon .. ":0|t " or "") .. ns.SlotLabel(slot)
@@ -376,7 +392,6 @@ function ns.MacroMenuFirst(menuState)
 				local at = ns.IsUsingSlot(menuState.macro, slot)
 				return at and tostring(at)
 			end)
-			SetTip(element, ns.SlotLabel(slot), L["MENU_USE_ITEM_DESCRIPTION"])
 		end
 	end
 	return firstOffered

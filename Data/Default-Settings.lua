@@ -5,21 +5,35 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-    AceDB copies scalar and table defaults into the saved table (rawset) when
-    a scope is first accessed; only */** wildcards resolve through a
-    metatable. An explicit value, false included, is never overridden.
+    The single AceDB-3.0 defaults table. Features/Core.lua passes this to
+    AceDB:New, which applies the defaults itself -- there is no hand-rolled
+    merge. Scalar and table defaults are physically copied into the saved
+    table (copyDefaults via rawset) when a scope is first accessed; only
+    */** wildcard defaults resolve through a metatable. An explicit user
+    value, including false, is never overridden either way.
 
-    `profile` is per-character: a level-15 alt and a raiding 60 want
+    The consumable settings live under `profile`, so they are per-character:
+    each character gets a profile of its own, and can run a different set of
+    consumables. That is the point -- a level-15 alt and a raiding 60 want
     different buff food, scrolls differ by class, and two Rogues want their
-    own poison pairs. `global` holds only what has a concrete reason to be
+    own poison pairs. The stock Profiles panel (Options/Options-Profiles.lua)
+    is therefore meaningful: switching, copying, or resetting a profile moves
+    real settings, and two characters share a setup only when the player puts
+    both on one profile.
+
+    `global` holds only what has a concrete reason to be
     account-wide, given on each key; showWelcome and showMacroNames are
     client-wide preferences.
 ]]
 --[[
-    The types the class gets use from, never by spec. Read once at load, so
-    the defaults follow whoever is playing: a profile stores only the types
-    its player changed. Every type gets a key, so an untouched off type reads
-    false, not nil.
+    Which scroll types start ticked: the ones the character's class gets use
+    from, by each type's classes in Data/{Game}/Scrolls-{Game}.lua ("ALL" or
+    class tokens). Stamina and Protection suit everyone; the rest go by class,
+    never by spec. Read once at load, so the defaults are the logged-in
+    character's: a profile only stores the types its player changed, and every
+    other type follows the class of whoever is playing it. Every type in
+    ns.SCROLL_CHECK_ORDER gets a key, so an untouched off type reads false
+    rather than nil.
 ]]
 local function DefaultScrollTypes()
 	local _, classToken = UnitClass("player")
@@ -34,14 +48,24 @@ end
 
 ns.DATABASE_DEFAULTS = {
 	profile = {
-		-- The character's half of the Ignore List; the Global half keeps the same key on `global`.
+		--[[
+		    The character's own half of the Ignore List, itemID to true: the
+		    items hidden from the macros of whoever is on this profile. The
+		    Global half keeps the same key on `global`, and
+		    Features/Macros-for-Consumables/Ignore-List.lua reads both.
+		]]
 		ignoreList = {},
 		--[[
-		    Use Conjured Food & Water First: on, but only while leveling, when free
-		    conjured food matters; at max level a raider wants the best.
+		    Use Conjured Food & Water First: the Food and Water macros rank
+		    conjured items above anything that restores more. On by default, in every group context but only while
+		    leveling (level filter "leveling", below max level): leveling is
+		    when free conjured food matters, solo or in a dungeon with a Mage
+		    friend, while at max level a raider wants the best. Per-character
+		    like the other consumable choices.
 
-		    Every consumable's When to Use is a pair: <prefix>In, ticked per group
-		    context, and <prefix>Level, one of ns.LEVEL_FILTER_ORDER.
+		    Every consumable's When to Use is a pair: <prefix>In, ticked per
+		    group context (ns.GROUP_CONTEXTS), and <prefix>Level, one of
+		    ns.LEVEL_FILTER_ORDER. ns.IsUseWhenActive reads both.
 		]]
 		useConjuredFirst = true,
 		conjuredFirstIn = { solo = true, party = true, raid = true, battleground = true },
@@ -50,7 +74,14 @@ ns.DATABASE_DEFAULTS = {
 		potionsUseFoodAndWater = false,
 		combineHealthstones = false,
 		includeManaRunes = false,
-		-- Refresh Food Buffs Under: on at three minutes (seconds), so a buff can't lapse mid-fight unseen.
+		--[[
+		    Early re-application (Refresh Food Buffs Under, on Food & Drinks):
+		    with earlyReapply on, Well Fed, a pet food buff or a scroll buff
+		    whose remaining time is under earlyReapplyThreshold (seconds) counts
+		    as already expired, so the macros offer a fresh one before a pull.
+		    See BuffCountsAsActive in Scanner-Auras.lua. On by default at three
+		    minutes, so a buff can't lapse mid-fight unseen.
+		]]
 		earlyReapply = true,
 		earlyReapplyThreshold = 180,
 		--[[
@@ -59,6 +90,11 @@ ns.DATABASE_DEFAULTS = {
 		    saving for the buff.
 		]]
 		useBuffFoodWhenFed = ns.FLAVOR == "Camelot",
+		--[[
+		    The scroll types Buff Duty's window offers (and the Readiness
+		    Report asks about): the ones the class can use (DefaultScrollTypes
+		    above).
+		]]
 		scrollTypes = DefaultScrollTypes(),
 		--[[
 		    Pet buff food is a min-maxer's tool (level 55+, a live pet, a steady
@@ -74,24 +110,44 @@ ns.DATABASE_DEFAULTS = {
 		},
 		-- Avoid Crafting Reagents: Feed Pet skips foods a profession recipe takes. Only WoW Forever's data marks any.
 		petFoodAvoidReagents = true,
-		-- "atplayer" fires [@player] on left-click and the toss on right-click; "toss" swaps them.
+		--[[
+		    Explosive macro click layout: "atplayer" fires [@player] on
+		    left-click and the standard toss on right-click; "toss" swaps
+		    the buttons. See BuildExplosiveUseLine in Features/Macros-for-Consumables/Macros/Explosive.lua.
+		]]
 		explosivesClickMode = "atplayer",
 		enableDruidMacroHelper = false,
 		druidReturnForm = "bear",
 		enableShadowmeldDrinking = false,
 		--[[
-		    Stealth Eating: one key for Stealth (Rogues) and Shadowmeld (other Night
-		    Elves). Per-character, so a Night Elf Druid enabling it never switches it
+		    Stealth Eating appends the character's stealth ability to the Food
+		    macro -- Stealth for Rogues, Shadowmeld for other Night Elves. One
+		    key serves both; the class/race gate lives in Food.lua's appendBlock.
+		    Per-character, so a Night Elf Druid enabling it never switches it
 		    on for the account's Rogues.
 		]]
 		enableStealthEating = false,
-		-- Drinking only takes effect where Cannibalize restores mana (ns.CANNIBALIZE_RESTORES_MANA).
+		--[[
+		    Forsaken: the Food and Water macros try Cannibalize first while the
+		    target is a Humanoid or Undead and the spell is off cooldown, and
+		    eat or drink when it cannot cast (Features/Macros-for-Consumables/Macros/Tools-Forsaken.lua). Drinking only takes effect
+		    where Cannibalize restores mana (ns.CANNIBALIZE_RESTORES_MANA).
+		]]
 		enableCannibalizeEating = false,
 		enableCannibalizeDrinking = false,
-		-- Troll Rapid Regeneration: only WoW Forever has the spell.
+		--[[
+		    Troll Rapid Regeneration
+		    (Features/Macros-for-Consumables/Macros/Tools-Troll.lua): the Food
+		    macro casts it in combat, where eating can't happen, and the
+		    Bandage macro casts it out of combat while it is off cooldown.
+		    Only WoW Forever has the spell (ns.RAPID_REGENERATION_SPELL_ID).
+		]]
 		enableRapidRegenerationEating = false,
 		enableRapidRegenerationBandage = false,
-		-- ns.POISON_GROUP_BASE_ITEMS group IDs (4 = Instant Poison).
+		--[[
+		    Rogue poison groups per weapon slot, keyed by ns.POISON_GROUP_BASE_ITEMS
+		    group IDs (4 = Instant Poison). See ns.POISON_GROUPS in Data/Data.lua.
+		]]
 		mainHandPoisonGroup = 4,
 		offHandPoisonGroup = 4,
 		-- Fishing Lure steps: the gear waits until ticked; fishing food and a lure are ticked from the start.
@@ -110,23 +166,33 @@ ns.DATABASE_DEFAULTS = {
 		restockerEnabled = true,
 		spellbookEnabled = true,
 		--[[
-		    `lists` live on global so a profile switch or Reset Profile can never
-		    empty a hand-built list or re-offer the Starter List. `listChoices` is
-		    keyed by profileKeys name and kept off the profile, so two characters
-		    sharing a profile still shop from lists of their own.
+		    The Restock List subsystem. `lists` are the player's own named
+		    shopping lists, shared by every character, and the stock Reset
+		    Profile control must never reach them. Putting them on global is
+		    what guarantees that -- a profile switch or reset cannot empty a
+		    hand-built list or re-offer the Starter List to a character that
+		    already answered it. `listChoices` is which list each character
+		    uses, keyed by the character's name as profileKeys holds it. It is
+		    kept here and not on a profile, so two characters sharing a profile
+		    still shop from lists of their own, and switching one never moves
+		    the other.
 
-		    Reminders ship Simple: a reminder is a nudge. restockLowThreshold is the
-		    percent of a row's amount below which it counts as low.
+		    All three reminders ship Simple, one line each: a reminder is a
+		    nudge. Verbose stays one dropdown away. restockLowThreshold is the
+		    share of a row's amount below which the reminders call it low
+		    (ns.RESTOCK_LOW_THRESHOLDS); rows at or above it are not mentioned.
 
-		    The Gold Reserve ships on at 1 gold, low enough that nobody notices it
-		    until a merchant run would leave them broke; one floor for every
-		    character. goldReserveAmount is whole gold.
+		    The Gold Reserve ships on at 1 gold, a floor low enough that nobody
+		    notices it until a merchant run would otherwise leave them broke. It
+		    sits here with the lists, outside every profile: one floor for every
+		    character, so a reserve set on one also holds back an alt with less.
+		    goldReserveAmount is whole gold, one of ns.GOLD_RESERVE_AMOUNTS.
 		]]
 		restocker = {
 			lists = {},
 			listChoices = {},
 			framePosition = {},
-			staplesPosition = {},
+			staplesPosition = {}, -- where the Staples window was dragged to, account-wide like the Restock List's
 			restockReminderChat = true,
 			restockReminderSound = true,
 			restockReminderMode = "simple",
@@ -141,16 +207,21 @@ ns.DATABASE_DEFAULTS = {
 			goldReserveAmount = 1,
 		},
 		--[[
-		    The Inventory Report ships ON: it only adds lines to a tooltip the player
-		    asked for. The switch exists because most auction add-ons print their own
-		    counts, and a player running one wants a single set. A display preference
-		    for the account.
+		    The Inventory Report in item tooltips (Features/Inventory-Report/Inventory-Report-Tooltip.lua).
+		    Ships ON: it only ever adds lines to a
+		    tooltip the player asked for, and never acts. The switch exists
+		    because most auction add-ons print their own counts under the same
+		    items, and a player running one wants a single set. A display
+		    preference for the account, like showMacroNames.
 		]]
 		inventoryReport = true,
 		--[[
-		    Every character's last-known bags and bank, by ns.GetCharacterKey(), each
-		    place packed as "itemID:count" pairs. Account-wide: its point is showing
-		    one character what the others hold, and a profile reset must not wipe it.
+		    Every character's last-known bags and bank, by ns.GetCharacterKey(),
+		    each place packed into one line of "itemID:count" pairs by
+		    Features/Inventory-Report/Inventory-Report-Recording.lua. Account-wide
+		    because its whole point is showing one character what the others
+		    hold, and never a profile: switching or resetting one must not wipe
+		    what an alt was carrying.
 		]]
 		inventory = {},
 		--[[
@@ -159,20 +230,35 @@ ns.DATABASE_DEFAULTS = {
 		]]
 		ignoreList = {},
 		--[[
-		    Off, so the add-on hides the macro names Blizzard began showing again on
-		    the action bars.
+		    Macro-name text on the default action bars. Off by default so the
+		    add-on hides the names Blizzard began showing again; the
+		    "Enable Macro Names on Buttons" toggle reads it directly, so checked
+		    means the names show (see Features/Macros-for-Consumables/Action-Button-Text.lua).
 		]]
 		showMacroNames = false,
 		--[[
-		    A behavior preference, not a consumable choice, so it and every category
-		    under it are answered once for the account. Silence is the normal output,
-		    so a switch here should only ever ADD a line about something broken.
+		    The Readiness Report: on a ready check, a private report naming what
+		    still needs fixing. A behavior preference -- whether you want
+		    the report speaking up at all -- rather than a consumable choice, so
+		    it is answered once for the account rather than per character, and so
+		    is every category switch under it.
 
-		    Ships ON: it speaks only at a ready check, privately. Deliberately a NEW
-		    key: the retired readinessReport's saved values belong to its old meaning.
+		    Silence is the report's normal output: a category with nothing wrong
+		    prints nothing, and a clean character prints nothing at all. That is
+		    what lets it cover this much without becoming noise, so a switch here
+		    should only ever be able to ADD a line about something broken.
+
+		    The report ships ON: it speaks only at a ready check, privately, and
+		    only about something broken. The key is deliberately a NEW one rather
+		    than the retired readinessReport, whose saved values belong to its
+		    old meaning.
 		]]
 		readinessReportEnabled = true,
 		--[[
+		    Which categories the report covers. Each is answered once for the
+		    account, like the master toggle above, and every one of them is dead
+		    while readinessReportEnabled is off.
+
 		    Ships ON: the things a player can fix in the few seconds a ready
 		    check gives them, or fix before the pull. Well Fed, the weapon buffs
 		    and buffs about to lapse are their own to fix. A Warlock can hand
@@ -221,8 +307,10 @@ ns.DATABASE_DEFAULTS = {
 		readinessPvP = false,
 		readinessQuestionableGear = false,
 		--[[
-		    Account-wide because the macros live in the shared General tab: a
-		    character switch only rewrites their bodies. Poisons starts off, since
+		    Which macros Consumable Macros maintains. Account-wide because the macros
+		    are: they live in the shared General macro tab, so unchecking one
+		    removes the shared macro for every character, and a character switch
+		    only rewrites their bodies. Poisons starts off, since
 		    Buff Duty offers poisons too; Fishing Lure starts off: it's for players
 		    who fish.
 		]]
@@ -240,7 +328,13 @@ ns.DATABASE_DEFAULTS = {
 			["Soulstone"] = true,
 			["Water"] = true,
 		},
-		-- LibDBIcon owns this subtable; on `global`, so no profile switch or reset moves the button.
+		--[[
+		    The main mini-map button's visibility. LibDBIcon reads `hide` from this subtable,
+		    so it stays the single source of truth -- the "Enable Mini-map Button"
+		    toggle is its inverse (hide = false means shown). LibDBIcon owns the
+		    rest of the subtable (position, etc.); living under `global`, it is
+		    untouched by profile switches and resets.
+		]]
 		minimap = {
 			hide = false,
 		},
@@ -289,9 +383,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Trainer spells and macro options ride the profile, since which spells a
-    page lists is per class. Which macros the add-on made is a fact, not a
-    setting, so it lives in global and char, where no profile reset can lose it.
+    Per-Character model: the recorded trainer spells differ from character to character, and the macro options
+    ride the profile with them, since which spells a page lists is per class. Which macros the add-on made is a
+    fact about the account's and the character's macro lists, not a setting, so it lives in global and char,
+    where no profile change or reset can lose it.
 ]]
 local SPELLBOOK_DEFAULTS = {
 	global = {
@@ -299,9 +394,13 @@ local SPELLBOOK_DEFAULTS = {
 		-- each WoW macro's tag line ID (see ns.MacroTag), by what the macro is for, and how many were handed out
 		macroTags = {},
 		macroTagCount = 0,
-		-- What's Next ranks under the game's own spell tooltips: a display preference for the account.
+		--[[
+		    the What's Next ranks under the game's own spell tooltips (Features/Enhanced-Spellbook/Spell-Ranks-Tooltip.lua):
+		    a display preference for the account, like inventoryReport. Enhanced Spellbook's own window shows its
+		    ranks either way.
+		]]
 		abilityTooltipRanks = true,
-		windowPosition = {}, -- one spot for every character
+		windowPosition = {}, -- where the Spellbook window was dragged to, one spot for every character
 	},
 	profile = {
 		showAllRanks = false,
@@ -316,11 +415,13 @@ local SPELLBOOK_DEFAULTS = {
 		-- the Pet What's Next? tab, which shares whatsNextSort; see ns.WhatsNextPetShowsKnown
 		whatsNextPetShowKnown = true,
 		whatsNextPetShowOtherFamilies = false,
+		-- a trainer visit's new ranks replace their lower ranks on the action bars; see ns.SwapsNewRanks
+		swapNewRanks = true,
 		markedPlaced = {}, -- macros marked placed from the page's settings menu, by macro identity
 		--[[
-		    kind -> option -> boolean. Buffs start on Dynamic Rank, since a buff's
-		    rank can't land on a player too far below its level, and on Right-Click
-		    For the group (or single) version.
+		    the options each kind of macro starts with (see ns.MACRO_KINDS), as kind -> option -> true or
+		    false. Buffs start on Dynamic Rank, since a buff's rank can't land on a player too far below its level,
+		    and on Right-Click For the group (or single) version.
 		]]
 		kindDefaults = {
 			enemy = {},
@@ -391,8 +492,11 @@ AddDefaults("global", {
 	buffWindow = {
 		enabled = true,
 		--[[
-		    showWhere covers the first three contexts (a battleground is always an
-		    instance). An unset class reads as ticked. Paladins start off: most of
+		    When to Show: whether the window shows in each group context
+		    (ns.GROUP_CONTEXTS), where it shows in the first three (one of
+		    Data.BUFF_DUTY_WHERE; a battleground is always an instance),
+		    and which of your classes it shows on, keyed by class token.
+		    An unset class reads as ticked. Paladins start off: most of
 		    them run Pally Power for their blessings.
 		]]
 		showIn = { solo = true, party = true, raid = true, battleground = true },
@@ -407,12 +511,16 @@ AddDefaults("global", {
 		-- A SharedMedia font name, or "" for the game's own font; points for the window's text.
 		font = "",
 		fontSize = 12,
-		-- Minutes left under which a buff counts as missing.
+		--[[
+		    Minutes left under which a buff counts as missing; one of
+		    Data.BUFF_DUTY_REFRESH_CHOICES.
+		]]
 		refreshMinutes = 3,
 		--[[
-		    When each class takes Tanks buffs (Thorns) without a role of its own. A
-		    class with no entry is NEVER; classes that can fight in melee, and pets,
-		    start SOLO.
+		    When each class, and pets (Data.TANK_WHEN_PET), take Tanks buffs
+		    (Thorns) without a role of their own: one of Data.TANK_WHEN, keyed
+		    by class token. A class with no entry is NEVER; the classes that
+		    can fight in melee, and pets, start SOLO.
 		]]
 		tankWhen = {
 			DEATHKNIGHT = "SOLO",
@@ -424,15 +532,33 @@ AddDefaults("global", {
 			WARRIOR = "SOLO",
 			PET = "SOLO",
 		},
-		-- selfRefresh is keyed by the row's first rank id, seeded from this client's BUFF_DUTY_SELF_SPELLS.
+		--[[
+		    The Self Buffs row's master switch, and whether each self buff,
+		    the Soulstone and each Other Buffs consumable is on (any of
+		    Data.SELF_REFRESH_CHOICES but OFF), keyed by the row's first rank
+		    id and seeded from this client's BUFF_DUTY_SELF_SPELLS defaults.
+		]]
 		selfEnabled = true,
 		selfRefresh = {},
-		-- Keyed "ROGUE_MAIN" and so on, then the row's first id. Unset reads as ticked.
+		--[[
+		    Whether each poison or imbue is ticked for each hand, keyed
+		    "ROGUE_MAIN" and so on, then by the BUFF_DUTY_WEAPON_ENCHANTS
+		    row's first id. Unset reads as ticked.
+		]]
 		weaponPicks = {},
-		-- weaponItems: "MAIN" or "OFF", then the item id. Unset reads as ticked.
+		--[[
+		    The Weapon Buffs switch, and whether each oil, stone or
+		    lure is ticked for each hand ("MAIN" or "OFF", then the item
+		    id; unset reads as ticked).
+		]]
 		weaponEnabled = true,
 		weaponItems = {},
-		-- rowKey: whether the Cast Next Buff key uses a category; Elixirs and Other Buffs are a click only until turned on.
+		--[[
+		    Each category's When to Use (one of Data.BUFF_DUTY_ROW_WHEN),
+		    Always for every one, and whether the Cast Next Buff key uses
+		    its icons, keyed by Data.BUFF_DUTY_ROWS. Elixirs and Other
+		    Buffs are a click only until turned on.
+		]]
 		rowWhen = {
 			self = "ALWAYS",
 			food = "ALWAYS",
@@ -443,33 +569,60 @@ AddDefaults("global", {
 		},
 		rowKey = { self = true, food = true, weapons = true, scrolls = true, elixirs = false, other = false },
 		--[[
-		    Self-Buffs and Weapon Buffs keep theirs in selfEnabled and weaponEnabled.
-		    Well Fed, Scrolls and Flasks or Elixirs have no default here: each is
-		    seeded once from selfRefresh's wellFed, scrolls and elixirs keys, so each
+		    Each category's Show in Buff Duty switch, keyed by
+		    Data.BUFF_DUTY_ROWS. Self-Buffs and Weapon Buffs keep theirs
+		    in selfEnabled and weaponEnabled above. Well Fed, Scrolls and
+		    Flasks or Elixirs have no default here: each is seeded once
+		    from the switch it had before it became a category's
+		    (selfRefresh's wellFed, scrolls and elixirs keys), so each
 		    flavor's own default carries over.
 		]]
 		rowOn = { other = true },
-		-- 0 is When Missing.
+		--[[
+		    Each category's Show timing, for everything in it: one of
+		    Data.BUFF_DUTY_ROW_SHOW_CHOICES (0 for When Missing).
+		]]
 		rowShow = { self = 3, food = 3, weapons = 3, scrolls = 3, elixirs = 3, other = 3 },
 		-- Show Missing Inventory. Self-Buffs has none: spells need no bags.
 		rowOut = { food = false, weapons = false, scrolls = false, elixirs = false, other = false },
 		favorEnabled = true,
+		-- One of Data.BUFF_DUTY_FAVOR_CHOICES.
 		favorSeconds = 40,
 		targetEnabled = true,
 		-- Whether the Target row also lists a friendly NPC you can buff.
 		targetNPCs = true,
-		-- askTargetMessage has no default here, like askMessage below.
+		--[[
+		    Whether a targeted player outside your group gets an Ask row
+		    of the buffs of theirs you're missing (Buff-Duty-Asks.lua).
+		    Its whisper's own text, askTargetMessage, has no default here,
+		    like askMessage below.
+		]]
 		askTarget = true,
 		-- Offers your target a buff again at half its time, rather than at Refresh Under.
 		targetRefreshHalf = true,
-		-- Off holds buffs back from PvP-flagged players while you aren't flagged, since buffing them flags you.
+		--[[
+		    Whether buffs still go out to PvP-flagged players while you aren't
+		    flagged; off holds them back, since buffing them flags you
+		    (BuffDuty.PvPFlaggedTarget).
+		]]
 		buffPvPFlagged = false,
+		-- By subgroup, 1 to 8: in a raid, a group switched off is left out of the window. You are always kept.
+		raidGroups = { true, true, true, true, true, true, true, true },
+		-- Off lets group members who aren't connected back into the window.
+		skipOffline = true,
 		-- By item id. Unset reads as on, so food picked up later is offered.
 		buffFoodOff = {},
-		-- By item id. Unset reads as on.
+		--[[
+		    Elixirs and flasks, and scrolls, a category menu turned off, by
+		    item id: the window passes over them. Unset reads as on.
+		]]
 		elixirOff = {},
 		scrollOff = {},
-		-- askMessage has no default here: unset, it goes out in the chosen language's default.
+		--[[
+		    The whispered ask's own text, askMessage, has no default here: unset,
+		    it goes out in the Send Messages In language's default
+		    (Data/Message-Languages.lua).
+		]]
 		askOtherClasses = true,
 		audience = {},
 	},
@@ -480,14 +633,15 @@ AddDefaults("global", {
 --------------------------------------------------------------------------------
 
 --[[
-    Account-wide: a behavior preference, and the casts already reported are a
-    fact about the other players. Off until the player turns it on.
+    Account-wide, like Buff Duty: whether to watch the group's ranks and how to speak up is a
+    behavior preference, not a choice about one character, and the casts already reported are a fact about the
+    other players, shared with every character who might group with them again. Off until the player turns it on.
 
-    untracked, by spell ID: true for a rank unticked, false for a default-off
-    rank ticked; an untouched rank follows the data, so a new rank needs no
-    seeding. announced keys "<caster GUID>-<caster level>-<spell ID>", the
-    shape standalone Rank Sentinel records and sends with NOTIFY, so the two
-    never report one cast twice; forgotten when announcedVersion stops
+    untracked holds the player's own choices on the Reported Ranks panel, by spell ID: true for a rank they
+    unticked, false for one the data starts off (Rank 1 Scorch and the like) that they ticked. A rank they never
+    touched follows the data, so a rank added later starts at its default with no seeding. announced keys a reported cast as
+    "<caster GUID>-<caster level>-<spell ID>", the shape the standalone Rank Sentinel add-on records and sends
+    with NOTIFY, so the two never report the same cast twice; it is forgotten whenever announcedVersion stops
     matching ns.Version.
 ]]
 AddDefaults("global", {
@@ -500,12 +654,16 @@ AddDefaults("global", {
 		untracked = {},
 		ignoredPlayers = {}, -- caster GUID -> name, never reported
 		ignoredClasses = {}, -- caster GUID -> class token, to draw the Ignored Players list in class colors
-		-- The whispers' own text has no default here: unset, each goes out in the chosen language's default.
+		--[[
+		    The whispers' own text -- tipMessage, tipMessagePet, tipMessageDemon, optOutMessage and
+		    optOutDoneMessage -- has no default here: unset, each goes out in the Send Messages In language's
+		    default (Data/Message-Languages.lua).
+		]]
 		announced = {},
 		announcedVersion = "",
 		--[[
-		    Ability Alerts While Leveling: its own switch, on from the start, since it
-		    only ever talks to the player and only on a ding.
+		    Ability Alerts While Leveling (Features/Rank-Watch/Rank-Watch-Level-Up.lua): its own switch, not
+		    Rank Watch's, and on from the start, since it only ever talks to the player and only on a ding.
 		]]
 		levelUpAlerts = true, -- on a ding, print the trainer spells the new level opened
 		levelUpAlertsPast = true, -- and the ones from earlier levels not learned yet
@@ -519,7 +677,12 @@ AddDefaults("global", {
 -- Message Language Defaults
 --------------------------------------------------------------------------------
 
--- One setting for both features: the players you talk to read one language, whichever feature is talking.
+--[[
+    The language Buff Duty's and Rank Watch's whispers go out in, a locale code
+    from Data.MESSAGE_LANGUAGES. Account-wide, like the whisper settings of
+    both features, and one setting for both: the players you talk to read one
+    language, whichever feature is talking.
+]]
 AddDefaults("global", {
 	messageLanguage = ns.Data.DEFAULT_MESSAGE_LANGUAGE,
 })

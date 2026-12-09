@@ -4,12 +4,26 @@ local SettingsKey = ns.SettingsKey
 local GetSetting = ns.GetMacroSetting
 local StoreSetting = ns.StoreMacroSetting
 
+--[[
+	The per-spell macro options: which options a page macro offers and which the player turned on, over the
+	defaults each kind of macro starts from (Features/Enhanced-Spellbook/Macro-Kinds.lua). Features/Enhanced-Spellbook/Macro-Body.lua
+	turns them into macro text. The
+	page categories are Features/Enhanced-Spellbook/Page-Categories.lua, and the target priority
+	Features/Enhanced-Spellbook/Target-Priority.lua. Where the settings are stored is
+	Features/Enhanced-Spellbook/Macro-Settings.lua, and the ability rank choice
+	Features/Enhanced-Spellbook/Macro-Rank-Option.lua.
+]]
+
+-- The default a macro follows for an option it has no setting of its own for.
 local function MacroDefault(macro, key)
 	return macro.kind ~= nil and ns.KindDefault(macro.kind, key)
 end
 ns.MacroDefault = MacroDefault
 
--- Stored only where it differs from the kind's default, so the rest follow a change of default.
+--[[
+	Sets an option on a macro, stored only where it differs from the macro kind's default, so the rest follow
+	a change of default.
+]]
 local function SetOption(macro, key, on)
 	if on == MacroDefault(macro, key) then
 		StoreSetting(macro, key, nil)
@@ -19,8 +33,9 @@ local function SetOption(macro, key, on)
 end
 
 --[[
-	A choice of one among keys (pick nil for none). Off the defaults every key is stored, so a later change of
-	default can't turn a second one on beside the pick.
+	Sets a choice of one among sibling options (keys) to pick, or to none when pick is nil. Where the whole
+	choice matches the kind's defaults every key follows them; otherwise every key is stored, true for the
+	pick and false for the rest, so a later change of default can't turn a second one on beside it.
 ]]
 local function SetChoice(macro, keys, pick)
 	local isDefault = true
@@ -52,7 +67,10 @@ function ns.AnyTargetRank()
 	return false
 end
 
--- Whatever the class: any class can have a pet out for a while (a Shadowfiend, a mind-controlled enemy).
+--[[
+	Enemy spell macros offer "petAttack", whatever the class: any class can have a pet out for a while (a
+	Shadowfiend, a mind-controlled enemy).
+]]
 function ns.OffersPetAttack(macro)
 	return macro.target == "harm"
 end
@@ -61,12 +79,15 @@ function ns.OffersStopCast()
 	return true
 end
 
--- Attacking would break the stealth.
+--[[
+	Every spell macro offers "startAttack" except a stealth spell's: attacking would break the stealth. Every
+	spell macro offers "stopCast" too, whatever the class.
+]]
 function ns.OffersStartAttack(macro)
 	return not macro.stealth
 end
 
--- A form or aspect, which casting again would cancel.
+-- A form or aspect, which casting again would cancel, offers "noToggle".
 function ns.OffersNoToggle(macro)
 	return macro.toggles == true
 end
@@ -75,17 +96,17 @@ local function Always()
 	return true
 end
 
--- An auto attack (Attack, Shoot, Auto Shot) hits an enemy too.
+-- An enemy spell offers "targetEnemy", and so does an auto attack (Attack, Shoot, Auto Shot), which hits one too.
 local function TargetsHarm(macro)
 	return macro.target == "harm" or ns.IsBasicAttack(macro)
 end
 
--- targetFriend picks a living friend, so not on a resurrection.
+-- A friendly spell offers "targetFriend", which picks a living friend, so not a resurrection.
 local function TargetsHelp(macro)
 	return ns.TargetsLivingFriend(macro)
 end
 
--- ns.OffersOption offers no key missing here.
+-- Whether each option is offered on a macro, by key; ns.OffersOption offers no key missing here.
 local OFFERED = {
 	cursor = function(macro)
 		return macro.cursor
@@ -102,7 +123,10 @@ local OFFERED = {
 	stopCast = function(macro)
 		return ns.OffersStopCast(macro)
 	end,
-	-- melee after a heal, buff or resurrection is almost never wanted; offered there only while on, to turn off
+	--[[
+		melee after a heal, buff or resurrection is almost never wanted, so those kinds leave it out, except
+		where it is on already, so it can be turned off
+	]]
 	startAttack = function(macro)
 		if not ns.OffersStartAttack(macro) then
 			return false
@@ -126,7 +150,10 @@ local OFFERED = {
 	targetFriend = TargetsHelp,
 	combatOnly = Always,
 	noCombat = Always,
-	-- a Cast Sequence's end and resets do this job while on, and Cast If Summoned builds no reset at all
+	--[[
+		a Cast Sequence's end and resets do their work while it's on (Features/Enhanced-Spellbook/Macro-Builder/Cast-Sequence.lua),
+		and Cast If Summoned builds no reset at all (Features/Enhanced-Spellbook/Macro-Body.lua)
+	]]
 	oncePerCombat = function(macro)
 		return not ns.IsCastSequenceOn(macro) and not ns.IsOptionOn(macro, "pet")
 	end,
@@ -138,7 +165,10 @@ local OFFERED = {
 	stopIfStealthed = Always,
 	hideErrors = Always,
 	muteErrors = Always,
-	-- not on a form itself (a toggle or the stance bar's own), or on stealth, which needs Cat Form
+	--[[
+		whatever the class; leaving a form makes no sense on a form itself (a toggle or the stance bar's own), or
+		on stealth, which needs Cat Form
+	]]
 	cancelForm = function(macro)
 		return not macro.toggles and not macro.noGlow and not macro.stealth
 	end,
@@ -146,6 +176,10 @@ local OFFERED = {
 		local autoShot = ns.ClassConfig().autoShot
 		return autoShot ~= nil and macro.target == "harm" and macro.name ~= autoShot
 	end,
+	--[[
+		a single-target spell whose group version (Prayer of Fortitude, Portal: Ironforge) is learned, or a group
+		spell whose single version is
+	]]
 	groupVersion = function(macro)
 		return ns.RightClickSpell(macro) ~= nil
 	end,
@@ -160,11 +194,12 @@ function ns.AutoShotLabelKey()
 	return ns.ClassConfig().autoShotLabelKey
 end
 
--- Auto Shot, or the wand's Shoot, or nil
+-- The client's name for the ranged attack the "autoShot" option starts (Auto Shot, or the wand's Shoot), or nil.
 function ns.AutoShotName()
 	return ns.ClassConfig().autoShot
 end
 
+-- The spell the "groupVersion" option casts on a right-click: the group version, or a group spell's single version.
 function ns.RightClickSpell(macro)
 	return macro.groupSpell or macro.soloSpell
 end
@@ -189,7 +224,7 @@ local NO_SLOTS = {}
 -- Target-Priority.lua returns this same empty list.
 ns.NO_SLOTS = NO_SLOTS
 
--- In the order the player ticked them. Don't modify it.
+-- The equipment slots a macro uses before its cast, in the order the player ticked them. Don't modify it.
 function ns.UseItemSlots(macro)
 	if not ns.OffersUseItems(macro) then
 		return NO_SLOTS
@@ -197,6 +232,7 @@ function ns.UseItemSlots(macro)
 	return SpellSettings("useItems")[SettingsKey(macro)] or NO_SLOTS
 end
 
+-- A slot's place in a macro's UseItemSlots, or nil when the macro doesn't use it.
 function ns.IsUsingSlot(macro, slot)
 	for i, used in ipairs(ns.UseItemSlots(macro)) do
 		if used == slot then
@@ -205,12 +241,18 @@ function ns.IsUsingSlot(macro, slot)
 	end
 end
 
--- A consumable's macro is set up on its Consumable Macros panel, so the page offers it no menu.
+--[[
+	Whether a macro has an options menu: every spell macro does, since every one offers stopCast. A
+	consumable's macro is Consumable Macros', set up on its Consumable Macros panel, so the page offers it no menu.
+]]
 function ns.HasOptions(macro)
 	return not macro.consumable
 end
 
--- The setters only store; the menus then rebuild the page, which rewrites the macros (ns.RefreshSpellbookPage).
+--[[
+	The setters below only change the stored settings; the menus then rebuild the page, which rewrites every
+	macro already made (ns.RefreshSpellbookPage).
+]]
 
 function ns.SetOption(macro, key, on)
 	SetOption(macro, key, on)
@@ -220,6 +262,10 @@ function ns.ToggleOption(macro, key)
 	SetOption(macro, key, not ns.IsOptionOn(macro, key))
 end
 
+--[[
+	The macro's combat check, a choice of one: "combatOnly" (it casts only in combat), "noCombat" (only out
+	of combat), or nil for neither, the default.
+]]
 local COMBAT_CHECKS = { "combatOnly", "noCombat" }
 
 function ns.CombatCheck(macro)
@@ -235,7 +281,11 @@ function ns.SetCombatCheck(macro, check)
 	SetChoice(macro, COMBAT_CHECKS, check)
 end
 
--- Both on reads as once per combat, as the macro text does; nil casts on every press.
+--[[
+	How often the macro casts, a choice of one: "oncePerCombat" (once until combat ends or the target
+	changes), "oncePerTarget" (once until the target changes), or nil for every press, the default. Both on
+	is read as once per combat, as the macro text reads it.
+]]
 local REPEAT_RULES = { "oncePerCombat", "oncePerTarget" }
 
 function ns.RepeatRule(macro)
@@ -251,6 +301,7 @@ function ns.SetRepeatRule(macro, rule)
 	SetChoice(macro, REPEAT_RULES, rule)
 end
 
+-- Adds an equipment slot to the end of the macro's useItems list, or removes it.
 function ns.ToggleUseSlot(macro, slot)
 	local slots = {}
 	local at = ns.IsUsingSlot(macro, slot)

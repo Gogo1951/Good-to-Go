@@ -30,7 +30,7 @@ ns.WELL_FED_ICON_IDS = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, Classic Era 1.15.9.70576
+	2026-12-08, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- ns.WELL_FED_BUFF_IDS lists food buffs Features/Macros-for-Consumables/Scanner/Scanner-Auras.lua must count as Well Fed although they aren't named "Well Fed" or show another icon, so the buff-food check doesn't nag a player who already has one.
@@ -50,6 +50,7 @@ wago.tools
 	https://wago.tools/db2/ItemEffect?build=1.15.9.70576
 	https://wago.tools/db2/Spell?build=1.15.9.70576
 	https://wago.tools/db2/SpellDuration?build=1.15.9.70576
+	https://wago.tools/db2/SpellName?build=1.15.9.71313
 
 QuestieDB
 	None.

@@ -1,5 +1,11 @@
 local _, ns = ...
 
+--[[
+    Scanner-Character -- reads the character's own facts: profession skills and
+    the session constants (race and class, spell-name caches, the conjure-spell
+    cache). Which buffs the character still needs is Scanner-Auras.lua's job.
+]]
+
 --------------------------------------------------------------------------------
 -- State
 --------------------------------------------------------------------------------
@@ -21,11 +27,25 @@ local PROFESSIONS = {
 }
 
 --[[
-    Era and TBC search the skill list by the skill line's own name, never a
-    spell's: French First Aid is "Premiers soins" as a spell, "Secourisme" as
-    a skill line. Opening collapsed headers fires SKILL_LINES_CHANGED:
-    isOpeningHeaders turns away the ones during the read, and REOPEN_INTERVAL
-    stops a late one from looping.
+    Forever answers by ID (C_SkillInfo.GetSkillLineInfoByID), so no name is
+    read and a collapsed header changes nothing. Era and TBC have no such call
+    and search the skill list by the name the client gives that skill line, so
+    it matches in every locale. Never a spell's name: a profession's spell can
+    be named apart from its skill line (French First Aid is "Premiers soins" as
+    a spell but "Secourisme" as a skill line).
+
+    That list leaves out the lines under a collapsed header. When a profession
+    is missing and a header is collapsed, the read opens the collapsed headers,
+    reads, and closes the same headers again, so the Skills tab looks as the
+    player left it. Headers are opened only out of combat with the Skills tab
+    closed; otherwise the last ranks stand until combat ends or the next skill
+    change.
+
+    Opening and closing a header fires SKILL_LINES_CHANGED, which reads the
+    skills again. isOpeningHeaders turns away the events fired during the read
+    itself. An event the client delivers later lands inside REOPEN_INTERVAL,
+    whose read does not open the headers again, and so does not fire another
+    event. A rank such a read can't see keeps its last value.
 ]]
 local GetSkillLineInfoByID = C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID
 
@@ -50,7 +70,10 @@ local function ReadListedRanks()
 	return ranks, anyCollapsed
 end
 
--- Back to front: a header change shifts only the lines after it.
+--[[
+    Back to front both ways: opening or closing a header adds or removes the
+    lines after it, which leaves the indices before it where they were.
+]]
 local function OpenCollapsedHeaders(opened)
 	for index = ns.GetNumSkillLines() or 0, 1, -1 do
 		local skillName, isHeader, isExpanded = ns.GetSkillLineInfo(index)
@@ -70,7 +93,11 @@ local function CloseHeaders(opened)
 	end
 end
 
--- The second value is false when a missing name may sit under a collapsed header rather than be unlearned.
+--[[
+    Ranks by skill line name for the names given. The second value is whether
+    the whole list was read: when false, a name missing from the ranks may sit
+    under a collapsed header rather than be unlearned.
+]]
 local function ReadRanksByName(names)
 	local ranks, anyCollapsed = ReadListedRanks()
 	if not anyCollapsed then
@@ -173,6 +200,14 @@ end
 -- Session Constants
 --------------------------------------------------------------------------------
 
+--[[
+    One-time, session-constant character setup: race/class detection,
+    spell-name caches, the conjure-spell existence cache, and profession skills.
+    None of these change during a session, so they resolve once and the event
+    handlers (PLAYER_LEVEL_UP, SPELLS_CHANGED, SKILL_LINES_CHANGED) keep the
+    level-dependent pieces fresh afterward. Called once at login, after ns.db
+    exists.
+]]
 function ns.InitializeCharacterConstants()
 	local _, raceToken = UnitRace("player")
 	ns.isNightElf = (raceToken == "NightElf")
@@ -193,6 +228,12 @@ function ns.InitializeCharacterConstants()
 		ns.rapidRegenerationSpellName = C_Spell.GetSpellName(ns.RAPID_REGENERATION_SPELL_ID)
 	end
 
+	--[[
+	    Class detection. Used by macro builders to decide which conjure
+	    branches the player could *eventually* know — so a low-level mage
+	    gets "You don't currently know Conjure Food." while a hunter sees no
+	    message at all (they'll never learn that spell).
+	]]
 	local _, classToken = UnitClass("player")
 	ns.isHunter = (classToken == "HUNTER")
 	ns.isDruid = (classToken == "DRUID")

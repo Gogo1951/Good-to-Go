@@ -60,7 +60,7 @@ L["LIST_LAST_FORMAT"] = "%s和%s"
 L["LIST_OR_PAIR_FORMAT"] = "%s或%s"
 -- Joins the last choice to the ones before it, already joined with LIST_SEPARATOR ("[Fortitude], [Shadow Protection], or [Divine Spirit]").
 L["LIST_OR_LAST_FORMAT"] = "%s或%s"
--- Closes a hover list cut short: %d is how many more it holds, such as the Restock List's Short Items or the beasts that know a pet ability.
+-- Closes a hover list cut short: %d is how many more it holds, such as the beasts that know a pet ability.
 L["LIST_MORE_SENTENCE"] = "还有 %d 个。"
 --[[
     A name with a detail after it: a Spellbook note and its settings ("Target (Mouseover, Self)"), a pet and
@@ -231,11 +231,12 @@ L["TIP_EMPTY_CREATE"] = "你的背包里没有%s了。右键点击 %s 制造一�
 ]]
 L["MINIMAP_BEST_FOOD"] = "当前食物"
 
--- The Ignore List block: its heading, the row that ignores the current food and its tooltip's description,
--- the row that clears the list, and the line under each listed item's own tooltip.
+--[[
+    The Ignore List block: its heading, the row that ignores the current food,
+    the row that clears the list, and the line under each listed item's own tooltip.
+]]
 L["MINIMAP_IGNORE_LIST"] = "忽略列表"
 L["MENU_IGNORE"] = "忽略"
-L["MENU_IGNORE_DESCRIPTION"] = "从现在起，你的食物宏会跳过这种食物。"
 L["MENU_CLEAR_IGNORE"] = "清除忽略列表"
 L["IGNORE_LIST_CLICK_HINT"] = "点击将其移出你的忽略列表。"
 
@@ -267,12 +268,14 @@ L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "没有快用完或已用完的物品。"
 ]]
 L["MENU_RESTOCKER_DESCRIPTION"] = "购买你清单上的物品，并在银行存取。"
 L["MENU_OPTIONS"] = "GtG 选项"
--- The Restocker block's Open row hover while the Restocker is off.
-L["MENU_RESTOCKER_OPEN_OFF_DESCRIPTION"] = "打开你的补货清单。开启 Restocker 后才能使用。"
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
 L["MENU_BUFF_DUTY_PAUSED"] = "已关闭"
 L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "已关闭，直到你加入队伍、重新登录或重载界面。"
+
+-- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
+L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
+	"使用时机和剩余低于此值时补充位于窗口的自身增益标题上。"
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -391,16 +394,13 @@ L["MENU_MORE_FEATURES"] = "更多功能"
 L["MENU_FEATURE_COUNT_ON"] = "%d 项开启"
 L["MENU_FEATURE_COUNT_OFF"] = "%d 项关闭"
 
--- The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
--- Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
+--[[
+    The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
+    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
+]]
 L["MENU_SPELLBOOK_DESCRIPTION"] = "为每个法术提供一键宏，并始终保持最新。"
 L["MENU_OPEN_SPELLBOOK"] = "打开增强法术书"
 
--- The body of Buff Duty's Toggle tooltip in the mini-map menu, under its title. %s is the client's name for the player's class.
-L["MENU_BUFF_DUTY_TOGGLE_CLASS_DESCRIPTION"] =
-	"在你玩%s时开启或关闭增益值班。你的其他职业保留各自的设置。"
--- The title of that tooltip, a Title Case heading. %s is the client's name for the player's class.
-L["MENU_BUFF_DUTY_TOGGLE_CLASS_TITLE"] = "%s的增益值班"
 -- A gray note under Hunter Macros in the mini-map menu when no pet food is in the bags.
 L["MENU_NO_PET_FOOD"] = "背包中没有宠物食物。"
 
@@ -441,7 +441,7 @@ L["GROUP_CONTEXT_BATTLEGROUND_DESCRIPTION"] = "在战场或竞技场内时，无
     checkboxes while none is ticked.
 ]]
 L["OPTIONS_MODE_DESCRIPTION"] =
-	"选择你的食物宏在哪些等级提供%s：任何等级、仅练级时或仅满级时。下方的复选框选择在哪些队伍中。"
+	"选择你的食物宏在哪些等级提供%s。可选任何等级、仅练级时或仅满级时。下方的复选框选择在哪些队伍中。"
 L["OPTIONS_MODE_CAPTION"] = "使用时机"
 L["OPTIONS_GROUPS_NONE"] = "没有勾选任何项，因此永远不会使用。"
 L["LEVEL_FILTER_ANY"] = "任何等级"
@@ -510,17 +510,17 @@ L["OPTIONS_FEATURES_HEADER"] = "功能"
 L["SWITCH_BUFF_DUTY_DESCRIPTION"] =
 	"显示一个窗口，列出队伍中所有缺少你能施放的增益的成员。点击图标即可施放。"
 L["SWITCH_RESTOCKER_DESCRIPTION"] =
-	"按照你的补货清单为背包备足补给：从商人处购买、在银行存取物品，并在存量不足时提醒你。关闭后这些功能全部停止，补货清单窗口也不再可用。你的清单仍会保存。"
+	"按照你的补货清单为背包备足补给，从商人处购买、在银行存取物品，并在存量不足时提醒你。关闭后这些功能全部停止，补货清单窗口也不再可用。你的清单仍会保存。"
 L["SWITCH_SPELLBOOK"] = "启用增强法术书"
 L["SWITCH_SPELLBOOK_DESCRIPTION"] =
 	'在你的法术书中添加一个标签页，为你的法术生成鼠标悬停、光标和自我施法宏，并在你升级和训练时保持更新。关闭后隐藏该标签页并停止更新。它从不删除宏，删除宏需使用增强法术书页面上的"删除宏"按钮。'
 L["SWITCH_SPELLBOOK_CONFIRM_OFF"] =
-	"关闭增强法术书？它的标签页会从法术书中移除，它生成的宏也不再随你升级和训练而更新。这不会删除它们：它们会按现在的样子留在你的动作条上。"
+	"关闭增强法术书？它的标签页会从法术书中移除，它生成的宏也不再随你升级和训练而更新。这不会删除它们。它们会按现在的样子留在你的动作条上。"
 L["SWITCH_MACROS"] = "启用消耗品宏"
 L["SWITCH_MACROS_DESCRIPTION"] =
 	'随着背包变化，让你的食物、水、药水和其他消耗品宏始终指向背包中最好的物品。关闭后停止更新，每个宏保持最后的状态。它从不删除宏，要删除宏，请在消耗品宏页面的"要创建的宏"中取消勾选。'
 L["SWITCH_MACROS_CONFIRM_OFF"] =
-	"关闭消耗品宏？你的宏不再随背包变化而更新，按钮可能会继续去取你已经用完的物品。这不会删除它们：它们会按现在的样子留在你的动作条上。"
+	"关闭消耗品宏？你的宏不再随背包变化而更新，按钮可能会继续去取你已经用完的物品。这不会删除它们。它们会按现在的样子留在你的动作条上。"
 L["SWITCH_INVENTORY_REPORT"] = "启用库存报告"
 L["SWITCH_INVENTORY_REPORT_DESCRIPTION"] =
 	"在物品的鼠标提示中显示你的背包、银行以及本服务器其他角色各有多少件该物品。如果其他插件已显示这些数量，可以将其关闭。"
@@ -662,7 +662,7 @@ L["OPTIONS_CONJURED_FIRST"] = "优先使用魔法制造的食物与水"
 L["OPTIONS_CONJURED_FIRST_DESCRIPTION_FORMAT"] =
 	'魔法制造的食物和水不花钱，并会在你下线后不久消失，因此你的食物和水宏会优先使用它们，即使背包里有恢复量更高的物品。在你没有"%s"时，你的食物宏会先吃增益食物。'
 L["OPTIONS_CONJURED_FIRST_MODE_DESCRIPTION"] =
-	"选择魔法制造的食物和水在哪些等级优先：任何等级、仅练级时或仅满级时。下方的复选框选择在哪些队伍中。"
+	"选择魔法制造的食物和水在哪些等级优先。可选任何等级、仅练级时或仅满级时。下方的复选框选择在哪些队伍中。"
 
 -- Use Restock List Food & Water Last, the second option under Which Food Comes First.
 L["OPTIONS_RESTOCK_LAST"] = "最后使用补货清单中的食物与水"
@@ -754,7 +754,7 @@ L["EXPLOSIVES_MODE_TOSS"] = "左键点击投掷"
 ]]
 L["TAB_FISHING_LURE"] = "钓鱼鱼饵"
 L["OPTIONS_FISHING_LURE_DESCRIPTION"] =
-	"每次按下执行你缺少的下一步：穿上钓鱼装备，吃钓鱼食物，然后使用你最好的鱼饵。"
+	"每次按下执行你缺少的下一步。它会穿上钓鱼装备，吃钓鱼食物，然后使用你最好的鱼饵。"
 -- The page's three section headers.
 L["OPTIONS_FISHING_HEADER_GEAR"] = "装备"
 L["OPTIONS_FISHING_HEADER_FOOD"] = "食物"
@@ -787,7 +787,7 @@ L["OPTIONS_FISHING_USE_LURE_DESCRIPTION"] =
 ]]
 L["TAB_CLASS_MACROS"] = "职业宏"
 L["OPTIONS_CLASS_MACROS_DESCRIPTION"] =
-	"这些选项调整某一职业的宏：喂养宠物、灵魂石和毒药在消耗品宏中开启，且每个分区都会在每个角色上显示。"
+	"只有部分职业会用到的宏的选项。喂养宠物、灵魂石和毒药在消耗品宏中开启。每个职业的分区都会在每个角色上显示。"
 
 -- The class and race sections' headers; %s is the client's name for the class or race.
 L["OPTIONS_CLASS_HEADER_FORMAT"] = "职业选项：%s"
@@ -1029,12 +1029,12 @@ L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION"] =
 	"主手武器没有临时附魔时提醒。任何附魔都算，且队伍中有萨满祭司时不会报告此项。"
 L["OPTIONS_READINESS_OFF_HAND"] = "副手"
 L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION"] =
-	"副手武器没有临时附魔时提醒。任何附魔都算：磨刀石、油剂、毒药或萨满祭司的武器增益。"
+	"副手武器没有临时附魔时提醒。任何附魔都算。磨刀石、油剂、毒药或萨满祭司的武器增益都可以。"
 -- WoW Forever, where an imbue sits beside an oil or stone (ns.WEAPON_ENCHANTS_STACK).
 L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION_STACKED"] =
-	"主手武器缺少临时附魔时提醒。潜行者和萨满祭司需要两项：毒药或武器灌注，加上油剂或磨刀石；其他职业有任意一项即可。"
+	"主手武器缺少临时附魔时提醒。潜行者和萨满祭司需要两项，毒药或武器灌注，加上油剂或磨刀石；其他职业有任意一项即可。"
 L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION_STACKED"] =
-	"副手武器缺少临时附魔时提醒。潜行者需要两项：毒药，加上油剂或磨刀石；其他职业有任意一项即可。"
+	"副手武器缺少临时附魔时提醒。潜行者需要两项，毒药加上油剂或磨刀石；其他职业有任意一项即可。"
 --[[
     Names the OTHER threshold so the two cannot be mistaken for each other: the
     Food & Drinks page has one that decides when a macro treats a buff as spent, and
@@ -1181,11 +1181,11 @@ L["RANK_WATCH_OPT_OUT_DESCRIPTION"] =
     Who whispers for your group: a silver line under Whisper Group Members. %s is one of the three answers
     below, RANK_WATCH_WHISPERER_SELF, _OTHER or _NONE.
 ]]
-L["RANK_WATCH_WHO_WHISPERS_FORMAT"] = "目前为你的队伍发送密语的是：%s"
+L["RANK_WATCH_WHO_WHISPERS_FORMAT"] = "目前谁在为你的队伍发送密语？%s"
 L["RANK_WATCH_WHISPERER_SELF"] = "由你发送。"
 -- %s is the player whose Rank Watch or Rank Sentinel whispers for the group.
 L["RANK_WATCH_WHISPERER_OTHER"] = "由 %s 发送，所以你只会看到聊天输出。"
-L["RANK_WATCH_WHISPERER_NONE"] = "无人：密语队伍成员已关闭。"
+L["RANK_WATCH_WHISPERER_NONE"] = "无人。密语队伍成员已关闭。"
 
 --[[
     Ability Alerts While Leveling: the panel for the level-up prints (LEVEL_UP_SPELLS and the rest), its own
@@ -1205,7 +1205,7 @@ L["RANK_WATCH_LEVEL_UP_PET_DESCRIPTION"] =
 	"为猎人添加宠物训练师的技能，为术士添加恶魔训练师的魔典，均为新等级解锁的内容。"
 L["RANK_WATCH_LEVEL_UP_PET_PAST"] = "包含跳过的宠物技能"
 L["RANK_WATCH_LEVEL_UP_PET_PAST_DESCRIPTION"] =
-	"仅限猎人：添加一行，列出之前等级中你还没有学习的宠物训练师技能。术士不会显示这一行，因为恶魔未被召唤时，游戏不会告诉你它学过哪些魔典。"
+	"添加一行，列出之前等级中你还没有学习的宠物训练师技能。仅限猎人。术士不会显示这一行，因为恶魔未被召唤时，游戏不会告诉你它学过哪些魔典。"
 
 -- Ignored Players, under Rank Watch.
 L["RANK_WATCH_IGNORED_HEADER"] = "已忽略的玩家"
@@ -1270,11 +1270,11 @@ L["RESTOCKER_STOPPED_BOTH_FULL"] = "补货已停止。你的背包和银行都�
 L["RESTOCKER_STOPPED_BANK_FULL"] = "补货已停止。你的银行已满；请腾出一格后重新打开。"
 L["RESTOCKER_STOPPED_BAG_FULL"] = "补货已停止。你的背包已满；请腾出一格后重新打开银行。"
 L["RESTOCKER_STOPPED_NO_PROGRESS"] = "补货已停止。无法继续进行。"
-L["RESTOCKER_STOPPED_COULD_NOT_MOVE"] = "补货已停止。无法移动：%s。"
+L["RESTOCKER_STOPPED_COULD_NOT_MOVE"] = "补货已停止。无法移动%s。"
 -- { count, item name }
 L["RESTOCKER_STUCK_ITEM_FORMAT"] = "%dx %s"
 L["RESTOCKER_STUCK_ITEM_EXTRA_FORMAT"] = "%dx %s（多余）"
-L["RESTOCKER_STOPPED_ERROR"] = "补货因错误而停止：%s"
+L["RESTOCKER_STOPPED_ERROR"] = "补货因错误而停止。%s"
 --[[
     Printed during a merchant restock when the crafting-reagent buyer stands
     down: this merchant stocks some of the reagents the Restock List needs but
@@ -1297,13 +1297,15 @@ L["RESTOCKER_TOWN_REMINDER"] = "在城里的时候记得补货！%s"
     anything from one to a full stack. In SHORT_BUY the first %d is the short
     rows and the second the ones with Buy on. With none to buy, the rest come
     from the bank. SHORT_ITEMS_TITLE titles the line's hover, which lists
-    every short item with have/keep.
+    every short item with SHORT_ITEMS_COUNT, { have, keep }, then MENU_MORE
+    when the list is longer than it shows.
 ]]
 L["RESTOCKER_SHORT_BUY"] = "缺少 %d 种物品，需购买 %d 种。"
 L["RESTOCKER_SHORT_ONE_BUY"] = "缺少 1 种物品，需购买 1 种。"
 L["RESTOCKER_SHORT_NONE_TO_BUY"] = "缺少 %d 种物品。请从银行取出。"
 L["RESTOCKER_SHORT_ONE_NONE_TO_BUY"] = "缺少 1 种物品。请从银行取出。"
 L["RESTOCKER_SHORT_ITEMS_TITLE"] = "缺少的物品"
+L["RESTOCKER_SHORT_ITEMS_COUNT"] = "%d/%d"
 
 --[[
     The counts sentence every reminder's headline is built on
@@ -1479,16 +1481,16 @@ L["STARTER_POPUP_ARROWS"] = "箭矢"
 --[[
     The Reagents & Tools section: the Hearthstone, plus each class's tools and
     spell reagents. Rogues additionally get a Poisons section of their own,
-    whose note under the header opens with the client's name for the class
+    whose note under the header names the class with the client's name for it
     (rogue-colored at the call site) to say the ingredients take care of
     themselves. Both sections name their rows with the client's own item
     names, so neither has row labels here.
 ]]
 L["STARTER_POPUP_REAGENTS_HEADER"] = "施法材料与工具"
 L["STARTER_POPUP_POISONS_HEADER"] = "毒药"
--- %s is the client's name for the Rogue class, rogue-colored, and the colon follows it directly.
+-- %s is the client's name for the Rogue class, rogue-colored.
 L["STARTER_POPUP_POISONS_NOTE"] =
-	"%s：将成品毒药加入你的清单，Good to Go 会在任何出售全部所需材料的商人处自动购买这些材料。"
+	"身为%s，将成品毒药加入你的清单，Good to Go 会在任何出售全部所需材料的商人处自动购买这些材料。"
 --[[
     Checkbox tooltips: { item name, amount }. The first is for ladder items;
     the second for single-tier reagents, which never upgrade.
@@ -1527,7 +1529,7 @@ L["RESTOCKER_ADD_BUTTON"] = "添加"
 ]]
 L["RESTOCKER_PICK_STAPLES_BUTTON"] = "挑选基础物资"
 L["RESTOCKER_PICK_STAPLES_TOOLTIP"] =
-	"从适合你职业和等级的基础物资中选择：食物、水、弹药、毒药和施法材料。勾选一项即可将其加入此清单，取消勾选则会将其移除。"
+	"从适合你职业和等级的基础物资中选择。包括食物、水、弹药、毒药和施法材料。勾选一项即可将其加入此清单，取消勾选则会将其移除。"
 L["RESTOCKER_ADD_TOOLTIP_TITLE"] = "添加物品"
 L["RESTOCKER_ADD_TOOLTIP_BODY"] =
 	"将背包中的物品拖到这里或此窗口的任意位置，或输入物品 ID 后按回车。"
@@ -1562,15 +1564,19 @@ L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "背包中没有可添加的物品"
     the list, and Manage Lists.
 
     USED_BY's %s is those characters, the client's own names joined with
-    LIST_SEPARATOR, which also joins them on the selector's menu and in the
-    delete confirmation. Each name is colored by its class at the call site.
-    Keep USED_BY short: the line shares its row with the selector and the
-    Manage Lists button, and truncates when it outgrows the space. MANAGE is
-    that button's caption and the title of its tooltip.
+    LIST_SEPARATOR, which also joins them in the delete confirmation. Each
+    name is colored by its class at the call site. Keep USED_BY short: the
+    line shares its row with the selector and the Manage Lists button, and
+    truncates when it outgrows the space. LIST_USED_BY_NOTE is the gray note
+    under each list on the selector's menu, a sentence: its %s is the same
+    names joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("Katz and Aiek"),
+    or one name alone. MANAGE is that button's caption and the title of its
+    tooltip.
 ]]
 L["RESTOCKER_PROFILE_LABEL"] = "清单"
 L["RESTOCKER_PROFILE_TOOLTIP"] = "为此角色切换到其他补货清单，或新建一个清单。"
 L["RESTOCKER_USED_BY"] = "使用者：%s"
+L["RESTOCKER_LIST_USED_BY_NOTE"] = "%s 正在使用。"
 L["RESTOCKER_MANAGE"] = "管理清单"
 L["RESTOCKER_MANAGE_TOOLTIP"] = "新建一个清单，或复制、重命名、删除此清单。"
 --[[
@@ -1659,12 +1665,14 @@ L["RESTOCKER_COLUMN_REPUTATION"] = "声望"
 L["RESTOCKER_COLUMN_AMOUNT"] = "保留"
 
 --[[
-    A toggle column's heading sets the column for every item shown. HINT closes
-    the heading's tooltip; ON and OFF are the two entries of the menu a click on
+    A toggle column's heading sets the column for every item shown. CLICK is
+    the click line that closes the heading's tooltip, with TOOLTIP_KEY_CLICK
+    gray on its right; ON and OFF are the two entries of the menu a click on
     the heading opens; SHOWN, gray on their right, is how many of the items shown
-    the column can be set on. Menu entries: title case, no terminal punctuation.
+    the column can be set on. Click lines and menu entries: title case, no
+    terminal punctuation.
 ]]
-L["RESTOCKER_COLUMN_BULK_HINT"] = "此标题可为当前显示的所有物品设置此项。"
+L["RESTOCKER_COLUMN_BULK_CLICK"] = "为显示的所有物品设置"
 L["RESTOCKER_BULK_ON"] = "开启"
 L["RESTOCKER_BULK_OFF"] = "关闭"
 L["RESTOCKER_BULK_SHOWN"] = "显示 %d 项"
@@ -1701,9 +1709,7 @@ L["RESTOCKER_NO_MATCH_GROUP"] = "此分类中已没有物品。"
     rest above, and the all-stocked line is MINIMAP_RESTOCKER_STOCKED, so the
     window and the mini-map menu say the same thing in the same words.
 
-    LIST_MORE_SENTENCE closes the Short Items tooltip when the list is longer than
-    it shows. REMOVED_ITEM is a removed row's text, gray
-    in its place on the list: %s is the item's name. UNDO is the button where
+    REMOVED_ITEM is a removed row's text, gray in its place on the list: %s is the item's name. UNDO is the button where
     its remove button was, which puts the item back; UNDO_TOOLTIP renders in
     the title slot.
 ]]
@@ -1768,7 +1774,7 @@ L["RESTOCKER_REPUTATION_TOOLTIP_TITLE"] = "所需商人声望"
     last sentence names the dash; "Any" is still the menu's first entry.
 ]]
 L["RESTOCKER_REPUTATION_TOOLTIP_DISCOUNTS"] =
-	"设置 Good to Go 向商人购买前所需的声望等级；声望还会降低价格：%s 5%%，%s 10%%，%s 15%%，%s 20%%。短横线表示向任何商人购买。"
+	"设置 Good to Go 向商人购买前所需的声望等级。每个声望等级还会降低价格，%s 降低 5%%，%s 降低 10%%，%s 降低 15%%，%s 降低 20%%。短横线表示向任何商人购买。"
 
 --[[
     Why a cell cannot be set on its row: the tooltip a dimmed cell shows under
@@ -1785,9 +1791,6 @@ L["POPUP_REPLACED_RELOAD"] =
 	"Good to Go 已关闭被它取代的 %s。现在重载界面，让旧插件停止运行吗？"
 L["POPUP_REPLACED_RELOAD_ACCEPT"] = "立即重载"
 L["POPUP_REPLACED_LATER"] = "稍后"
--- The Spellbook's confirm buttons, each naming what it does; the other button is the client's Cancel.
-L["POPUP_DELETE"] = "删除"
-L["POPUP_RESET"] = "重置"
 
 -- MIGRATION (remove after 2026-12-08): the import from the add-ons this one replaces.
 L["CHAT_LEGACY_IMPORTED"] = "已复制你的 %s 设置。"
@@ -1805,8 +1808,10 @@ L["POPUP_LEGACY_IMPORT_DECLINE"] = "不用了，谢谢"
 -- Options: Group Buffs and Reported Ranks
 --------------------------------------------------------------------------------
 
--- The Group Buffs and Reported Ranks panels' titles, and the stand-in for a spell whose name the client hasn't loaded
--- yet (an item's is LOADING_ITEM).
+--[[
+    The Group Buffs and Reported Ranks panels' titles, and the stand-in for a spell whose name the client hasn't loaded
+    yet (an item's is LOADING_ITEM).
+]]
 L["BUFF_DUTY_TRACKED_HEADER"] = "队伍增益"
 L["RANK_WATCH_TRACKED_HEADER"] = "报告的法术等级"
 L["TRACKED_SPELL_PENDING"] = "法术 #%d"
@@ -1826,7 +1831,7 @@ L["BUFF_DUTY_WHEN_DESCRIPTION"] = "选择窗口何时可以出现。"
 L["BUFF_DUTY_WHEN_NONE"] = "没有勾选任何项，因此窗口永远不会出现。"
 L["BUFF_DUTY_AURAS_HIDDEN"] = "增益值班在此处看不到增益。游戏在这个区域对插件隐藏了增益。"
 L["BUFF_DUTY_WHERE_DESCRIPTION"] =
-	"设置窗口在哪里显示：任何地方，或仅在副本内，例如地下城或团队副本。"
+	"设置窗口在哪里显示。可选任何地方，或仅在副本内，例如地下城或团队副本。"
 L["BUFF_DUTY_WHERE_ALWAYS"] = "任何地方"
 L["BUFF_DUTY_WHERE_INSTANCE"] = "在副本中"
 L["BUFF_DUTY_CLASSES_DESCRIPTION"] = "在玩这些职业时显示窗口。"
@@ -1873,7 +1878,7 @@ L["BUFF_DUTY_ASK_TARGET_MESSAGE_DESCRIPTION"] =
 L["BUFF_DUTY_ASK_TARGET_TOKENS"] = "占位符：%s 对方名字，%s 增益"
 L["BUFF_DUTY_ASK_OTHERS"] = "请求增益"
 L["BUFF_DUTY_ASK_OTHERS_DESCRIPTION"] =
-	"在窗口中加入请求增益一行：显示你的队伍缺少的团队增益，以及每种增益有多少人需要。左键点击一个即可向队伍请求，右键点击则密语能施放它的玩家。"
+	"在窗口中加入请求增益一行。它显示你的队伍缺少的团队增益，以及每种增益有多少人需要。左键点击一个即可向队伍请求，右键点击则密语能施放它的玩家。"
 --[[
     The whispered ask's composer, under Ask for Buffs.
     TRANSLATORS: keep {names} and {spell} exactly as written; they are the tokens players type into the whisper.
@@ -1914,18 +1919,18 @@ L["BUFF_DUTY_BUFFS_DESCRIPTION"] =
 -- The Self-Buffs panel, under Buff Duty: its name and description.
 L["BUFF_DUTY_SELF_HEADER"] = "自身增益"
 L["BUFF_DUTY_SELF_DESCRIPTION"] =
-	"你能对自己施放的所有增益，固定在窗口顶部。你的队伍增益也在这里，用于你自己身上；给其他人的设置在队伍增益中。"
+	"你能对自己施放的所有增益，固定在窗口顶部。你的队伍增益也在这里，用于它们在你身上时。其他人是否获得由队伍增益决定。"
 --[[
     Muted note after a class name on the Self-Buffs panel, for a family of self
     buffs only one of which can be up at a time. Keyed by the family.
 ]]
-L["BUFF_DUTY_SELF_NOTE_ASPECT"] = "任意一种守护即可"
-L["BUFF_DUTY_SELF_NOTE_BLESSING"] = "你的任意一种祝福即可"
-L["BUFF_DUTY_SELF_NOTE_MAGE_ARMOR"] = "任意一种护甲即可"
-L["BUFF_DUTY_SELF_NOTE_PALADIN_AURA"] = "任意一种光环即可"
-L["BUFF_DUTY_SELF_NOTE_SHAMAN_SHIELD"] = "任意一种护盾即可"
-L["BUFF_DUTY_SELF_NOTE_WARLOCK_ARMOR"] = "任意一种护甲即可"
-L["BUFF_DUTY_SELF_NOTE_WARLOCK_DEMON"] = "两种恶魔增益任意一种即可"
+L["BUFF_DUTY_SELF_NOTE_ASPECT"] = "任意一种守护即可。"
+L["BUFF_DUTY_SELF_NOTE_BLESSING"] = "你的任意一种祝福即可。"
+L["BUFF_DUTY_SELF_NOTE_MAGE_ARMOR"] = "任意一种护甲即可。"
+L["BUFF_DUTY_SELF_NOTE_PALADIN_AURA"] = "任意一种光环即可。"
+L["BUFF_DUTY_SELF_NOTE_SHAMAN_SHIELD"] = "任意一种护盾即可。"
+L["BUFF_DUTY_SELF_NOTE_WARLOCK_ARMOR"] = "任意一种护甲即可。"
+L["BUFF_DUTY_SELF_NOTE_WARLOCK_DEMON"] = "两种恶魔增益任意一种即可。"
 L["BUFF_DUTY_SELF_REFRESH_OFF"] = "关闭"
 L["BUFF_DUTY_SELF_REFRESH_MISSING"] = "缺失时"
 --[[
@@ -1939,7 +1944,7 @@ L["BUFF_DUTY_ROW_OTHER"] = "其他增益"
 -- Each category's page opens with When to Use, a dropdown of when the window shows that category.
 L["BUFF_DUTY_ROW_WHEN"] = "使用时机"
 L["BUFF_DUTY_ROW_WHEN_DESCRIPTION"] =
-	"设置窗口何时显示这些增益：总是、在任何小队或团队中，或仅在团队中。"
+	"设置窗口何时显示这些增益。可选总是、在任何小队或团队中，或仅在团队中。"
 L["BUFF_DUTY_ROW_WHEN_ALWAYS"] = "总是"
 L["BUFF_DUTY_ROW_WHEN_GROUP"] = "小队或团队中"
 L["BUFF_DUTY_ROW_WHEN_RAID"] = "团队中"
@@ -1954,8 +1959,10 @@ L["BUFF_DUTY_FOOD_PAGE_DESCRIPTION"] = "你携带的增益食物，在你缺少�
 ]]
 L["BUFF_DUTY_WELL_FED_DESCRIPTION_FORMAT"] =
 	'当你缺少"%s"且身上有增益食物时显示。在窗口中点击它即可食用最好的一种。'
--- The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
--- SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
+--[[
+    The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
+    SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
+]]
 L["BUFF_DUTY_SCROLLS"] = "卷轴"
 -- The heading over Well Fed, Scrolls, Flasks & Elixirs and Other Buffs in the window.
 L["BUFF_DUTY_CONSUMABLES"] = "消耗品"
@@ -1988,14 +1995,16 @@ L["BUFF_DUTY_WEAPON_PICK_DESCRIPTION"] =
 	"提供%s，用于你的%s武器。当武器上没有任何已勾选的选项时，会提供你拥有的每一种。"
 L["BUFF_DUTY_SELF_ENABLE"] = "自身增益"
 L["BUFF_DUTY_SELF_ENABLE_DESCRIPTION"] =
-	"当你自己的增益缺失或即将结束时，将其显示在窗口顶部：包括只能对自己施放的增益（例如护甲类法术或心灵之火），以及你身上的队伍增益。可在自身增益中选择要显示哪些。"
+	"当你自己的增益缺失或即将结束时，将其显示在窗口顶部。包括只能对自己施放的增益（例如护甲类法术或心灵之火），以及你身上的队伍增益。可在自身增益中选择要显示哪些。"
 L["BUFF_DUTY_WEAPON_ENABLE"] = "武器增益"
 L["BUFF_DUTY_WEAPON_ENABLE_DESCRIPTION"] =
 	"将武器上缺失或即将结束的毒药、武器强化、油、磨刀石和鱼饵，与你的自身增益一起显示在窗口顶部。点击即可施加。可在武器增益中选择要显示哪些。"
 
 -- The window itself
--- A buff icon's tooltip, a line per click: the job on the left, the click (TOOLTIP_KEY_CLICK, TOOLTIP_KEY_RIGHT_CLICK)
--- on the right. %s is who the cast lands on; TAKE_OFF is a Return the Favor icon's right-click.
+--[[
+    A buff icon's tooltip, a line per click: the job on the left, the click (TOOLTIP_KEY_CLICK, TOOLTIP_KEY_RIGHT_CLICK)
+    on the right. %s is who the cast lands on; TAKE_OFF is a Return the Favor icon's right-click.
+]]
 L["BUFF_DUTY_TOOLTIP_CAST"] = "对 %s 施放"
 L["BUFF_DUTY_TOOLTIP_TAKE_OFF"] = "从列表中移除"
 -- %s is the client's "Main Hand" or "Off Hand".
@@ -2012,24 +2021,17 @@ L["BUFF_DUTY_TOOLTIP_READ"] = "从背包中阅读一个。"
     consumables and weapon buffs. %s in the weapon row's hover is the poison, imbue, oil, stone or lure.
 ]]
 L["BUFF_DUTY_MENU_OPTIONS"] = "选项"
-L["BUFF_DUTY_MENU_WEAPON_DESCRIPTION_FORMAT"] = "当武器缺少其增益时，在窗口中提供%s。"
 L["BUFF_DUTY_MENU_ALL_SETTINGS"] = "所有增益值班设置"
-L["BUFF_DUTY_MENU_ALL_SETTINGS_DESCRIPTION"] =
-	"打开增益值班设置，其中包含窗口可显示的每个时机、职业和增益。"
 -- The Options menu's Window Opacity row, and its flyout of 0% to 100%. %d is the percent.
 L["BUFF_DUTY_MENU_OPACITY"] = "窗口不透明度"
-L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"] = "设置窗口背景的不透明度。文字和图标始终清晰。"
 L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
 -- The Options menu's Font and Font Size rows. Font's flyout lists Game Default, then SharedMedia's fonts by their own names; Font Size's lists bare numbers.
 L["BUFF_DUTY_MENU_FONT"] = "字体"
-L["BUFF_DUTY_MENU_FONT_DESCRIPTION"] =
-	"设置窗口文字的字体。其他插件通过 SharedMedia 共享的字体也会列出。"
 L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "游戏默认"
 L["BUFF_DUTY_MENU_FONT_SIZE"] = "字体大小"
-L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"] = "设置窗口文字的大小。图标上的数字保持原有大小。"
 --[[
     The window's category menus, each opened by its category line's arrow:
-    Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
+    When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
     the category uses, each On or Off. The Options menu's Show in Window lists
     every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
@@ -2055,6 +2057,10 @@ L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] = "选择你不在该形态时窗口�
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "其他玩家"
 -- The Options menu's group over Refresh Under and Group Buffs.
 L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "小队或团队"
+-- The Options menu's group over a toggle per raid group (%d is 1 to 8), then Skip Offline Players.
+L["BUFF_DUTY_MENU_RAID_GROUPS"] = "团队小队"
+L["BUFF_DUTY_MENU_GROUP_NUMBER"] = "第%d队"
+L["BUFF_DUTY_MENU_SKIP_OFFLINE"] = "跳过离线玩家"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] = "缺少其增益时在窗口中提供%s。关闭则跳过。"
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.
 L["BUFF_DUTY_MENU_BUFF_FOOD"] = "增益食物"
@@ -2062,28 +2068,17 @@ L["BUFF_DUTY_MENU_BUFF_FOOD"] = "增益食物"
 L["BUFF_DUTY_TOOLTIP_EAT"] = "从背包中食用一个。请保持坐下，直到获得进食充分效果。"
 L["BUFF_DUTY_TOOLTIP_GROUP"] = "对 %s 及其小队施放。"
 -- A raid group icon's tooltip, the line under its title: the members who need it (%s, joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT).
-L["BUFF_DUTY_TOOLTIP_NEEDS"] = "需要的人：%s。"
+L["BUFF_DUTY_TOOLTIP_NEEDS"] = "需要的人有%s。"
 -- The Ask row under Target: its label (%s is the target's name in their class color), and its icons' tooltip: who the whisper goes to, or, once asked, who and the whole minutes until they can be asked again.
 L["BUFF_DUTY_ASK_TARGET_ROW"] = "请求 %s"
 L["BUFF_DUTY_TOOLTIP_ASK_TARGET"] = "友好地密语 %s 请求该增益。"
 L["BUFF_DUTY_TOOLTIP_ASKED"] = "已经请求过 %s。%d 分钟后可再次请求。"
--- An Ask for Buffs icon's menu, its ask rows: a click asks the group for the buff (PARTY, RAID, BATTLEGROUND or INSTANCE, the client's own word), a right-click whispers the players who can cast it: %s is one or two names (LIST_PAIR_FORMAT), or BUFF_DUTY_OTHERS_ASK_PEOPLE past two.
+-- An Ask for Buffs icon's menu, its ask rows: one asks the group for the buff (PARTY, RAID, BATTLEGROUND or INSTANCE, the client's own word), the other whispers the players who can cast it, as a Right-Click on the icon does (MENU_CLICK_RIGHT on its right): %s is one or two names (LIST_PAIR_FORMAT), or BUFF_DUTY_OTHERS_ASK_PEOPLE past two.
 L["BUFF_DUTY_OTHERS_HINT_ASK"] = "在%s中请求"
 L["BUFF_DUTY_OTHERS_HINT_WHISPER"] = "密语%s"
-L["BUFF_DUTY_OTHERS_SHORTCUT_LEFT"] = "快捷方式：左键点击该增益的图标。"
-L["BUFF_DUTY_OTHERS_SHORTCUT_RIGHT"] = "快捷方式：右键点击该增益的图标。"
 -- An Ask for Buffs menu's name row, on the right: the whole minutes left on that player's buff, or Missing once there is none.
 L["BUFF_DUTY_OTHERS_MINUTES"] = "%d 分钟"
 L["BUFF_DUTY_OTHERS_MISSING"] = "缺少"
---[[
-    The ask either click sends, signed off like every sent message ({star} ... // GtG), and it
-    asks, so it ends in a question mark. Up to five missing players are named (ONE for one,
-    NAMES for two to five, joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT), then the buff's link;
-    past five, COUNT gives how many, then the link.
-]]
-L["BUFF_DUTY_OTHERS_ASK_ONE"] = "麻烦谁能给%s加个%s吗？"
-L["BUFF_DUTY_OTHERS_ASK_NAMES"] = "麻烦谁能给%s加个%s吗？"
-L["BUFF_DUTY_OTHERS_ASK_COUNT"] = "麻烦谁能给%d名玩家加个%s吗？"
 -- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d 名玩家"
 -- The window's close button.
@@ -2095,16 +2090,20 @@ L["BUFF_KEY"] = "施放下一个增益"
 -- %s is a player's name.
 L["BUFF_KEY_WAITING"] = "正在等待 %s 进入范围。"
 L["BUFF_KEY_DONE"] = "大家都有增益了。Good to Go！"
+--[[
+    Shown when a press's cast fails for line of sight or range, and the key moves that player to
+    the end of its list. %s is a player's name. MOVING_ON follows after a space, naming who the
+    next press goes to, and is left off when nobody else is left.
+]]
+L["BUFF_KEY_OUT_OF_SIGHT"] = "%s 不在视野内。"
+L["BUFF_KEY_OUT_OF_RANGE"] = "%s 超出范围。"
+L["BUFF_KEY_MOVING_ON"] = "转向 %s。"
 -- Printed when Buff Duty or the key skips a PvP-flagged player. %s is the player's name.
 L["BUFF_DUTY_PVP_FLAGGED"] =
 	'已跳过 %s，该玩家已开启 PvP。要仍为其施放增益，请开启"为已开启 PvP 的玩家施放增益"。'
 L["BUFF_KEY_OFF"] = "增益值班已关闭。"
---[[
-    The Buff Duty window's last line, under Options, while the Cast Next Buff key has none: the options
-    command (OPTIONS_COMMAND), then the key's name (BUFF_KEY). Kept to about three lines at the window's
-    narrowest, with the command near the start so a line never breaks inside it.
-]]
-L["BUFF_DUTY_KEY_TIP"] = "提示：在 %s 中为 %s 绑定按键，即可一键施放全部增益。"
+-- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; /gtg is OPTIONS_COMMAND. One row that never wraps.
+L["BUFF_DUTY_KEY_ROW"] = "在 /gtg 中绑定施放下一个增益"
 
 --------------------------------------------------------------------------------
 -- Spellbook
@@ -2124,11 +2123,7 @@ L["MACRO_NAME_RANK_SUFFIX"] = " R%s"
 L["MACRO_TEXT"] = "宏文本"
 L["MENU_GROUP_MACRO_STORAGE"] = "宏存储位置"
 L["MENU_MACRO_TAB_CHARACTER"] = "角色"
-L["MENU_MACRO_TAB_CHARACTER_DESCRIPTION"] =
-	"将此宏保存在仅此角色可见的角色专用宏中。这些栏位已满时改用通用宏。"
 L["MENU_MACRO_TAB_GENERAL"] = "通用"
-L["MENU_MACRO_TAB_GENERAL_DESCRIPTION"] =
-	"将此宏保存在整个账号共享的通用宏中，节省角色栏位。通用宏已满时改用角色专用宏。"
 L["MENU_MACRO_TAB_NOTE"] = "立即移动此宏，并保留在你的动作条上。"
 L["MENU_MACRO_LENGTH"] = "%d / %d"
 L["MENU_DYNAMIC_RANK"] = "动态等级"
@@ -2142,7 +2137,7 @@ L["MENU_LEAVE_FORM_BEFORE"] = "施法前取消形态"
 L["MENU_RIGHT_CLICK_FOR"] = "右键点击施放%s"
 -- the category menu's version of it, for spells with different group versions
 L["MENU_RIGHT_CLICK_GROUP"] = "右键点击施放群体版本"
--- TRANSLATORS: the category menu's title and its gear's tooltip; %d is how many spells it lists, %s its name ("All 6 Heals").
+-- TRANSLATORS: the category menu's title; %d is how many spells it lists, %s its name ("All 6 Heals").
 L["MENU_CATEGORY_TITLE"] = "全部 %d 个%s"
 L["MENU_ONCE_PER_COMBAT"] = "每场战斗施放一次"
 L["MENU_ONCE_PER_TARGET"] = "每个目标施放一次"
@@ -2162,13 +2157,9 @@ L["MENU_DUPLICATE"] = "复制"
 L["MENU_DELETE"] = "删除"
 L["MENU_DELETE_USED_ONE"] = "用于 1 个动作条"
 L["MENU_DELETE_USED"] = "用于 %d 个动作条"
-L["MENU_DELETE_DESCRIPTION"] =
-	"删除此宏，这会将它从动作条上移除，并重置它的所有选项。在本页点击或拖动它即可重新生成。"
-L["MENU_DELETE_COPY_DESCRIPTION"] =
-	"将此副本从本页移除，并从你的宏中删除，这会将它从动作条上移除。"
-L["MENU_DELETE_CONFIRM"] = "删除 %s？它会从你的动作条上移除，选项也会重置。"
--- The same ask for a macro on none of your bars.
-L["MENU_DELETE_CONFIRM_UNUSED"] = "删除 %s？它的选项会重置。"
+-- the spell menu's gold headings over its Cast group (Conditionals to Rank) and its Macro group (Storage, Text)
+L["MENU_HEADING_CAST"] = "施放"
+L["MENU_HEADING_MACRO"] = "宏"
 L["MENU_GROUP_RANK"] = "等级"
 L["MENU_GROUP_WHEN"] = "时机"
 L["MENU_GROUP_FIRST"] = "首先"
@@ -2179,54 +2170,33 @@ L["MENU_GROUP_TARGET"] = "目标"
 L["MENU_PRIORITY_1"] = "第一优先"
 L["MENU_PRIORITY_2"] = "第二优先"
 L["MENU_PRIORITY_3"] = "第三优先"
-L["MENU_PRIORITY_DESCRIPTION"] =
-	"宏依次尝试的对象。某个对象无法承受该法术时会被跳过；如果都不行，就像普通法术一样施放。"
 L["MENU_UNIT_NONE"] = "无"
-L["MENU_UNIT_NONE_DESCRIPTION"] = "列表到此结束。"
 L["MENU_UNIT_TARGET"] = "目标"
-L["MENU_UNIT_TARGET_DESCRIPTION"] = "当你的目标可以承受该法术时，对其施放。"
 L["MENU_UNIT_SELF"] = "自己"
-L["MENU_UNIT_SELF_DESCRIPTION"] =
-	'对你自己施放。你总是可以承受，因此"自己"之后的对象永远不会被尝试。'
 L["MENU_UNIT_PET"] = "宠物"
-L["MENU_UNIT_PET_DESCRIPTION"] = "当你的宠物在场且可以承受该法术时，对其施放。"
 L["MENU_UNIT_FOCUS"] = "焦点"
-L["MENU_UNIT_FOCUS_DESCRIPTION"] = "当你有焦点目标且它可以承受该法术时，对其施放。"
 L["MENU_UNIT_TARGETS_TARGET"] = "目标的目标"
-L["MENU_UNIT_TARGETS_TARGET_DESCRIPTION"] =
-	"当目标的目标可以承受该法术时，对其施放，例如你所选敌人正在攻击的坦克。"
 L["MENU_UNIT_MOUSEOVER"] = "鼠标悬停"
-L["MENU_UNIT_MOUSEOVER_DESCRIPTION"] =
-	"当你光标下的单位（无论在游戏世界中还是在单位框体上）可以承受该法术时，对其施放。"
+--[[
+    TRANSLATORS: the note under Target naming the targets after the first ("Then Target, then Self."); %s is the
+    second target, followed by MENU_TARGET_THEN_NEXT for each one after it.
+]]
+L["MENU_TARGET_THEN"] = "然后是%s。"
+L["MENU_TARGET_THEN_NEXT"] = "，然后是%s"
 L["MENU_OPTIONS_COUNT"] = "%d 个选项"
+-- the Conditionals row's value: how many rows are set
+L["MENU_CONDITIONS_COUNT_ONE"] = "%d 个条件"
+L["MENU_CONDITIONS_COUNT"] = "%d 个条件"
 L["MENU_HIGHEST"] = "最高等级"
-L["MENU_HIGHEST_DESCRIPTION"] = "施放你已学会的最高等级。"
-L["MENU_FIXED_RANK_DESCRIPTION"] = "无论什么等级，总是施放%s。"
 L["MENU_ANY_TIME"] = "任何时候"
-L["MENU_ANY_TIME_DESCRIPTION"] = "战斗中和非战斗时都会施放。"
 L["MENU_IN_COMBAT"] = "战斗中"
-L["MENU_IN_COMBAT_DESCRIPTION"] = "仅在战斗中施放。非战斗时宏不做任何事，包括其中的物品。"
-L["MENU_OUT_OF_COMBAT_DESCRIPTION"] =
-	"仅在非战斗时施放。战斗中宏不做任何事，包括其中的物品。"
 L["MENU_EVERY_PRESS"] = "每次按下"
-L["MENU_EVERY_PRESS_DESCRIPTION"] = "每次按下都会施放。"
-L["MENU_GROUP_VERSION_DESCRIPTION"] = "右键点击施放%s。左键点击仍然施放%s。"
-L["MENU_GROUPED_SPELL_DESCRIPTION"] =
-	"让宏可以施放%s。在这里勾选的法术中，宏会施放你最后学会的那个，因此它会随着你的训练而升级。"
 L["MENU_GROUPED_SPELL_NOT_LEARNED"] = "尚未学会。现在勾选，学会后宏就会使用它。"
-L["MENU_PET_DESCRIPTION"] = "当你的%s在场时，宏会施放%s，而不是再次召唤它。"
-L["MENU_STANCE_DESCRIPTION"] = "先切换到%s，除非你已经处于该状态。"
-L["MENU_USE_ITEM_DESCRIPTION"] =
-	"在施法前使用。物品按你勾选的顺序使用，每项后面的数字表示它的顺序。"
 -- an equipped item with a Use effect, in the First menu and the tooltip ("Use Trinket 1: Burst of Knowledge")
 L["MENU_USE_SLOT"] = "使用%s"
-L["MENU_DUPLICATE_DESCRIPTION"] =
-	"在本页再添加一个此宏的副本，初始选项与此相同，方便你进行不同的设置。"
 
 -- Page: Conditionals
 L["MENU_GROUP_CONDITIONALS"] = "条件"
-L["MENU_CONDITIONALS_DESCRIPTION"] =
-	"在增强法术书窗口旁打开条件面板，在条件满足时（例如按住 Shift 或使用天赋 2），宏可以施放另一个法术。"
 L["MENU_RIGHT_CLICK_TAKEN"] = "某个条件已使用右键点击。移除它才能开启此项。"
 -- TRANSLATORS: the panel's title after the spell's name and "//" ("Fireball // Conditionals").
 L["CONDITIONALS_TITLE"] = "条件"
@@ -2235,9 +2205,7 @@ L["CONDITIONALS_OTHERWISE"] = "否则"
 -- TRANSLATORS: joins a row's two conditions ("Spec 2 and Alt Held").
 L["CONDITIONALS_AND"] = "且"
 L["CONDITIONALS_AND_MENU"] = "添加第二个条件"
-L["CONDITIONALS_AND_DESCRIPTION"] = "添加第二个条件。只有两者都满足时，这一行才会施放。"
 L["CONDITIONALS_DROP_SECOND"] = "移除此条件"
-L["CONDITIONALS_DROP_SECOND_DESCRIPTION"] = "这一行重新只检查第一个条件。"
 L["CONDITIONALS_ADD"] = "+ 添加条件"
 L["CONDITIONALS_ADD_DESCRIPTION"] = "在底部添加一行。先选择它的条件，再选择它施放的法术。"
 L["CONDITIONALS_ADD_LIMIT"] =
@@ -2251,7 +2219,7 @@ L["CONDITIONALS_CANNOT_PICK"] = "只有已学会的法术才能由条件施放�
 L["CONDITIONALS_EMPTY"] =
 	"还没有条件。添加一个，就能在按住 Shift、战斗中等情况下施放另一个法术。"
 L["CONDITIONALS_SHADOWED"] =
-	"永远不会施放：上方第 %d 行在这一行满足时也必定满足，并且会先施放。"
+	"永远不会施放。上方第 %d 行在这一行满足时也必定满足，并且会先施放。"
 L["CONDITIONALS_KEY_DRAG"] = "把法术拖到这里"
 L["CONDITIONALS_ACTION_DROP"] = "在这一行施放"
 L["CONDITIONALS_ACTION_PICK"] = "从本页选择"
@@ -2296,8 +2264,6 @@ L["SUBTEXT_CONDITIONALS"] = "%d 个条件"
 
 -- Page: Cast Sequence
 L["MENU_GROUP_CAST_SEQUENCE"] = "施法序列"
-L["MENU_CAST_SEQUENCE_DESCRIPTION"] =
-	"在增强法术书窗口旁打开施法序列面板，每次按下宏都会按顺序施放下一个法术，例如先腐蚀术，然后痛苦诅咒，再然后献祭。"
 -- TRANSLATORS: how many spells a Cast Sequence casts in turn, the macro's own included ("3 Steps").
 L["MENU_CAST_SEQUENCE_STEPS"] = "%d 步"
 -- TRANSLATORS: the panel's title after the spell's name and "//" ("Corruption // Cast Sequence").
@@ -2316,30 +2282,22 @@ L["CAST_SEQUENCE_REMOVE_DESCRIPTION"] = "移除这一步。"
 L["CAST_SEQUENCE_REORDER_DESCRIPTION"] = "拖到另一步上，把这一步移到那里。"
 L["CAST_SEQUENCE_END"] = "最后一步之后"
 L["CAST_SEQUENCE_END_LOOP"] = "重新开始"
-L["CAST_SEQUENCE_END_LOOP_DESCRIPTION"] = "下次按下会再次施放宏本身的法术，序列循环进行。"
 L["CAST_SEQUENCE_END_STOP"] = "停止"
-L["CAST_SEQUENCE_END_STOP_DESCRIPTION"] =
-	"以 NULL 结束，这是一个无人知晓的法术，因此之后再按也不会施放任何东西，直到重置让序列重新开始。"
 L["CAST_SEQUENCE_RESET"] = "重新开始的时机"
 L["CAST_SEQUENCE_RESET_NEVER"] = "从不"
 L["CAST_SEQUENCE_RESET_TARGET"] = "切换目标"
-L["CAST_SEQUENCE_RESET_TARGET_DESCRIPTION"] = "当你切换目标时，序列从第一步重新开始。"
 L["CAST_SEQUENCE_RESET_COMBAT"] = "战斗结束"
-L["CAST_SEQUENCE_RESET_COMBAT_DESCRIPTION"] = "当你脱离战斗时，序列从第一步重新开始。"
 L["CAST_SEQUENCE_RESET_SHIFT"] = "按住 Shift"
 L["CAST_SEQUENCE_RESET_CTRL"] = "按住 Ctrl"
 L["CAST_SEQUENCE_RESET_ALT"] = "按住 Alt"
-L["CAST_SEQUENCE_RESET_MODIFIER_DESCRIPTION"] = "按住此键按下宏时，序列重新开始，施放第一步。"
 L["CAST_SEQUENCE_RESET_SECONDS_MENU"] = "闲置秒数"
-L["CAST_SEQUENCE_RESET_SECONDS_MENU_DESCRIPTION"] =
-	"当宏在这么长时间内没有被按下时，序列重新开始。"
 L["CAST_SEQUENCE_RESET_SECONDS_OFF"] = "关闭"
 -- TRANSLATORS: a Cast Sequence reset after this many seconds without a press ("5 Seconds Idle").
 L["CAST_SEQUENCE_RESET_SECONDS"] = "闲置 %d 秒"
 -- TRANSLATORS: the Seconds Idle row's value, the seconds it waits ("5 Seconds").
 L["CAST_SEQUENCE_RESET_SECONDS_VALUE"] = "%d 秒"
 L["CAST_SEQUENCE_STOP_NO_RESET"] =
-	'永久停止：没有任何东西能让它重新开始，序列会一直停在 NULL，直到宏发生变化或你重载界面。请在"重新开始的时机"中选择一种重置方式。'
+	'永久停止。没有任何东西能让它重新开始，序列会一直停在 NULL，直到宏发生变化或你重载界面。请在"重新开始的时机"中选择一种重置方式。'
 L["CAST_SEQUENCE_PET_BLOCKED"] =
 	'"宠物已召唤时施放"正在施放%s，它会写入自己的施法行，因此暂不可用。关闭它才能使用施法序列。'
 L["CAST_SEQUENCE_SLOT_DESCRIPTION"] =
@@ -2355,12 +2313,8 @@ L["SETTINGS_MARK_ALL_PLACED"] = "将所有法术标记为已放置"
 L["SETTINGS_MARK_ALL_PLACED_DESCRIPTION"] =
 	'本页的所有宏不再发光，无论是否在你的动作条上。之后学会的法术在放置前仍会发光。齿轮菜单中的"重新高亮未放置的法术"可以撤销此操作。'
 L["SETTINGS_HIGHLIGHT_AGAIN"] = "重新高亮未放置的法术"
-L["SETTINGS_HIGHLIGHT_AGAIN_DESCRIPTION"] =
-	'撤销"将所有法术标记为已放置"，让所有不在动作条上的法术重新发光。'
 L["SORT_BY_CATEGORY"] = "按类别排序"
 L["SORT_BY_SCHOOL"] = "按系别排序"
-L["SORT_DESCRIPTION"] =
-	"将本页的宏按类别分组，即每个法术的用途，例如攻击、治疗或防御冷却；或按系别分组，即它们所在的法术书标签页。"
 L["CATEGORY_ATTACKS"] = "攻击"
 L["CATEGORY_FINISHERS"] = "终结技"
 L["CATEGORY_CROWD_CONTROL"] = "控制"
@@ -2432,7 +2386,7 @@ L["TOOLTIP_NOT_LEARNED"] = "尚未学会"
 L["TOOLTIP_LEARN_LEVEL"] = "你的职业训练师在%d级时教授。"
 L["TOOLTIP_LEARN_TALENT"] = "通过天赋学会。"
 L["TOOLTIP_NOT_ON_BARS"] = "不在你的动作条上"
-L["TOOLTIP_TOO_LONG"] = "过长：%d / %d 字节。关闭一个选项来缩短它。"
+L["TOOLTIP_TOO_LONG"] = "过长，为 %d / %d 字节。关闭一个选项来缩短它。"
 L["TOOLTIP_OPTIONS_ON"] = "已开启选项：%s"
 L["TOOLTIP_KEY_CLICK_DRAG"] = "点击或拖动"
 L["TOOLTIP_ACTION_PLACE_ON_BAR"] = "放到你的动作条上"
@@ -2444,12 +2398,6 @@ L["TOOLTIP_ACTION_RESET_OPTIONS"] = "重置宏选项"
 L["TOOLTIP_ACTION_RESET_CATEGORY"] = "重置全部 %d 个%s"
 L["CHAT_MACRO_OPTIONS_RESET"] = "%s已恢复为默认选项。"
 L["CHAT_CATEGORY_OPTIONS_RESET"] = "%s中的所有宏都已恢复为默认选项。"
-L["MENU_RESET_CATEGORY_DESCRIPTION"] =
-	"清除你在这里每个法术上设置的选项，让它们重新遵循默认设置。焦点副本和复制的宏会保留。"
-L["MENU_RESET_CATEGORY_CONFIRM"] =
-	"重置你在%s中每个法术上设置的选项？它们都会重新遵循默认设置。"
--- A middle-click on a macro, asked first. %s is the macro.
-L["MENU_RESET_MACRO_CONFIRM"] = "重置 %s 的选项？它会重新遵循默认设置。"
 
 -- TRANSLATORS: %s is a spell's name, the gold title of its macro's part of a tile's tooltip, "GtG" on its right ("Immolate Macro").
 L["TOOLTIP_MACRO_HEADING"] = "%s宏"
@@ -2475,10 +2423,6 @@ L["TOOLTIP_MACRO_SLOTS"] =
 L["PAGE_MACRO_GENERAL"] = "通用"
 L["PAGE_MACRO_CHARACTER"] = "角色"
 L["PAGE_NO_MATCHES_FOR"] = '没有符合"%s"的法术。'
--- The body of the page's Settings gear tooltip, under its title SETTINGS.
-L["TOOLTIP_PAGE_SETTINGS_DESCRIPTION"] = "选择页面显示哪些法术。"
-L["PAGE_CATEGORY_SETTINGS_DESCRIPTION"] =
-	"一次为此类别中的所有法术开启或关闭某个选项。尚未放到动作条上的法术会保留该设置，等你放置时生效。"
 -- after a category's count, where it carries on from the column before
 L["PAGE_CONTINUED"] = "（续）"
 
@@ -2492,9 +2436,18 @@ L["WHATS_NEXT_ALL_SOURCES"] = "所有来源"
 L["WHATS_NEXT_ANY_LEVEL"] = "任意等级"
 -- TRANSLATORS: %s is a spell's rank or "Passive", after its name ("Rend (Rank 2)").
 L["WHATS_NEXT_SUBTEXT"] = "（%s）"
+-- at the top while a class trainer's window is open with spells to learn: the count follows the first
+L["WHATS_NEXT_TRAIN_AVAILABLE"] = "现在可学"
+L["WHATS_NEXT_TRAIN_ALL"] = "全部训练"
+-- before their summed cost, in coins
+L["WHATS_NEXT_TRAIN_TOTAL"] = "总计"
+-- TRANSLATORS: asked before Train All buys; %d is how many spells, %s their summed cost in coins.
+L["WHATS_NEXT_TRAIN_ALL_CONFIRM"] = "训练 %d 个法术，花费 %s？"
 
--- TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
--- LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("[Bash], [Moonfire] (Rank 3), and [Rejuvenation]").
+--[[
+    TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
+    LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("[Bash], [Moonfire] (Rank 3), and [Rejuvenation]").
+]]
 L["LEVEL_UP_SPELLS"] = "你现在可以学习%s。"
 -- printed under it: %s is the spells from earlier levels still not learned, joined the same way
 L["LEVEL_UP_SPELLS_NOT_LEARNED"] = "别忘了，你还可以学习%s。"
@@ -2547,14 +2500,9 @@ L["TOOLTIP_ACTION_LINK_IN_CHAT"] = "在聊天中链接"
 -- What's Next? Tab: the sort dropdown and the settings menu
 L["WHATS_NEXT_SORT_AVAILABILITY"] = "按可学状态排序"
 L["WHATS_NEXT_SORT_LEVEL"] = "按等级排序"
-L["WHATS_NEXT_SORT_DESCRIPTION"] =
-	"按可学状态排序时，现在就能学的法术排在最前，已学会的排在最后。按等级排序时，每个法术都列在学习它所需的等级下。"
 L["WHATS_NEXT_SHOW_KNOWN"] = "显示已学会的法术"
-L["WHATS_NEXT_SHOW_KNOWN_DESCRIPTION"] = "同时列出你已学会的法术，排在其余法术之后。"
 L["WHATS_NEXT_SHOW_TALENTS"] = "显示未选的天赋"
 L["WHATS_NEXT_SHOW_TALENTS_RUNES"] = "显示未选的天赋和符文"
-L["WHATS_NEXT_SHOW_TALENTS_DESCRIPTION"] =
-	"同时列出你未选的天赋法术。这些需要花费天赋点学会，而不是向训练师学习。"
 
 -- Pet Spellbook Tab: a pet class's third tab and its title before "// GtG"
 L["PET_SPELLBOOK_TITLE"] = "宠物法术书"
@@ -2575,9 +2523,9 @@ L["WHATS_NEXT_PET_EMPTY"] = "没有可列出的宠物技能。"
 L["WHATS_NEXT_PET_FOOTER"] = "%s，%d级%s"
 -- TRANSLATORS: the first %d is the training points the pet has left, the second its total.
 L["WHATS_NEXT_PET_FOOTER_TRAINING_POINTS"] = "训练点数：%d / %d"
-L["WHATS_NEXT_PET_NO_PET"] = "宠物不在场：显示你通过训练野兽学会的技能。"
-L["WHATS_NEXT_PET_NO_PET_SUMMON"] = "宠物不在场：召唤你的宠物来查看它已经掌握的技能。"
-L["WHATS_NEXT_PET_NO_DEMON"] = "恶魔不在场：召唤一个来查看它已经掌握的技能。"
+L["WHATS_NEXT_PET_NO_PET"] = "宠物不在场。显示你通过训练野兽学会的技能。"
+L["WHATS_NEXT_PET_NO_PET_SUMMON"] = "宠物不在场。召唤你的宠物来查看它已经掌握的技能。"
+L["WHATS_NEXT_PET_NO_DEMON"] = "恶魔不在场。召唤一个来查看它已经掌握的技能。"
 
 -- Pet What's Next? Tab: the pet's own section headers (the rest are the What's Next? tab's)
 L["WHATS_NEXT_PET_STATUS_TEACH"] = "可以教授"
@@ -2610,14 +2558,8 @@ L["WHATS_NEXT_PET_TOOLTIP_OTHER"] = "你的宠物无法学会它。"
 L["WHATS_NEXT_PET_TOOLTIP_BEASTS"] = "掌握它的野兽"
 
 -- Pet What's Next? Tab: the sort's tooltip and the settings menu
-L["WHATS_NEXT_PET_SORT_DESCRIPTION"] =
-	"按可学状态排序时，你的宠物现在就能学的技能排在最前，已掌握的排在最后。按等级排序时，每个技能都列在它所需的宠物等级下。"
 L["WHATS_NEXT_PET_SHOW_KNOWN"] = "显示已掌握的技能"
-L["WHATS_NEXT_PET_SHOW_KNOWN_DESCRIPTION"] =
-	"同时列出你的宠物已掌握的技能，排在其余技能之后。没有宠物在场的猎人会看到自己已学会的技能。"
 L["WHATS_NEXT_PET_SHOW_OTHER"] = "显示其他家族的技能"
-L["WHATS_NEXT_PET_SHOW_OTHER_DESCRIPTION"] =
-	"同时列出你的宠物无法学会的技能，例如对狼来说豹的潜伏，或其他恶魔的技能。"
 
 L["OPTIONS_KEY_BINDINGS_HEADER"] = "按键设置"
 L["OPTIONS_KEY_SET"] = "设置按键"
@@ -2626,13 +2568,24 @@ L["OPTIONS_KEY_BINDING_TOGGLE_DESCRIPTION"] =
 	"打开或关闭增强法术书。它在你的法术书中也有自己的标签页。"
 -- The macro line, /click GtGBuffKey, sits in a box under this to copy (a translation may still place it with %s).
 L["OPTIONS_KEY_BINDING_BUFF_DESCRIPTION"] =
-	"非战斗时，每按一次施放你的增益值班窗口提供的下一个增益。要在宏中按下它，请将下面这一行复制到宏中：点击该行，然后按 Ctrl+A 和 Ctrl+C。"
+	"非战斗时，每按一次施放你的增益值班窗口提供的下一个增益。要在宏中按下它，请将下面这一行复制到宏中。点击该行，然后按 Ctrl+A 和 Ctrl+C。"
 L["OPTIONS_ABILITY_TOOLTIPS_HEADER"] = "法术等级提示"
 L["OPTIONS_ABILITY_TOOLTIPS_DESCRIPTION"] =
-	"每个技能的鼠标提示都会列出它的各个等级及每级所需的角色等级：白色表示已学会，绿色表示现在就能训练，灰色表示以后才能学。这能让你快速自查是否在使用最高等级，始终发挥最佳水平。战斗中不会显示这些等级，让你的提示在关键时刻保持简短。"
+	"每个技能的鼠标提示都会列出它的各个等级及每级所需的角色等级。已学会的等级显示为白色，现在就能训练的显示为绿色，以后才能学的显示为灰色。这能让你快速自查是否在使用最高等级，始终发挥最佳水平。战斗中不会显示这些等级，让你的提示在关键时刻保持简短。"
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE"] = "启用法术等级提示"
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE_DESCRIPTION"] =
 	"在动作条、游戏法术书和其他插件中，把每个技能的等级加入它的鼠标提示。关闭后这些提示保持游戏原样。增强法术书自己的窗口无论如何都会显示等级。"
+L["OPTIONS_SWAP_NEW_RANKS"] = "将新等级换到动作条上"
+L["OPTIONS_SWAP_NEW_RANKS_DESCRIPTION"] =
+	"关闭职业训练师窗口时，你刚学会的每个法术会在动作条上替换其低等级版本。战斗中会等到战斗结束。"
+--[[
+    TRANSLATORS: printed once a trainer visit's new ranks are on the bars. %s is the spell's link, then its old and
+    new rank numbers; the BARS form ends with the number of action bar slots.
+]]
+L["SPELLBOOK_RANK_SWAP_ONE_BAR"] = "已将%s 等级 %d 换成等级 %d，共 1 个动作条。"
+L["SPELLBOOK_RANK_SWAP_BARS"] = "已将%s 等级 %d 换成等级 %d，共 %d 个动作条。"
+-- the same for several spells: how many spells, then how many action bar slots
+L["SPELLBOOK_RANK_SWAP_SPELLS"] = "已将 %d 个法术的新等级换到 %d 个动作条上。"
 L["OPTIONS_DELETE_MACROS_HEADER"] = "删除宏"
 L["OPTIONS_DELETE_MACROS_DESCRIPTION"] =
 	"删除增强法术书创建的宏，这也会将它们从动作条上移除。你自己的宏绝不会被改动，在页面上点击或拖动任意一个法术即可重新创建它的宏。"
@@ -2647,37 +2600,6 @@ L["OPTIONS_DELETE_GENERAL_MACROS_DESCRIPTION"] =
 	"从通用宏标签页中删除增强法术书的宏。该标签页由账号内所有角色共享，因此你的其他角色也会失去那里的这些宏。"
 L["OPTIONS_DELETE_GENERAL_MACROS_CONFIRM"] =
 	"删除增强法术书的所有通用宏？账号内所有角色都会失去它们，它们也会从你的动作条上移除。"
-
--- Options: Spellbook Page Panel
-L["OPTIONS_SHOW_ALL_RANKS_DESCRIPTION"] =
-	"在法术本身的宏之后，为你已学会的每个较低等级各列出一个宏，每个宏总是施放对应等级。"
-L["OPTIONS_SHOW_GROUPED_SPELLS_DESCRIPTION"] =
-	"列出你已学会的某个法术组中的所有法术，例如净化术和清洁术。关闭时只列出最后学会的那个，但其他法术的宏仍会更新。"
-L["OPTIONS_SHOW_UNLEARNED_DESCRIPTION"] =
-	"在未学会分类中列出你尚未学会的职业法术，方便提前放置它们的宏。"
-
--- Macro Option Descriptions
-L["OPTIONS_DEFAULT_CURSOR_DESCRIPTION"] = "把法术放在光标所指的位置，不出现瞄准圈。"
-L["OPTIONS_DEFAULT_DYNAMIC_RANK_DESCRIPTION"] = "施放友方玩家等级所能接受的最高等级。"
-L["OPTIONS_DEFAULT_STOP_CASTING_DESCRIPTION"] = "先停止你正在施放的法术，让这个法术立刻施放。"
-L["OPTIONS_DEFAULT_STOP_ATTACK_DESCRIPTION"] = "先停止你的近战自动攻击。"
-L["OPTIONS_DEFAULT_STOP_IF_CHANNELING_DESCRIPTION"] =
-	"你在引导法术时不做任何事，因此按下也绝不会打断引导。"
-L["OPTIONS_DEFAULT_STOP_IF_STEALTHED_DESCRIPTION"] =
-	"你在潜行时不做任何事，因此按下也绝不会打破潜行或潜伏。"
-L["OPTIONS_DEFAULT_LEAVE_FORM_DESCRIPTION"] = "先取消你当前的形态，以便施放法术。"
-L["OPTIONS_DEFAULT_TARGET_ENEMY_DESCRIPTION"] = "当你没有选中活着的敌人时，先选择最近的敌人。"
-L["OPTIONS_DEFAULT_TARGET_FRIEND_DESCRIPTION"] = "当你没有选中活着的友方时，先选择最近的友方。"
-L["OPTIONS_DEFAULT_PET_ATTACK_DESCRIPTION"] = "同时让你的宠物攻击你的目标。"
-L["OPTIONS_DEFAULT_START_ATTACK_DESCRIPTION"] = "施法后开始你的近战自动攻击。"
-L["OPTIONS_DEFAULT_AUTO_SHOT_DESCRIPTION"] = "施法后开始自动射击或魔杖射击。"
-L["OPTIONS_DEFAULT_ONCE_PER_TARGET_DESCRIPTION"] = "施放一次，直到你的目标改变前不再施放。"
-L["OPTIONS_DEFAULT_ONCE_PER_COMBAT_DESCRIPTION"] =
-	"施放一次，直到战斗结束或你的目标改变前不再施放。"
-L["OPTIONS_DEFAULT_NEVER_TURN_OFF_DESCRIPTION"] =
-	"再次按下宏时保持形态或守护开启，而不是将其关闭。"
-L["OPTIONS_DEFAULT_HIDE_ERRORS_DESCRIPTION"] = "清除宏在屏幕上留下的红色错误文字。"
-L["OPTIONS_DEFAULT_MUTE_ERRORS_DESCRIPTION"] = "宏运行期间关闭错误音效。"
 
 -- Key Bindings
 L["BINDING_TOGGLE_PAGE"] = "打开/关闭增强法术书"
@@ -2706,7 +2628,7 @@ L["CURRENCY_REPLENISH_OPEN"] = "打开货币补充"
 L["CURRENCY_REPLENISH_OPTIONS"] = "选项"
 L["CURRENCY_REPLENISH_ALL_SETTINGS"] = "货币补充全部设置"
 
--- The window's Bank line and its column heads. RECORDED_AGO is Current Amount's tooltip; %s is how long ago.
+-- The window's Bank line and its column heads. RECORDED_AGO is the note atop a character's Target Amount menu; %s is how long ago.
 L["CURRENCY_REPLENISH_BANK"] = "银行"
 L["CURRENCY_REPLENISH_NO_BANK"] = "无"
 L["CURRENCY_REPLENISH_CHARACTER"] = "角色"
@@ -2728,7 +2650,7 @@ L["CURRENCY_REPLENISH_SKIP_SMALL_DESCRIPTION"] =
 -- The window's red button, Replenish on the bank and Send Excess to Bank anywhere else. The reasons show under it while it can't be pressed; in AT_KEEPS, %s is what the character keeps.
 L["CURRENCY_REPLENISH_REPLENISH"] = "补充"
 L["CURRENCY_REPLENISH_SEND_EXCESS"] = "将多余部分寄给银行"
-L["CURRENCY_REPLENISH_REASON_SENDING"] = "正在发送……"
+L["CURRENCY_REPLENISH_REASON_SENDING"] = "正在发送。"
 L["CURRENCY_REPLENISH_REASON_NO_BANK"] = "请先选择银行。"
 L["CURRENCY_REPLENISH_REASON_NO_KEEPS"] = "请先设置你的目标金额。"
 L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "不超过%s。"
@@ -2741,9 +2663,9 @@ L["CURRENCY_REPLENISH_REPLENISHED"] = "已为%d个角色补充%s。"
 L["CURRENCY_REPLENISH_REPLENISHED_ONE"] = "已为%d个角色补充%s。"
 L["CURRENCY_REPLENISH_SHORT_BY"] = "%s缺%s"
 L["CURRENCY_REPLENISH_OUT_OF_GOLD"] = "金币用完了。%s。"
-L["CURRENCY_REPLENISH_STOPPED_FAILED"] = "在%s处停止：邮件未能寄出。"
-L["CURRENCY_REPLENISH_STOPPED_MAILBOX"] = "在%s处停止：邮箱已关闭。"
-L["CURRENCY_REPLENISH_STOPPED_GOLD"] = "在%s处停止：金币不够支付邮资。"
+L["CURRENCY_REPLENISH_STOPPED_FAILED"] = "在%s处停止。邮件未能寄出。"
+L["CURRENCY_REPLENISH_STOPPED_MAILBOX"] = "在%s处停止。邮箱已关闭。"
+L["CURRENCY_REPLENISH_STOPPED_GOLD"] = "在%s处停止。金币不够支付邮资。"
 
 -- The feature's switch, and the description at the top of its options page.
 L["SWITCH_CURRENCY_REPLENISH"] = "启用货币补充"

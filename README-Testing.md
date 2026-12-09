@@ -1,16 +1,16 @@
 # Good to Go // Test Plan
 
-Good to Go keeps you buffed, fed and stocked: macros for your best food, potions and healthstones, a Restock List that shops for you, a click-to-cast window for missing buffs, and ready-made spell macros. This time we most want you to try the Fishing Lure macro, which now does one step per press, and the level-up list of new abilities.
+Good to Go keeps you buffed, fed and stocked: macros for your best food, potions and healthstones, a Restock List that shops for you, a click-to-cast window for missing buffs, and ready-made spell macros. This time we most want you to try Train All and the new ranks swapping onto your bars at your class trainer, and the Raid Groups choice on the Buff Duty window.
 
 **Play on Classic Era, Season of Discovery, TBC Anniversary, WoW Forever and MoP Classic.** If something looks wrong, tell us the check number and what you saw on [Discord](https://discord.gg/eh8hKq992Q).
 
 ## What's New
 
-1. Tick Fishing Lure in Consumable Macros and keep pressing it: it puts on your fishing gear, eats fishing food, applies your best lure, then says "You're all set to fish."
-2. Level up with Enable Ability Alerts While Leveling on (not on MoP Classic), and check the chat list includes class quest abilities, like Bear Form for a druid at 10.
-3. On a hunter with your pet out and no pet food in your bags, open the mini-map menu and check Hunter Macros says "No pet food in your bags."
-4. Hover an item only your other characters carry, and check its Inventory Report lists them but not you.
-5. On a paladin, switch a Greater Blessing's Macro Storage between General and Character in the Enhanced Spellbook, and check its action bar buttons stay put.
+1. With a class trainer's window open, go to the What's Next? page of your Enhanced Spellbook and click Train All to learn everything on offer at once.
+2. Learn a new rank of a spell at your class trainer, close the trainer, and check the new rank takes the old one's place on your bars, with a note in chat (not on MoP Classic).
+3. In a raid, click Options on the Buff Duty window, switch off a group under Raid Groups, and check its players, and anyone offline, leave the window.
+4. Press Cast Next Buff while a teammate is out of range or out of sight, and check it says so and moves on to the next player.
+5. Right-Click a macro on the Enhanced Spellbook page and change who it casts on and which rank it casts from its reworked menu.
 
 ## Everything Else
 

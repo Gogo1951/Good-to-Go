@@ -2,7 +2,16 @@ local ADDON_NAME, ns = ...
 local Data = ns.Data
 local L = ns.L
 
--- Each row is the same setting as on the settings pages, and every change ends in ns.RefreshBuffDuty as a page's does.
+--[[
+    Buff-Duty-Options-Menu -- the menus the Buff Duty window's lines open
+    (Buff-Duty-Frame.lua and Buff-Duty-Layout.lua draw the lines): one Menu
+    Kit menu, so each opens on hover beside its line, overlapping the
+    window's edge, and closes a moment after the cursor leaves.
+
+    A row here is the same setting as on the settings pages, so each side
+    shows what the other set. Every change ends in ns.RefreshBuffDuty, as a
+    page's does, and redraws the menu.
+]]
 
 local Kit = ns.MenuKit
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -15,30 +24,21 @@ local function Settings()
 	return ns.db.global.buffWindow
 end
 
-local function Tooltip(title, body)
-	return function(tooltip)
-		tooltip:SetText(title, ns.COLORS_RGB.TITLE.r, ns.COLORS_RGB.TITLE.g, ns.COLORS_RGB.TITLE.b, 1, true)
-		tooltip:AddLine(body, ns.COLORS_RGB.BODY.r, ns.COLORS_RGB.BODY.g, ns.COLORS_RGB.BODY.b, true)
-	end
-end
-
-local function Toggle(label, desc, on, set, submenu)
+-- No row has a tooltip: a tooltip beside a menu covers it (Style Guide → MENUS → Rows).
+local function Toggle(label, on, set, submenu)
 	return {
 		kind = "toggle",
 		left = label,
 		on = on and true or false,
 		submenu = submenu,
-		tooltip = desc and Tooltip(label, desc) or nil,
 		onClick = function()
 			set(not on)
 		end,
 	}
 end
 
-local function IconToggle(icon, name, desc, on, set)
-	local entry = Toggle((" |T%s:0|t %s"):format(icon or ns.QUESTION_MARK_ICON, name), desc, on, set)
-	entry.tooltip = desc and Tooltip(name, desc) or nil
-	return entry
+local function IconToggle(icon, name, on, set)
+	return Toggle((" |T%s:0|t %s"):format(icon or ns.QUESTION_MARK_ICON, name), on, set)
 end
 
 local function ItemIcon(itemId)
@@ -49,10 +49,16 @@ local function ItemName(itemId)
 	return C_Item.GetItemNameByID(itemId) or L["LOADING_ITEM"]:format(itemId)
 end
 
+-- An item's name keeps the game's color for its quality, on its row as in its tooltip.
+local function QualityName(itemId, name)
+	local quality = C_Item.GetItemQualityByID(itemId)
+	local color = quality and ITEM_QUALITY_COLORS[quality]
+	return color and color.hex .. name .. "|r" or name
+end
+
 -- `rescan` asks the macros for a bag scan, which redraws the window too.
 local function ItemToggle(itemId, name, off, rescan)
-	local desc = L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"]:format(name)
-	return IconToggle(ItemIcon(itemId), name, desc, not off[itemId], function(value)
+	return IconToggle(ItemIcon(itemId), QualityName(itemId, name), not off[itemId], function(value)
 		off[itemId] = not value or nil
 		if rescan then
 			ns.RequestUpdate()
@@ -125,7 +131,6 @@ local function AddPickRows(entries, picks)
 				entry.spellName
 			),
 			selected = BuffDuty.SelfItemOn(key),
-			tooltip = Tooltip(entry.spellName, L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"]:format(entry.spellName)),
 			onClick = function()
 				BuffDuty.PickSelfItem(picks, family, key)
 			end,
@@ -144,11 +149,9 @@ local function AddSpellRows(entries, selfType)
 			picks[#picks + 1] = entry
 		elseif entry.selfType == selfType then
 			local key = entry.key
-			local desc = entry.desc or L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"]:format(entry.spellName)
 			entries[#entries + 1] = IconToggle(
 				C_Spell.GetSpellTexture(entry.ids[1]),
 				entry.spellName,
-				desc,
 				BuffDuty.SelfItemOn(key),
 				function(value)
 					BuffDuty.SetSelfItemOn(key, value)
@@ -172,15 +175,9 @@ local function SelfTypeEntries()
 	local category = BuffDuty.PlayerSelfCategory()
 	for _, selfType in ipairs(category and BuffDuty.SelfTypes(category) or {}) do
 		local row = BuffDuty.SelfTypeRow(selfType.id)
-		entries[#entries + 1] = Toggle(
-			selfType.name,
-			L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION"],
-			BuffDuty.RowOn(row),
-			function(value)
-				BuffDuty.SetRowOn(row, value)
-			end,
-			"cat:self:" .. selfType.id
-		)
+		entries[#entries + 1] = Toggle(selfType.name, BuffDuty.RowOn(row), function(value)
+			BuffDuty.SetRowOn(row, value)
+		end, "cat:self:" .. selfType.id)
 	end
 	if not entries[1] then
 		entries[1] = { kind = "note", left = L["BUFF_DUTY_MENU_NO_SPELLS"] }
@@ -192,9 +189,9 @@ end
 -- A Heading's Menu
 --------------------------------------------------------------------------------
 
--- A line naming a category, opening its menu: white, then the arrow (Style Guide → MENUS → Rows).
+-- A line naming a category opens a group of rows, so it's a heading: gold, then the arrow (Style Guide → MENUS → Rows).
 local function CategoryLine(label, submenu)
-	return { kind = "value", left = label, leftColor = "TEXT", submenu = submenu }
+	return { kind = "value", left = label, leftColor = "TITLE", submenu = submenu }
 end
 
 -- Off the window's Self-Buffs heading: each of your class's types, A to Z, on or off.
@@ -250,10 +247,7 @@ local function ConsumableHeadingEntries()
 	local entries = {}
 	for _, row in ipairs(CONSUMABLE_ROWS) do
 		if BuffDuty.RowExists(row) then
-			-- Each opens a group of rows, so gold like Group Buffs (Style Guide → MENUS → Rows).
-			local line = CategoryLine(CategoryName(row), "cat:" .. row)
-			line.leftColor = "TITLE"
-			entries[#entries + 1] = line
+			entries[#entries + 1] = CategoryLine(CategoryName(row), "cat:" .. row)
 		end
 	end
 	return entries
@@ -265,7 +259,14 @@ local HEADING_ENTRIES = {
 	consumables = ConsumableHeadingEntries,
 }
 
--- The window offers the best food left on, so turning one off hands its place to the next.
+--[[
+    Well Fed: every buff food in your bags the Food macro could eat
+    (ns.carriedBuffFoods), each on unless turned off (buffFoodOff). The
+    window offers the best one left on, so turning one off hands its place
+    to the next; a change asks the macros for a bag scan, which picks the
+    food again and redraws the window. Then the Food & Water page's Eat Buff
+    Food When Already Well Fed.
+]]
 local function AddFoodRows(entries)
 	SectionHeader(entries, L["BUFF_DUTY_MENU_IN_YOUR_BAGS"])
 	local foods = {}
@@ -280,21 +281,17 @@ local function AddFoodRows(entries)
 	if not foods[1] then
 		NoneInBags(entries)
 	end
-	local wellFed = ns.GetWellFedName()
 	entries[#entries + 1] = { kind = "spacer" }
-	entries[#entries + 1] = Toggle(
-		L["OPTIONS_BUFF_FOOD_WHEN_FED"],
-		L["OPTIONS_BUFF_FOOD_AS_FOOD_DESCRIPTION_FORMAT"]:format(wellFed),
-		ns.db.profile.useBuffFoodWhenFed,
-		function(value)
-			ns.ToggleMacroSetting("useBuffFoodWhenFed", value)
-		end
-	)
+	entries[#entries + 1] = Toggle(L["OPTIONS_BUFF_FOOD_WHEN_FED"], ns.db.profile.useBuffFoodWhenFed, function(value)
+		ns.ToggleMacroSetting("useBuffFoodWhenFed", value)
+	end)
 end
 
 --[[
-    scrollTypes is on the profile: which scrolls are worth reading differs
-    from character to character (a README-Notes exception).
+    The kinds of scroll, named as the Scrolls page names them. scrollTypes
+    is on the AceDB profile: which scrolls are worth reading differs from
+    character to character (a README-Notes exception). The window and the
+    Readiness Report both keep to them.
 ]]
 local SCROLL_TYPES = {
 	{ "Agility", SPELL_STAT2_NAME },
@@ -306,7 +303,12 @@ local SCROLL_TYPES = {
 }
 ns.SCROLL_TYPE_LABELS = SCROLL_TYPES
 
--- Every kind, carried or not: the window reads the best of each kind in your bags. Then the carried scrolls, whatever the Ignore List says.
+--[[
+    Scrolls: every kind, carried or not, each On or Off, since the window
+    reads the best scroll of each kind left on in your bags; then the scrolls
+    in your bags, each on unless turned off here (scrollOff), whatever the
+    Ignore List says.
+]]
 local function AddScrollRows(entries)
 	SectionHeader(entries, L["BUFF_DUTY_SCROLL_TYPES"])
 	local types = ns.db.profile.scrollTypes
@@ -316,16 +318,10 @@ local function AddScrollRows(entries)
 	end
 	for _, scroll in ipairs(SCROLL_TYPES) do
 		local key, label = scroll[1], scroll[2] or scroll[1]
-		entries[#entries + 1] = IconToggle(
-			iconFor[key],
-			label,
-			L["OPTIONS_BUFF_TYPE_DESCRIPTION"]:format(label),
-			types and types[key],
-			function(value)
-				types[key] = value
-				ns.RequestUpdate()
-			end
-		)
+		entries[#entries + 1] = IconToggle(iconFor[key], label, types and types[key], function(value)
+			types[key] = value
+			ns.RequestUpdate()
+		end)
 	end
 
 	SectionHeader(entries, L["BUFF_DUTY_MENU_IN_YOUR_BAGS"])
@@ -364,11 +360,9 @@ local function AddOtherRows(entries)
 	for _, entry in ipairs(BuffDuty.selfItemEntries) do
 		if entry.itemId and GetItemCount(entry.itemId) > 0 then
 			local key, name = entry.key, ItemName(entry.itemId)
-			local desc = L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"]:format(name)
 			entries[#entries + 1] = IconToggle(
 				ItemIcon(entry.itemId),
-				name,
-				desc,
+				QualityName(entry.itemId, name),
 				BuffDuty.SelfItemOn(key),
 				function(value)
 					BuffDuty.SetSelfItemOn(key, value)
@@ -401,7 +395,11 @@ local function WeaponIcon(entry)
 	return C_Spell.GetSpellTexture(entry.ids[1])
 end
 
--- From Options, one switch for every hand: on while any hand has it, and a flip sets them all.
+--[[
+    A choice is ticked per hand on the page. From a hand's line it's that
+    hand's tick; from Options, one switch for every hand it can go on: on
+    while any hand has it, and a flip sets them all.
+]]
 local function WeaponRow(entry, list, hands, handKey)
 	local name = WeaponName(entry)
 	local on = false
@@ -410,8 +408,10 @@ local function WeaponRow(entry, list, hands, handKey)
 			on = true
 		end
 	end
-	local desc = L["BUFF_DUTY_MENU_WEAPON_DESCRIPTION_FORMAT"]:format(name)
-	return IconToggle(WeaponIcon(entry), name, desc, on, function(value)
+	if entry.items then
+		name = QualityName(entry.ids[1], name)
+	end
+	return IconToggle(WeaponIcon(entry), name, on, function(value)
 		for _, hand in ipairs(hands) do
 			local key = handKey(hand)
 			list[key] = list[key] or {}
@@ -427,7 +427,12 @@ local function HandsFor(hands, hand)
 	return tContains(hands, hand) and { hand } or {}
 end
 
--- Your class's choices whatever you carry: the window uses the best rank of each in your bags.
+--[[
+    Your class's choices (a rogue's poisons, a shaman's imbues, a warlock's
+    stones on WoW Forever), every one whatever you carry, under the class's
+    name: the window uses the best rank of each in your bags. Then the oils,
+    stones and lures in your bags.
+]]
 local function AddWeaponRows(entries, hand)
 	local _, playerClass = UnitClass("player")
 	local classHands = HandsFor(ns.BUFF_DUTY_WEAPON_HANDS and ns.BUFF_DUTY_WEAPON_HANDS[playerClass] or {}, hand)
@@ -499,50 +504,27 @@ local function CategoryEntries(row, sub)
 	end
 	local settings = Settings()
 	local entries = {}
-	entries[#entries + 1] = Toggle(
-		L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY"],
-		L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION"],
-		BuffDuty.RowOn(row),
-		function(value)
-			BuffDuty.SetRowOn(row, value)
-		end
-	)
-	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = {
 		kind = "value",
 		left = L["BUFF_DUTY_ROW_WHEN"],
-		leftColor = "TEXT",
 		right = L["BUFF_DUTY_ROW_WHEN_" .. (settings.rowWhen[row] or "ALWAYS")],
 		submenu = "when:" .. row,
-		tooltip = Tooltip(L["BUFF_DUTY_ROW_WHEN"], L["BUFF_DUTY_ROW_WHEN_DESCRIPTION"]),
 	}
 	entries[#entries + 1] = {
 		kind = "value",
 		left = L["BUFF_DUTY_REFRESH"],
-		leftColor = "TEXT",
 		right = ShowText(settings.rowShow[row] or Data.BUFF_DUTY_ROW_SHOW_DEFAULT),
 		submenu = "show:" .. row,
-		tooltip = Tooltip(L["BUFF_DUTY_REFRESH"], L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"]),
 	}
 	entries[#entries + 1] = { kind = "spacer" }
-	entries[#entries + 1] = Toggle(
-		L["BUFF_DUTY_ROW_KEY"]:format(L["BUFF_KEY"]),
-		L["BUFF_DUTY_ROW_KEY_DESCRIPTION"]:format(L["BUFF_KEY"]),
-		BuffDuty.RowOnKey(row),
-		function(value)
-			settings.rowKey[row] = value
-		end
-	)
+	entries[#entries + 1] = Toggle(L["BUFF_DUTY_ROW_KEY"]:format(L["BUFF_KEY"]), BuffDuty.RowOnKey(row), function(value)
+		settings.rowKey[row] = value
+	end)
 	-- Self-Buffs are spells: nothing to run out of.
 	if items ~= "self" then
-		entries[#entries + 1] = Toggle(
-			L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"],
-			L["BUFF_DUTY_ROW_OUT_DESCRIPTION"],
-			BuffDuty.RowOut(row),
-			function(value)
-				settings.rowOut[row] = value
-			end
-		)
+		entries[#entries + 1] = Toggle(L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"], BuffDuty.RowOut(row), function(value)
+			settings.rowOut[row] = value
+		end)
 	end
 	entries[#entries + 1] = { kind = "spacer" }
 	if items == "weapons" then
@@ -571,19 +553,28 @@ local function WhenEntries(row)
 	return entries
 end
 
+-- A list of values: the minutes on the right, most to least, then a spacer, then When Missing (0) last (Style Guide → MENUS → Rows).
 local function ShowEntries(row)
 	local entries = {}
 	local current = Settings().rowShow[row]
-	for _, minutes in ipairs(Data.BUFF_DUTY_ROW_SHOW_CHOICES) do
+	local function Add(minutes)
 		entries[#entries + 1] = {
 			kind = "choice",
-			left = ShowText(minutes),
+			right = ShowText(minutes),
 			selected = minutes == current,
 			onClick = function()
 				Settings().rowShow[row] = minutes
 			end,
 		}
 	end
+	-- The data lists them most to least already.
+	for _, minutes in ipairs(Data.BUFF_DUTY_ROW_SHOW_CHOICES) do
+		if minutes > 0 then
+			Add(minutes)
+		end
+	end
+	entries[#entries + 1] = { kind = "spacer" }
+	Add(0)
 	return entries
 end
 
@@ -591,21 +582,17 @@ end
 -- Options
 --------------------------------------------------------------------------------
 
-local function SettingToggle(key, label, desc, submenu)
-	return Toggle(label, desc, Settings()[key], function(value)
+local function SettingToggle(key, label, submenu)
+	return Toggle(label, Settings()[key], function(value)
 		Settings()[key] = value
 	end, submenu)
 end
 
 local function TargetEntries()
 	return {
-		SettingToggle("targetNPCs", L["BUFF_DUTY_TARGET_NPCS"], L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"]),
-		SettingToggle("askTarget", L["BUFF_DUTY_ASK_TARGET"], L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"]),
-		SettingToggle(
-			"targetRefreshHalf",
-			L["BUFF_DUTY_TARGET_REFRESH_HALF"],
-			L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"]
-		),
+		SettingToggle("targetNPCs", L["BUFF_DUTY_TARGET_NPCS"]),
+		SettingToggle("askTarget", L["BUFF_DUTY_ASK_TARGET"]),
+		SettingToggle("targetRefreshHalf", L["BUFF_DUTY_TARGET_REFRESH_HALF"]),
 	}
 end
 
@@ -621,13 +608,16 @@ local function RefreshText(minutes)
 	return D_MINUTES:format(minutes)
 end
 
+-- A list of values: each on the right, most to least (Style Guide → MENUS → Rows), as are Opacity's and Font Size's.
 local function RefreshEntries()
 	local entries = {}
 	local current = Settings().refreshMinutes
-	for _, minutes in ipairs(Data.BUFF_DUTY_REFRESH_CHOICES) do
+	local choices = Data.BUFF_DUTY_REFRESH_CHOICES
+	for index = #choices, 1, -1 do
+		local minutes = choices[index]
 		entries[#entries + 1] = {
 			kind = "choice",
-			left = RefreshText(minutes),
+			right = RefreshText(minutes),
 			selected = minutes == current,
 			onClick = function()
 				Settings().refreshMinutes = minutes
@@ -666,7 +656,6 @@ local function GroupBuffEntries()
 			right = AudienceText(value),
 			rightColor = value == "OFF" and "MUTED" or nil,
 			submenu = "audience:" .. entry.key,
-			tooltip = Tooltip(entry.spellName, L["BUFF_DUTY_AUDIENCE_DESCRIPTION"]:format(entry.spellName)),
 		}
 	end
 	return entries
@@ -692,14 +681,21 @@ local function OpacityText(percent)
 	return L["BUFF_DUTY_MENU_OPACITY_PERCENT"]:format(percent)
 end
 
--- A hovered choice previews on the window until the cursor leaves the flyout; a click keeps it.
+--[[
+    Window Opacity's flyout: 0% to 100%, the one picked checked. Only the
+    window's background changes. Hovering a choice shows it on the window
+    (preview) until the cursor leaves the flyout, which puts the saved one
+    back; a click keeps it.
+]]
 local function OpacityEntries()
 	local entries = {}
 	local current = Settings().windowOpacity
-	for _, percent in ipairs(Data.BUFF_DUTY_OPACITY_CHOICES) do
+	local choices = Data.BUFF_DUTY_OPACITY_CHOICES
+	for index = #choices, 1, -1 do
+		local percent = choices[index]
 		entries[#entries + 1] = {
 			kind = "choice",
-			left = OpacityText(percent),
+			right = OpacityText(percent),
 			selected = percent == current,
 			preview = percent,
 			onClick = function()
@@ -736,10 +732,12 @@ end
 local function FontSizeEntries()
 	local entries = {}
 	local current = Settings().fontSize
-	for _, size in ipairs(Data.BUFF_DUTY_FONT_SIZE_CHOICES) do
+	local choices = Data.BUFF_DUTY_FONT_SIZE_CHOICES
+	for index = #choices, 1, -1 do
+		local size = choices[index]
 		entries[#entries + 1] = {
 			kind = "choice",
-			left = tostring(size),
+			right = tostring(size),
 			selected = size == current,
 			previewSize = size,
 			onClick = function()
@@ -751,12 +749,12 @@ local function FontSizeEntries()
 	return entries
 end
 
--- { setting, label, description, submenu }, in the Buff Duty page's order.
+-- { setting, label, submenu }, in the Buff Duty page's order.
 local OTHER_PLAYERS = {
-	{ "askOtherClasses", "BUFF_DUTY_ASK_OTHERS", "BUFF_DUTY_ASK_OTHERS_DESCRIPTION" },
-	{ "targetEnabled", "BUFF_DUTY_TARGET_ENABLE", "BUFF_DUTY_TARGET_ENABLE_DESCRIPTION", "target" },
-	{ "favorEnabled", "BUFF_DUTY_FAVOR_ENABLE", "BUFF_DUTY_FAVOR_ENABLE_DESCRIPTION" },
-	{ "buffPvPFlagged", "BUFF_DUTY_BUFF_PVP_FLAGGED", "BUFF_DUTY_BUFF_PVP_FLAGGED_DESCRIPTION" },
+	{ "askOtherClasses", "BUFF_DUTY_ASK_OTHERS" },
+	{ "targetEnabled", "BUFF_DUTY_TARGET_ENABLE", "target" },
+	{ "favorEnabled", "BUFF_DUTY_FAVOR_ENABLE" },
+	{ "buffPvPFlagged", "BUFF_DUTY_BUFF_PVP_FLAGGED" },
 }
 
 local function OptionsEntries()
@@ -764,30 +762,22 @@ local function OptionsEntries()
 	SectionHeader(entries, L["BUFF_DUTY_SHOW_HEADER"])
 	for _, row in ipairs(Data.BUFF_DUTY_ROWS) do
 		if BuffDuty.RowExists(row) then
-			entries[#entries + 1] = Toggle(
-				CategoryName(row),
-				L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION"],
-				BuffDuty.RowOn(row),
-				function(value)
-					BuffDuty.SetRowOn(row, value)
-				end,
-				row == "self" and "selftypes" or "cat:" .. row
-			)
+			entries[#entries + 1] = Toggle(CategoryName(row), BuffDuty.RowOn(row), function(value)
+				BuffDuty.SetRowOn(row, value)
+			end, row == "self" and "selftypes" or "cat:" .. row)
 		end
 	end
 	SectionHeader(entries, L["BUFF_DUTY_MENU_OTHER_PLAYERS"])
 	for _, row in ipairs(OTHER_PLAYERS) do
-		entries[#entries + 1] = SettingToggle(row[1], L[row[2]], L[row[3]], row[4])
+		entries[#entries + 1] = SettingToggle(row[1], L[row[2]], row[3])
 	end
 	-- Refresh Under and who gets each group buff; Count as Tanks stays on the Group Buffs page, a row per class.
 	SectionHeader(entries, L["BUFF_DUTY_MENU_PARTY_OR_RAID"])
 	entries[#entries + 1] = {
 		kind = "value",
 		left = L["BUFF_DUTY_REFRESH"],
-		leftColor = "TEXT",
 		right = RefreshText(Settings().refreshMinutes),
 		submenu = "refresh",
-		tooltip = Tooltip(L["BUFF_DUTY_REFRESH"], L["BUFF_DUTY_REFRESH_DESCRIPTION"]),
 	}
 	if PlayerGroupBuffs()[1] then
 		entries[#entries + 1] = {
@@ -797,13 +787,26 @@ local function OptionsEntries()
 			submenu = "groupbuffs",
 		}
 	end
+	-- Which raid groups the window watches (you are always kept), then whether it skips players who aren't connected.
+	SectionHeader(entries, L["BUFF_DUTY_MENU_RAID_GROUPS"])
+	local raidGroups = Settings().raidGroups
+	for subgroup = 1, 8 do
+		entries[#entries + 1] = Toggle(
+			L["BUFF_DUTY_MENU_GROUP_NUMBER"]:format(subgroup),
+			raidGroups[subgroup] ~= false,
+			function(value)
+				raidGroups[subgroup] = value
+			end
+		)
+	end
+	entries[#entries + 1] = { kind = "spacer" }
+	entries[#entries + 1] = SettingToggle("skipOffline", L["BUFF_DUTY_MENU_SKIP_OFFLINE"])
 	SectionHeader(entries, L["BUFF_DUTY_HEADER"])
 	entries[#entries + 1] = {
 		kind = "value",
 		left = L["BUFF_DUTY_MENU_OPACITY"],
 		right = OpacityText(Settings().windowOpacity),
 		submenu = "opacity",
-		tooltip = Tooltip(L["BUFF_DUTY_MENU_OPACITY"], L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"]),
 	}
 	-- The chosen font's name, or Game Default when it's the game's own or no longer installed.
 	entries[#entries + 1] = {
@@ -811,14 +814,12 @@ local function OptionsEntries()
 		left = L["BUFF_DUTY_MENU_FONT"],
 		right = FontText(Settings().font),
 		submenu = "font",
-		tooltip = Tooltip(L["BUFF_DUTY_MENU_FONT"], L["BUFF_DUTY_MENU_FONT_DESCRIPTION"]),
 	}
 	entries[#entries + 1] = {
 		kind = "value",
 		left = L["BUFF_DUTY_MENU_FONT_SIZE"],
 		right = tostring(Settings().fontSize),
 		submenu = "fontsize",
-		tooltip = Tooltip(L["BUFF_DUTY_MENU_FONT_SIZE"], L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"]),
 	}
 	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = { kind = "separator" }
@@ -827,7 +828,6 @@ local function OptionsEntries()
 		left = L["BUFF_DUTY_MENU_ALL_SETTINGS"],
 		leftColor = "INFO",
 		closes = true,
-		tooltip = Tooltip(L["BUFF_DUTY_MENU_ALL_SETTINGS"], L["BUFF_DUTY_MENU_ALL_SETTINGS_DESCRIPTION"]),
 		onClick = function()
 			ns.HideMenu() -- The mini-map menu, when it opened from there
 			ns:OpenOptionsPanel("BuffDuty")
@@ -879,8 +879,6 @@ local function EntriesFor(key)
 	return {}
 end
 
-local rootKey = "options"
-
 local flyouts = setmetatable({}, {
 	__index = function(_, key)
 		return function()
@@ -916,72 +914,101 @@ local function OnEnterRow(row, entry)
 	end
 end
 
+-- After a change: the window takes the saved look again, and redraws from the settings.
+local function Settle()
+	previewPanel = nil
+	ns.ApplyBuffDutyOpacity()
+	if fontPreviewed then
+		fontPreviewed = false
+		ns.ApplyBuffDutyFont()
+	end
+	ns.RefreshBuffDuty()
+end
+
 menu = Kit.CreateMenu({
 	-- Named so Escape closes it.
 	name = ADDON_NAME .. "BuffDutyOptions",
 	publish = false,
+	-- Each line names the rows it opens (its menuKey), so a redraw shows the open line's rows.
 	build = function()
-		return EntriesFor(rootKey)
+		local anchor = menu.state.anchor
+		return EntriesFor(anchor and anchor.menuKey or "options")
 	end,
 	flyouts = flyouts,
 	afterChange = function()
-		previewPanel = nil
-		ns.ApplyBuffDutyOpacity()
-		if fontPreviewed then
-			fontPreviewed = false
-			ns.ApplyBuffDutyFont()
-		end
-		ns.RefreshBuffDuty()
+		Settle()
 		menu:Refresh()
 	end,
 })
 
 -- Sub-menus included, so each panel takes the opacity and font previews as the kit makes it.
-local KitRender = menu.Render
-function menu:Render()
-	KitRender(self)
-	for _, panel in ipairs(self.panels) do
-		panel.onEnterRow = OnEnterRow
+local function AddPreviews(kitMenu)
+	local KitRender = kitMenu.Render
+	function kitMenu:Render()
+		KitRender(self)
+		for _, panel in ipairs(self.panels) do
+			panel.onEnterRow = OnEnterRow
+		end
 	end
+	kitMenu.frame:HookScript("OnUpdate", function()
+		if previewPanel and not (previewPanel:IsShown() and Kit.IsCursorOver(previewPanel)) then
+			EndPreview()
+		end
+	end)
+	kitMenu.frame:HookScript("OnHide", EndPreview)
 end
 
-menu.frame:HookScript("OnUpdate", function()
-	if previewPanel and not (previewPanel:IsShown() and Kit.IsCursorOver(previewPanel)) then
-		EndPreview()
-	end
-end)
+AddPreviews(menu)
 
-menu.frame:HookScript("OnHide", EndPreview)
+--[[
+    The mini-map menu's Buff Duty flyout shows these same rows (its flyouts
+    fall through to this): each click settles the window as this menu's own
+    afterChange does, and the previews come too.
+]]
+function ns.BuffDutyOptionsEntries(key)
+	local entries = EntriesFor(key)
+	for index, entry in ipairs(entries) do
+		local onClick = entry.onClick
+		if onClick then
+			local copy = {}
+			for field, value in pairs(entry) do
+				copy[field] = value
+			end
+			copy.onClick = function()
+				onClick()
+				Settle()
+			end
+			entries[index] = copy
+		end
+	end
+	return entries
+end
+
+if ns.minimapMenu then
+	AddPreviews(ns.minimapMenu)
+end
 
 -- Shared by the window's lines, its Options line and the mini-map menu; it keeps the line it opened from lit.
 ns.buffDutyOptionsMenu = menu
 
-local function Open(owner, key)
-	if not ns.db or not owner then
+--[[
+    A window line's menuKey picks its rows: "options" for the Options line, or
+    "heading:self", "heading:weapons" or "heading:consumables" for a heading's
+    lines. Hover waits the kit's short rest; a click makes the window active
+    and opens at once, so a click on an inactive window never takes two.
+]]
+function ns.HoverBuffDutyLine(row)
+	if ns.db and row then
+		Kit.HoverRowMenu(row, menu)
+	end
+end
+
+function ns.ClickBuffDutyLine(row)
+	if not (ns.db and row) then
 		return
 	end
-	rootKey = key
-	Kit.OpenRowMenu(owner, menu)
-end
-
--- key is "heading:self", "heading:weapons" or "heading:consumables": the menu of a window heading's lines.
-function ns.ShowBuffDutyHeadingMenu(owner, key)
-	Open(owner, key)
-end
-
-function ns.ShowBuffDutyOptions(owner)
-	Open(owner, "options")
-end
-
--- within nil closes it from any line.
-function ns.HideBuffDutyOptions(within)
-	local owner = menu.state.anchor
-	if menu:IsShown() and (not within or (owner and Kit.IsInside(owner, within))) then
-		menu:Hide()
+	if row.window then
+		Kit.FocusWindow(row.window)
 	end
-end
-
--- So a menu it opened from stays open while it's used.
-function ns.IsCursorOverBuffDutyOptions()
-	return menu:IsShown() and menu:IsCursorOver()
+	Kit.OpenRowMenu(row, menu)
 end

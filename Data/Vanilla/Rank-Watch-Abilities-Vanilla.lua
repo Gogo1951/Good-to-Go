@@ -2323,7 +2323,7 @@ ns.RANK_WATCH_ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, Classic Era 1.15.9.70576
+	2026-12-08, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- Built by Tools/Build-Rank-Watch-Abilities.py from Rank Sentinel's AbilityData/Classic.lua (MIT, Copyright (c) 2021 Gogo1951), the abilities its "Include" column keeps: heals and other spells players lower on purpose are left out there, not here.
@@ -2340,6 +2340,7 @@ Wowhead
 wago.tools
 	https://wago.tools/db2/Spell?build=1.15.9.70576
 	https://wago.tools/db2/SpellName?build=1.15.9.70576
+	https://wago.tools/db2/SpellName?build=1.15.9.71313
 
 QuestieDB
 	None.

@@ -35,8 +35,10 @@ end
 ns.SpellSettings = SpellSettings
 
 --[[
-	The Rank 1 ID, the same in every language and through every rank trained, as a string so it never reads as
-	a list index.
+	What a macro's saved data is keyed by, the same in every language and through every rank trained: its
+	spell's Rank 1 ID (macro.baseID, see BaseSpellID in Features/Enhanced-Spellbook/Macro-Builder/Macro-Builder.lua), as
+	a string, so it never reads as a list index. A consumable's macro casts no spell, so it goes by its macro
+	type ("consumable:Food").
 ]]
 local function MacroSpellKey(macro)
 	if macro.baseID then
@@ -47,12 +49,16 @@ end
 
 ns.MacroSpellKey = MacroSpellKey
 
--- "1120#2"
+-- A Duplicate's settings key: its spell's key and its number ("1120#2").
 function ns.CopySettingsKey(spellKey, number)
 	return spellKey .. "#" .. number
 end
 
--- A rank's macro (Show All Spell Ranks) adds its own spell ID ("133@8400"), so its settings are its own.
+--[[
+	The key a macro's own settings sit under: its spell's key (MacroSpellKey), or for a copy made with Duplicate
+	that key and its number ("1120#2"), and for a rank's macro (Show All Spell Ranks) that key and the rank's own
+	spell ID ("133@8400"), so a copy's settings are its own.
+]]
 local function SettingsKey(macro)
 	local key = MacroSpellKey(macro)
 	if macro.copy then
@@ -65,11 +71,12 @@ end
 
 ns.SettingsKey = SettingsKey
 
--- true, false, or nil where it follows the default
+-- A macro's own setting for an option: true, false, or nil where it follows the default.
 local function GetSetting(macro, key)
 	return SpellSettings(key)[SettingsKey(macro)]
 end
 
+-- Stores a macro's own setting for an option; nil drops it.
 local function StoreSetting(macro, key, value)
 	SpellSettings(key)[SettingsKey(macro)] = value
 end
@@ -77,6 +84,7 @@ end
 ns.GetMacroSetting = GetSetting
 ns.StoreMacroSetting = StoreSetting
 
+-- Drops a macro's own setting for an option, so it follows its kind's default.
 function ns.ClearOwnSetting(macro, key)
 	StoreSetting(macro, key, nil)
 end

@@ -12,7 +12,7 @@ ns.QUESTIONABLE_EQUIPMENT = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-08, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Items that are fine to own and wrong to be wearing when a pull starts, read by the Non-combat Gear Equipped check in Features/Readiness-Report/Readiness-Report-Probes.lua.
@@ -32,6 +32,7 @@ wago.tools
 	https://wago.tools/db2/SpellEffect?build=2.5.6.70577
 	https://wago.tools/db2/SpellName?build=2.5.6.70577
 	https://wago.tools/db2/SkillLineAbility?build=2.5.6.70577
+	https://wago.tools/db2/Item?build=2.5.6.71321
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/TBC/tbcItemDB.lua

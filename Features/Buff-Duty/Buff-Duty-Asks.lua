@@ -2,13 +2,22 @@ local _, ns = ...
 local Data = ns.Data
 local L = ns.L
 
--- Never a noAsk buff: its caster keeps it for one player at a time (Fear Ward, Earth Shield).
+--[[
+    One Blessing at most, the first your settings want. Your own class's
+    buffs are yours to cast, so they're never asked for, nor is a buff its
+    caster keeps for one player at a time (noAsk: Fear Ward, Earth Shield).
+
+    Manners: no ask while either of you is in combat, or while they're AFK
+    or DND, and each player is asked for each buff at most once every
+    ASK_COOLDOWN; the icon shows the wait as a cooldown swipe. Nothing is
+    printed: the whisper itself shows in your chat.
+]]
 
 local BuffDuty = ns.BuffDuty
 -- a secret answer on WoW Forever counts as no, rather than erroring when tested
 local Yes = ns.IsPlainYes
 
--- Per player and buff.
+-- How long a player waits before they can be asked for the same buff again.
 local ASK_COOLDOWN = 300
 BuffDuty.ASK_TARGET_COOLDOWN = ASK_COOLDOWN
 
@@ -30,6 +39,7 @@ function BuffDuty.AskedAt(guid, key)
 	return nil
 end
 
+-- Whether an ask icon's buff can be asked for now. The Buff Key passes over one that can't.
 function BuffDuty.CanAskTarget(spec)
 	local ask = spec and spec.ask
 	return ask ~= nil and not InCombatLockdown() and not BuffDuty.AskedAt(ask.guid, spec.askKey)
@@ -46,7 +56,7 @@ local function Approachable(unit)
 		and not (UnitIsDND and Yes(UnitIsDND(unit)))
 end
 
--- An unknown level (UnitLevel's -1) may have learned it.
+-- Whether a player of `level` has learned the buff's lowest rank (BuffDuty.BuildLookup sorts them); an unknown level (UnitLevel's -1) may have.
 local function LevelAllows(entry, level)
 	local lowest = entry.ranks[1]
 	if not lowest or not ns.IsPlain(level) or not level or level <= 0 then
@@ -133,7 +143,11 @@ local function Candidates(class, level)
 	return candidates
 end
 
--- Called while BuildSections runs, which sets the refresh time Has reads.
+--[[
+    The Target section's ask row for your target, or nil when there is
+    nothing to ask them for. `class` and `short` are theirs. Asked while
+    BuildSections runs, which sets the Refresh Under time Has reads.
+]]
 function BuffDuty.TargetAskRow(class, short)
 	local db = ns.db.global.buffWindow
 	if not db.askTarget or not class then
@@ -185,7 +199,7 @@ function BuffDuty.TargetAskRow(class, short)
 				if family then
 					picked[family] = true
 				end
-				-- The top rank: ids are sorted lowest first.
+				-- The top rank (the ids are sorted lowest first), for the icon, its tooltip and the whisper's link.
 				local spellId = entry.ids[#entry.ids]
 				ask.specs[#ask.specs + 1] = BuffDuty.WithTimeLeft({
 					ask = ask,
@@ -214,7 +228,14 @@ end
 -- Asking
 --------------------------------------------------------------------------------
 
--- Returns whether it sent. An emptied whisper sends nothing; nothing is printed, since the whisper shows in chat.
+--[[
+    An ask icon's click and the Buff Key: one whisper naming every buff on
+    the row not asked for in the last ASK_COOLDOWN, in the player's own
+    words (the Buff Duty panel's composer) or the chosen language's default.
+    Linked buffs that won't fit the chat ceiling go by name instead. An
+    emptied whisper sends nothing. Only while they're still your target,
+    out of combat. Returns whether it sent.
+]]
 function ns.AskTargetForBuffs(spec)
 	local ask = spec and spec.ask
 	if not ask or InCombatLockdown() then
@@ -246,6 +267,7 @@ function ns.AskTargetForBuffs(spec)
 		asked[AskKey(ask.guid, key)] = now
 	end
 	ns:QueueAutomatedWhisper(ask.name, message)
+	-- The wait shows at once as each icon's cooldown swipe.
 	ns.UpdateBuffDutyCooldowns()
 	return true
 end

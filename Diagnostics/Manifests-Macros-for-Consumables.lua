@@ -8,8 +8,13 @@ local CountKeys = ns.CountDiagnosticKeys
 --------------------------------------------------------------------------------
 
 --[[
-    Read-only existence checks, no protected calls. Every guarded API and each
-    side of a modern/legacy fallback gets its own row, one-to-one with the code.
+    Existence and shape checks only: read-only, no side effects, no protected
+    calls. One row per WoW API the add-on depends on, scanned from across
+    Features/ and Options/. Every API the code guards for existence (e.g.
+    C_Bank.FetchPurchasedBankTabIDs) or reaches through a modern->legacy fallback gets a
+    row of its own — modern and legacy listed separately — so the manifest stays
+    one-to-one with the code's guards and the report shows exactly what each
+    client provides.
 ]]
 ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 	-- { label, testFunction }
@@ -65,7 +70,12 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(C_Seasons) == "table" and type(C_Seasons.GetActiveSeason) == "function"
 		end,
 	},
-	-- C_Container on every client, with no legacy fallback to pair.
+	--[[
+	    C_Container is the container surface on all three target clients, so both
+	    readers are probed there and nowhere else. Neither carries a legacy
+	    fallback nor may be given one, so there is no legacy row to pair with
+	    either.
+	]]
 	{
 		"C_Container.GetContainerNumSlots",
 		function()
@@ -85,7 +95,10 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(C_Container) == "table" and type(C_Container.GetContainerItemLink) == "function"
 		end,
 	},
-	-- Without it no /cast line can be written.
+	--[[
+	    Every spell name the macros cast and the panels show, on every client:
+	    without it no /cast line can be written.
+	]]
 	{
 		"C_Spell.GetSpellName",
 		function()
@@ -105,14 +118,24 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(C_Map) == "table" and type(C_Map.GetBestMapForUnit) == "function"
 		end,
 	},
-	-- A FAIL means the options open as a floating AceConfigDialog window instead of docking.
+	--[[
+	    The route ns.OpenOptionsPanel docks the panel with
+	    (Options/Options-Kit.lua). A client that does not provide it falls through
+	    to AceConfigDialog, which opens a standalone floating window instead of
+	    docking -- so a report where this row FAILs is the one that explains a
+	    panel the player says opened in the wrong place.
+	]]
 	{
 		"Settings.OpenToCategory",
 		function()
 			return type(Settings) == "table" and type(Settings.OpenToCategory) == "function"
 		end,
 	},
-	-- Read off UIParent (frames share one metatable); the Restocker window calls it unguarded.
+	--[[
+	    A frame method, read off UIParent because every frame shares one
+	    metatable. The Restocker window calls SetResizeBounds unconditionally as
+	    it is built, so a FAIL here means that window errors when it opens.
+	]]
 	{
 		"Frame:SetResizeBounds",
 		function()
@@ -125,7 +148,12 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(IsInInstance) == "function"
 		end,
 	},
-	-- The entering-town reminder: IsResting triggers it, UnitOnTaxi skips flight paths, PlaySoundFile alerts.
+	--[[
+	    All three load-bearing for the Restocker's entering-town reminder:
+	    IsResting is the signal it keys off, UnitOnTaxi is what keeps a flight
+	    path over a town from counting as arriving in one, and PlaySoundFile
+	    plays the optional alert.
+	]]
 	{
 		"IsResting",
 		function()
@@ -175,7 +203,12 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(C_Item) == "table" and type(C_Item.GetItemInfoInstant) == "function"
 		end,
 	},
-	-- Without it, item rows in options and the Staples window stay on their loading text.
+	--[[
+	    Called by Kit.WarmItems (Options/Options-Kit.lua) and ns.WarmItemCache
+	    (Features/Item-Info.lua): without it an options item list or the
+	    Staples window can only show ids the client already cached, so the
+	    rows sit on their loading text until something else pulls the data.
+	]]
 	{
 		"C_Item.RequestLoadItemDataByID",
 		function()
@@ -263,7 +296,11 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(MacroFrame_LoadUI) == "function"
 		end,
 	},
-	-- Each client should PASS exactly one side of each pair: namespaced on Forever, global on Era and TBC.
+	--[[
+	    The shims in Utilities that Forever needs: each client should PASS
+	    exactly one side of every pair -- the namespaced reader on Forever, the
+	    legacy global on Era and TBC.
+	]]
 	{
 		"C_PetInfo.GetPetFoodTypes",
 		function()
@@ -307,7 +344,7 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(GetSkillLineInfo) == "function"
 		end,
 	},
-	-- With neither route, a collapsed profession header's ranks go unread (ns.ExpandSkillHeader).
+	-- A collapsed profession header is opened to read its rank, then closed again (ns.ExpandSkillHeader); with neither route, a collapsed header's ranks go unread.
 	{
 		"C_SkillInfo.ExpandSkillHeader and CollapseSkillHeader, or the globals",
 		function()
@@ -360,7 +397,11 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(GetMerchantItemInfo) == "function"
 		end,
 	},
-	-- ns.GetMaxPlayerLevel takes the smaller of these two.
+	--[[
+	    The level cap behind the Leveling and Max Level modes (ns.GetMaxPlayerLevel
+	    in Utilities), the smaller of these two, which all three clients ship.
+	    Consumable Macros Context prints what each one answers.
+	]]
 	{
 		"GetMaxPlayerLevel",
 		function()
@@ -417,7 +458,12 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(issecretvalue) == "function"
 		end,
 	},
-	-- ns.GetPlayerFullName: FAILs on Era and TBC as expected; a FAIL on Forever keys characters by first name only.
+	--[[
+	    Behind ns.GetPlayerFullName, which a character is saved and shown under.
+	    RegionalUniqueNamesEnabled is Forever's alone: where it FAILs (Era and
+	    TBC) a character has the one name and UnitNameUnmodified is never asked.
+	    A FAIL on Forever means characters are keyed by first name only again.
+	]]
 	{
 		"RegionalUniqueNamesEnabled",
 		function()
@@ -431,9 +477,14 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 		end,
 	},
 	--[[
-	    The Readiness Report: nothing isolates a probe, so one missing silently
-	    stops the whole report. GetNumTalentTabs and UnitCharacterPoints go
-	    through nil-safe accessors and FAIL on Forever as expected.
+	    The Readiness Report's surface. Every one of these is reached only when
+	    its own switch is on, and nothing isolates a probe, so a missing one
+	    stops the whole report -- and does it silently, since a client with
+	    scriptErrors off swallows the error. A FAIL here is the fastest
+	    explanation for "I turned that on and the report went quiet". The
+	    exceptions are GetNumTalentTabs and UnitCharacterPoints, which the
+	    probes reach through ns accessors that answer nil where the client lacks
+	    them: they FAIL on Forever as expected, and their lines never show there.
 	]]
 	{
 		"GetWeaponEnchantInfo",
@@ -676,7 +727,11 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(C_Spell) == "table" and type(C_Spell.GetSpellSubtext) == "function"
 		end,
 	},
-	-- The Forsaken Cannibalize line never shows where these FAIL.
+	--[[
+	    The Forsaken Cannibalize line (Tools-Forsaken.lua): the target's creature
+	    type, and the two C_Secrets questions asked before the type and the
+	    cooldown are read. Where these FAIL, the line never shows.
+	]]
 	{
 		"UnitCreatureType",
 		function()
@@ -702,7 +757,12 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(C_CreatureInfo) == "table" and type(C_CreatureInfo.GetRaceInfo) == "function"
 		end,
 	},
-	-- Inventory Report item tooltips: each client should PASS one side; both FAIL means no tooltip block.
+	--[[
+	    The Inventory Report's way into item tooltips (Inventory-Report-Tooltip.lua):
+	    Forever hands every item tooltip to a TooltipDataProcessor post-call,
+	    and Era and TBC fire OnTooltipSetItem instead. Each client should PASS
+	    one side; where both FAIL the tooltip block never shows.
+	]]
 	{
 		"TooltipDataProcessor.AddTooltipPostCall",
 		function()
@@ -717,7 +777,11 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 				and GameTooltip:HasScript("OnTooltipSetItem") == true
 		end,
 	},
-	-- Spell tooltips the same way (ns.AddSpellTooltipPostCall); both FAIL means no spell tooltip line.
+	--[[
+	    The same two ways into spell tooltips (ns.AddSpellTooltipPostCall in
+	    Features/Utilities.lua): the post-call above where the client has it,
+	    else OnTooltipSetSpell. Where both FAIL, no spell tooltip line shows.
+	]]
 	{
 		"GameTooltip OnTooltipSetSpell (legacy)",
 		function()
@@ -759,7 +823,11 @@ ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES = "The best tool for 'my macro didn't u
 	.. " "
 	.. "Best for 'the page never fills in', 'a macro doesn't update' or 'the glow is wrong' reports."
 
--- A spell this data folder doesn't carry has a nil id and gets no line.
+--[[
+    The spells the add-on gates on, for Consumable Macros Context's spell knowledge
+    lines. A spell this client's data folder doesn't carry has a nil id and
+    gets no line.
+]]
 ns.AppendDiagnosticRows(ns.DIAGNOSTIC_SPELLS, {
 	-- { spellID, label }
 	{ ns.MISSING_SPELL_MESSAGE_IDS.noConjureFood, "Conjure Food (Rank 1)" },
@@ -900,7 +968,12 @@ local function AppendCharacter(lines)
 		FriendlyTargetText()
 	)
 
-	-- 0 = unlearned.
+	--[[
+	    The profession ranks the scanner's usability gates read (0 = unlearned).
+	    Where they are read from the skill list by name, the read opens a
+	    collapsed header and closes it again, unless the client can't, and
+	    puts that off while the Skills tab is open.
+	]]
 	local byID = C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID
 	local readBy = "by ID"
 	if not byID then
@@ -960,7 +1033,11 @@ local function AppendMacroWriting(lines)
 		"Replaced add-ons still running: %s",
 		#replacedRunning > 0 and table.concat(replacedRunning, ", ") or "(none)"
 	)
-	-- One missing or taken over by another add-on makes that /run line error silently.
+	--[[
+	    The globals a macro's /run lines call when it is pressed (Runtime.lua):
+	    one missing, or taken over by another add-on, makes that line error
+	    silently while scriptErrors is off.
+	]]
 	local callbacks = {}
 	for _, name in ipairs({ "GtGFire", "GtGTip", "GtGTipIf", "GtGNoItem", "GtGReplace", "GtGMoving" }) do
 		callbacks[#callbacks + 1] = string.format("%s %s", name, YesNo(type(_G[name]) == "function"))
@@ -994,7 +1071,11 @@ local function AppendMacroWriting(lines)
 		#imports > 0 and table.concat(imports, "; ") or "(none)",
 		YesNo(ns.IsLegacyImportPending and ns.IsLegacyImportPending())
 	)
-	-- A bar add-on that removes the buttons' name texts leaves nothing to fade.
+	--[[
+	    Macro names on action buttons are hidden by fading each button's name
+	    text (Action-Button-Text.lua); a bar add-on that removes those texts
+	    leaves nothing to fade.
+	]]
 	local nameTexts = 0
 	for _, prefix in ipairs({
 		"ActionButton",
@@ -1031,8 +1112,11 @@ local function AppendMacroWriting(lines)
 	)
 
 	--[[
-	    A body at the length cap has shed optional lines. Writes go to the first
-	    macro of that name, in the character tab when its index is past the General cap.
+	    A body at the length cap has shed its optional lines (Body-Builder.lua's
+	    trim), and the items a body uses show whether it still matches the
+	    last scan's picks below. The writes go to whichever macro of that name
+	    is found first, which is in the character tab when its index is past
+	    the General cap.
 	]]
 	local typeNames = {}
 	for typeName in pairs(ns.MACRO_CONFIG) do
@@ -1071,7 +1155,12 @@ local function AppendMacroWriting(lines)
 	end
 end
 
--- Printed whatever the settings, so a flavor shipping no scroll data shows before anyone turns scrolls on.
+--[[
+    Whether this TOC's scroll file loaded: the scan-order types it has rows for,
+    the ones it lacks, and any gap Scanner-Auras.lua filled with an empty list
+    at load. Printed whatever the settings, so a flavor shipping no scroll
+    data shows it before anyone turns scrolls on.
+]]
 local function AppendScrollData(lines)
 	local loaded, absent = {}, {}
 	local scrollData = type(ns.SCROLL_DATA) == "table" and ns.SCROLL_DATA or {}
@@ -1093,8 +1182,11 @@ local function AppendScrollData(lines)
 end
 
 --[[
-    A buff counts as covered by the scroll's own or a conflicting one at least as
-    large. While aura data is restricted the snapshot holds its last reading.
+    Each ticked scroll type: the best scroll the last scan's bags hold for it,
+    by Scanner-Scrolls.lua's rules (class, Ignore List; never level), and the
+    snapshot readings that say whether its buff is already covered -- the
+    scroll's own buff, or a conflicting buff at least as large. While aura
+    data is restricted the snapshot holds its last reading.
 ]]
 local function AppendScrollTypes(lines, profile)
 	local snapshot = ns.GetPlayerBuffSnapshot()
@@ -1235,7 +1327,11 @@ local function AppendChoices(lines)
 		CountKeys(ns.scannedItemCounts)
 	)
 
-	-- An uncached consumable competes in no macro until the server's item info arrives.
+	--[[
+	    A consumable in the last scan's bags with no cached record waits on
+	    the server's item info: it competes in no macro until that arrives
+	    (Scanner-Inventory.lua, Item-Cache.lua).
+	]]
 	local waiting = {}
 	for itemID in pairs(ns.scannedItemCounts or {}) do
 		local isScroll = ns.SCROLL_ITEM_LOOKUP and ns.SCROLL_ITEM_LOOKUP[itemID]
@@ -1251,7 +1347,11 @@ local function AppendChoices(lines)
 	)
 end
 
--- Read directly, since ns.RacialSpellReady also schedules a rebuild.
+--[[
+    A racial's cooldown as ns.RacialSpellReady reads it, read directly here,
+    since that function also times a rebuild: on cooldown, the macro leaves
+    the cast out.
+]]
 local function RacialCooldownText(spellID)
 	if not spellID then
 		return "(no spell on this client)"
@@ -1278,7 +1378,11 @@ local function SlashCommandExists(command)
 	return false
 end
 
--- Diets arrive in the client's language; an UNMAPPED one (no DIET_* match) is food Feed Pet never offers.
+--[[
+    Pet diets arrive as names in the client's language, and Feed Pet reads them
+    through ns.PET_DIET_MAP, whose non-English rows come from the DIET_* locale
+    strings. An UNMAPPED diet is food Feed Pet never offers.
+]]
 local function PetDietText()
 	if not UnitExists("pet") then
 		return "(no pet out)"
@@ -1630,7 +1734,14 @@ local function AppendSelection(lines)
 	lines[#lines + 1] = string.format("bestFoodID: %s", tostring(ns.bestFoodID))
 	lines[#lines + 1] = string.format("bestPetFoodID: %s", tostring(ns.bestPetFoodID))
 
-	-- The last scan's winners with their tiebreak inputs and multi-use topIDs, which bestFoodID alone can't show.
+	--[[
+	    Per-category winners from the last ScanBags pass (ns.bestSelection is
+	    the scanner's live best table). The read-out for "category X didn't
+	    update" reports: it shows exactly what the scanner picked plus the
+	    tiebreak inputs (value/price/count) the comparison ladder ordered on,
+	    and the ranked topIDs for multi-use types, none of which bestFoodID
+	    alone can reveal.
+	]]
 	local selection = ns.bestSelection
 	if next(selection or {}) == nil then
 		lines[#lines + 1] = "No scan has completed yet."
@@ -1706,7 +1817,12 @@ local function AppendMinimap(lines)
 	)
 end
 
--- Copies of the resolvers' ns.GetSmartSpell flags (Tools-Mages.lua, Tools-Warlocks.lua); unlisted ones take the defaults.
+--[[
+    The ignoreTarget and checkUnique flags each macro's resolver hands
+    ns.GetSmartSpell (Tools-Mages.lua, Tools-Warlocks.lua), so the "casts:"
+    line names what the macro would cast. A list not named here, like the
+    food and water conjures, takes the defaults.
+]]
 local CONJURE_CAST_FLAGS = {
 	MageCreateTable = { true },
 	MageCreateManaGem = { true, true },
@@ -1788,7 +1904,17 @@ end
 -- Item Selection
 --------------------------------------------------------------------------------
 
--- Reads only the last scan, never rescans, so it can't disagree with the macros on the bars.
+--[[
+    The "why did it pick that?" read-out. For every category that goes through
+    the scanner's ranking ladder, prints the winner and the runners-up it beat,
+    each tagged with the RANKING_PRIORITY field that decided the pair (see
+    Features/Macros-for-Consumables/Scanner/Scanner-Ranking.lua). Reads only what the last scan left behind;
+    it never rescans, so the report can never disagree with the macros the
+    player is actually looking at. Then every consumable in that scan's bags
+    with the usability gate it meets, read from its cached record against the
+    level, skills and map the scan reads, and the food, drink, potions and
+    bandages there that no macro's data carries.
+]]
 
 local function DescribeItem(itemID)
 	if not itemID then
@@ -1924,7 +2050,13 @@ local function AppendBagGates(lines)
 	end
 end
 
--- Items no data table carries, told apart by item class, which needs no server request.
+--[[
+    Food, drink, potions and bandages in the last scan's bags that no
+    consumable table in this data folder carries: the scan passes them over,
+    so no macro ever uses one. Told apart by item class (Consumable, with the
+    subclasses for those and Classic's plain Consumable), which every client
+    answers without a server request.
+]]
 local MACRO_ITEM_SUBCLASSES = { [0] = true, [1] = true, [5] = true, [7] = true }
 
 local function AppendUnknownConsumables(lines)
@@ -1976,7 +2108,11 @@ function ns:BuildSelectionReport()
 		return table.concat(lines, "\n")
 	end
 
-	-- Retention starts with the tools, so a report before the next scan has winners but no runners-up.
+	--[[
+	    Candidate retention starts when the tools are enabled, so a report run
+	    before the next scan has winners but no runners-up. Say so rather than
+	    letting an empty list read as "nothing else was in the running."
+	]]
 	local retained = false
 	for _, list in pairs(candidates) do
 		if #list > 0 then
@@ -2010,7 +2146,12 @@ function ns:BuildSelectionReport()
 		AppendCategoryLines(lines, typeName, selection[typeName], candidates[typeName])
 	end
 
-	-- Custom definitions resolve outside the ladder, so they are named with no candidates.
+	--[[
+	    The custom definitions own their whole update and resolve their item
+	    outside the ladder (the Hunter pet-food scan, the Rogue poison walk),
+	    so they have no candidate list to show. Naming them keeps the report
+	    honest about what it does and does not cover.
+	]]
 	local customNames = {}
 	for _, definition in ipairs(ns.REGISTERED_CUSTOM_MACRO_DEFINITIONS or {}) do
 		customNames[#customNames + 1] = definition.typeName
@@ -2039,8 +2180,17 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Renders the report on demand, nothing to chat, to tell "you are ready" from
-    "it never ran", which look the same in chat.
+    The Readiness Report as it would print right now, without waiting for a
+    ready check. Read-only: it asks the same probes the report asks and prints
+    nothing to chat.
+
+    The report has two silences that look identical from a chat window, "you
+    are ready" and "it never ran", and only one of them is a bug. Rendering it
+    on demand separates them in one button press, and the switch states below
+    say which lines were even eligible to speak.
+
+    Color escapes are stripped: reports are plain text, and a |cff pasted into
+    a bug report is noise.
 ]]
 local READINESS_SWITCHES = {
 	"readinessFlask",
@@ -2077,7 +2227,13 @@ function ns:BuildReadinessDiagnosticReport()
 		tostring(reports.readinessReportEnabled),
 		YesNo(ns.db.profile)
 	)
-	-- The subscription is Core's own state, so this reads only the event's standing on this client.
+	--[[
+	    The report hears READY_CHECK only while its switch is on
+	    (ns.SyncReadinessReportEvents, at login and from the switch). The
+	    subscription itself is Core's own state, so this reads the event's
+	    standing on this client; the Event Log shows each READY_CHECK that
+	    arrives.
+	]]
 	local isEventValid = C_EventUtils and C_EventUtils.IsEventValid
 	local listed = false
 	for _, event in ipairs(ns.EVENT_NAMES or {}) do
@@ -2131,7 +2287,11 @@ function ns:BuildReadinessDiagnosticReport()
 			end
 		end
 
-		-- A closed gate keeps its line silent even while what it checks is missing.
+		--[[
+		    The gates behind each line besides its own switch
+		    (Readiness-Report.lua): a line whose gate is closed stays silent
+		    even while what it checks is missing.
+		]]
 		local profile = ns.db.profile
 		local okGates, gates = pcall(function()
 			local mainHandMissing, offHandMissing = ns.GetMissingWeaponBuffs()
@@ -2209,7 +2369,11 @@ function ns:BuildReadinessDiagnosticReport()
 					YesNo(ns.GroupHasSoulstone()),
 					YesNo(ns.SoulstonesOnCooldown())
 				),
-				-- A party Shaman covers the main hand, except where enchants stack (Forever).
+				--[[
+				    A Shaman in your party covers the main hand, except where weapon
+				    enchants stack (Forever), where a hand your class keeps a poison
+				    or imbue on wants two.
+				]]
 				string.format(
 					"Weapon buffs missing: main hand %s, off hand %s // enchants on: main hand %d, off hand %d // enchants stack on this client %s // Shaman in party %s, covers the main hand %s",
 					YesNo(mainHandMissing),
@@ -2294,7 +2458,11 @@ end
 -- Name Lookups
 --------------------------------------------------------------------------------
 
--- As Smart-Spell.lua's CastName writes it, with the client's own rank text.
+--[[
+    A conjure row's name as the macros' /cast line writes it (Smart-Spell.lua's
+    CastName): a row carrying a rank number adds the client's own rank text, so
+    the name is right in every locale.
+]]
 local function ConjureCastName(row)
 	local name = C_Spell.GetSpellName(row[1])
 	if not name then
@@ -2321,9 +2489,13 @@ local function SortedKeys(tbl)
 end
 
 --[[
-    Game Names rows, each read through its feature's own call. Spell and item
-    rows carry request, which the report calls and polls. Standings come in
-    the player's gender, as the Restock List shows them.
+    Every record Consumable Macros shows or matches by the name this client gives it,
+    for the Localization tab's Game Names report, each read through the call
+    its feature makes. A record this client's folder doesn't carry has a nil id
+    and gets no row. Spells and items load late, so their rows add request,
+    which the report calls and polls. The Blizzard UI labels are globals, so
+    each one's id is its own name; the reputation standings come in the
+    player's gender, as the Restock List's column shows them.
 ]]
 local nameLookups = {}
 
@@ -2367,6 +2539,7 @@ for _, constant in ipairs({
 	"FEED_PET_SPELL_ID",
 	"MEND_PET_SPELL_ID",
 	"POISONS_SPELL_ID",
+	"RANK_SWAP_SAMPLE_SPELL_ID",
 	"RAPID_REGENERATION_SPELL_ID",
 	"REVIVE_PET_SPELL_ID",
 	"SHADOWMELD_SPELL_ID",
@@ -2390,7 +2563,10 @@ for _, listName in ipairs(SortedKeys(ns.CONJURE_SPELLS)) do
 	end
 end
 
--- Era and TBC find these by name in the skill list (Scanner-Character.lua).
+--[[
+    The skill lines the profession gates find in the skill list on Era and TBC
+    (Scanner-Character.lua), First Aid through the accessor the options read.
+]]
 AddLookup("FIRST_AID_SKILL_LINE_ID", "skillLine", ns.FIRST_AID_SKILL_LINE_ID, ns.GetFirstAidName)
 for _, constant in ipairs({ "ALCHEMY_SKILL_LINE_ID", "ENGINEERING_SKILL_LINE_ID", "FISHING_SKILL_LINE_ID" }) do
 	local skillLineID = ns[constant]
@@ -2415,6 +2591,8 @@ end
 
 AddItemLookup("DEMONIC_RUNE_ITEM_ID", ns.DEMONIC_RUNE_ITEM_ID)
 AddItemLookup("DARK_RUNE_ITEM_ID", ns.DARK_RUNE_ITEM_ID)
+AddItemLookup("BIG_BEAR_MEAT_ITEM_ID", ns.BIG_BEAR_MEAT_ITEM_ID)
+AddItemLookup("OILY_BLACKMOUTH_ITEM_ID", ns.OILY_BLACKMOUTH_ITEM_ID)
 for _, itemID in ipairs(SortedKeys(ns.PET_BUFF_FOODS)) do
 	AddItemLookup(string.format("PET_BUFF_FOODS[%d]", itemID), itemID)
 end
@@ -2428,7 +2606,15 @@ for _, groupID in ipairs(SortedKeys(ns.POISON_GROUP_BASE_ITEMS)) do
 	)
 end
 
--- Every tier of every ladder, since which tier names a staples row depends on the character.
+--[[
+    The staples window's rows named by an item rather than a label. Which tier
+    names the row follows the character's level and list, so every tier item of
+    the category's ladder gets a row, each once, and the report checks every name
+    the window can show for any character. A ladder this client carries no tiers
+    for adds nothing. Every other ladder's tiers follow, each item once: the
+    staples tooltip, the upgrade chat lines and the Upgrade Example name them.
+    So does the reminders' Example, by ns.SAMPLE_RESTOCK_ITEM_ID.
+]]
 local tierSeen = {}
 for _, category in ipairs(ns.GetStarterCategories()) do
 	if not category.label then
@@ -2461,7 +2647,12 @@ for itemID in pairs(ns.QUESTIONABLE_EQUIPMENT or {}) do
 end
 AddItemLookup(string.format("QUESTIONABLE_EQUIPMENT[%s]", tostring(firstQuestionableID)), firstQuestionableID)
 
--- Blizzard UI labels and the error texts UI_ERROR_MESSAGE handlers match; a global's id is its own name.
+--[[
+    Blizzard UI labels the add-on shows (the weapon slots, the scroll stats, the
+    pop-up buttons, the macro tab the macros-ready message names) and the error
+    texts its handlers match a UI_ERROR_MESSAGE against, and UNKNOWNOBJECT,
+    which marks a character name not yet known.
+]]
 for _, constant in ipairs({
 	"GENERAL_MACROS",
 	"MAINHANDSLOT",
@@ -2499,10 +2690,16 @@ ns.DiagnosticSortedKeys = SortedKeys
 --------------------------------------------------------------------------------
 
 --[[
-    One entry per data file; the label is its file name's table part, for
-    ns.DataSourceFileName. Kind "other" is ids no client API reads (row count
-    only). collect(tbl) serves tables not keyed by the id, returning
-    { id, key, row } entries, each id once.
+    One entry per data file, and one report row per entry on the Data tab
+    (Diagnostics/Options-Diagnostics.lua). Each entry's label is the
+    table-name part of its file name, so ns.DataSourceFileName can name the
+    file this client's folder built. Each source names the static table on ns
+    and its kind: "spell" or "item" for ids the client can look up, "other"
+    for ids no client API reads, which report their row count. Ids are reached
+    through rowId(key, row) over the table's pairs, or through collect(tbl)
+    for a table not keyed by the id it holds, which returns { id, key, row }
+    entries, each id once. Adding a data file adds an entry here, and the
+    panel and the validator pick it up with no second list.
 ]]
 local function KeyIsId(key)
 	return key
@@ -2540,6 +2737,15 @@ local function CollectColumn(field)
 		end
 	end)
 end
+
+-- Every item id in FISHING_GEAR, whose slots (head, feet, legs) each hold rows keyed by item id.
+local CollectGearSlotItems = Collector(function(slots, add)
+	for _, pieces in pairs(slots) do
+		for itemId in pairs(pieces) do
+			add(itemId, itemId, pieces)
+		end
+	end
+end)
 
 -- Every id in a table whose values are lists of ids.
 local CollectListValues = Collector(function(tbl, add)
@@ -2592,7 +2798,11 @@ local CollectConjureSpells = Collector(function(conjureSpells, add)
 	end
 end)
 
--- Single-id constants hold no table, so they are validated by name through these lists.
+--[[
+    Game-IDs-{Game}.lua's single-id constants hold the id itself rather than a
+    table, so each kind's constants are validated by name through these lists:
+    the collect reads ns[name], and DATA_CONSTANT names the constant on its row.
+]]
 ns.DIAGNOSTIC_SPELL_ID_CONSTANTS = {
 	"BLOODRAGE_SPELL_ID",
 	"CALL_PET_SPELL_ID",
@@ -2608,6 +2818,7 @@ ns.DIAGNOSTIC_SPELL_ID_CONSTANTS = {
 	"GOBLIN_ENGINEER_SPELL_ID",
 	"MEND_PET_SPELL_ID",
 	"POISONS_SPELL_ID",
+	"RANK_SWAP_SAMPLE_SPELL_ID",
 	"RAPID_REGENERATION_SPELL_ID",
 	"REVIVE_PET_SPELL_ID",
 	"SHADOWMELD_SPELL_ID",
@@ -2617,13 +2828,21 @@ ns.DIAGNOSTIC_SPELL_ID_CONSTANTS = {
 }
 
 ns.DIAGNOSTIC_ITEM_ID_CONSTANTS = {
+	"BIG_BEAR_MEAT_ITEM_ID",
 	"DARK_RUNE_ITEM_ID",
 	"DEMONIC_RUNE_ITEM_ID",
 	"HEARTHSTONE_ITEM_ID",
+	"OILY_BLACKMOUTH_ITEM_ID",
 	"SAMPLE_RESTOCK_ITEM_ID",
 }
 
--- No lookup kind reads these; SOD_FIRST_SPELL_ID is a threshold (the season's lowest spell ID), not a spell.
+--[[
+    The IDs no lookup kind reads: Game Names checks the skill lines' and the
+    races' names instead, the Imp's creature family is checked there by
+    name too, the Call Pet flyout's is counted only, and
+    SOD_FIRST_SPELL_ID is a threshold, the lowest spell ID the season's
+    abilities use, not one spell.
+]]
 ns.DIAGNOSTIC_OTHER_ID_CONSTANTS = {
 	"ALCHEMY_SKILL_LINE_ID",
 	"CALL_PET_FLYOUT_ID",
@@ -2688,7 +2907,7 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_DATA_SOURCES, {
 		sources = {
 			{ table = "FISHING_POLES", kind = "item", rowId = KeyIsId },
 			{ table = "FISHING_LURES", kind = "item", rowId = KeyIsId },
-			{ table = "FISHING_GEAR", kind = "item", collect = CollectColumn(1) },
+			{ table = "FISHING_GEAR", kind = "item", collect = CollectGearSlotItems },
 			{ table = "FISHING_GLOVE_ENCHANT_IDS", kind = "other" },
 			{ table = "FISHING_FOODS", kind = "item", rowId = KeyIsId },
 			{ table = "FISHING_WELL_FED_BUFF_IDS", kind = "spell", rowId = KeyIsId },

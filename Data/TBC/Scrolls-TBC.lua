@@ -163,7 +163,7 @@ ns.SCROLL_DATA = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, TBC Anniversary 2.5.6.70577
+	2026-12-08, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- The stat scrolls, read by Features/Macros-for-Consumables/Scanner/Scanner-Auras.lua (FindBestScroll) to pick a scroll whose buff the player lacks. Each type lists its scrolls as { itemID, buffID, requiredLevel, amount }: the buff is the aura the scroll leaves, requiredLevel the level the tooltip requires, amount the stat it grants.
@@ -193,6 +193,8 @@ wago.tools
 	https://wago.tools/db2/ItemEffect?build=2.5.6.70577
 	https://wago.tools/db2/SpellEffect?build=2.5.6.70577
 	https://wago.tools/db2/Spell?build=2.5.6.70577
+	https://wago.tools/db2/Item?build=2.5.6.71321
+	https://wago.tools/db2/SpellName?build=2.5.6.71321
 
 QuestieDB
 	None.

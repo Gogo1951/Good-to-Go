@@ -47,6 +47,7 @@ function ns.BuildCurrencyReplenishOptions()
 			descReplenish = Desc(GetColor("BODY") .. L["OPTIONS_CURRENCY_REPLENISH_DESCRIPTION"] .. "|r", 1),
 			spaceReplenish = Spacer(2),
 			toggleReplenish = Kit.FeatureSwitch("currencyReplenish.enabled", 3),
+			spaceSkipSmall = Spacer(3.5, FeatureOff),
 			toggleSkipSmall = {
 				type = "toggle",
 				name = L["CURRENCY_REPLENISH_SKIP_SMALL"],

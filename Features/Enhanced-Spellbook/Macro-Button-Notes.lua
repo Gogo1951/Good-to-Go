@@ -2,7 +2,17 @@ local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
 
--- Most telling first, as { key, note key, full label key }; a row without keys builds its text from the macro.
+--[[
+	The words a macro's tile shows for its options (Features/Enhanced-Spellbook/Macro-Button.lua draws the tile): the
+	note under its name (ns.MacroOptionSubText), the tooltip's Options On line (ns.MacroOptionsOnLine) and a
+	learned spell's "Learn Rank 5" (ns.LearnableRankNote).
+]]
+
+--[[
+	The options a macro's note and tooltip can name, most telling first, as { key, note key, full label key }:
+	the note names up to MAX_NOTES that are on, or counts them when more are; the tooltip lists them all by their
+	full labels. A row without keys builds its text from the macro.
+]]
 local OPTION_SUBTEXTS = {
 	{ "conditionals" },
 	{ "castSequence" },
@@ -59,7 +69,7 @@ local function ForEachOnOption(macro, fn)
 	end
 end
 
--- "Wand" rather than the wand's "Shoot".
+-- The autoShot note: Auto Shot's own name from the client, or "Wand" rather than the wand's "Shoot".
 local function AutoShotSubText()
 	if ns.AutoShotLabelKey() == "MENU_START_WAND" then
 		return L["SUBTEXT_WAND"]
@@ -87,7 +97,12 @@ end
 -- MAX_NOTES names fit on a tile's note line ("Max Rank, Grouped, Hide Errors"); more are counted instead.
 local MAX_NOTES = 3
 
--- Options sharing a note (Right-Click for and Grouped Spells, both "Grouped") count as one.
+--[[
+	A spell macro's note: lead (a spell's "Max Rank"), if given, and the options that are on by
+	name ("Dynamic Rank, Grouped"), or "N Options" counting them when there are more than MAX_NOTES names, or
+	nil when there are none. Options with the same note (Right-Click for and the Grouped Spells ticked, both
+	"Grouped") count as one.
+]]
 local function OptionSubText(macro, lead)
 	local notes, count, seen = { lead }, 0, {}
 	ForEachOnOption(macro, function(entry)
@@ -174,8 +189,10 @@ local function OptionsOnLine(macro)
 end
 
 --[[
-	So "Max Rank" never says a spell is done while it's a rank behind. unknownRanks are highest first, so the
-	first one reached is the best the character could cast.
+	"Learn Rank 5" in the green of a rank to learn (ns.SPELL_RANK_COLORS.LEARNABLE), for a learned spell with a higher
+	rank at the player's level that isn't learned yet, so "Max Rank" never says a spell is done while it's a rank
+	behind; nil when it's caught up. unknownRanks are the trainer's ranks of a learned spell not learned yet
+	(Spell-Ranks.lua), highest first, so the first one reached is the best the character could cast.
 ]]
 function ns.LearnableRankNote(macro)
 	local level = UnitLevel("player")

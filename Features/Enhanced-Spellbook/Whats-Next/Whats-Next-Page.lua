@@ -10,6 +10,17 @@ local Sections, Paginate = ns.WhatsNextSections, ns.WhatsNextPaginate
 local BuildControls = ns.BuildWhatsNextControls
 local METRICS = ns.WHATS_NEXT_METRICS
 
+--[[
+	The What's Next? tabs' pages in the Spell Book window (Features/Enhanced-Spellbook/Spellbook-Window.lua): the class
+	spells, a hunter's or warlock's pet abilities, and the pet's own spellbook. Each is on the same parchment as
+	the Spell Book page, two columns to a page, with a controls row along the top (filter box, source filter,
+	sort, settings gear) and a footer of counts along the bottom. Sort By Availability lists the rows under each
+	status, the ones to learn now first and Known last; Sort By Level under each learn level. The three pages
+	differ only in their model, ns.WHATS_NEXT_MODELS (Features/Enhanced-Spellbook/Whats-Next/Whats-Next-Models.lua): the rows,
+	statuses, sources, settings and tooltip lines. How the rows are ordered and filled into columns is
+	Whats-Next-Layout.lua's, and the controls row and footer Whats-Next-Controls.lua's.
+]]
+
 local TITLE_HEIGHT, CONTROLS_HEIGHT = ns.SPELLBOOK_TITLE_HEIGHT, ns.SPELLBOOK_CONTROLS_HEIGHT
 local FOOTER_HEIGHT, FRAME_BORDER = ns.SPELLBOOK_FOOTER_HEIGHT, ns.SPELLBOOK_FRAME_BORDER
 local PARCHMENT_SIDE, PAGER_HEIGHT = ns.SPELLBOOK_PARCHMENT_SIDE, ns.SPELLBOOK_PAGER_HEIGHT
@@ -30,7 +41,7 @@ local CONTINUED_INK, DIVIDER_COLOR = ns.SPELLBOOK_CONTINUED_INK, ns.SPELLBOOK_DI
 local INKS = ns.WHATS_NEXT_INKS
 local FADED_SUBTEXT = CreateColor(unpack(FADED_INK)) -- made once, for the rank text every row wraps in it
 
-local pages = {}
+local pages = {} -- each built page, for ns.RefreshWhatsNext
 
 local function NameWithSubtext(name, subtext)
 	if not subtext or subtext == "" then
@@ -68,7 +79,11 @@ local function BuildPage(frame, model)
 		return header
 	end
 
-	-- nil when the row names nothing that opens
+	--[[
+		What a click on a row opens, or nil when it names nothing that opens: a class spell's tile on the
+		Enhanced Spellbook page, a pet ability the pet knows in the Pet Spell Book, or, on a page that places
+		spells, the spell on the cursor. Each comes with its tooltip's click line.
+	]]
 	local function RowClick(row)
 		if model.pickup then
 			return { key = "TOOLTIP_KEY_CLICK_DRAG", action = "TOOLTIP_ACTION_PLACE_ON_BAR", run = model.pickup }
@@ -107,7 +122,8 @@ local function BuildPage(frame, model)
 		ns.spellTooltipHasOwnRanks = nil
 		if not model.hideTooltipStatus then
 			GameTooltip:AddLine(" ")
-			GameTooltip:AddLine(Bright(row.status, model.statusLabel(row.status)))
+			ns.AddSpellbookTooltipTitle(L["WHATS_NEXT_TITLE"])
+			GameTooltip:AddLine(GetColor("TEXT") .. model.statusLabel(row.status) .. "|r")
 		end
 		model.addTooltip(row, model)
 		local ranks = not model.hideTooltipStatus and ns.SpellRankRows(page.rows, row)
@@ -125,6 +141,10 @@ local function BuildPage(frame, model)
 		GameTooltip:Show()
 	end
 
+	--[[
+		Shift-click puts the spell's link in the chat box, as the game's own book does; on a page that places
+		spells, a plain click picks it up.
+	]]
 	local function ClickRow(self)
 		if IsModifiedClick("CHATLINK") then
 			local link = C_Spell.GetSpellLink(self.row.id)
@@ -224,6 +244,8 @@ local function BuildPage(frame, model)
 	local function Layout()
 		page.headers:ReleaseAll()
 		page.rowButtons:ReleaseAll()
+		-- the spine's line starts under Train All's band while it shows
+		page.divider:SetPoint("TOP", 0, -(COLUMN_TOP / 2 + page.topInset))
 		-- Read once a draw, for the rows that open their spell's page (RowClick).
 		if model == MODELS.CLASS then
 			page.spellPages = ns.SpellbookPagesBySpellName()
@@ -241,12 +263,14 @@ local function BuildPage(frame, model)
 		end
 		page.empty:Hide()
 		local paper = page.parchment.paper
-		local columns = Paginate(sections, paper:GetHeight() - COLUMN_TOP - PAGER_HEIGHT)
+		-- below Train All's band while it shows (Whats-Next-Controls.lua)
+		local columnTop = COLUMN_TOP + page.topInset
+		local columns = Paginate(sections, paper:GetHeight() - columnTop - PAGER_HEIGHT)
 		local maxPages = math.ceil(#columns / 2)
 		controls:SetMaxPages(maxPages)
 		controls:Show()
 
-		local byLevel = model.sortDescription and ns.WhatsNextSort() == "level"
+		local byLevel = model.sorted and ns.WhatsNextSort() == "level"
 		local current = math.min(controls:GetCurrentPage(), maxPages)
 		local half = paper:GetWidth() / 2
 		local width = half - 2 * COLUMN_SIDE
@@ -254,7 +278,7 @@ local function BuildPage(frame, model)
 		for side = 1, 2 do
 			local x = (side - 1) * half + COLUMN_SIDE + (side == 1 and shift or -shift)
 			for _, block in ipairs(columns[(current - 1) * 2 + side] or {}) do
-				local top = COLUMN_TOP + block.y
+				local top = columnTop + block.y
 				local header = page.headers:Acquire()
 				header:SetPoint("TOPLEFT", paper, "TOPLEFT", x, -top)
 				header:SetWidth(width)
@@ -275,8 +299,8 @@ local function BuildPage(frame, model)
 	end
 
 	--[[
-		The sort's label too, since a profile switch can change the sort. level is for PLAYER_LEVEL_UP; nil reads
-		the player's.
+		Reads the rows again and redraws, the sort's label included, since a profile switch can change the sort.
+		level is the level to read them against, for PLAYER_LEVEL_UP; nil reads the player's.
 	]]
 	function page.Refresh(level)
 		local rows, context = model.rows(level)
@@ -285,8 +309,16 @@ local function BuildPage(frame, model)
 			page.UpdateSortLabel()
 		end
 		page.UpdateSourceFilter()
+		page.UpdateTrainAll()
 		UpdateFooter(context)
 		Layout()
+	end
+
+	-- A trainer's offer changes without the rows doing so; the columns move only when the band comes or goes.
+	function page.RefreshTrainAll()
+		if page.UpdateTrainAll() then
+			Layout()
+		end
 	end
 
 	----------------------------------------------------------------------------
@@ -300,6 +332,7 @@ local function BuildPage(frame, model)
 	parchment:SetClipsChildren(true)
 	ns.DrawSpellbookParchment(parchment)
 	local divider = PixelLine(parchment.paper, "BORDER", DIVIDER_COLOR, "VERTICAL")
+	page.divider = divider
 	divider:SetPoint("TOP", 0, -COLUMN_TOP / 2)
 	divider:SetPoint("BOTTOM", 0, PAGER_HEIGHT)
 
@@ -356,10 +389,23 @@ function ns.BuildWhatsNextPetPage(frame)
 	BuildPage(frame, MODELS.PET)
 end
 
+--[[
+	Redraws whichever of these pages is open, after the spells known, the player's level or the pet change
+	(Features/Enhanced-Spellbook/Spellbook-Events.lua); level as page.Refresh takes it.
+]]
 function ns.RefreshWhatsNext(level)
 	for _, page in ipairs(pages) do
 		if page:IsVisible() then
 			page.Refresh(level)
+		end
+	end
+end
+
+-- On the trainer's events (Trainer-Recording.lua): a hidden page reads the offer when it next shows.
+function ns.RefreshWhatsNextTrainAll()
+	for _, page in ipairs(pages) do
+		if page:IsVisible() then
+			page.RefreshTrainAll()
 		end
 	end
 end

@@ -1,17 +1,13 @@
 local _, ns = ...
 
 --[[
-	Drawn on Menu-Kit's panels (Style Guide → MENUS) but described with the game's menu calls (CreateButton,
-	CreateCheckbox, SetTooltip, ...), so the sections read the same. An action closes the menu unless its callback
-	answers MenuResponse.Refresh; a checkbox or radio redraws in place unless it answers MenuResponse.CloseAll.
+	Drawn on Menu-Kit's own menu (Style Guide → MENUS) but described with the game's menu calls (CreateButton,
+	CreateCheckbox, ...), so the sections read the same. An action closes the menu unless its callback answers
+	MenuResponse.Refresh; a checkbox or radio redraws in place unless it answers MenuResponse.CloseAll.
 ]]
 
 local L = ns.L
 local Kit = ns.MenuKit
-local MAX_DEPTH = 4 -- The menu and three sub-menus deep: Target → Second → its units
-local CLOSE_DELAY = 0.5
-local FLYOUT_ROOM = 280 -- What a sub-menu is likely to need beside the menu, to pick its side once
-local MENU_GAP = 2 -- From a gear's or a field's corner to the menu's, as the kit's own menus open
 
 --------------------------------------------------------------------------------
 -- The Description
@@ -75,8 +71,11 @@ function Element:CreateText(text)
 	return element
 end
 
-function Element:SetTooltip(tooltip)
-	self.tooltip = tooltip
+-- Help a player needs to use the rows above it, gray and wrapped, read each time the menu draws.
+function Element:CreateNote(text)
+	local element = self:Add("note")
+	element.text = text
+	return element
 end
 
 function Element:SetEnabled(enabled)
@@ -91,11 +90,16 @@ function Element:SetNote(note)
 	self.note = note
 end
 
+-- A choice of a value: drawn on the right, where the row that opened it shows the value.
+function Element:SetOnRight()
+	self.onRight = true
+end
+
 function Element:SetLabel(label)
 	self.labelFunction = label
 end
 
--- A row that destroys something (Delete, Reset All): red, the one red row in its menu.
+-- A row that destroys something (Delete, Reset Macro Options, Reset All): red, among the actions under the line.
 function Element:SetDestructive()
 	self.isDestructive = true
 end
@@ -105,6 +109,11 @@ function Element:SetSetting()
 	self.isSetting = true
 end
 
+-- A sub-menu that turns something on (Grouped Spells): its row reads as the kit's switch, On or Off, read on each draw.
+function Element:SetToggle(isOn)
+	self.isToggle = isOn
+end
+
 local function Read(value)
 	if type(value) == "function" then
 		return value()
@@ -112,36 +121,27 @@ local function Read(value)
 	return value
 end
 
--- A sub-menu's key among its siblings, found again after the menu is built afresh.
-local function ChildByKey(element, key)
-	for _, child in ipairs(element and element.children or {}) do
-		if child.kind == "button" and #child.children > 0 and child.label == key then
-			return child
-		end
-	end
-end
-
 --------------------------------------------------------------------------------
--- The Panels
+-- The Menu
 --------------------------------------------------------------------------------
 
-local panels = {}
-local state = { open = {}, idle = 0 }
-local Refresh, Close, OpenFlyout, CloseFrom
+local state = { serial = 0 }
+local menu
 
 local function Run(element)
+	local serial = state.serial
 	local response = element.onClick and element.onClick()
+	-- An action that opened the menu afresh (another spell's) leaves it open.
+	if serial ~= state.serial then
+		return
+	end
 	local isAction = element.kind == "button" and #element.children == 0
 	if isAction then
-		if response == MenuResponse.Refresh then
-			Refresh()
-		else
-			Close()
+		if response ~= MenuResponse.Refresh then
+			menu:Hide()
 		end
 	elseif response == MenuResponse.CloseAll then
-		Close()
-	else
-		Refresh()
+		menu:Hide()
 	end
 end
 
@@ -157,283 +157,150 @@ local function Plain(note)
 	return (note:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
 end
 
-local function Entries(element, level)
-	local entries = {}
-	for _, child in ipairs(element.children) do
-		local kind, label = child.kind, Read(child.labelFunction) or child.label
-		local entry
-		if kind == "header" then
-			entry = { kind = "header", left = label, right = child.right }
-		elseif kind == "spacer" then
-			entry = { kind = "spacer" }
-		elseif kind == "divider" then
-			entry = { kind = "separator" }
-		elseif kind == "title" then
-			entry = { kind = "section", left = label }
-		elseif kind == "text" then
-			entry = { kind = "note", left = Read(child.text), leftColor = "TEXT" }
-		elseif kind == "checkbox" then
-			local on = child.isOn() and true or false
-			local value = on and child.value and Read(child.value)
-			if value then
-				--[[
-					A switch whose right side says more than On (a use-item's place in the order): the value light
-					yellow in On's place, as a setting's value reads.
-				]]
-				entry = { kind = "value", left = WithNote(label, Read(child.note)), leftColor = "TEXT", right = value }
-			elseif child.value and not on then
-				-- The same switch off: Off gray on the right, its name gray, as the kit's switch reads
-				entry = {
-					kind = "value",
-					left = WithNote(label, Read(child.note)),
-					leftColor = "MUTED",
-					right = L["MENU_OFF"],
-				}
-			else
-				entry = { kind = "toggle", left = WithNote(label, Read(child.note)), on = on }
-			end
-		elseif kind == "radio" then
-			local note, selected = Read(child.note), child.isOn() and true or false
-			if note then
-				--[[
-					A choice with a note (a rank's level, the rank Max Rank casts) is the kit's choice row: the check
-					on the left with every row keeping its room, the pick light yellow and the rest white, and the
-					note gray in the right column.
-				]]
-				entry =
-					{ kind = "choice", left = label, right = Plain(note), rightColor = "MUTED", selected = selected }
-			else
-				entry = { kind = "choice", left = label, selected = selected }
-			end
-		elseif #child.children > 0 and child.isSetting then
-			entry = { kind = "value", left = label, right = Read(child.value), submenu = child.label }
-		elseif #child.children > 0 then
-			entry =
-				{ kind = "action", left = label, leftColor = "TITLE", right = Read(child.value), submenu = child.label }
-		else
-			entry = {
-				kind = "action",
-				left = label,
-				leftColor = child.isDestructive and "OFF" or nil,
-				right = Read(child.value),
+local Entries
+
+local function Entry(child)
+	local kind, label = child.kind, Read(child.labelFunction) or child.label
+	if kind == "header" then
+		return { kind = "header", left = label, right = child.right }
+	elseif kind == "spacer" then
+		return { kind = "spacer" }
+	elseif kind == "divider" then
+		return { kind = "separator" }
+	elseif kind == "title" then
+		return Kit.Section(label)
+	elseif kind == "text" then
+		return { kind = "note", left = Read(child.text), leftColor = "TEXT" }
+	elseif kind == "note" then
+		local text = Read(child.text)
+		return text and { kind = "note", left = text } or nil
+	elseif kind == "checkbox" then
+		local on = child.isOn() and true or false
+		local value = on and child.value and Read(child.value)
+		if value then
+			--[[
+				A switch whose right side says more than On (a use-item's place in the order): the value light
+				yellow in On's place, as a setting's value reads.
+			]]
+			return { kind = "value", left = WithNote(label, Read(child.note)), leftColor = "TEXT", right = value }
+		elseif child.value and not on then
+			-- The same switch off: its name white and Off gray on the right, as the kit's switch reads
+			return {
+				kind = "value",
+				left = WithNote(label, Read(child.note)),
+				leftColor = "TEXT",
+				right = L["MENU_OFF"],
 			}
 		end
-		if child.disabled then
-			-- Gray on both sides, the label's own colors (a rank's) taken off
-			entry.disabled = true
-			if type(entry.left) == "string" then
-				entry.left = Plain(entry.left)
-			end
-			if type(entry.right) == "string" then
-				entry.right = Plain(entry.right)
-			end
-		elseif kind == "checkbox" or kind == "radio" or kind == "button" then
-			entry.onClick = function()
-				-- A click on a sub-menu's row opens it, as hovering does.
-				if entry.submenu then
-					local row = panels[level] and panels[level]:SubmenuRow(entry.submenu)
-					if row then
-						OpenFlyout(level + 1, row, entry.submenu)
-					end
-					return
-				end
-				Run(child)
-			end
+		return { kind = "toggle", left = WithNote(label, Read(child.note)), on = on }
+	elseif kind == "radio" then
+		local note, selected = Read(child.note), child.isOn() and true or false
+		if child.onRight then
+			return { kind = "choice", right = label, selected = selected }
+		elseif note then
+			--[[
+				A choice with a note (a rank's level, the rank Max Rank casts) is the kit's choice row: the check
+				on the left with every row keeping its room, the pick light yellow and the rest white, and the
+				note gray in the right column.
+			]]
+			return { kind = "choice", left = label, right = Plain(note), rightColor = "MUTED", selected = selected }
 		end
-		entry.tooltip = child.tooltip
-		entries[#entries + 1] = entry
+		return { kind = "choice", left = label, selected = selected }
+	elseif #child.children > 0 then
+		local entry
+		if child.isToggle then
+			entry = { kind = "toggle", left = label, on = child.isToggle() and true or false }
+		elseif child.isSetting then
+			entry = { kind = "value", left = label, right = Read(child.value) }
+		else
+			entry = { kind = "action", left = label, leftColor = "TITLE", right = Read(child.value) }
+		end
+		entry.submenu = child.label
+		entry.flyout = function()
+			return Entries(child)
+		end
+		return entry
+	end
+	return {
+		kind = "action",
+		left = label,
+		leftColor = child.isDestructive and "OFF" or nil,
+		right = Read(child.value),
+	}
+end
+
+function Entries(element)
+	local entries = {}
+	for _, child in ipairs(element.children) do
+		local entry = Entry(child)
+		if entry then
+			if child.disabled then
+				-- Gray on both sides, the label's own colors (a rank's) taken off
+				entry.disabled = true
+				if type(entry.left) == "string" then
+					entry.left = Plain(entry.left)
+				end
+				if type(entry.right) == "string" then
+					entry.right = Plain(entry.right)
+				end
+			elseif
+				not entry.submenu and (child.kind == "checkbox" or child.kind == "radio" or child.kind == "button")
+			then
+				entry.onClick = function()
+					Run(child)
+				end
+			end
+			entries[#entries + 1] = entry
+		end
 	end
 	return entries
 end
 
--- Every row that opens a sub-menu carries the arrow, whatever its kind.
-local PANEL_CONTEXT = {
-	hasFlyout = function(entry)
-		return entry.submenu ~= nil
-	end,
-}
+-- Each gear's own generator, by gear, read whenever the menu opens off that gear.
+local gears = {}
 
-local function Place(panel, row)
-	panel:ClearAllPoints()
-	if state.side == "left" then
-		panel:SetPoint("TOPRIGHT", row, "TOPLEFT", -Kit.FLYOUT_GAP, Kit.FLYOUT_RISE)
-	else
-		panel:SetPoint("TOPLEFT", row, "TOPRIGHT", Kit.FLYOUT_GAP, Kit.FLYOUT_RISE)
+-- Built afresh on each draw, so every row reads the spell as it stands.
+local function Build()
+	local owner, generator = state.owner, state.generator
+	local anchor = menu.state.anchor
+	if gears[anchor] then
+		owner, generator = anchor, gears[anchor]
 	end
-end
-
-local function Panel(level)
-	local panel = panels[level]
-	if panel then
-		return panel
-	end
-	local name = "GoodToGoSpellMenu" .. level
-	panel = Kit.CreatePanel(name, UIParent)
-	panel:SetFrameStrata("DIALOG")
-	panel:SetFrameLevel(10 + 20 * level) -- Each sub-menu over the menu it opens from
-	panel.onEnterRow = function(row, entry)
-		if entry and entry.submenu then
-			OpenFlyout(level + 1, row, entry.submenu)
-		else
-			CloseFrom(level + 1)
-		end
-	end
-	if level == 1 then
-		table.insert(UISpecialFrames, name)
-		panel:SetScript("OnHide", function()
-			CloseFrom(2)
-			state.open, state.root = {}, nil
-		end)
-		-- Closes once the cursor has been off the menu, its sub-menus and what opened it for a moment.
-		panel:SetScript("OnUpdate", function(self, elapsed)
-			if not state.owner or not state.owner:IsVisible() then
-				self:Hide()
-				return
-			end
-			local over = Kit.IsCursorOver(state.owner)
-			for _, shown in ipairs(panels) do
-				over = over or Kit.IsCursorOver(shown)
-			end
-			state.idle = over and 0 or state.idle + elapsed
-			if state.idle > CLOSE_DELAY then
-				self:Hide()
-			end
-		end)
-	end
-	panels[level] = panel
-	return panel
-end
-
--- The element the sub-menu open at level shows, found down the open path from the root.
-local function ElementAt(level)
-	local element = state.root
-	for depth = 2, level do
-		local open = state.open[depth]
-		element = open and ChildByKey(element, open.key)
-		if not element then
-			return nil
-		end
-	end
-	return element
-end
-
-function CloseFrom(level)
-	for depth = level, MAX_DEPTH do
-		local open = state.open[depth]
-		if open and open.row then
-			open.row:UnlockHighlight()
-		end
-		state.open[depth] = nil
-		if panels[depth] then
-			panels[depth]:Hide()
-		end
-	end
-end
-
-local function Draw(level)
-	local element = ElementAt(level)
-	local panel = Panel(level)
-	if not element then
-		CloseFrom(level)
-		return false
-	end
-	panel.tooltipAnchor = state.side == "left" and "ANCHOR_LEFT" or "ANCHOR_RIGHT"
-	panel:Render(Entries(element, level), PANEL_CONTEXT)
-	return true
-end
-
-function OpenFlyout(level, row, key)
-	if level > MAX_DEPTH then
-		return
-	end
-	local open = state.open[level]
-	if open and open.key == key and open.row == row and panels[level]:IsShown() then
-		return
-	end
-	CloseFrom(level)
-	state.open[level] = { key = key, row = row }
-	if Draw(level) then
-		Place(panels[level], row)
-		panels[level]:Show()
-		row:LockHighlight()
-	end
-end
-
-function Refresh()
-	if not state.generator or not panels[1] or not panels[1]:IsShown() then
-		return
+	if not generator then
+		return {}
 	end
 	local root = NewElement("root")
-	state.generator(state.owner, root)
-	state.root = root
-	Draw(1)
-	for level = 2, MAX_DEPTH do
-		local open = state.open[level]
-		if not open then
-			break
-		end
-		local row = panels[level - 1]:SubmenuRow(open.key)
-		if not row or not Draw(level) then
-			CloseFrom(level)
-			break
-		end
-		open.row = row
-		Place(panels[level], row)
-		row:LockHighlight()
-	end
+	generator(owner, root)
+	return Entries(root)
 end
 
-function Close()
-	if panels[1] then
-		panels[1]:Hide()
-	end
+menu = Kit.CreateMenu({ name = "GoodToGoSpellMenu", build = Build, publish = false })
+
+--[[
+	A gear's menu on these panels, drawn by generator(gear, root). Returns the kit menu, for the gear's
+	menu:Show(gear, "hover") and menu:HandleClick(gear, button), as every Gogo button opens.
+]]
+function ns.MacroMenuGear(gear, generator)
+	gears[gear] = generator
+	return menu
 end
 
 --[[
 	The owner keeps the menu open while the cursor is on it. A right-click menu opens at the cursor, as the game
-	opens its own; with beside, it opens off owner's corner, toward the roomier side of the screen.
+	opens its own; with beside, it opens off owner's corner, as the kit's own menus open off a button.
 ]]
 function ns.OpenMacroMenuPanels(owner, generator, beside)
-	Close()
-	state.owner, state.generator, state.idle, state.open = owner, generator, 0, {}
-	local panel = Panel(1)
-	local root = NewElement("root")
-	generator(owner, root)
-	state.root = root
-	local width, height = UIParent:GetWidth(), UIParent:GetHeight()
-	local x, y
-	if beside then
-		local scale = owner:GetEffectiveScale() / UIParent:GetEffectiveScale()
-		x, y = owner:GetCenter()
-		x, y = (x or 0) * scale, (y or 0) * scale
-	else
-		local scale = UIParent:GetEffectiveScale()
-		x, y = GetCursorPosition()
-		x, y = x / scale, y / scale
-	end
-	local openLeft = beside and x > width / 2
-	state.side = openLeft and "left" or "right"
-	Draw(1)
-	if not beside and x + panel:GetWidth() + FLYOUT_ROOM > width then
-		state.side = "left"
-		Draw(1)
-	end
-	panel:ClearAllPoints()
-	if beside then
-		local openDown = y > height / 2
-		local point = (openDown and "TOP" or "BOTTOM") .. (openLeft and "RIGHT" or "LEFT")
-		local relative = (openDown and "BOTTOM" or "TOP") .. (openLeft and "LEFT" or "RIGHT")
-		panel:SetPoint(point, owner, relative, openLeft and -MENU_GAP or MENU_GAP, openDown and -MENU_GAP or MENU_GAP)
-	else
-		-- A little up and left of the cursor, so the cursor starts inside it
-		panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x - Kit.FLYOUT_RISE, y + Kit.FLYOUT_RISE)
-	end
-	panel:Show()
+	menu:Hide()
+	state.serial = state.serial + 1
+	state.owner, state.generator = owner, generator
+	menu:Show(owner, beside and "click" or "cursor")
 	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 end
 
-ns.CloseMacroMenuPanels = Close
+function ns.CloseMacroMenuPanels()
+	menu:Hide()
+end
 
 function ns.IsMacroMenuPanelsShown()
-	return panels[1] ~= nil and panels[1]:IsShown()
+	return menu:IsShown()
 end

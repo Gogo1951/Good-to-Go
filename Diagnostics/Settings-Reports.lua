@@ -51,22 +51,27 @@ local function AppendMinimapLines(lines)
 	end
 
 	--[[
-	    The menu opens from the data object's OnEnter through ns.ShowMenu, which
-	    returns early until the database is open; a TOC missing the menu's files
-	    leaves ns.ShowMenu nil and the hover does nothing.
+	    The data object's OnEnter and OnClick hand the hover and the clicks to
+	    ns.minimapMenu (Features/Minimap-Menu.lua), whose rows stay empty until
+	    the database is open; a TOC missing the menu's files leaves it nil, and
+	    the hover and clicks do nothing.
 	]]
 	local broker = ns.dataBrokerObject
+	local menu = ns.minimapMenu
 	lines[#lines + 1] = ""
 	lines[#lines + 1] = string.format(
 		"Menu loaded: %s, database open: %s",
-		type(ns.ShowMenu) == "function" and "yes" or "MISSING",
+		type(menu) == "table" and "yes" or "MISSING",
 		ns.db and "yes" or "no"
 	)
 	lines[#lines + 1] = string.format(
 		"Button hover opens menu: %s, click runs menu clicks: %s",
-		tostring(type(broker) == "table" and type(broker.OnEnter) == "function"),
+		tostring(type(broker) == "table" and type(broker.OnEnter) == "function" and type(menu) == "table"),
 		tostring(
-			type(broker) == "table" and type(broker.OnClick) == "function" and type(ns.RunButtonClick) == "function"
+			type(broker) == "table"
+				and type(broker.OnClick) == "function"
+				and type(menu) == "table"
+				and type(menu.HandleClick) == "function"
 		)
 	)
 	lines[#lines + 1] = string.format(
@@ -310,7 +315,7 @@ local function AppendRestockLines(lines)
 			tostring(position.height)
 		)
 	else
-		lines[#lines + 1] = "Restock List window saved: (never moved; default, beside the right edge)"
+		lines[#lines + 1] = "Restock List window saved: (never moved; default, the middle)"
 	end
 	lines[#lines + 1] = FrameLine("Restock List window", ns.restockWindow)
 	lines[#lines + 1] =
@@ -417,21 +422,11 @@ end
     Dumps the single AceDB-managed table (profiles, profileKeys, char, global)
     so a player can paste their exact configuration: every setting in each
     profile and every Restock List row, with only the add-on's own caches
-    counted. Then the table saved before the rename, which Core moves over
-    only while this add-on's own table is missing or empty: still holding
-    settings here means they were never moved.
+    counted.
 ]]
 function ns:BuildSavedVariablesReport()
 	local lines = { GetClientHeader(), "", ns.SAVED_VARIABLES_NAME .. " = {" }
 	DumpTable(_G[ns.SAVED_VARIABLES_NAME] or {}, "    ", 1, lines)
 	lines[#lines + 1] = "}"
-	local old = _G[ns.OLD_SAVED_VARIABLES_NAME]
-	lines[#lines + 1] = ""
-	if type(old) == "table" then
-		lines[#lines + 1] =
-			string.format("%s (before the rename) = <%d keys, not moved>", ns.OLD_SAVED_VARIABLES_NAME, CountKeys(old))
-	else
-		lines[#lines + 1] = string.format("%s (before the rename) = %s", ns.OLD_SAVED_VARIABLES_NAME, tostring(old))
-	end
 	return table.concat(lines, "\n")
 end

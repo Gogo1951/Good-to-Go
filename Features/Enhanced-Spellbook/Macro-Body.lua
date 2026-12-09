@@ -1,6 +1,11 @@
 local _, ns = ...
 
--- nil or "" conditions are skipped; "" when nothing is left, so a plain cast stays "/cast Name".
+-- Writes a page macro's text from its spell and the options the player turned on (Features/Enhanced-Spellbook/Macro-Options.lua).
+
+--[[
+	A macro conditional joining the given conditions (nil or "" ones are skipped), e.g.
+	"[@mouseover,harm,nodead]". Returns "" when there is nothing to check, so a plain cast stays "/cast Name".
+]]
 local function Condition(...)
 	local parts = {}
 	for i = 1, select("#", ...) do
@@ -13,11 +18,15 @@ local function Condition(...)
 end
 
 --[[
-	A clause is { condition, unit, spell, own = true }: spell nil means spellFor(unit); own marks the macro's own
-	clauses, as against a Conditionals row's or a right-click's. Neighboring clauses that cast the same spell
-	share it ("[@mouseover,help,nodead][] Name"). With reset the line is a /castsequence of each spell then
-	nothing, so it casts once until that reset. With a sequence ({ reset, tail }) only the own clauses go on
-	through the tail; the others cast their one spell, as a /cast would.
+	A /cast trying each clause in turn. A clause is { condition, unit, spell, own = true }: the condition ("" for
+	none), and the spell the clause casts, or spellFor(unit) without one; own marks the macro's own clauses, as
+	against a Conditionals row's or a right-click's. Neighboring clauses that cast the same spell share it
+	("[@mouseover,help,nodead][] Name"), and a lone clause with nothing to check drops its brackets, so a plain
+	cast stays "/cast Name". With reset ("combat", "target" or both as "combat/target") the line is a
+	/castsequence of each clause's spell then nothing, so it casts once until that reset. With a sequence
+	({ reset, tail }, see ns.CastSequenceTail) it is a /castsequence whose own clauses go on through the tail
+	from their spell, starting over on the sequence's reset, and whose other clauses each cast their one spell,
+	as a /cast would.
 ]]
 local function CastLine(clauses, spellFor, reset, sequence)
 	local groups = {}
@@ -46,12 +55,17 @@ local function CastLine(clauses, spellFor, reset, sequence)
 	return ((reset or sequence) and "/castsequence " or "/cast ") .. table.concat(parts, "; ")
 end
 
--- Any further below a rank's level and the cast fails with "Target is too low level".
+--[[
+	A rank can go on a player at most this many levels below the level it is learned at; lower than that,
+	the cast fails with "Target is too low level".
+]]
 local RANK_LEVEL_GAP = 10
 
 --[[
-	nil for the highest rank, which a plain cast already picks. An absent or unhelpable unit means the cast lands
-	on the player; an unknown level (UnitLevel's -1) or a unit Forever keeps secret in combat takes the highest too.
+	The rank text ("Rank 4") the targetRank option casts on unit: the highest known rank its level can
+	take, or nil for the highest rank, which a plain cast already picks. A unit that isn't there, or that
+	can't be helped, means the cast lands on the player; an unknown level (UnitLevel's -1, a target too far
+	above to show) takes the highest rank too, as does a unit Forever keeps secret in combat.
 ]]
 local function RankFor(ranks, unit)
 	if not unit or unit == "player" or ns.IsUnitIdentitySecret(unit) then
@@ -72,12 +86,18 @@ local function RankFor(ranks, unit)
 	return ranks[#ranks].text -- too low for any rank; the lowest fails with the game's own message
 end
 
--- What MacroBody writes with no options on, before the tag line.
+--[[
+	The body MacroBody gives a spell macro with no options on, which does just what the plain spell does,
+	before its tag line (see ns.TaggedBody, in Features/Enhanced-Spellbook/Macro-Tags.lua).
+]]
 function ns.BareBody(name)
 	return "#showtooltip\n/cast " .. name
 end
 
--- A Warrior stance not learned yet takes its slot from stanceSlots, the order they are learned in.
+--[[
+	A stance's slot on the stance bar (the n of [stance:n]), or nil when unknown. A Warrior stance not learned
+	yet takes its slot from the class lists' stanceSlots, the order they are learned in.
+]]
 local function StanceSlot(stance)
 	local config = ns.ClassConfig()
 	local stanceId = config.stanceIds[stance]
@@ -90,7 +110,10 @@ local function StanceSlot(stance)
 	return config.stanceSlots[stance]
 end
 
--- e.g. "/cast [nostance:1/3] Battle Stance\n", or "" when the first stance's slot is unknown.
+--[[
+	A line switching to the first of a spell's stances unless already in one of them, e.g.
+	"/cast [nostance:1/3] Battle Stance\n", or "" when the first stance's slot is unknown.
+]]
 local function StanceLine(stances)
 	if not StanceSlot(stances[1]) then
 		return ""
@@ -103,8 +126,9 @@ local function StanceLine(stances)
 end
 
 --[[
-	Only the class lists' stances count: a tooltip names forms, which some locales (esES) name apart from the
-	stance spells.
+	The stances a spell can be cast in, the one to switch to first, or nil for a spell that needs none. Only
+	the class lists' stances count: a spell's tooltip names the stances' form names, which some locales (esES)
+	name differently from the stance spells, so it can't be matched against them.
 ]]
 function ns.StancesOf(name)
 	local config = ns.ClassConfig()
@@ -114,7 +138,12 @@ function ns.StancesOf(name)
 	return config.stances[name]
 end
 
--- The target last is the plain cast, and the player always takes it, so nothing after the player is ever tried.
+--[[
+	A target priority's clauses (see ns.TargetPriority), target being the spell's help, harm or exists and life
+	the unit's state it needs, "nodead", or "dead" for a resurrection: each unit only when it can take the
+	spell, then a plain cast. The target last is that plain cast, and the player always takes it, so nothing
+	after the player is ever tried.
+]]
 local function TargetClauses(list, target, life)
 	local clauses = {}
 	for i, unit in ipairs(list) do
@@ -136,8 +165,17 @@ end
 
 local function CastBody(macro)
 	--[[
-		One /stopmacro covers stopIfChanneling, stopIfStealthed and the combat check, so a stopped press does
-		nothing at all, and sits ahead of the mute so it never leaves the sounds muted.
+		The lines, in the order written: one /stopmacro for stopIfChanneling's [channeling],
+		stopIfStealthed's [stealth] and the combat check's [nocombat] or [combat], so a press can't break a
+		channel or stealth, and on the wrong side of the combat check does nothing at all, not even its item
+		or attack lines, ahead of the mute so a stopped press never leaves the sounds muted; muteErrors' mute; stopAttack's /stopattack; stopCast's
+		/stopcasting; cancelForm's /cancelform; targetEnemy's /cleartarget of a dead or friendly target then
+		/targetenemy when nothing is targeted, and targetFriend's the same for a friend (/cleartarget of a dead or
+		hostile target, then /targetfriend); the useItems slots, in the order ticked; the stance switch; then the cast, its Conditionals rows first. oncePerCombat makes the
+		cast a /castsequence that casts once until combat ends or the target changes, oncePerTarget one that
+		casts once until the target changes. With items, a stance switch or one of those two /castsequence
+		lines, #showtooltip names the spell so the button shows the spell; a Cast Sequence macro's button
+		shows its next step on purpose.
 	]]
 	local combatCheck = ns.CombatCheck(macro)
 	local stops = (ns.IsOptionOn(macro, "stopIfChanneling") and "[channeling]" or "")
@@ -155,8 +193,9 @@ local function CastBody(macro)
 	local use = table.concat(useLines)
 	local stance = ns.IsOptionOn(macro, "stance") and StanceLine(macro.stances) or ""
 	--[[
-		a once-per /castsequence's button would show the step after the cast, so it names the spell; a Cast
-		Sequence shows its next step on purpose
+		a Once Per Combat or Once Per Target /castsequence's button would show the step after the cast, so it
+		names the spell too (a Cast Sequence macro's shows its next step on purpose), and a summon
+		macro casting its pet's ability names the ability while the pet is out, as its cast line does.
 	]]
 	local namesSpell = stance ~= "" or use ~= "" or reset ~= nil
 	local cast = ns.CastSpellName(macro)
@@ -176,7 +215,10 @@ local function CastBody(macro)
 		.. (ns.IsOptionOn(macro, "targetFriend") and "/cleartarget [dead][harm]\n/targetfriend [noexists]\n" or "")
 		.. use
 		.. stance
-	-- "!Name" refreshes a form or aspect that is on instead of canceling it
+	--[[
+		the noToggle option casts "!Name", which refreshes a form or aspect that is on instead of canceling
+		it; the targetRank option names the highest rank each clause's unit can take, by its level now
+	]]
 	local prefix = ns.IsOptionOn(macro, "noToggle") and "!" or ""
 	-- the ranks are the spell's own, so a grouped spell cast in its place takes its highest
 	local ownSpell = cast == macro.name
@@ -198,7 +240,11 @@ local function CastBody(macro)
 	for _, clause in ipairs(clauses) do
 		clause.own = true
 	end
-	-- one clause per ranged attack by [worn:], so a weapon swapped mid-fight needs no rewrite
+	--[[
+		the Shoot macro tries each ranged attack it stands for, each only with its weapon worn, on the same units
+		in the same order: "[worn:Thrown] Throw; [worn:Bows] Shoot Bow; ...", so a weapon swapped mid-fight
+		needs no rewrite
+	]]
 	if macro.rangedAttacks then
 		local worn = {}
 		for _, attack in ipairs(ns.RANGED_ATTACKS) do
@@ -220,8 +266,9 @@ local function CastBody(macro)
 		clauses = worn
 	end
 	--[[
-		right-click clauses go ahead; with Dynamic Rank they take their own ranks, so a right-click on a low-level
-		target doesn't fail as too low level
+		a right-click casts the group (or single) version on the same units in the same order, ahead of every
+		left-click clause; with Dynamic Rank it takes the highest of its own ranks each unit's level can take,
+		so a right-click Power Word: Fortitude on a low-level target doesn't fail as too low level
 	]]
 	if ns.IsOptionOn(macro, "groupVersion") then
 		local rightClick, ranks = ns.RightClickSpell(macro), macro.rightClickRanks
@@ -245,19 +292,32 @@ local function CastBody(macro)
 		clauses = { { "pet:" .. macro.petFamily, nil, macro.petAbility }, { "", nil, spell } }
 		reset = nil
 	end
-	-- Conditionals rows first, so the first that matches casts and the macro's own clauses are what is left
+	--[[
+		the Conditionals rows (Features/Enhanced-Spellbook/Macro-Builder/Conditionals.lua) come first, in their order, each a plain cast
+		of its own spell, so the first that matches casts and the macro's own clauses are what is left:
+		"[mod:shift] Frost Nova; [spec:2,mod:alt] Blizzard; [@mouseover,harm,nodead][] Fireball".
+	]]
 	local rows = ns.ConditionalClauses(macro)
 	for _, clause in ipairs(clauses) do
 		rows[#rows + 1] = clause
 	end
+	--[[
+		a Cast Sequence (Features/Enhanced-Spellbook/Macro-Builder/Cast-Sequence.lua) carries each of the macro's own clauses on through
+		its steps: "[@mouseover,harm,nodead][] reset=target/combat Corruption, Curse of Agony, NULL". Once Per
+		Combat and Once Per Target step aside while it's on (ns.OffersOption), since its end and resets do
+		their work
+	]]
 	local sequence = ns.IsCastSequenceOn(macro)
 		and { reset = ns.CastSequenceResetText(macro), tail = ns.CastSequenceTail(macro) }
 	return header .. CastLine(rows, spellFor, reset, sequence or nil)
 end
 
 --[[
-	"!" never stops Auto Shot; /startattack skips stealth, where Pick Pocket, Sap or Distract would pull the
-	player out of it.
+	After the cast: the autoShot option starts Auto Shot (or the wand's Shoot) with "!", which never stops
+	it; the startAttack option starts melee, never while stealthed (Stealth, Prowl, Shadowmeld), where Pick
+	Pocket, Sap or Distract would pull the player out of it; the petAttack option sends the pet in; the
+	hideErrors option clears the red error text the macro's failed lines leave; the muteErrors option, last,
+	puts back the sounds its first line muted. The tag line ends it.
 ]]
 function ns.MacroBody(macro)
 	return ns.TaggedBody(

@@ -60,7 +60,7 @@ L["LIST_LAST_FORMAT"] = "%s, %s"
 L["LIST_OR_PAIR_FORMAT"] = "%s 또는 %s"
 -- Joins the last choice to the ones before it, already joined with LIST_SEPARATOR ("[Fortitude], [Shadow Protection], or [Divine Spirit]").
 L["LIST_OR_LAST_FORMAT"] = "%s 또는 %s"
--- Closes a hover list cut short: %d is how many more it holds, such as the Restock List's Short Items or the beasts that know a pet ability.
+-- Closes a hover list cut short: %d is how many more it holds, such as the beasts that know a pet ability.
 L["LIST_MORE_SENTENCE"] = "그 외 %d개가 더 있습니다."
 --[[
     A name with a detail after it: a Spellbook note and its settings ("Target (Mouseover, Self)"), a pet and
@@ -197,7 +197,7 @@ L["READINESS_UNSPENT_TALENTS_MANY"] = "미사용 특성 포인트 %d점"
 
 L["TIP_PET_NO_FOOD"] = "현재 소환수에게 줄 수 있는 적절한 먹이가 없습니다."
 -- The four %s are the client's names for Call Pet, Dismiss Pet, Feed Pet and Revive Pet, in that order.
-L["TIP_PET_NO_SKILLS_FORMAT"] = "현재 다음 주문을 배우지 않았습니다: %s, %s, %s, %s."
+L["TIP_PET_NO_SKILLS_FORMAT"] = "현재 %s, %s, %s, %s 주문을 배우지 않았습니다."
 L["TIP_NO_HAND_POISON"] = "이 무기용으로 선택한 독이 다 떨어졌습니다."
 L["FISHING_ALL_SET"] = "낚시할 준비가 모두 끝났습니다."
 
@@ -231,11 +231,12 @@ L["TIP_EMPTY_CREATE"] = "가방에 %s이(가) 없습니다. %s을(를) 우클릭
 ]]
 L["MINIMAP_BEST_FOOD"] = "현재 음식"
 
--- The Ignore List block: its heading, the row that ignores the current food and its tooltip's description,
--- the row that clears the list, and the line under each listed item's own tooltip.
+--[[
+    The Ignore List block: its heading, the row that ignores the current food,
+    the row that clears the list, and the line under each listed item's own tooltip.
+]]
 L["MINIMAP_IGNORE_LIST"] = "차단 목록"
 L["MENU_IGNORE"] = "차단"
-L["MENU_IGNORE_DESCRIPTION"] = "이제부터 음식 매크로가 이 음식을 건너뜁니다."
 L["MENU_CLEAR_IGNORE"] = "차단 목록 초기화"
 L["IGNORE_LIST_CLICK_HINT"] = "클릭하면 차단 목록에서 제거합니다."
 
@@ -267,13 +268,15 @@ L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "부족하거나 다 떨어진 것이 없�
 ]]
 L["MENU_RESTOCKER_DESCRIPTION"] = "목록에 있는 아이템을 구매하고 은행에 보관합니다."
 L["MENU_OPTIONS"] = "GtG 설정"
--- The Restocker block's Open row hover while the Restocker is off.
-L["MENU_RESTOCKER_OPEN_OFF_DESCRIPTION"] = "보충 목록을 엽니다. 사용하려면 Restocker를 켜세요."
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
 L["MENU_BUFF_DUTY_PAUSED"] = "닫힘"
 L["MENU_BUFF_DUTY_PAUSED_NOTE"] =
 	"파티에 참여하거나, 다시 접속하거나, UI를 다시 불러올 때까지 닫혀 있습니다."
+
+-- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
+L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
+	"사용 시기와 갱신 기준 시간은 창의 자기 버프 머리글에 있습니다."
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -394,16 +397,13 @@ L["MENU_MORE_FEATURES"] = "추가 기능"
 L["MENU_FEATURE_COUNT_ON"] = "%d개 켜짐"
 L["MENU_FEATURE_COUNT_OFF"] = "%d개 꺼짐"
 
--- The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
--- Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
+--[[
+    The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
+    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
+]]
 L["MENU_SPELLBOOK_DESCRIPTION"] = "모든 주문의 원클릭 매크로를 항상 최신 상태로 유지합니다."
 L["MENU_OPEN_SPELLBOOK"] = "향상된 마법책 열기"
 
--- The body of Buff Duty's Toggle tooltip in the mini-map menu, under its title. %s is the client's name for the player's class.
-L["MENU_BUFF_DUTY_TOGGLE_CLASS_DESCRIPTION"] =
-	"%s 직업으로 플레이하는 동안 버프 당번을 켜거나 끕니다. 다른 직업은 각자의 설정을 유지합니다."
--- The title of that tooltip, a Title Case heading. %s is the client's name for the player's class.
-L["MENU_BUFF_DUTY_TOGGLE_CLASS_TITLE"] = "%s 직업의 버프 당번"
 -- A gray note under Hunter Macros in the mini-map menu when no pet food is in the bags.
 L["MENU_NO_PET_FOOD"] = "가방에 소환수 먹이가 없습니다."
 
@@ -445,7 +445,7 @@ L["GROUP_CONTEXT_BATTLEGROUND_DESCRIPTION"] =
     checkboxes while none is ticked.
 ]]
 L["OPTIONS_MODE_DESCRIPTION"] =
-	"음식 매크로에서 %s 기능을 사용할 레벨을 선택합니다: 모든 레벨, 레벨업 중일 때만, 또는 최고 레벨일 때만. 아래 체크박스로 그룹을 선택합니다."
+	"음식 매크로에서 %s 기능을 사용할 레벨을 선택합니다. 모든 레벨, 레벨업 중일 때만, 또는 최고 레벨일 때만 중에서 고르세요. 아래 체크박스로 그룹을 선택합니다."
 L["OPTIONS_MODE_CAPTION"] = "사용 시점"
 L["OPTIONS_GROUPS_NONE"] = "아무것도 체크되지 않아 사용되지 않습니다."
 L["LEVEL_FILTER_ANY"] = "모든 레벨에서"
@@ -520,12 +520,12 @@ L["SWITCH_SPELLBOOK"] = "향상된 마법책 활성화"
 L["SWITCH_SPELLBOOK_DESCRIPTION"] =
 	"마법책에 탭을 추가하여 주문의 마우스오버, 커서, 자신 시전 매크로를 만들고, 레벨업하거나 주문을 배울 때마다 최신 상태로 유지합니다. 끄면 탭이 숨겨지고 갱신이 멈춥니다. 매크로를 삭제하지는 않으며, 삭제는 향상된 마법책 페이지의 매크로 삭제 버튼으로 합니다."
 L["SWITCH_SPELLBOOK_CONFIRM_OFF"] =
-	"향상된 마법책을 끄시겠습니까? 마법책에서 탭이 사라지고, 이 기능이 만든 매크로는 레벨업하거나 주문을 배워도 더 이상 갱신되지 않습니다. 매크로가 삭제되지는 않으며, 지금 모습 그대로 행동 단축바에 남습니다."
+	"향상된 마법책을 끄시겠습니까? 마법책에서 탭이 사라지고, 이 기능이 만든 매크로는 레벨업하거나 주문을 배워도 더 이상 갱신되지 않습니다. 매크로가 삭제되지는 않습니다. 지금 모습 그대로 행동 단축바에 남습니다."
 L["SWITCH_MACROS"] = "소모품 매크로 활성화"
 L["SWITCH_MACROS_DESCRIPTION"] =
 	"가방 내용이 바뀔 때마다 음식, 물, 물약 등 소모품 매크로가 가방 속 가장 좋은 아이템을 사용하도록 유지합니다. 끄면 갱신이 멈추고 모든 매크로가 마지막 상태로 남습니다. 매크로를 삭제하지는 않으며, 삭제하려면 소모품 매크로 페이지의 생성할 매크로에서 체크를 해제하세요."
 L["SWITCH_MACROS_CONFIRM_OFF"] =
-	"소모품 매크로를 끄시겠습니까? 가방 내용이 바뀌어도 매크로가 갱신되지 않으므로, 이미 다 쓴 아이템을 버튼이 계속 사용하려 할 수 있습니다. 매크로가 삭제되지는 않으며, 지금 모습 그대로 행동 단축바에 남습니다."
+	"소모품 매크로를 끄시겠습니까? 가방 내용이 바뀌어도 매크로가 갱신되지 않으므로, 이미 다 쓴 아이템을 버튼이 계속 사용하려 할 수 있습니다. 매크로가 삭제되지는 않습니다. 지금 모습 그대로 행동 단축바에 남습니다."
 L["SWITCH_INVENTORY_REPORT"] = "보유량 보고서 활성화"
 L["SWITCH_INVENTORY_REPORT_DESCRIPTION"] =
 	"아이템 툴팁에 가방, 은행, 그리고 이 서버의 다른 캐릭터가 가진 개수를 추가합니다. 다른 애드온이 이미 이 개수를 표시한다면 끄세요."
@@ -671,7 +671,7 @@ L["OPTIONS_CONJURED_FIRST"] = "창조된 음식 및 물 먼저 사용"
 L["OPTIONS_CONJURED_FIRST_DESCRIPTION_FORMAT"] =
 	'창조된 음식과 물은 비용이 들지 않고 접속을 종료하면 곧 사라지므로, 가방에 더 많이 회복하는 아이템이 있더라도 음식 및 물 매크로가 이를 가장 먼저 사용합니다. "%s"이(가) 없는 동안에는 음식 매크로가 버프 음식을 먼저 먹습니다.'
 L["OPTIONS_CONJURED_FIRST_MODE_DESCRIPTION"] =
-	"창조된 음식과 물을 먼저 사용할 레벨을 선택합니다: 모든 레벨, 레벨업 중일 때만, 또는 최고 레벨일 때만. 아래 체크박스로 그룹을 선택합니다."
+	"창조된 음식과 물을 먼저 사용할 레벨을 선택합니다. 모든 레벨, 레벨업 중일 때만, 또는 최고 레벨일 때만 중에서 고르세요. 아래 체크박스로 그룹을 선택합니다."
 
 -- Use Restock List Food & Water Last, the second option under Which Food Comes First.
 L["OPTIONS_RESTOCK_LAST"] = "보충 목록의 음식 및 물 나중에 사용"
@@ -764,7 +764,7 @@ L["EXPLOSIVES_MODE_TOSS"] = "좌클릭 던지기"
 ]]
 L["TAB_FISHING_LURE"] = "낚시 미끼"
 L["OPTIONS_FISHING_LURE_DESCRIPTION"] =
-	"누를 때마다 빠진 다음 단계를 실행합니다: 낚시 장비를 착용하고, 낚시 음식을 먹은 뒤, 가장 좋은 미끼를 사용합니다."
+	"누를 때마다 빠진 다음 단계를 실행합니다. 낚시 장비를 착용하고, 낚시 음식을 먹은 뒤, 가장 좋은 미끼를 사용합니다."
 -- The page's three section headers.
 L["OPTIONS_FISHING_HEADER_GEAR"] = "장비"
 L["OPTIONS_FISHING_HEADER_FOOD"] = "음식"
@@ -798,7 +798,7 @@ L["OPTIONS_FISHING_USE_LURE_DESCRIPTION"] =
 ]]
 L["TAB_CLASS_MACROS"] = "직업 매크로"
 L["OPTIONS_CLASS_MACROS_DESCRIPTION"] =
-	"이 설정은 특정 직업의 매크로를 다듬습니다. 먹이 주기, 영혼석, 독 매크로는 소모품 매크로에서 켜며, 모든 항목은 모든 캐릭터에 표시됩니다."
+	"일부 직업만 쓰는 매크로의 설정입니다. 먹이 주기, 영혼석, 독 매크로는 소모품 매크로에서 켜세요. 모든 직업의 항목이 모든 캐릭터에 표시됩니다."
 
 -- The class and race sections' headers; %s is the client's name for the class or race.
 L["OPTIONS_CLASS_HEADER_FORMAT"] = "직업 옵션: %s"
@@ -1053,7 +1053,7 @@ L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION"] =
 	"주장비 무기에 일시적인 강화 효과가 없으면 알려 줍니다. 어떤 강화든 인정하며, 그룹에 주술사가 있으면 알리지 않습니다."
 L["OPTIONS_READINESS_OFF_HAND"] = "보조장비"
 L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION"] =
-	"보조장비 무기에 일시적인 강화 효과가 없으면 알려 줍니다. 어떤 강화든 인정합니다: 숫돌, 무게추, 오일, 독, 주술사 무기 버프."
+	"보조장비 무기에 일시적인 강화 효과가 없으면 알려 줍니다. 어떤 강화든 인정합니다. 숫돌이나 무게추, 오일, 독, 주술사 무기 버프 모두 됩니다."
 -- WoW Forever, where an imbue sits beside an oil or stone (ns.WEAPON_ENCHANTS_STACK).
 L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION_STACKED"] =
 	"주장비 무기에 일시적인 강화 효과가 부족하면 알려 줍니다. 도적과 주술사는 독이나 무기 강화 하나와 오일이나 숫돌 하나, 총 두 가지가 필요하고, 다른 직업은 아무것이나 하나면 됩니다."
@@ -1213,11 +1213,11 @@ L["RANK_WATCH_OPT_OUT_DESCRIPTION"] =
     Who whispers for your group: a silver line under Whisper Group Members. %s is one of the three answers
     below, RANK_WATCH_WHISPERER_SELF, _OTHER or _NONE.
 ]]
-L["RANK_WATCH_WHO_WHISPERS_FORMAT"] = "지금 그룹을 위해 귓속말을 보내는 사람: %s"
+L["RANK_WATCH_WHO_WHISPERS_FORMAT"] = "지금 그룹을 위해 누가 귓속말을 보내나요? %s"
 L["RANK_WATCH_WHISPERER_SELF"] = "나입니다."
 -- %s is the player whose Rank Watch or Rank Sentinel whispers for the group.
 L["RANK_WATCH_WHISPERER_OTHER"] = "%s 님이 보내므로, 나는 출력만 봅니다."
-L["RANK_WATCH_WHISPERER_NONE"] = "없음: 그룹원에게 귓속말이 꺼져 있습니다."
+L["RANK_WATCH_WHISPERER_NONE"] = "없음. 그룹원에게 귓속말이 꺼져 있습니다."
 
 --[[
     Ability Alerts While Leveling: the panel for the level-up prints (LEVEL_UP_SPELLS and the rest), its own
@@ -1238,7 +1238,7 @@ L["RANK_WATCH_LEVEL_UP_PET_DESCRIPTION"] =
 	"새 레벨에서 배울 수 있는 사냥꾼의 야수 조련사 기술이나 흑마법사의 악마 훈련사 마법서를 추가합니다."
 L["RANK_WATCH_LEVEL_UP_PET_PAST"] = "건너뛴 소환수 기술 포함"
 L["RANK_WATCH_LEVEL_UP_PET_PAST_DESCRIPTION"] =
-	"사냥꾼 전용: 이전 레벨에서 아직 배우지 않은 야수 조련사 기술을 한 줄로 추가합니다. 흑마법사는 이 줄이 표시되지 않습니다. 악마가 소환되어 있지 않으면 어떤 마법서를 배웠는지 게임이 알려주지 않기 때문입니다."
+	"이전 레벨에서 아직 배우지 않은 야수 조련사 기술을 한 줄로 추가합니다. 사냥꾼 전용입니다. 흑마법사는 이 줄이 표시되지 않습니다. 악마가 소환되어 있지 않으면 어떤 마법서를 배웠는지 게임이 알려주지 않기 때문입니다."
 
 -- Ignored Players, under Rank Watch.
 L["RANK_WATCH_IGNORED_HEADER"] = "제외한 플레이어"
@@ -1308,11 +1308,11 @@ L["RESTOCKER_STOPPED_BANK_FULL"] =
 L["RESTOCKER_STOPPED_BAG_FULL"] =
 	"보충이 중단되었습니다. 가방이 가득 찼습니다. 칸을 비우고 은행을 다시 여세요."
 L["RESTOCKER_STOPPED_NO_PROGRESS"] = "보충이 중단되었습니다. 더 이상 진행할 수 없습니다."
-L["RESTOCKER_STOPPED_COULD_NOT_MOVE"] = "보충이 중단되었습니다. 옮기지 못함: %s."
+L["RESTOCKER_STOPPED_COULD_NOT_MOVE"] = "보충이 중단되었습니다. %s을(를) 옮기지 못했습니다."
 -- { count, item name }
 L["RESTOCKER_STUCK_ITEM_FORMAT"] = "%dx %s"
 L["RESTOCKER_STUCK_ITEM_EXTRA_FORMAT"] = "%dx %s (초과분)"
-L["RESTOCKER_STOPPED_ERROR"] = "오류로 보충이 중단되었습니다: %s"
+L["RESTOCKER_STOPPED_ERROR"] = "오류로 보충이 중단되었습니다. %s"
 --[[
     Printed during a merchant restock when the crafting-reagent buyer stands
     down: this merchant stocks some of the reagents the Restock List needs but
@@ -1335,13 +1335,15 @@ L["RESTOCKER_TOWN_REMINDER"] = "마을에 있는 동안 잊지 말고 보충하�
     anything from one to a full stack. In SHORT_BUY the first %d is the short
     rows and the second the ones with Buy on. With none to buy, the rest come
     from the bank. SHORT_ITEMS_TITLE titles the line's hover, which lists
-    every short item with have/keep.
+    every short item with SHORT_ITEMS_COUNT, { have, keep }, then MENU_MORE
+    when the list is longer than it shows.
 ]]
 L["RESTOCKER_SHORT_BUY"] = "아이템 %d개 부족, %d개 구매 예정."
 L["RESTOCKER_SHORT_ONE_BUY"] = "아이템 1개 부족, 1개 구매 예정."
 L["RESTOCKER_SHORT_NONE_TO_BUY"] = "아이템 %d개 부족. 은행에서 꺼내세요."
 L["RESTOCKER_SHORT_ONE_NONE_TO_BUY"] = "아이템 1개 부족. 은행에서 꺼내세요."
 L["RESTOCKER_SHORT_ITEMS_TITLE"] = "부족한 아이템"
+L["RESTOCKER_SHORT_ITEMS_COUNT"] = "%d/%d"
 
 --[[
     The counts sentence every reminder's headline is built on
@@ -1522,16 +1524,16 @@ L["STARTER_POPUP_ARROWS"] = "화살"
 --[[
     The Reagents & Tools section: the Hearthstone, plus each class's tools and
     spell reagents. Rogues additionally get a Poisons section of their own,
-    whose note under the header opens with the client's name for the class
+    whose note under the header names the class with the client's name for it
     (rogue-colored at the call site) to say the ingredients take care of
     themselves. Both sections name their rows with the client's own item
     names, so neither has row labels here.
 ]]
 L["STARTER_POPUP_REAGENTS_HEADER"] = "재료 및 도구"
 L["STARTER_POPUP_POISONS_HEADER"] = "독"
--- %s is the client's name for the Rogue class, rogue-colored, and the colon follows it directly.
+-- %s is the client's name for the Rogue class, rogue-colored.
 L["STARTER_POPUP_POISONS_NOTE"] =
-	"%s: 완성된 독을 목록에 추가하면, 재료를 모두 취급하는 상인이라면 어디서든 Good to Go가 재료를 자동으로 구매합니다."
+	"%s 직업이라면 완성된 독을 목록에 추가하세요. 재료를 모두 취급하는 상인이라면 어디서든 Good to Go가 재료를 자동으로 구매합니다."
 --[[
     Checkbox tooltips: { item name, amount }. The first is for ladder items;
     the second for single-tier reagents, which never upgrade.
@@ -1571,7 +1573,7 @@ L["RESTOCKER_ADD_BUTTON"] = "추가"
 ]]
 L["RESTOCKER_PICK_STAPLES_BUTTON"] = "기본 물품 고르기"
 L["RESTOCKER_PICK_STAPLES_TOOLTIP"] =
-	"음식, 물, 탄약, 독, 재료 중에서 직업과 레벨에 맞는 기본 물품을 고르세요. 체크하면 이 목록에 추가되고, 체크를 해제하면 제거됩니다."
+	"직업과 레벨에 맞는 기본 물품을 고르세요. 음식, 물, 탄약, 독, 재료가 있습니다. 체크하면 이 목록에 추가되고, 체크를 해제하면 제거됩니다."
 L["RESTOCKER_ADD_TOOLTIP_TITLE"] = "아이템 추가"
 L["RESTOCKER_ADD_TOOLTIP_BODY"] =
 	"가방에서 아이템을 끌어다 여기나 이 창의 아무 곳에나 놓거나, 아이템 ID를 입력하고 Enter를 누르세요."
@@ -1607,16 +1609,20 @@ L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "가방에 추가할 아이템 없음"
     the list, and Manage Lists.
 
     USED_BY's %s is those characters, the client's own names joined with
-    LIST_SEPARATOR, which also joins them on the selector's menu and in the
-    delete confirmation. Each name is colored by its class at the call site.
-    Keep USED_BY short: the line shares its row with the selector and the
-    Manage Lists button, and truncates when it outgrows the space. MANAGE is
-    that button's caption and the title of its tooltip.
+    LIST_SEPARATOR, which also joins them in the delete confirmation. Each
+    name is colored by its class at the call site. Keep USED_BY short: the
+    line shares its row with the selector and the Manage Lists button, and
+    truncates when it outgrows the space. LIST_USED_BY_NOTE is the gray note
+    under each list on the selector's menu, a sentence: its %s is the same
+    names joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("Katz and Aiek"),
+    or one name alone. MANAGE is that button's caption and the title of its
+    tooltip.
 ]]
 L["RESTOCKER_PROFILE_LABEL"] = "목록"
 L["RESTOCKER_PROFILE_TOOLTIP"] =
 	"이 캐릭터가 사용할 보충 목록을 다른 목록으로 바꾸거나 새 목록을 시작합니다."
 L["RESTOCKER_USED_BY"] = "사용 중: %s"
+L["RESTOCKER_LIST_USED_BY_NOTE"] = "%s 님이 사용 중입니다."
 L["RESTOCKER_MANAGE"] = "목록 관리"
 L["RESTOCKER_MANAGE_TOOLTIP"] =
 	"새 목록을 시작하거나, 이 목록을 복사하거나 이름을 바꾸거나 삭제할 수 있습니다."
@@ -1709,12 +1715,14 @@ L["RESTOCKER_COLUMN_REPUTATION"] = "평판"
 L["RESTOCKER_COLUMN_AMOUNT"] = "유지"
 
 --[[
-    A toggle column's heading sets the column for every item shown. HINT closes
-    the heading's tooltip; ON and OFF are the two entries of the menu a click on
+    A toggle column's heading sets the column for every item shown. CLICK is
+    the click line that closes the heading's tooltip, with TOOLTIP_KEY_CLICK
+    gray on its right; ON and OFF are the two entries of the menu a click on
     the heading opens; SHOWN, gray on their right, is how many of the items shown
-    the column can be set on. Menu entries: title case, no terminal punctuation.
+    the column can be set on. Click lines and menu entries: title case, no
+    terminal punctuation.
 ]]
-L["RESTOCKER_COLUMN_BULK_HINT"] = "열 제목으로 표시된 모든 아이템에 이 설정을 적용합니다."
+L["RESTOCKER_COLUMN_BULK_CLICK"] = "표시된 모든 아이템에 설정"
 L["RESTOCKER_BULK_ON"] = "켜기"
 L["RESTOCKER_BULK_OFF"] = "끄기"
 L["RESTOCKER_BULK_SHOWN"] = "%d개 표시됨"
@@ -1751,13 +1759,11 @@ L["RESTOCKER_NO_MATCH_GROUP"] = "이 분류에 남은 항목이 없습니다."
     rest above, and the all-stocked line is MINIMAP_RESTOCKER_STOCKED, so the
     window and the mini-map menu say the same thing in the same words.
 
-    LIST_MORE_SENTENCE closes the Short Items tooltip when the list is longer than
-    it shows. REMOVED_ITEM is a removed row's text, gray
-    in its place on the list: %s is the item's name. UNDO is the button where
+    REMOVED_ITEM is a removed row's text, gray in its place on the list: %s is the item's name. UNDO is the button where
     its remove button was, which puts the item back; UNDO_TOOLTIP renders in
     the title slot.
 ]]
-L["RESTOCKER_REMOVED_ITEM"] = "제거됨: %s"
+L["RESTOCKER_REMOVED_ITEM"] = "%s을(를) 제거했습니다."
 L["RESTOCKER_UNDO"] = "되돌리기"
 L["RESTOCKER_UNDO_TOOLTIP"] = "목록에 이 아이템 다시 추가"
 
@@ -1818,7 +1824,7 @@ L["RESTOCKER_REPUTATION_TOOLTIP_TITLE"] = "필요한 상인 평판"
     last sentence names the dash; "Any" is still the menu's first entry.
 ]]
 L["RESTOCKER_REPUTATION_TOOLTIP_DISCOUNTS"] =
-	"Good to Go가 상인에게서 구매하는 데 필요한 평판 단계를 설정하며, 이 평판으로 가격도 할인됩니다: %s 5%%, %s 10%%, %s 15%%, %s 20%%. 대시(-)로 표시되면 어느 상인에게서나 구매합니다."
+	"Good to Go가 상인에게서 구매하는 데 필요한 평판 단계를 설정합니다. 평판 단계마다 가격도 할인됩니다(%s 5%%, %s 10%%, %s 15%%, %s 20%%). 대시(-)로 표시되면 어느 상인에게서나 구매합니다."
 
 --[[
     Why a cell cannot be set on its row: the tooltip a dimmed cell shows under
@@ -1837,9 +1843,6 @@ L["POPUP_REPLACED_RELOAD"] =
 	"Good to Go로 대체되는 %s을(를) Good to Go가 꺼 두었습니다. 기존 애드온이 더 이상 실행되지 않도록 지금 UI를 다시 불러올까요?"
 L["POPUP_REPLACED_RELOAD_ACCEPT"] = "지금 다시 불러오기"
 L["POPUP_REPLACED_LATER"] = "나중에"
--- The Spellbook's confirm buttons, each naming what it does; the other button is the client's Cancel.
-L["POPUP_DELETE"] = "삭제"
-L["POPUP_RESET"] = "초기화"
 
 -- MIGRATION (remove after 2026-12-08): the import from the add-ons this one replaces.
 L["CHAT_LEGACY_IMPORTED"] = "%s 설정을 복사했습니다."
@@ -1857,8 +1860,10 @@ L["POPUP_LEGACY_IMPORT_DECLINE"] = "괜찮습니다"
 -- Options: Group Buffs and Reported Ranks
 --------------------------------------------------------------------------------
 
--- The Group Buffs and Reported Ranks panels' titles, and the stand-in for a spell whose name the client hasn't loaded
--- yet (an item's is LOADING_ITEM).
+--[[
+    The Group Buffs and Reported Ranks panels' titles, and the stand-in for a spell whose name the client hasn't loaded
+    yet (an item's is LOADING_ITEM).
+]]
 L["BUFF_DUTY_TRACKED_HEADER"] = "그룹 버프"
 L["RANK_WATCH_TRACKED_HEADER"] = "알릴 주문 레벨"
 L["TRACKED_SPELL_PENDING"] = "주문 #%d"
@@ -1880,7 +1885,7 @@ L["BUFF_DUTY_WHEN_NONE"] = "아무것도 체크되지 않아 창이 표시되지
 L["BUFF_DUTY_AURAS_HIDDEN"] =
 	"버프 당번은 이곳에서 버프를 볼 수 없습니다. 이 지역에서는 게임이 애드온에게 버프를 숨깁니다."
 L["BUFF_DUTY_WHERE_DESCRIPTION"] =
-	"창을 표시할 곳을 정합니다: 어디서나, 또는 던전이나 공격대 같은 인스턴스 안에서만."
+	"창을 표시할 곳을 정합니다. 어디서나, 또는 던전이나 공격대 같은 인스턴스 안에서만 중에서 고르세요."
 L["BUFF_DUTY_WHERE_ALWAYS"] = "어디서나"
 L["BUFF_DUTY_WHERE_INSTANCE"] = "인스턴스 안"
 L["BUFF_DUTY_CLASSES_DESCRIPTION"] = "이 직업들로 플레이할 때 창을 표시합니다."
@@ -1911,7 +1916,7 @@ L["BUFF_DUTY_TARGET_ENABLE_DESCRIPTION"] =
 	"대상이 그룹 외부의 플레이어이고 당신이 줄 수 있는 버프가 빠져 있으면 대상을 보여 줍니다."
 L["BUFF_DUTY_TARGET_NPCS"] = "NPC 포함"
 L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
-	"대상으로 잡은 우호적 NPC(예: 퀘스트의 부상병)도 당신이 줄 수 있는 버프와 함께 보여 줍니다."
+	"대상으로 잡은 우호적 NPC(퀘스트의 부상병 등)도 당신이 줄 수 있는 버프와 함께 보여 줍니다."
 -- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
 L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "50% 미만 시 갱신"
 L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
@@ -1948,7 +1953,7 @@ L["BUFF_DUTY_REFRESH_DESCRIPTION"] =
 -- Count as Tanks: one dropdown per class, then Pets, each with these three choices.
 L["BUFF_DUTY_TANKS_HEADER"] = "방어 전담으로 간주"
 L["BUFF_DUTY_TANKS_DESCRIPTION"] =
-	"자신의 역할이 없는 대상 중 누가 방어 전담에게 제공하는 버프(예: 가시)를 받을지 정합니다."
+	"자신의 역할이 없는 대상 중 누가 방어 전담에게 제공하는 버프(가시 등)를 받을지 정합니다."
 L["BUFF_DUTY_TANKS_CLASS_DESCRIPTION"] =
 	"이 직업의 플레이어를 언제 방어 전담으로 간주할지 설정합니다. 플레이어에게 방어 전담이나 치유 전담 역할이 있으면 항상 그 역할이 우선합니다."
 L["BUFF_DUTY_TANKS_PETS"] = "소환수"
@@ -1971,18 +1976,18 @@ L["BUFF_DUTY_BUFFS_DESCRIPTION"] =
 -- The Self-Buffs panel, under Buff Duty: its name and description.
 L["BUFF_DUTY_SELF_HEADER"] = "자기 버프"
 L["BUFF_DUTY_SELF_DESCRIPTION"] =
-	"자신에게 걸 수 있는 모든 버프로, 창 맨 위에 고정됩니다. 그룹 버프도 여기 있으며 자신에게 걸릴 때를 정합니다. 다른 사람에게 줄지는 그룹 버프에서 고르세요."
+	"자신에게 걸 수 있는 모든 버프로, 창 맨 위에 고정됩니다. 그룹 버프도 자신에게 걸려 있을 때를 위해 여기 있습니다. 다른 사람에게 줄지는 그룹 버프에서 고르세요."
 --[[
     Muted note after a class name on the Self-Buffs panel, for a family of self
     buffs only one of which can be up at a time. Keyed by the family.
 ]]
-L["BUFF_DUTY_SELF_NOTE_ASPECT"] = "상 중 하나면 충분"
-L["BUFF_DUTY_SELF_NOTE_BLESSING"] = "내 축복 중 하나면 충분"
-L["BUFF_DUTY_SELF_NOTE_MAGE_ARMOR"] = "갑옷 중 하나면 충분"
-L["BUFF_DUTY_SELF_NOTE_PALADIN_AURA"] = "오라 중 하나면 충분"
-L["BUFF_DUTY_SELF_NOTE_SHAMAN_SHIELD"] = "보호막 중 하나면 충분"
-L["BUFF_DUTY_SELF_NOTE_WARLOCK_ARMOR"] = "갑옷 중 하나면 충분"
-L["BUFF_DUTY_SELF_NOTE_WARLOCK_DEMON"] = "두 악마 버프 중 하나면 충분"
+L["BUFF_DUTY_SELF_NOTE_ASPECT"] = "상 중 하나면 충분합니다."
+L["BUFF_DUTY_SELF_NOTE_BLESSING"] = "내 축복 중 하나면 충분합니다."
+L["BUFF_DUTY_SELF_NOTE_MAGE_ARMOR"] = "갑옷 중 하나면 충분합니다."
+L["BUFF_DUTY_SELF_NOTE_PALADIN_AURA"] = "오라 중 하나면 충분합니다."
+L["BUFF_DUTY_SELF_NOTE_SHAMAN_SHIELD"] = "보호막 중 하나면 충분합니다."
+L["BUFF_DUTY_SELF_NOTE_WARLOCK_ARMOR"] = "갑옷 중 하나면 충분합니다."
+L["BUFF_DUTY_SELF_NOTE_WARLOCK_DEMON"] = "두 악마 버프 중 하나면 충분합니다."
 L["BUFF_DUTY_SELF_REFRESH_OFF"] = "끄기"
 L["BUFF_DUTY_SELF_REFRESH_MISSING"] = "없을 때"
 --[[
@@ -1996,7 +2001,7 @@ L["BUFF_DUTY_ROW_OTHER"] = "기타 버프"
 -- Each category's page opens with When to Use, a dropdown of when the window shows that category.
 L["BUFF_DUTY_ROW_WHEN"] = "사용 시기"
 L["BUFF_DUTY_ROW_WHEN_DESCRIPTION"] =
-	"창에 이 버프들을 표시할 때를 정합니다: 항상, 파티나 공격대에 있을 때, 또는 공격대에 있을 때만."
+	"창에 이 버프들을 표시할 때를 정합니다. 항상, 파티나 공격대에 있을 때, 또는 공격대에 있을 때만 중에서 고르세요."
 L["BUFF_DUTY_ROW_WHEN_ALWAYS"] = "항상"
 L["BUFF_DUTY_ROW_WHEN_GROUP"] = "파티 또는 공격대"
 L["BUFF_DUTY_ROW_WHEN_RAID"] = "공격대"
@@ -2012,8 +2017,10 @@ L["BUFF_DUTY_FOOD_PAGE_DESCRIPTION"] = "가지고 있는 버프 음식을 버프
 ]]
 L["BUFF_DUTY_WELL_FED_DESCRIPTION_FORMAT"] =
 	'"%s" 효과가 없고 버프 음식을 가지고 있는 동안 표시됩니다. 창에서 클릭하면 가장 좋은 버프 음식을 먹습니다.'
--- The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
--- SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
+--[[
+    The Scrolls page and its row: one icon per scroll buff you're missing, for the types checked under it.
+    SCROLL_TYPES heads those types, on the page and in the window's Scrolls menu.
+]]
 L["BUFF_DUTY_SCROLLS"] = "두루마리"
 -- The heading over Well Fed, Scrolls, Flasks & Elixirs and Other Buffs in the window.
 L["BUFF_DUTY_CONSUMABLES"] = "소모품"
@@ -2053,8 +2060,10 @@ L["BUFF_DUTY_WEAPON_ENABLE_DESCRIPTION"] =
 	"무기에 없거나 곧 끝나는 독, 무기 강화, 오일, 숫돌, 미끼를 창 맨 위에 자기 버프와 함께 표시합니다. 클릭하면 적용합니다. 표시할 항목은 무기 버프에서 고르세요."
 
 -- The window itself
--- A buff icon's tooltip, a line per click: the job on the left, the click (TOOLTIP_KEY_CLICK, TOOLTIP_KEY_RIGHT_CLICK)
--- on the right. %s is who the cast lands on; TAKE_OFF is a Return the Favor icon's right-click.
+--[[
+    A buff icon's tooltip, a line per click: the job on the left, the click (TOOLTIP_KEY_CLICK, TOOLTIP_KEY_RIGHT_CLICK)
+    on the right. %s is who the cast lands on; TAKE_OFF is a Return the Favor icon's right-click.
+]]
 L["BUFF_DUTY_TOOLTIP_CAST"] = "%s에게 시전"
 L["BUFF_DUTY_TOOLTIP_TAKE_OFF"] = "목록에서 제거"
 -- %s is the client's "Main Hand" or "Off Hand".
@@ -2073,26 +2082,17 @@ L["BUFF_DUTY_TOOLTIP_READ"] = "가방에서 하나를 읽습니다."
     consumables and weapon buffs. %s in the weapon row's hover is the poison, imbue, oil, stone or lure.
 ]]
 L["BUFF_DUTY_MENU_OPTIONS"] = "설정"
-L["BUFF_DUTY_MENU_WEAPON_DESCRIPTION_FORMAT"] = "무기에 버프가 없을 때 창에서 %s을(를) 제안합니다."
 L["BUFF_DUTY_MENU_ALL_SETTINGS"] = "버프 당번 전체 설정"
-L["BUFF_DUTY_MENU_ALL_SETTINGS_DESCRIPTION"] =
-	"창에 표시할 수 있는 모든 시점, 직업, 버프가 담긴 버프 당번 설정을 엽니다."
 -- The Options menu's Window Opacity row, and its flyout of 0% to 100%. %d is the percent.
 L["BUFF_DUTY_MENU_OPACITY"] = "창 불투명도"
-L["BUFF_DUTY_MENU_OPACITY_DESCRIPTION"] =
-	"창 배경의 불투명도를 설정합니다. 글자와 아이콘은 항상 선명하게 유지됩니다."
 L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
 -- The Options menu's Font and Font Size rows. Font's flyout lists Game Default, then SharedMedia's fonts by their own names; Font Size's lists bare numbers.
 L["BUFF_DUTY_MENU_FONT"] = "글꼴"
-L["BUFF_DUTY_MENU_FONT_DESCRIPTION"] =
-	"창 글자의 글꼴을 설정합니다. 다른 애드온이 SharedMedia로 공유하는 글꼴도 표시됩니다."
 L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "게임 기본값"
 L["BUFF_DUTY_MENU_FONT_SIZE"] = "글꼴 크기"
-L["BUFF_DUTY_MENU_FONT_SIZE_DESCRIPTION"] =
-	"창 글자의 크기를 설정합니다. 아이콘의 숫자는 원래 크기를 유지합니다."
 --[[
     The window's category menus, each opened by its category line's arrow:
-    Show in Buff Duty, When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
+    When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
     the category uses, each On or Off. The Options menu's Show in Window lists
     every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
@@ -2120,6 +2120,10 @@ L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] =
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "다른 플레이어"
 -- The Options menu's group over Refresh Under and Group Buffs.
 L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "파티 또는 공격대"
+-- The Options menu's group over a toggle per raid group (%d is 1 to 8), then Skip Offline Players.
+L["BUFF_DUTY_MENU_RAID_GROUPS"] = "공격대 파티"
+L["BUFF_DUTY_MENU_GROUP_NUMBER"] = "%d파티"
+L["BUFF_DUTY_MENU_SKIP_OFFLINE"] = "오프라인 플레이어 건너뛰기"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] =
 	"버프가 없을 때 창에서 %s을(를) 제안합니다. 끄면 건너뜁니다."
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.
@@ -2129,28 +2133,17 @@ L["BUFF_DUTY_TOOLTIP_EAT"] =
 	"가방에서 하나를 먹습니다. 포만감 상태가 될 때까지 앉아 있으세요."
 L["BUFF_DUTY_TOOLTIP_GROUP"] = "%s와(과) 그 파티에게 시전합니다."
 -- A raid group icon's tooltip, the line under its title: the members who need it (%s, joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT).
-L["BUFF_DUTY_TOOLTIP_NEEDS"] = "필요한 사람: %s."
+L["BUFF_DUTY_TOOLTIP_NEEDS"] = "%s 님에게 필요합니다."
 -- The Ask row under Target: its label (%s is the target's name in their class color), and its icons' tooltip: who the whisper goes to, or, once asked, who and the whole minutes until they can be asked again.
 L["BUFF_DUTY_ASK_TARGET_ROW"] = "%s 님에게 요청"
 L["BUFF_DUTY_TOOLTIP_ASK_TARGET"] = "%s 님에게 정중하게 귓속말로 요청합니다."
 L["BUFF_DUTY_TOOLTIP_ASKED"] = "이미 %s 님에게 요청했습니다. %d분 후 다시 요청할 수 있습니다."
--- An Ask for Buffs icon's menu, its ask rows: a click asks the group for the buff (PARTY, RAID, BATTLEGROUND or INSTANCE, the client's own word), a right-click whispers the players who can cast it: %s is one or two names (LIST_PAIR_FORMAT), or BUFF_DUTY_OTHERS_ASK_PEOPLE past two.
+-- An Ask for Buffs icon's menu, its ask rows: one asks the group for the buff (PARTY, RAID, BATTLEGROUND or INSTANCE, the client's own word), the other whispers the players who can cast it, as a Right-Click on the icon does (MENU_CLICK_RIGHT on its right): %s is one or two names (LIST_PAIR_FORMAT), or BUFF_DUTY_OTHERS_ASK_PEOPLE past two.
 L["BUFF_DUTY_OTHERS_HINT_ASK"] = "%s에 요청"
 L["BUFF_DUTY_OTHERS_HINT_WHISPER"] = "%s에게 귓속말"
-L["BUFF_DUTY_OTHERS_SHORTCUT_LEFT"] = "단축키: 버프 아이콘을 좌클릭하세요."
-L["BUFF_DUTY_OTHERS_SHORTCUT_RIGHT"] = "단축키: 버프 아이콘을 우클릭하세요."
 -- An Ask for Buffs menu's name row, on the right: the whole minutes left on that player's buff, or Missing once there is none.
 L["BUFF_DUTY_OTHERS_MINUTES"] = "%d분"
 L["BUFF_DUTY_OTHERS_MISSING"] = "없음"
---[[
-    The ask either click sends, signed off like every sent message ({star} ... // GtG), and it
-    asks, so it ends in a question mark. Up to five missing players are named (ONE for one,
-    NAMES for two to five, joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT), then the buff's link;
-    past five, COUNT gives how many, then the link.
-]]
-L["BUFF_DUTY_OTHERS_ASK_ONE"] = "%s 님에게 %s 버프를 걸어 주실 분 있나요?"
-L["BUFF_DUTY_OTHERS_ASK_NAMES"] = "%s 님에게 %s 버프를 걸어 주실 분 있나요?"
-L["BUFF_DUTY_OTHERS_ASK_COUNT"] = "%d명에게 %s 버프를 걸어 주실 분 있나요?"
 -- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d명"
 -- The window's close button.
@@ -2162,16 +2155,20 @@ L["BUFF_KEY"] = "다음 버프 시전"
 -- %s is a player's name.
 L["BUFF_KEY_WAITING"] = "%s님이 사거리 안에 들어오기를 기다리는 중입니다."
 L["BUFF_KEY_DONE"] = "모두 버프를 받았습니다. Good to Go!"
+--[[
+    Shown when a press's cast fails for line of sight or range, and the key moves that player to
+    the end of its list. %s is a player's name. MOVING_ON follows after a space, naming who the
+    next press goes to, and is left off when nobody else is left.
+]]
+L["BUFF_KEY_OUT_OF_SIGHT"] = "%s 님이 시야 밖에 있습니다."
+L["BUFF_KEY_OUT_OF_RANGE"] = "%s 님이 사거리 밖에 있습니다."
+L["BUFF_KEY_MOVING_ON"] = "%s 님에게 넘어갑니다."
 -- Printed when Buff Duty or the key skips a PvP-flagged player. %s is the player's name.
 L["BUFF_DUTY_PVP_FLAGGED"] =
 	"%s님은 PvP가 활성화되어 있어 건너뛰었습니다. 그래도 버프를 걸려면 PvP 활성 플레이어 버프를 켜세요."
 L["BUFF_KEY_OFF"] = "버프 당번이 꺼져 있습니다."
---[[
-    The Buff Duty window's last line, under Options, while the Cast Next Buff key has none: the options
-    command (OPTIONS_COMMAND), then the key's name (BUFF_KEY). Kept to about three lines at the window's
-    narrowest, with the command near the start so a line never breaks inside it.
-]]
-L["BUFF_DUTY_KEY_TIP"] = "팁: %s에서 %s 키를 지정하면 이 모두를 키 하나로 시전할 수 있습니다."
+-- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; /gtg is OPTIONS_COMMAND. One row that never wraps.
+L["BUFF_DUTY_KEY_ROW"] = "/gtg에서 다음 버프 시전 단축키 지정"
 
 --------------------------------------------------------------------------------
 -- Spellbook
@@ -2191,11 +2188,7 @@ L["MACRO_NAME_RANK_SUFFIX"] = " R%s"
 L["MACRO_TEXT"] = "매크로 내용"
 L["MENU_GROUP_MACRO_STORAGE"] = "매크로 저장 위치"
 L["MENU_MACRO_TAB_CHARACTER"] = "캐릭터"
-L["MENU_MACRO_TAB_CHARACTER_DESCRIPTION"] =
-	"이 매크로를 이 캐릭터만 보는 캐릭터 전용 매크로에 둡니다. 그 칸이 가득 차 있는 동안에는 일반을 사용합니다."
 L["MENU_MACRO_TAB_GENERAL"] = "일반"
-L["MENU_MACRO_TAB_GENERAL_DESCRIPTION"] =
-	"이 매크로를 계정 전체가 함께 쓰는 일반 매크로에 두어 캐릭터 칸을 아낍니다. 일반이 가득 차 있는 동안에는 캐릭터 전용을 사용합니다."
 L["MENU_MACRO_TAB_NOTE"] = "매크로를 즉시 옮기고 행동 단축바에 그대로 둡니다."
 L["MENU_MACRO_LENGTH"] = "%d / %d"
 L["MENU_DYNAMIC_RANK"] = "동적 레벨"
@@ -2210,7 +2203,7 @@ L["MENU_LEAVE_FORM_BEFORE"] = "시전 전에 변신 해제"
 L["MENU_RIGHT_CLICK_FOR"] = "우클릭 시 %s"
 -- the category menu's version of it, for spells with different group versions
 L["MENU_RIGHT_CLICK_GROUP"] = "우클릭 시 그룹 버전"
--- TRANSLATORS: the category menu's title and its gear's tooltip; %d is how many spells it lists, %s its name ("All 6 Heals").
+-- TRANSLATORS: the category menu's title; %d is how many spells it lists, %s its name ("All 6 Heals").
 L["MENU_CATEGORY_TITLE"] = "%2$s 전체 %1$d개"
 L["MENU_ONCE_PER_COMBAT"] = "전투당 한 번 시전"
 L["MENU_ONCE_PER_TARGET"] = "대상당 한 번 시전"
@@ -2231,14 +2224,9 @@ L["MENU_DUPLICATE"] = "복제"
 L["MENU_DELETE"] = "삭제"
 L["MENU_DELETE_USED_ONE"] = "단축바 1개에서 사용 중"
 L["MENU_DELETE_USED"] = "단축바 %d개에서 사용 중"
-L["MENU_DELETE_DESCRIPTION"] =
-	"이 매크로를 삭제하여 행동 단축바에서도 제거하고, 모든 옵션을 초기화합니다. 페이지에서 클릭하거나 끌어다 놓으면 다시 만들 수 있습니다."
-L["MENU_DELETE_COPY_DESCRIPTION"] =
-	"이 복사본을 페이지에서 제거하고 매크로 목록에서 삭제하여 행동 단축바에서도 제거합니다."
-L["MENU_DELETE_CONFIRM"] =
-	"%s을(를) 삭제할까요? 행동 단축바에서 제거되고 옵션이 초기화됩니다."
--- The same ask for a macro on none of your bars.
-L["MENU_DELETE_CONFIRM_UNUSED"] = "%s을(를) 삭제할까요? 옵션이 초기화됩니다."
+-- the spell menu's gold headings over its Cast group (Conditionals to Rank) and its Macro group (Storage, Text)
+L["MENU_HEADING_CAST"] = "시전"
+L["MENU_HEADING_MACRO"] = "매크로"
 L["MENU_GROUP_RANK"] = "레벨"
 L["MENU_GROUP_WHEN"] = "시점"
 L["MENU_GROUP_FIRST"] = "먼저"
@@ -2249,60 +2237,34 @@ L["MENU_GROUP_TARGET"] = "대상"
 L["MENU_PRIORITY_1"] = "1순위"
 L["MENU_PRIORITY_2"] = "2순위"
 L["MENU_PRIORITY_3"] = "3순위"
-L["MENU_PRIORITY_DESCRIPTION"] =
-	"매크로가 차례로 시도할 대상입니다. 주문을 받을 수 없는 대상은 건너뛰며, 아무도 받을 수 없으면 일반 주문처럼 시전합니다."
 L["MENU_UNIT_NONE"] = "없음"
-L["MENU_UNIT_NONE_DESCRIPTION"] = "목록을 여기서 끝냅니다."
 L["MENU_UNIT_TARGET"] = "대상"
-L["MENU_UNIT_TARGET_DESCRIPTION"] = "대상이 주문을 받을 수 있으면 대상에게 시전합니다."
 L["MENU_UNIT_SELF"] = "자신"
-L["MENU_UNIT_SELF_DESCRIPTION"] =
-	"자신에게 시전합니다. 자신은 항상 주문을 받을 수 있으므로, 자신 뒤의 항목은 시도되지 않습니다."
 L["MENU_UNIT_PET"] = "소환수"
-L["MENU_UNIT_PET_DESCRIPTION"] =
-	"소환수를 불러냈고 소환수가 주문을 받을 수 있으면 소환수에게 시전합니다."
 L["MENU_UNIT_FOCUS"] = "주시 대상"
-L["MENU_UNIT_FOCUS_DESCRIPTION"] =
-	"주시 대상이 있고 주시 대상이 주문을 받을 수 있으면 주시 대상에게 시전합니다."
 L["MENU_UNIT_TARGETS_TARGET"] = "대상의 대상"
-L["MENU_UNIT_TARGETS_TARGET_DESCRIPTION"] =
-	"대상의 대상이 주문을 받을 수 있으면 대상의 대상에게 시전합니다. 예를 들어 내가 대상으로 잡은 적이 공격하고 있는 방어 전담이 해당됩니다."
 L["MENU_UNIT_MOUSEOVER"] = "마우스오버"
-L["MENU_UNIT_MOUSEOVER_DESCRIPTION"] =
-	"필드나 유닛 프레임에서 커서 아래에 있는 대상이 주문을 받을 수 있으면 그 대상에게 시전합니다."
+--[[
+    TRANSLATORS: the note under Target naming the targets after the first ("Then Target, then Self."); %s is the
+    second target, followed by MENU_TARGET_THEN_NEXT for each one after it.
+]]
+L["MENU_TARGET_THEN"] = "그다음 %s."
+L["MENU_TARGET_THEN_NEXT"] = ", 그다음 %s"
 L["MENU_OPTIONS_COUNT"] = "옵션 %d개"
+-- the Conditionals row's value: how many rows are set
+L["MENU_CONDITIONS_COUNT_ONE"] = "조건 %d개"
+L["MENU_CONDITIONS_COUNT"] = "조건 %d개"
 L["MENU_HIGHEST"] = "최고 레벨"
-L["MENU_HIGHEST_DESCRIPTION"] = "알고 있는 가장 높은 레벨로 시전합니다."
-L["MENU_FIXED_RANK_DESCRIPTION"] = "캐릭터 레벨과 관계없이 항상 %s(으)로 시전합니다."
 L["MENU_ANY_TIME"] = "항상"
-L["MENU_ANY_TIME_DESCRIPTION"] = "전투 중이든 아니든 시전합니다."
 L["MENU_IN_COMBAT"] = "전투 중"
-L["MENU_IN_COMBAT_DESCRIPTION"] =
-	"전투 중에만 시전합니다. 전투 중이 아닐 때는 아이템을 포함해 매크로가 아무것도 하지 않습니다."
-L["MENU_OUT_OF_COMBAT_DESCRIPTION"] =
-	"전투 중이 아닐 때만 시전합니다. 전투 중에는 아이템을 포함해 매크로가 아무것도 하지 않습니다."
 L["MENU_EVERY_PRESS"] = "누를 때마다"
-L["MENU_EVERY_PRESS_DESCRIPTION"] = "누를 때마다 시전합니다."
-L["MENU_GROUP_VERSION_DESCRIPTION"] =
-	"우클릭하면 %s을(를) 시전합니다. 좌클릭하면 그대로 %s을(를) 시전합니다."
-L["MENU_GROUPED_SPELL_DESCRIPTION"] =
-	"매크로가 %s을(를) 시전할 수 있게 합니다. 여기서 체크한 주문 중 가장 나중에 배운 주문을 시전하므로, 주문을 배울수록 상위 주문으로 바뀝니다."
 L["MENU_GROUPED_SPELL_NOT_LEARNED"] =
 	"아직 배우지 않았습니다. 지금 체크해 두면 배우는 즉시 매크로에 반영됩니다."
-L["MENU_PET_DESCRIPTION"] =
-	"%s을(를) 불러낸 동안에는 다시 소환하는 대신 매크로가 %s을(를) 시전합니다."
-L["MENU_STANCE_DESCRIPTION"] = "이미 그 상태가 아니라면 먼저 %s(으)로 전환합니다."
-L["MENU_USE_ITEM_DESCRIPTION"] =
-	"시전 전에 사용합니다. 아이템은 체크한 순서대로 사용되며, 각 아이템 뒤의 숫자가 그 순서를 나타냅니다."
 -- an equipped item with a Use effect, in the First menu and the tooltip ("Use Trinket 1: Burst of Knowledge")
 L["MENU_USE_SLOT"] = "%s 사용"
-L["MENU_DUPLICATE_DESCRIPTION"] =
-	"이 옵션으로 시작하는 이 매크로의 복사본을 페이지에 하나 더 추가하여, 다르게 설정할 수 있게 합니다."
 
 -- Page: Conditionals
 L["MENU_GROUP_CONDITIONALS"] = "조건"
-L["MENU_CONDITIONALS_DESCRIPTION"] =
-	"향상된 마법책 창 옆에 조건 패널을 엽니다. 이 패널에서는 Shift를 누르고 있거나 특성 2일 때처럼 조건이 맞으면 매크로가 다른 주문을 시전하게 할 수 있습니다."
 L["MENU_RIGHT_CLICK_TAKEN"] =
 	"조건 중 하나가 우클릭을 사용하고 있습니다. 이 기능을 켜려면 그 조건을 제거하세요."
 -- TRANSLATORS: the panel's title after the spell's name and "//" ("Fireball // Conditionals").
@@ -2312,10 +2274,7 @@ L["CONDITIONALS_OTHERWISE"] = "그 외"
 -- TRANSLATORS: joins a row's two conditions ("Spec 2 and Alt Held").
 L["CONDITIONALS_AND"] = "그리고"
 L["CONDITIONALS_AND_MENU"] = "두 번째 조건 추가"
-L["CONDITIONALS_AND_DESCRIPTION"] =
-	"두 번째 조건을 추가합니다. 두 조건이 모두 일치할 때만 이 줄을 시전합니다."
 L["CONDITIONALS_DROP_SECOND"] = "이 조건 제거"
-L["CONDITIONALS_DROP_SECOND_DESCRIPTION"] = "이 줄이 다시 첫 번째 조건만 확인합니다."
 L["CONDITIONALS_ADD"] = "+ 조건 추가"
 L["CONDITIONALS_ADD_DESCRIPTION"] =
 	"맨 아래에 줄을 추가합니다. 조건을 고른 다음 시전할 주문을 고르세요."
@@ -2330,7 +2289,7 @@ L["CONDITIONALS_CANNOT_PICK"] = "배운 주문만 조건으로 시전할 수 있
 L["CONDITIONALS_EMPTY"] =
 	"아직 조건이 없습니다. 조건을 추가하면 Shift를 누르고 있을 때, 전투 중일 때 등에 다른 주문을 시전할 수 있습니다."
 L["CONDITIONALS_SHADOWED"] =
-	"시전되지 않음: 이 줄이 일치할 때마다 위의 %d번 줄도 일치하므로 그 줄이 먼저 시전됩니다."
+	"시전되지 않습니다. 이 줄이 일치할 때마다 위의 %d번 줄도 일치하므로 그 줄이 먼저 시전됩니다."
 L["CONDITIONALS_KEY_DRAG"] = "여기로 주문 끌어 놓기"
 L["CONDITIONALS_ACTION_DROP"] = "이 줄에서 시전"
 L["CONDITIONALS_ACTION_PICK"] = "페이지에서 고르기"
@@ -2375,8 +2334,6 @@ L["SUBTEXT_CONDITIONALS"] = "조건 %d개"
 
 -- Page: Cast Sequence
 L["MENU_GROUP_CAST_SEQUENCE"] = "시전 순서"
-L["MENU_CAST_SEQUENCE_DESCRIPTION"] =
-	"향상된 마법책 창 옆에 시전 순서 패널을 엽니다. 이 패널에서는 매크로를 누를 때마다 부패, 고통의 저주, 제물처럼 다음 주문을 순서대로 시전하게 할 수 있습니다."
 -- TRANSLATORS: how many spells a Cast Sequence casts in turn, the macro's own included ("3 Steps").
 L["MENU_CAST_SEQUENCE_STEPS"] = "%d단계"
 -- TRANSLATORS: the panel's title after the spell's name and "//" ("Corruption // Cast Sequence").
@@ -2399,33 +2356,22 @@ L["CAST_SEQUENCE_REORDER_DESCRIPTION"] =
 	"다른 단계 위로 끌어다 놓으면 이 단계가 그 자리로 옮겨집니다."
 L["CAST_SEQUENCE_END"] = "마지막 단계 이후"
 L["CAST_SEQUENCE_END_LOOP"] = "처음부터 다시"
-L["CAST_SEQUENCE_END_LOOP_DESCRIPTION"] =
-	"다음에 누르면 매크로 자체의 주문을 다시 시전하며, 순서가 계속 반복됩니다."
 L["CAST_SEQUENCE_END_STOP"] = "정지"
-L["CAST_SEQUENCE_END_STOP_DESCRIPTION"] =
-	"아무도 모르는 주문인 NULL에서 끝나므로, 초기화로 순서가 처음부터 다시 시작될 때까지는 더 눌러도 아무것도 시전하지 않습니다."
 L["CAST_SEQUENCE_RESET"] = "처음부터 다시 시작 조건"
 L["CAST_SEQUENCE_RESET_NEVER"] = "안 함"
 L["CAST_SEQUENCE_RESET_TARGET"] = "대상 변경 시"
-L["CAST_SEQUENCE_RESET_TARGET_DESCRIPTION"] = "대상을 바꾸면 순서를 첫 단계부터 다시 시작합니다."
 L["CAST_SEQUENCE_RESET_COMBAT"] = "전투 종료 시"
-L["CAST_SEQUENCE_RESET_COMBAT_DESCRIPTION"] =
-	"전투에서 벗어나면 순서를 첫 단계부터 다시 시작합니다."
 L["CAST_SEQUENCE_RESET_SHIFT"] = "Shift 누름"
 L["CAST_SEQUENCE_RESET_CTRL"] = "Ctrl 누름"
 L["CAST_SEQUENCE_RESET_ALT"] = "Alt 누름"
-L["CAST_SEQUENCE_RESET_MODIFIER_DESCRIPTION"] =
-	"이 키를 누른 채 매크로를 누르면 순서를 처음부터 다시 시작하여 첫 단계를 시전합니다."
 L["CAST_SEQUENCE_RESET_SECONDS_MENU"] = "입력 없음 시간(초)"
-L["CAST_SEQUENCE_RESET_SECONDS_MENU_DESCRIPTION"] =
-	"매크로를 이 시간 동안 누르지 않으면 순서를 처음부터 다시 시작합니다."
 L["CAST_SEQUENCE_RESET_SECONDS_OFF"] = "끄기"
 -- TRANSLATORS: a Cast Sequence reset after this many seconds without a press ("5 Seconds Idle").
 L["CAST_SEQUENCE_RESET_SECONDS"] = "%d초 동안 입력 없음"
 -- TRANSLATORS: the Seconds Idle row's value, the seconds it waits ("5 Seconds").
 L["CAST_SEQUENCE_RESET_SECONDS_VALUE"] = "%d초"
 L["CAST_SEQUENCE_STOP_NO_RESET"] =
-	"완전히 정지합니다: 처음부터 다시 시작할 조건이 없으므로, 매크로가 바뀌거나 UI를 다시 불러올 때까지 순서가 NULL에 머무릅니다. 처음부터 다시 시작 조건에서 초기화 조건을 고르세요."
+	"완전히 정지합니다. 처음부터 다시 시작할 조건이 없으므로, 매크로가 바뀌거나 UI를 다시 불러올 때까지 순서가 NULL에 머무릅니다. 처음부터 다시 시작 조건에서 초기화 조건을 고르세요."
 L["CAST_SEQUENCE_PET_BLOCKED"] =
 	'"소환수가 있으면 시전"이 %s을(를) 시전하는 동안에는 대기합니다. 이 옵션은 자체 시전 줄을 쓰기 때문입니다. 시전 순서를 사용하려면 그 옵션을 끄세요.'
 L["CAST_SEQUENCE_SLOT_DESCRIPTION"] =
@@ -2441,12 +2387,8 @@ L["SETTINGS_MARK_ALL_PLACED"] = "모든 주문을 배치됨으로 표시"
 L["SETTINGS_MARK_ALL_PLACED_DESCRIPTION"] =
 	"단축바에 있든 없든 이 페이지의 모든 매크로가 더 이상 빛나지 않습니다. 나중에 배우는 주문은 배치할 때까지 계속 빛납니다. 톱니바퀴 메뉴의 배치하지 않은 주문 다시 강조로 되돌릴 수 있습니다."
 L["SETTINGS_HIGHLIGHT_AGAIN"] = "배치하지 않은 주문 다시 강조"
-L["SETTINGS_HIGHLIGHT_AGAIN_DESCRIPTION"] =
-	"모든 주문을 배치됨으로 표시를 취소하여, 단축바에 없는 주문이 모두 다시 빛나게 합니다."
 L["SORT_BY_CATEGORY"] = "분류별 정렬"
 L["SORT_BY_SCHOOL"] = "계열별 정렬"
-L["SORT_DESCRIPTION"] =
-	"페이지의 매크로를 분류(공격, 치유, 방어 쿨기처럼 각 주문의 용도) 또는 계열(주문이 속한 마법책 탭)별로 묶습니다."
 L["CATEGORY_ATTACKS"] = "공격"
 L["CATEGORY_FINISHERS"] = "마무리 일격"
 L["CATEGORY_CROWD_CONTROL"] = "군중 제어"
@@ -2518,7 +2460,7 @@ L["TOOLTIP_NOT_LEARNED"] = "아직 배우지 않음"
 L["TOOLTIP_LEARN_LEVEL"] = "직업 상급자에게 %d레벨에 배울 수 있습니다."
 L["TOOLTIP_LEARN_TALENT"] = "특성으로 배웁니다."
 L["TOOLTIP_NOT_ON_BARS"] = "행동 단축바에 없음"
-L["TOOLTIP_TOO_LONG"] = "너무 김: %d / %d바이트. 옵션을 하나 꺼서 줄이세요."
+L["TOOLTIP_TOO_LONG"] = "%d / %d바이트로 너무 깁니다. 옵션을 하나 꺼서 줄이세요."
 L["TOOLTIP_OPTIONS_ON"] = "켜진 옵션: %s"
 L["TOOLTIP_KEY_CLICK_DRAG"] = "클릭 또는 드래그"
 L["TOOLTIP_ACTION_PLACE_ON_BAR"] = "행동 단축바에 배치"
@@ -2530,12 +2472,6 @@ L["TOOLTIP_ACTION_RESET_OPTIONS"] = "매크로 옵션 초기화"
 L["TOOLTIP_ACTION_RESET_CATEGORY"] = "%2$s 전체 %1$d개 초기화"
 L["CHAT_MACRO_OPTIONS_RESET"] = "%s의 옵션이 기본값으로 돌아갔습니다."
 L["CHAT_CATEGORY_OPTIONS_RESET"] = "%s의 모든 매크로가 기본 옵션으로 돌아갔습니다."
-L["MENU_RESET_CATEGORY_DESCRIPTION"] =
-	"여기 있는 각 주문에 설정한 옵션을 지워, 모두 다시 기본값을 따르게 합니다. 주시 대상용 복사본과 복제본은 그대로 남습니다."
-L["MENU_RESET_CATEGORY_CONFIRM"] =
-	"%s의 모든 주문에 설정한 옵션을 초기화할까요? 각 주문이 다시 기본값을 따릅니다."
--- A middle-click on a macro, asked first. %s is the macro.
-L["MENU_RESET_MACRO_CONFIRM"] = "%s의 옵션을 초기화할까요? 다시 기본값을 따릅니다."
 
 -- TRANSLATORS: %s is a spell's name, the gold title of its macro's part of a tile's tooltip, "GtG" on its right ("Immolate Macro").
 L["TOOLTIP_MACRO_HEADING"] = "%s 매크로"
@@ -2562,10 +2498,6 @@ L["TOOLTIP_MACRO_SLOTS"] =
 L["PAGE_MACRO_GENERAL"] = "일반"
 L["PAGE_MACRO_CHARACTER"] = "캐릭터"
 L["PAGE_NO_MATCHES_FOR"] = '"%s"와(과) 일치하는 주문이 없습니다.'
--- The body of the page's Settings gear tooltip, under its title SETTINGS.
-L["TOOLTIP_PAGE_SETTINGS_DESCRIPTION"] = "페이지에 표시할 주문을 선택합니다."
-L["PAGE_CATEGORY_SETTINGS_DESCRIPTION"] =
-	"이 분류의 모든 주문에 대해 옵션을 한 번에 켜거나 끕니다. 아직 단축바에 없는 주문은 나중에 배치할 때를 위해 설정을 기억합니다."
 -- after a category's count, where it carries on from the column before
 L["PAGE_CONTINUED"] = "(계속)"
 
@@ -2579,16 +2511,25 @@ L["WHATS_NEXT_ALL_SOURCES"] = "모든 습득처"
 L["WHATS_NEXT_ANY_LEVEL"] = "모든 레벨"
 -- TRANSLATORS: %s is a spell's rank or "Passive", after its name ("Rend (Rank 2)").
 L["WHATS_NEXT_SUBTEXT"] = "(%s)"
+-- at the top while a class trainer's window is open with spells to learn: the count follows the first
+L["WHATS_NEXT_TRAIN_AVAILABLE"] = "지금 배울 수 있음"
+L["WHATS_NEXT_TRAIN_ALL"] = "모두 배우기"
+-- before their summed cost, in coins
+L["WHATS_NEXT_TRAIN_TOTAL"] = "합계"
+-- TRANSLATORS: asked before Train All buys; %d is how many spells, %s their summed cost in coins.
+L["WHATS_NEXT_TRAIN_ALL_CONFIRM"] = "주문 %d개를 %s에 배우시겠습니까?"
 
--- TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
--- LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("[Bash], [Moonfire] (Rank 3), and [Rejuvenation]").
-L["LEVEL_UP_SPELLS"] = "이제 배울 수 있는 주문: %s"
+--[[
+    TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
+    LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("[Bash], [Moonfire] (Rank 3), and [Rejuvenation]").
+]]
+L["LEVEL_UP_SPELLS"] = "이제 %s을(를) 배울 수 있습니다."
 -- printed under it: %s is the spells from earlier levels still not learned, joined the same way
-L["LEVEL_UP_SPELLS_NOT_LEARNED"] = "잊지 마세요, 이것도 배울 수 있습니다: %s"
+L["LEVEL_UP_SPELLS_NOT_LEARNED"] = "잊지 마세요, %s도 배울 수 있습니다."
 -- the same two for a hunter's pet, and a warlock's grimoires (the first only)
-L["LEVEL_UP_PET_SPELLS"] = "이제 소환수가 배울 수 있는 기술: %s"
-L["LEVEL_UP_PET_SPELLS_NOT_LEARNED"] = "잊지 마세요, 소환수가 이것도 배울 수 있습니다: %s"
-L["LEVEL_UP_DEMON_SPELLS"] = "이제 악마가 배울 수 있는 기술: %s"
+L["LEVEL_UP_PET_SPELLS"] = "이제 소환수가 %s을(를) 배울 수 있습니다."
+L["LEVEL_UP_PET_SPELLS_NOT_LEARNED"] = "잊지 마세요, 소환수가 %s도 배울 수 있습니다."
+L["LEVEL_UP_DEMON_SPELLS"] = "이제 악마가 %s을(를) 배울 수 있습니다."
 
 -- What's Next? Tab: section headers, and the counts in the footer
 L["WHATS_NEXT_STATUS_AVAILABLE"] = "지금 배울 수 있음"
@@ -2635,14 +2576,9 @@ L["TOOLTIP_ACTION_LINK_IN_CHAT"] = "대화창에 링크"
 -- What's Next? Tab: the sort dropdown and the settings menu
 L["WHATS_NEXT_SORT_AVAILABILITY"] = "배울 수 있는 순으로 정렬"
 L["WHATS_NEXT_SORT_LEVEL"] = "레벨순 정렬"
-L["WHATS_NEXT_SORT_DESCRIPTION"] =
-	'"배울 수 있는 순으로 정렬"은 지금 배울 수 있는 주문을 맨 위에, 이미 아는 주문을 맨 아래에 표시합니다. "레벨순 정렬"은 모든 주문을 배우는 레벨 아래에 표시합니다.'
 L["WHATS_NEXT_SHOW_KNOWN"] = "배운 주문 표시"
-L["WHATS_NEXT_SHOW_KNOWN_DESCRIPTION"] = "이미 배운 주문도 나머지 뒤에 표시합니다."
 L["WHATS_NEXT_SHOW_TALENTS"] = "선택하지 않은 특성 표시"
 L["WHATS_NEXT_SHOW_TALENTS_RUNES"] = "선택하지 않은 특성 및 룬 표시"
-L["WHATS_NEXT_SHOW_TALENTS_DESCRIPTION"] =
-	"선택하지 않은 특성 주문도 표시합니다. 이 주문은 상급자가 아니라 특성 포인트를 투자해서 배웁니다."
 
 -- Pet Spellbook Tab: a pet class's third tab and its title before "// GtG"
 L["PET_SPELLBOOK_TITLE"] = "소환수 마법책"
@@ -2663,10 +2599,11 @@ L["WHATS_NEXT_PET_EMPTY"] = "표시할 소환수 기술이 없습니다."
 L["WHATS_NEXT_PET_FOOTER"] = "%s, %d레벨 %s"
 -- TRANSLATORS: the first %d is the training points the pet has left, the second its total.
 L["WHATS_NEXT_PET_FOOTER_TRAINING_POINTS"] = "훈련 포인트: %d / %d"
-L["WHATS_NEXT_PET_NO_PET"] = "소환수 없음: 야수 조련으로 배운 기술을 표시합니다."
+L["WHATS_NEXT_PET_NO_PET"] = "소환수가 없습니다. 야수 조련으로 배운 기술을 표시합니다."
 L["WHATS_NEXT_PET_NO_PET_SUMMON"] =
-	"소환수 없음: 소환수를 불러내면 이미 아는 기술을 볼 수 있습니다."
-L["WHATS_NEXT_PET_NO_DEMON"] = "악마 없음: 악마를 소환하면 이미 아는 기술을 볼 수 있습니다."
+	"소환수가 없습니다. 소환수를 불러내면 이미 아는 기술을 볼 수 있습니다."
+L["WHATS_NEXT_PET_NO_DEMON"] =
+	"악마가 없습니다. 악마를 소환하면 이미 아는 기술을 볼 수 있습니다."
 
 -- Pet What's Next? Tab: the pet's own section headers (the rest are the What's Next? tab's)
 L["WHATS_NEXT_PET_STATUS_TEACH"] = "가르칠 수 있음"
@@ -2703,14 +2640,8 @@ L["WHATS_NEXT_PET_TOOLTIP_OTHER"] = "소환수가 배울 수 없습니다."
 L["WHATS_NEXT_PET_TOOLTIP_BEASTS"] = "이 기술을 아는 야수"
 
 -- Pet What's Next? Tab: the sort's tooltip and the settings menu
-L["WHATS_NEXT_PET_SORT_DESCRIPTION"] =
-	'"배울 수 있는 순으로 정렬"은 소환수가 지금 배울 수 있는 기술을 맨 위에, 이미 아는 기술을 맨 아래에 표시합니다. "레벨순 정렬"은 모든 기술을 필요한 소환수 레벨 아래에 표시합니다.'
 L["WHATS_NEXT_PET_SHOW_KNOWN"] = "배운 기술 표시"
-L["WHATS_NEXT_PET_SHOW_KNOWN_DESCRIPTION"] =
-	"소환수가 이미 아는 기술도 나머지 뒤에 표시합니다. 소환수를 불러내지 않은 사냥꾼은 자신이 배운 기술을 봅니다."
 L["WHATS_NEXT_PET_SHOW_OTHER"] = "다른 종류의 기술 표시"
-L["WHATS_NEXT_PET_SHOW_OTHER_DESCRIPTION"] =
-	"늑대가 배울 수 없는 살쾡이의 숨기나 다른 악마의 기술처럼, 소환수가 배울 수 없는 기술도 표시합니다."
 
 L["OPTIONS_KEY_BINDINGS_HEADER"] = "단축키 설정"
 L["OPTIONS_KEY_SET"] = "단축키 지정"
@@ -2722,10 +2653,21 @@ L["OPTIONS_KEY_BINDING_BUFF_DESCRIPTION"] =
 	"전투 중이 아닐 때 누를 때마다 버프 당번 창이 제안하는 다음 버프를 하나씩 시전합니다. 매크로에서 누르려면 아래 줄을 매크로에 복사하세요. 줄을 클릭한 다음 Ctrl+A와 Ctrl+C를 누르면 됩니다."
 L["OPTIONS_ABILITY_TOOLTIPS_HEADER"] = "주문 레벨 툴팁"
 L["OPTIONS_ABILITY_TOOLTIPS_DESCRIPTION"] =
-	"모든 능력의 툴팁에 주문 레벨과 각 레벨에 필요한 캐릭터 레벨을 표시합니다: 이미 아는 레벨은 흰색, 지금 배울 수 있는 레벨은 초록색, 앞으로 배울 레벨은 회색입니다. 가장 좋은 레벨을 쓰고 있는지 빠르게 스스로 확인할 수 있어, 언제나 최고의 실력으로 플레이할 수 있습니다. 전투 중에는 레벨이 표시되지 않으므로, 중요한 순간에는 툴팁이 짧게 유지됩니다."
+	"모든 능력의 툴팁에 주문 레벨과 각 레벨에 필요한 캐릭터 레벨을 표시합니다. 이미 아는 레벨은 흰색, 지금 배울 수 있는 레벨은 초록색, 앞으로 배울 레벨은 회색으로 표시됩니다. 가장 좋은 레벨을 쓰고 있는지 빠르게 스스로 확인할 수 있어, 언제나 최고의 실력으로 플레이할 수 있습니다. 전투 중에는 레벨이 표시되지 않으므로, 중요한 순간에는 툴팁이 짧게 유지됩니다."
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE"] = "주문 레벨 툴팁 활성화"
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE_DESCRIPTION"] =
 	"행동 단축바, 게임의 마법책, 다른 애드온에서 보이는 각 능력의 툴팁에 주문 레벨을 추가합니다. 끄면 이 툴팁은 게임 기본 상태로 표시됩니다. 향상된 마법책 창에는 어느 쪽이든 주문 레벨이 표시됩니다."
+L["OPTIONS_SWAP_NEW_RANKS"] = "새 주문 레벨을 단축바에 교체"
+L["OPTIONS_SWAP_NEW_RANKS_DESCRIPTION"] =
+	"직업 상급자 창을 닫으면 방금 배운 각 주문이 행동 단축바에 있는 하위 레벨을 대신합니다. 전투 중이면 전투가 끝날 때까지 기다립니다."
+--[[
+    TRANSLATORS: printed once a trainer visit's new ranks are on the bars. %s is the spell's link, then its old and
+    new rank numbers; the BARS form ends with the number of action bar slots.
+]]
+L["SPELLBOOK_RANK_SWAP_ONE_BAR"] = "%s %d레벨을 %d레벨로 단축바 1곳에서 교체했습니다."
+L["SPELLBOOK_RANK_SWAP_BARS"] = "%s %d레벨을 %d레벨로 단축바 %d곳에서 교체했습니다."
+-- the same for several spells: how many spells, then how many action bar slots
+L["SPELLBOOK_RANK_SWAP_SPELLS"] = "주문 %d개의 새 레벨을 단축바 %d곳에 교체했습니다."
 L["OPTIONS_DELETE_MACROS_HEADER"] = "매크로 삭제"
 L["OPTIONS_DELETE_MACROS_DESCRIPTION"] =
 	"향상된 마법책이 만든 매크로를 삭제하며, 행동 단축바에서도 사라집니다. 직접 만든 매크로는 절대 건드리지 않으며, 페이지에서 클릭하거나 끌어 놓으면 다시 만들어집니다."
@@ -2740,44 +2682,6 @@ L["OPTIONS_DELETE_GENERAL_MACROS_DESCRIPTION"] =
 	"계정의 모든 캐릭터가 공유하는 일반 매크로 탭에서 향상된 마법책의 매크로를 삭제하므로, 다른 캐릭터도 그곳의 매크로를 잃습니다."
 L["OPTIONS_DELETE_GENERAL_MACROS_CONFIRM"] =
 	"향상된 마법책의 일반 매크로를 모두 삭제할까요? 계정의 모든 캐릭터가 잃게 되며, 행동 단축바에서도 사라집니다."
-
--- Options: Spellbook Page Panel
-L["OPTIONS_SHOW_ALL_RANKS_DESCRIPTION"] =
-	"주문마다 알고 있는 하위 레벨의 매크로를 그 주문 뒤에 표시하며, 각 매크로는 항상 해당 레벨로 시전합니다."
-L["OPTIONS_SHOW_GROUPED_SPELLS_DESCRIPTION"] =
-	"순화와 정화처럼 같은 묶음에 속한, 알고 있는 모든 주문을 표시합니다. 끄면 가장 나중에 배운 주문만 표시되지만, 나머지 매크로도 계속 갱신됩니다."
-L["OPTIONS_SHOW_UNLEARNED_DESCRIPTION"] =
-	"아직 배우지 않은 직업 주문을 배우지 않음 항목에 표시하여, 매크로를 미리 배치할 수 있게 합니다."
-
--- Macro Option Descriptions
-L["OPTIONS_DEFAULT_CURSOR_DESCRIPTION"] =
-	"대상 지정 원 없이 커서가 가리키는 곳에 주문을 놓습니다."
-L["OPTIONS_DEFAULT_DYNAMIC_RANK_DESCRIPTION"] =
-	"우호적인 플레이어의 레벨에 맞는 가장 높은 레벨로 시전합니다."
-L["OPTIONS_DEFAULT_STOP_CASTING_DESCRIPTION"] =
-	"시전 중인 주문을 먼저 멈춰서 이 주문이 바로 나가게 합니다."
-L["OPTIONS_DEFAULT_STOP_ATTACK_DESCRIPTION"] = "근접 자동 공격을 먼저 멈춥니다."
-L["OPTIONS_DEFAULT_STOP_IF_CHANNELING_DESCRIPTION"] =
-	"주문을 정신 집중하는 동안에는 아무것도 하지 않아서, 눌러도 정신 집중이 끊기지 않습니다."
-L["OPTIONS_DEFAULT_STOP_IF_STEALTHED_DESCRIPTION"] =
-	"은신 중에는 아무것도 하지 않아서, 눌러도 은신이나 숨기가 풀리지 않습니다."
-L["OPTIONS_DEFAULT_LEAVE_FORM_DESCRIPTION"] =
-	"현재 변신을 먼저 해제해서 주문을 시전할 수 있게 합니다."
-L["OPTIONS_DEFAULT_TARGET_ENEMY_DESCRIPTION"] =
-	"살아 있는 적을 대상으로 잡고 있지 않으면 가장 가까운 적을 먼저 대상으로 지정합니다."
-L["OPTIONS_DEFAULT_TARGET_FRIEND_DESCRIPTION"] =
-	"살아 있는 아군을 대상으로 잡고 있지 않으면 가장 가까운 아군을 먼저 대상으로 지정합니다."
-L["OPTIONS_DEFAULT_PET_ATTACK_DESCRIPTION"] = "소환수도 대상을 공격하게 합니다."
-L["OPTIONS_DEFAULT_START_ATTACK_DESCRIPTION"] = "시전한 뒤 근접 자동 공격을 시작합니다."
-L["OPTIONS_DEFAULT_AUTO_SHOT_DESCRIPTION"] = "시전한 뒤 자동 사격이나 마법봉을 시작합니다."
-L["OPTIONS_DEFAULT_ONCE_PER_TARGET_DESCRIPTION"] =
-	"한 번 시전한 뒤에는 대상이 바뀔 때까지 다시 시전하지 않습니다."
-L["OPTIONS_DEFAULT_ONCE_PER_COMBAT_DESCRIPTION"] =
-	"한 번 시전한 뒤에는 전투가 끝나거나 대상이 바뀔 때까지 다시 시전하지 않습니다."
-L["OPTIONS_DEFAULT_NEVER_TURN_OFF_DESCRIPTION"] =
-	"매크로를 다시 눌러도 변신이나 상을 끄지 않고 계속 유지합니다."
-L["OPTIONS_DEFAULT_HIDE_ERRORS_DESCRIPTION"] = "매크로가 화면에 남기는 빨간 오류 문구를 지웁니다."
-L["OPTIONS_DEFAULT_MUTE_ERRORS_DESCRIPTION"] = "매크로가 실행되는 동안 오류 소리를 끕니다."
 
 -- Key Bindings
 L["BINDING_TOGGLE_PAGE"] = "향상된 마법책 열기/닫기"
@@ -2808,7 +2712,7 @@ L["CURRENCY_REPLENISH_OPEN"] = "골드 보충 열기"
 L["CURRENCY_REPLENISH_OPTIONS"] = "설정"
 L["CURRENCY_REPLENISH_ALL_SETTINGS"] = "골드 보충 전체 설정"
 
--- The window's Bank line and its column heads. RECORDED_AGO is Current Amount's tooltip; %s is how long ago.
+-- The window's Bank line and its column heads. RECORDED_AGO is the note atop a character's Target Amount menu; %s is how long ago.
 L["CURRENCY_REPLENISH_BANK"] = "은행"
 L["CURRENCY_REPLENISH_NO_BANK"] = "없음"
 L["CURRENCY_REPLENISH_CHARACTER"] = "캐릭터"
@@ -2830,7 +2734,7 @@ L["CURRENCY_REPLENISH_SKIP_SMALL_DESCRIPTION"] =
 -- The window's red button, Replenish on the bank and Send Excess to Bank anywhere else. The reasons show under it while it can't be pressed; in AT_KEEPS, %s is what the character keeps.
 L["CURRENCY_REPLENISH_REPLENISH"] = "보충"
 L["CURRENCY_REPLENISH_SEND_EXCESS"] = "초과분을 은행으로 보내기"
-L["CURRENCY_REPLENISH_REASON_SENDING"] = "보내는 중..."
+L["CURRENCY_REPLENISH_REASON_SENDING"] = "보내는 중입니다."
 L["CURRENCY_REPLENISH_REASON_NO_BANK"] = "먼저 은행을 고르세요."
 L["CURRENCY_REPLENISH_REASON_NO_KEEPS"] = "먼저 목표 금액을 정하세요."
 L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "%s 이하."
@@ -2841,11 +2745,11 @@ L["CURRENCY_REPLENISH_REASON_NO_GOLD"] = "골드가 부족합니다."
 L["CURRENCY_REPLENISH_SENT"] = "%2$s에게 %1$s을 보냈습니다."
 L["CURRENCY_REPLENISH_REPLENISHED"] = "캐릭터 %d명을 %s으로 보충했습니다."
 L["CURRENCY_REPLENISH_REPLENISHED_ONE"] = "캐릭터 %d명을 %s으로 보충했습니다."
-L["CURRENCY_REPLENISH_SHORT_BY"] = "%s: %s 부족"
+L["CURRENCY_REPLENISH_SHORT_BY"] = "%s 님은 %s 부족"
 L["CURRENCY_REPLENISH_OUT_OF_GOLD"] = "골드가 떨어졌습니다. %s."
-L["CURRENCY_REPLENISH_STOPPED_FAILED"] = "%s에서 멈춤: 우편이 발송되지 않았습니다."
-L["CURRENCY_REPLENISH_STOPPED_MAILBOX"] = "%s에서 멈춤: 우체통이 닫혔습니다."
-L["CURRENCY_REPLENISH_STOPPED_GOLD"] = "%s에서 멈춤: 우편을 보낼 골드가 부족합니다."
+L["CURRENCY_REPLENISH_STOPPED_FAILED"] = "%s에서 멈췄습니다. 우편이 발송되지 않았습니다."
+L["CURRENCY_REPLENISH_STOPPED_MAILBOX"] = "%s에서 멈췄습니다. 우체통이 닫혔습니다."
+L["CURRENCY_REPLENISH_STOPPED_GOLD"] = "%s에서 멈췄습니다. 우편을 보낼 골드가 부족합니다."
 
 -- The feature's switch, and the description at the top of its options page.
 L["SWITCH_CURRENCY_REPLENISH"] = "골드 보충 활성화"

@@ -16,21 +16,23 @@ ns.ADDON_TITLE = L["ADDON_TITLE"]
 ns.SAVED_VARIABLES_NAME = "GoodToGoDB"
 
 --[[
-    MIGRATION (remove after 2026-12-03): the table's name before the rename to
-    Good to Go, listed second on every TOC's ## SavedVariables line.
-]]
-ns.OLD_SAVED_VARIABLES_NAME = "BagsBuffsButtonsDB"
-
---[[
-    Add-ons that rewrite the same macros, or report every low rank twice, if
-    both run. No migration and no end date: a player can turn the old add-on
-    back on long after the settings import below is gone.
+    The add-ons Good to Go replaces that rewrite its macros, or report every
+    low rank twice, if both run, by installed folder (Rank Sentinel under
+    either folder name it has shipped with, Data.RANK_WATCH.STANDALONE_FOLDERS).
+    Features/Replaced-Addons.lua turns any of them that is
+    running off at login and offers a reload. This is no migration and has no end date: a
+    player can install Good to Go, or turn the old add-on back on, long after
+    the settings import below is gone.
 ]]
 ns.REPLACED_ADDONS = { "Consumable-Connoisseur", "Rank-Sentinel", "RankSentinel" }
 
 --[[
     MIGRATION (remove after 2026-12-08): the add-ons Good to Go
-    replaces whose settings Legacy-Migration.lua copies in, by folder.
+    replaces, by installed folder. Features/Legacy-Migration.lua copies the settings of the
+    ones with a saved-variables table here from their own table, which the
+    client loads only while that add-on is enabled, then turns every one of
+    them off itself and offers a reload. The ones also in ns.REPLACED_ADDONS
+    are turned off by that, which stays when this goes.
 ]]
 ns.LEGACY_ADDONS = {
 	{ folder = "Consumable-Connoisseur", savedVariables = "ConnoisseurDB" },
@@ -44,7 +46,10 @@ ns.LEGACY_ADDONS = {
 -- Brand Colors
 --------------------------------------------------------------------------------
 
--- Raw hex; Utilities.lua derives the escapes, keeping Data files logic-free.
+--[[
+    Raw hex palette. Features/Utilities.lua derives the |cff-prefixed COLORS
+    table and the ns.GetColor accessor from this, keeping Data files logic-free.
+]]
 ns.PALETTE = {
 	TITLE = "FFD100", -- Gold: Titles, Headers, Section Names, Field Titles
 	INFO = "00BBFF", -- Blue: Interactions, Toggles, Links, Keybinds, Slash Commands
@@ -82,7 +87,7 @@ ns.CLASS_COLORS = {
 -- Sample Names
 --------------------------------------------------------------------------------
 
--- Proper names, the same in every locale.
+-- The house roster the Example lines name, by class; proper names, the same in every locale.
 ns.SAMPLE_NAMES = {
 	DRUID = "Aero",
 	HUNTER = "Spek",
@@ -90,12 +95,16 @@ ns.SAMPLE_NAMES = {
 	PALADIN = "Aiek",
 	PRIEST = "Katz",
 	ROGUE = "Fathom",
-	SHAMAN = "Moondragon",
-	WARLOCK = "Greasy",
+	SHAMAN = "Xoya",
+	WARLOCK = "Rodlock",
 	WARRIOR = "Prima",
 }
 
--- A hunter's pet by a proper name; a warlock's demon by the client's name for its family.
+--[[
+    The pets the Example lines name: a hunter's pet by its own name, a proper
+    name the same in every locale, and a warlock's demon by its kind, the
+    client's name for its creature family (ns.IMP_CREATURE_FAMILY_ID).
+]]
 ns.SAMPLE_PET_NAME = "Fluffy"
 
 --------------------------------------------------------------------------------
@@ -126,9 +135,12 @@ ns.CHAT_MESSAGE_MAX_LENGTH = 255
 ns.TARGET_MARKER = "{rt1}" -- Star
 
 --[[
-    The unit is unconfirmed (the macro box caps letters, chat caps bytes), so
-    every guard measures #body in bytes, which holds under either reading.
-    Never convert one to a character count. ruRU is the overflow canary.
+    The ceiling every macro body is trimmed against. The unit is unconfirmed:
+    Blizzard's macro edit box caps with letters="255" while the chat box uses
+    SetMaxBytes, so the two may not agree. Every guard therefore measures #body
+    in BYTES, which is never smaller than a character count and so holds under
+    either reading -- never convert one to a character count. ruRU is the
+    overflow canary.
 ]]
 ns.MACRO_BODY_MAX_LENGTH = 255
 
@@ -136,10 +148,16 @@ ns.MACRO_BODY_MAX_LENGTH = 255
 -- AceConfig Registry Names
 --------------------------------------------------------------------------------
 
--- Never localized, never built inline.
+--[[
+    Stable AceConfig appName per options panel, derived from ADDON_NAME. Read by
+    Options/*.lua for RegisterOptionsTable / AddToBlizOptions. Never localized,
+    never built inline. Listed in the order the panels appear in Blizzard's
+    tree (see ns.RegisterOptionsPanels).
+]]
 ns.OPTIONS_REGISTRY = {
 	General = ADDON_NAME .. "_General",
 
+	-- Each feature's panel, then its sub-panels, in the root panel's Features order
 	BuffDuty = ADDON_NAME .. "_BuffDuty",
 	BuffDutyBuffs = ADDON_NAME .. "_BuffDutyBuffs",
 	BuffDutySelfBuffs = ADDON_NAME .. "_BuffDutySelfBuffs",
@@ -176,7 +194,15 @@ ns.OPTIONS_REGISTRY = {
 -- Options Widgets
 --------------------------------------------------------------------------------
 
--- Derived from ADDON_NAME so it can't collide with another add-on's widget.
+--[[
+    dialogControl names for the add-on's own AceGUI widgets, each registered in
+    Options/Options-Widgets.lua, which builds them. Derived from ADDON_NAME so none
+    can collide with another add-on's widget of the same shape.
+
+      ICON_CHECKBOX_WIDGET_TYPE  The stock checkbox with a gap between its icon
+                                 and its label, cleared again where there is no
+                                 stock checkbox to build on.
+]]
 ns.ICON_CHECKBOX_WIDGET_TYPE = ADDON_NAME .. "_IconCheckBox"
 
 --------------------------------------------------------------------------------
@@ -206,6 +232,9 @@ ns.ICON_RESTOCKER = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\
 --------------------------------------------------------------------------------
 
 --[[
+    The Restock window's own UI states, which no brand color names. Raw hex like
+    ns.PALETTE; the window's files convert them with ns.HexToRGB.
+
     Red is kept for errors. A Keep amount the bags are short of is not one,
     so it is yellow: the brand gold's hex, held as a role of its own so the
     mark can change without the headings following it.
@@ -220,9 +249,11 @@ ns.RESTOCKER_WINDOW_COLORS = {
 --------------------------------------------------------------------------------
 
 --[[
-    Every other scope is an AceDB profile name, so the asterisks keep the
-    Global list's key from colliding with one: no character's name can hold
-    them.
+    The Ignore List panel names one scope per list on the account. Every scope
+    but one is an AceDB profile name (a character's, or one the player typed),
+    so the Global list needs a key that no profile can collide with -- hence
+    the asterisks, which no character's name can hold and nobody types as a
+    profile name. Read by ns.GetIgnoreListForScope in Features/Macros-for-Consumables/Ignore-List.lua.
 ]]
 ns.IGNORE_SCOPE_GLOBAL = "**global**"
 
@@ -261,7 +292,13 @@ ns.MULTI_USE_MACRO_TYPES = {
 	["Mana Potion"] = true,
 }
 
--- Free General macro slots left untouched for the player.
+--[[
+    Number of free General macro slots Consumable Macros leaves untouched for the
+    player. At 0 nothing is reserved, so macro creation pauses only when the
+    General macro book is completely full. When it pauses, a once-per-session
+    chat message fires and creation resumes automatically once a slot frees
+    up. See ns.TryCreateMacro in Macros/Writer.lua.
+]]
 ns.MACRO_SLOT_CUSHION = 0
 
 --------------------------------------------------------------------------------
@@ -289,10 +326,17 @@ ns.DRUID_MACRO_HELPER_GUARDS = {
 --------------------------------------------------------------------------------
 
 --[[
-    Fired from macro bodies by `/run GtGTip("key")`, beside
-    ns.MISSING_SPELL_MESSAGE_IDS, resolved at print time. A key or spell the
-    client lacks resolves to nil and the print is skipped, never naming a
-    spell the player will never see.
+    Canned chat messages the macro bodies can fire via `/run GtGTip("key")`.
+    GtGTip (in Features/Macros-for-Consumables/Macros/Runtime.lua) consults two tables:
+      ns.TIP_MESSAGES        → static message text
+      ns.MISSING_SPELL_MESSAGE_IDS → spell IDs (the flavor folder's Conjure-Spells file) that
+                                   GtGTip resolves at print time
+                                   via C_Spell.GetSpellName, producing "You don't
+                                   currently know <Localized Spell Name>."
+    A key the flavor folder leaves out, or a spell ID the current client
+    doesn't know, resolves to nil, so GtGTip silently skips the print
+    rather than naming a spell the player will never see. The noPetSkills tip
+    names four pet spells, so Runtime.lua builds it at print time too.
 ]]
 ns.TIP_MESSAGES = {
 	noPetFood = ns.L["TIP_PET_NO_FOOD"],
@@ -304,10 +348,19 @@ ns.TIP_MESSAGES = {
 -- Group Contexts and Level Filters
 --------------------------------------------------------------------------------
 
--- In the order every panel draws them; labels are GROUP_CONTEXT_<KEY>.
+--[[
+    The four places a group setting can tick, in the order every panel draws
+    them: Solo, Party, Raid, Battleground (ns.GetGroupContext says which one
+    the player is in). A setting saves one boolean per context under these
+    keys, and its labels are GROUP_CONTEXT_<KEY> in the locale.
+]]
 ns.GROUP_CONTEXTS = { "solo", "party", "raid", "battleground" }
 
--- It can only switch off a context the checkboxes leave on.
+--[[
+    The level filter a consumable's When to Use adds beneath its checkboxes:
+    any level, below the client's max level, or at it. It can only switch off
+    a context the checkboxes leave on (ns.IsUseWhenActive).
+]]
 ns.LEVEL_FILTER_ORDER = { "any", "leveling", "maxlevel" }
 
 --------------------------------------------------------------------------------
@@ -322,9 +375,12 @@ ns.REMINDER_SIMPLE = "simple"
 ns.REMINDER_VERBOSE = "verbose"
 
 --[[
-    Percent of a row's Keep amount below which the reminders call it low; at
-    or above it a row stays quiet. The merchant restock ignores it and buys
-    every row to its full amount.
+    What "low" means to the reminders, as a percentage of a row's Keep amount:
+    an item counts as low while the bags hold less than this share of it, and
+    as out at none. Anything at or above the line is left out of the reminders
+    entirely, so a list that is merely topped-off-short stays quiet. 100 counts
+    any shortfall at all. The merchant restock ignores it and still buys every
+    row up to its full amount. Ships at 80 (Data/Default-Settings.lua).
 ]]
 ns.RESTOCK_LOW_THRESHOLDS = { 50, 60, 70, 80, 90, 100 }
 
@@ -335,10 +391,18 @@ ns.RESTOCK_ALERT_SOUND = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Sou
 -- Gold Reserve
 --------------------------------------------------------------------------------
 
--- Whole gold, Fibonacci, so the steps widen as a purse does.
+--[[
+    The amounts, in whole gold, the Restocker panel's Gold Reserve dropdown
+    offers: the Fibonacci run, so the steps widen as a purse does, from the
+    1 gold the setting ships on to 55. The merchant restock never spends below
+    the one chosen (Features/Restocker/Restocker-Merchant.lua).
+]]
 ns.GOLD_RESERVE_AMOUNTS = { 1, 2, 3, 5, 8, 13, 21, 34, 55 }
 
--- Written after an amount the way the game writes money, in every locale.
+--[[
+    The gold coin, written after an amount the way the game writes money, so
+    the reserve reads the same in the dropdown and in chat, in every locale.
+]]
 ns.GOLD_ICON = "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t"
 
 --------------------------------------------------------------------------------
@@ -346,9 +410,13 @@ ns.GOLD_ICON = "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t"
 --------------------------------------------------------------------------------
 
 --[[
-    `value` is compared against UnitReaction(vendor), 0 for no requirement;
-    `discount` is informational only. Neutral is left out: it is the same as
-    no requirement.
+    `value` is the item.reaction
+    code the merchant logic compares against UnitReaction(vendor) -- 0 means "no
+    requirement". `discount` is the standard Classic faction-vendor price saving for
+    that standing, shown for reference (it is informational, not enforced here).
+    "Neutral" is omitted: requiring Neutral is the same as no requirement ("Any"), since
+    you can already buy from any vendor you're at least Neutral with. Labels come from
+    ns.GetStandingLabel, which reads the client's own standing names.
 ]]
 ns.REPUTATION_STANDINGS = {
 	{ value = 0, discount = 0 },
@@ -363,9 +431,12 @@ ns.REPUTATION_STANDINGS = {
 --------------------------------------------------------------------------------
 
 --[[
-    GetPetFoodTypes() returns localized names, so the L["DIET_*"] names sit
-    on top of the English rows. The English rows stay because the Starter
-    List looks diet IDs up by English name.
+    Maps diet names from GetPetFoodTypes() to internal diet IDs. The API
+    returns LOCALIZED names ("Fleisch" on deDE), so the localized names from
+    the L["DIET_*"] locale keys are layered on top of the English baseline.
+    The English rows add no match of their own, since an untranslated DIET_*
+    key already falls back to English; they stay because the Starter List
+    categories look diet IDs up by English name.
 ]]
 ns.PET_DIET_MAP = {
 	["Meat"] = 1,
@@ -387,7 +458,11 @@ ns.PET_DIET_MAP[ns.L["DIET_FUNGUS"]] = 6
 -- Rogue Poison Groups
 --------------------------------------------------------------------------------
 
--- A group's name is the client's own name for its first item, so no string here names one.
+--[[
+    The canonical group numbering, keyed off by the poison tables and by the
+    Starter List. A group's name is the client's own name for its first item
+    (ns.GetPoisonGroupName), so no string here names one.
+]]
 ns.POISON_GROUPS = {
 	ANESTHETIC = 1,
 	CRIPPLING = 2,
@@ -445,7 +520,14 @@ ns.FADED_INK_COLOR = { 0.34, 0.27, 0.18 }
 ns.HEADER_INK_COLOR = { 0.30, 0.06, 0.03 }
 ns.LABEL_INK_COLOR = ns.HEADER_INK_COLOR
 
--- The game's status colors darkened until they read on the parchment.
+--[[
+    The What's Next? tabs' status inks, by status (ns.WHATS_NEXT_STATUSES and
+    ns.WHATS_NEXT_PET_STATUSES): the game's green, blue, red and orange
+    darkened until they read on the parchment, a muted purple for talents not
+    taken, teal for a pet ability ready to teach, and Known and another pet
+    family's abilities in faded ink. The Pet Spell Book's abilities are in
+    plain ink and its passives faded (ns.PET_SPELLBOOK_STATUSES).
+]]
 ns.WHATS_NEXT_INKS = {
 	AVAILABLE = { 0.05, 0.42, 0.05 },
 	SOON = { 0.08, 0.28, 0.6 },
@@ -474,13 +556,18 @@ ns.WHATS_NEXT_BRIGHT = {
 }
 
 --[[
-    Green for a rank the character could have now and doesn't, the one thing
-    to go and fix; gray for one not yet learnable, since a level still to
-    come isn't an error. Keys are ns.RankState's.
+    The macro menu's rank rows and the macro button's Learn Rank note: green
+    for a rank the character could have now and doesn't, the one thing to go
+    and fix; gray for one not yet learnable, since a level still to come isn't
+    an error. Keys are ns.RankState's; a known rank shows no note there.
 ]]
 ns.SPELL_RANK_COLORS = { KNOWN = "TEXT", LEARNABLE = "ON", NOT_YET = "MUTED" }
+ns.SPELL_RANK_NOTE_COLORS = { LEARNABLE = "ON", NOT_YET = "MUTED" }
+-- A spell's Ranks tooltip: one color for every rank, so its state reads by its words ("Known", "Level 38").
+ns.SPELL_RANK_LINE_LABEL_COLOR = "BODY"
+ns.SPELL_RANK_LINE_VALUE_COLOR = "TEXT"
+-- The arrow beside the rank the tooltip is about.
 ns.SPELL_RANK_SELECTED_COLOR = "INFO"
-ns.SPELL_RANK_NOTE_COLORS = { KNOWN = "HELP", LEARNABLE = "ON", NOT_YET = "MUTED" }
 
 -- Dark leather beside the parchment, so the docked panels read as part of the window.
 ns.CONDITIONALS_COLORS = {
@@ -513,7 +600,8 @@ Data.BUFF_AUDIENCE = {
 	HEALER = "HEALER",
 	ALL = "ALL",
 }
-Data.BUFF_AUDIENCE_ORDER = { "OFF", "TANK", "HEALER", "ALL" }
+-- Off comes last, as in every list of choices (Style Guide → MENUS → Rows).
+Data.BUFF_AUDIENCE_ORDER = { "TANK", "HEALER", "ALL", "OFF" }
 
 -- Nothing to gain from melee attack power (rows marked noCasters, like Blessing of Might).
 Data.CASTER_CLASSES = {
@@ -522,6 +610,7 @@ Data.CASTER_CLASSES = {
 	WARLOCK = true,
 }
 
+-- Classes with no mana, so a Buff Duty window row marked manaOnly skips them.
 Data.NO_MANA_CLASSES = {
 	DEATHKNIGHT = true,
 	ROGUE = true,
@@ -536,14 +625,16 @@ Data.NO_MANA_CLASSES = {
 Data.SAFETY_PAUSE = 3
 
 --[[
-    COMM_PREFIX stays Rank Sentinel's own, so Good to Go and anyone still
-    running it elect one whisperer between them. COMM_RELEASE 999 reads to
-    Rank Sentinel as a development build equal to its own, so it never tells
-    its players to update.
+    Rank Watch (Features/Rank-Watch/), the standalone Rank Sentinel add-on brought home.
 
-    TARGET_LEVEL_RANGE is the game's rule for a buff on someone else: it
-    picks the highest rank that lands, so a low rank on a low-level player is
-    never the caster's choice, and never reported.
+    COMM_PREFIX stays the standalone Rank Sentinel add-on's own prefix, string.upper of its name, so Good to Go
+    and anyone still running Rank Sentinel elect one whisperer between them and never both whisper.
+    COMM_RELEASE is the version number sent with LEAD and JOIN: Rank Sentinel reads 999 as a development build
+    equal to its own, so it never tells its players to update.
+
+    TARGET_LEVEL_RANGE is the game's own rule for a buff cast on someone else: a rank lands only on a target no
+    more than 10 levels below the rank's learn level, and the game picks the highest rank that fits by itself.
+    A low rank on a low-level player is the game's choice, not the caster's, so it is never reported.
 ]]
 Data.RANK_WATCH = {
 	COMM_PREFIX = "RANKSENTINEL",
@@ -557,7 +648,13 @@ Data.RANK_WATCH = {
 	STANDALONE_FOLDERS = { "Rank-Sentinel", "RankSentinel" },
 }
 
--- Only for a player with no role of their own. Pets are stored under TANK_WHEN_PET beside the class tokens.
+--[[
+    When a class, or pets, count as tanks on the Buff Duty window ("Count as
+    Tanks"): NEVER, SOLO while you're not in a party or raid, or ALWAYS. Only
+    for a player with no role of their own. TANK_WHEN_ORDER is the dropdown's
+    order; the labels come from the locale (BUFF_DUTY_TANKS_*). Pets are
+    stored under TANK_WHEN_PET beside the class tokens.
+]]
 Data.TANK_WHEN = {
 	NEVER = "NEVER",
 	SOLO = "SOLO",
@@ -619,14 +716,15 @@ Data.WEAPON_HAND_ORDER = { "MAIN", "OFF" }
 Data.BUFF_DUTY_ROW_SHOW_CHOICES = { 10, 5, 3, 1, 0 }
 Data.BUFF_DUTY_ROW_SHOW_DEFAULT = 3
 
--- The items any class can use, in panel order.
+-- The Weapon Buffs panel's boxes for the items any class can use, in order (BUFF_DUTY_WEAPON_ITEMS' kind).
 Data.WEAPON_ITEM_KINDS = { "OIL", "STONE", "LURE" }
--- A fishing pole is always two-handed, so a lure is main hand only.
+-- A kind that only one hand can carry: a fishing pole is always two-handed, so a lure is main hand only.
 Data.WEAPON_ITEM_KIND_HANDS = { LURE = { "MAIN" } }
 
 --[[
-    On WoW Forever an IMBUE (a poison, a shaman imbue, a Firestone) sits
-    beside a TEMPORARY oil or stone. Every other client has the one slot, and
+    The temporary enchants a weapon holds side by side, each asked about on
+    its own. On WoW Forever (ns.WEAPON_ENCHANTS_STACK) an IMBUE (a poison, a
+    shaman imbue, a Firestone) sits beside a TEMPORARY oil or stone. Every other client has the one slot, and
     everything goes in TEMPORARY.
 ]]
 Data.WEAPON_LAYERS = { IMBUE = "IMBUE", TEMPORARY = "TEMPORARY" }
@@ -651,6 +749,6 @@ Data.BUFF_DUTY_ICON_SIZE = 20
 -- Sized to the text rather than the buttons.
 Data.BUFF_DUTY_LABEL_ICON_SIZE = 16
 -- Every line under a heading sits this far in, so the list reads as a list. The maintainer's number.
-Data.BUFF_DUTY_ROW_INDENT = 4
+Data.BUFF_DUTY_ROW_INDENT = 8
 -- Refresh Under 50%: your target's buff is offered again at half its time. The maintainer's number.
 Data.BUFF_DUTY_TARGET_REFRESH_FRACTION = 0.5

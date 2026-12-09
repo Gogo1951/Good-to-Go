@@ -7,7 +7,14 @@ local _, ns = ...
 ns.RegisterMacroType({
 	typeName = "Mana Gem",
 
-	-- Runes share the gems' cooldown, so they compete in one ranked list rather than stacking.
+	--[[
+	    Selection: every Mana Gem, plus Demonic and Dark Runes when the player
+	    opts in, ranked by raw mana into topIDs for the stacked /use fallback
+	    lines. Runes share the gems' cooldown, so they compete in the same
+	    ranked list, and a press still uses exactly one item. Health Potion's
+	    Healthstone stacking is the opposite case: there the two cooldowns are
+	    separate.
+	]]
 	itemTypes = { managem = true, manarune = true },
 	accepts = function(data)
 		if data.itemType ~= "manarune" then
@@ -21,6 +28,10 @@ ns.RegisterMacroType({
 	end,
 	ranked = true,
 
+	--[[
+	    Mage conjure resolution (single right-click slot, checkUnique
+	    downranking) lives in Tools-Mages.lua; called at update time.
+	]]
 	conjure = function()
 		return ns.ResolveMageManaGemConjure()
 	end,

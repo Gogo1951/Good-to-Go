@@ -1,4 +1,9 @@
 local _, ns = ...
+local L = ns.L
+
+--[[
+	What the action bars hold, so the page can mark which of its macros the player has placed.
+]]
 
 local NO_INDEXES = {}
 
@@ -69,7 +74,11 @@ function ns.ScanActionBars()
 	return bars
 end
 
--- Matched as ns.ScanActionBars matches: by tag when tagged, else by name or the slot's index.
+--[[
+	The action slots that hold the WoW macro at index. A tagged macro is matched by its tag, as
+	ns.ScanActionBars matches; an untagged one by the name GetActionText gives, or by the index where the slot
+	gives one rather than the spell's.
+]]
 function ns.MacroBarSlots(index)
 	local name, _, body = GetMacroInfo(index)
 	local tag, slots = ns.BodyTag(body), {}
@@ -95,9 +104,10 @@ function ns.MacroBarCount(index)
 end
 
 --[[
-	A spell macro with no options on also counts when its plain spell is on a bar, and any does with
-	ns.CountsSpellsOnBars(). A Duplicate or a rank counts only as its own macro; Shoot's plain spell is any
-	ranged attack it stands for.
+	Whether a page macro is on the action bars, scanned by ns.ScanActionBars. A spell macro with no
+	options on also counts when its plain spell is on a bar, and with ns.CountsSpellsOnBars() any spell
+	macro does. A Duplicate or a rank counts only as its own macro. The Shoot macro's plain spell
+	is any of the ranged attacks it stands for.
 ]]
 function ns.IsOnActionBars(macro, bars)
 	if bars.macros[ns.WowMacroName(macro)] or bars.tags[ns.MacroTag(macro)] then
@@ -115,4 +125,98 @@ function ns.IsOnActionBars(macro, bars)
 		return false
 	end
 	return ns.CountsSpellsOnBars() or macro.body == ns.TaggedBody(macro, ns.BareBody(spell))
+end
+
+--------------------------------------------------------------------------------
+-- New Ranks onto Bars
+--------------------------------------------------------------------------------
+
+function ns.SwapsNewRanks()
+	return ns.db.profile.swapNewRanks
+end
+
+function ns.SetSwapsNewRanks(on)
+	ns.db.profile.swapNewRanks = on
+end
+
+-- The number in a spell's rank text ("Rank 6"), so any locale's wording compares; nil for a spell with no rank.
+local function RankNumber(id)
+	local subtext = C_Spell.GetSpellSubtext(id)
+	return subtext and tonumber(subtext:match("%d+"))
+end
+
+-- Shared with the options panel's Example. oldRank is the first replaced slot's, when they differ.
+function ns.BuildRankSwapLine(spells, slots, link, oldRank, newRank)
+	if spells > 1 then
+		return L["SPELLBOOK_RANK_SWAP_SPELLS"]:format(spells, slots)
+	elseif slots == 1 then
+		return L["SPELLBOOK_RANK_SWAP_ONE_BAR"]:format(link, oldRank, newRank)
+	end
+	return L["SPELLBOOK_RANK_SWAP_BARS"]:format(link, oldRank, newRank, slots)
+end
+
+local held = {} -- spells learned at a trainer that closed in combat, swapped once it ends
+
+-- Read-only, for Diagnostics' Macro Context.
+function ns.HeldRankSwaps()
+	return held
+end
+
+--[[
+	learned is a set of spell IDs. Only each spell's highest new rank is placed, over any lower rank of it; a higher
+	rank already on a bar stays.
+]]
+local function Swap(learned)
+	local newest, count = {}, 0
+	for id in pairs(learned) do
+		local name, rank = C_Spell.GetSpellName(id), RankNumber(id)
+		if name and rank and (not newest[name] or rank > newest[name].rank) then
+			newest[name] = { id = id, rank = rank }
+		end
+	end
+	local swapped, slots, first = {}, 0, nil
+	ClearCursor()
+	for slot = 1, MAX_ACTION_SLOTS do
+		local actionType, id = GetActionInfo(slot)
+		local new = actionType == "spell" and id and newest[C_Spell.GetSpellName(id) or ""]
+		local oldRank = new and RankNumber(id)
+		if oldRank and oldRank < new.rank then
+			C_Spell.PickupSpell(new.id)
+			PlaceAction(slot)
+			ClearCursor()
+			slots = slots + 1
+			if not swapped[new.id] then
+				swapped[new.id] = true
+				count = count + 1
+				first = first or { id = new.id, oldRank = oldRank, newRank = new.rank }
+			end
+		end
+	end
+	if slots > 0 then
+		local link = ns.GetSpellLink(first.id) or C_Spell.GetSpellName(first.id)
+		ns:PrintMessage(ns.BuildRankSwapLine(count, slots, link, first.oldRank, first.newRank))
+	end
+end
+
+-- On a trainer's TRAINER_CLOSED (Trainer-Recording.lua), with what that visit taught; bars can't change in combat.
+function ns.SwapNewRanksOnBars(learned)
+	if not ns.SwapsNewRanks() then
+		return
+	end
+	if InCombatLockdown() then
+		for id in pairs(learned) do
+			held[id] = true
+		end
+		return
+	end
+	Swap(learned)
+end
+
+-- From PLAYER_REGEN_ENABLED (Macro-Sync.lua).
+function ns.SwapHeldRanks()
+	if next(held) and ns.SwapsNewRanks() then
+		local learned = held
+		held = {}
+		Swap(learned)
+	end
 end

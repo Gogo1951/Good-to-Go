@@ -1,4 +1,4 @@
-local ADDON_NAME, ns = ...
+local _, ns = ...
 local L = ns.L
 
 local Kit = ns.MenuKit
@@ -19,9 +19,6 @@ end
 -- Menus
 --------------------------------------------------------------------------------
 
--- At line height a texture is square, so this blank takes the check's room whatever the font.
-local CHECK_ROOM = "|TInterface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\Blank:0|t"
-
 function CR.BankEntries()
 	local entries = {}
 	local bankKey = CR.BankKey()
@@ -31,7 +28,6 @@ function CR.BankEntries()
 			kind = "choice",
 			left = ns.ClassColoredName(item.record.name or "?", item.record.class),
 			selected = key == bankKey,
-			closes = true,
 			onClick = function()
 				CR.SetBank(key)
 			end,
@@ -50,22 +46,26 @@ end
 --[[
     Each row's words sit on the menu's right, so the kit lines up their right
     edges. A typed Other Amount shows as its own checked row, in its place.
+    The menu is shared by every character's row: the row it's open off names
+    the character. A pick redraws in place, so the new amount shows; Other
+    Amount opens its box, and that closes the menu.
 ]]
-function CR.KeepsEntries()
-	local key = CR.keepsFor
+function CR.KeepsEntries(menu)
+	local anchor = menu and menu.state.anchor
+	local key = anchor and anchor.key
 	local record = key and CR.Settings().characters[key]
 	if not record then
 		return {}
 	end
 	local keeps = record.keeps
-	local function Row(text, picked, color, onClick)
+	local function Row(text, picked, color, onClick, closes)
 		return {
 			kind = "value",
 			-- Every row has something on its left, the check or the same room, so no one row is laid out unlike the rest.
-			left = picked and Kit.CHECK_MARK or CHECK_ROOM,
+			left = picked and Kit.CHECK_MARK or Kit.CHECK_BLANK,
 			right = text,
 			rightColor = color or (picked and "VALUE" or "BODY"),
-			closes = true,
+			closes = closes,
 			onClick = onClick,
 		}
 	end
@@ -75,6 +75,13 @@ function CR.KeepsEntries()
 		end
 	end
 	local entries = {}
+	-- How old another character's amount is, since it was last seen on that character.
+	if record.seen and key ~= CR.OwnKey() then
+		entries[#entries + 1] = {
+			kind = "note",
+			left = L["CURRENCY_REPLENISH_RECORDED_AGO"]:format(SecondsToTime(math.max(time() - record.seen, 1))),
+		}
+	end
 	if key == CR.BankKey() then
 		entries[#entries + 1] = { kind = "note", left = L["CURRENCY_REPLENISH_BANK_NOTE"] }
 	else
@@ -96,7 +103,7 @@ function CR.KeepsEntries()
 		entries[#entries + 1] = { kind = "spacer" }
 		entries[#entries + 1] = Row(L["CURRENCY_REPLENISH_OTHER_AMOUNT"], false, nil, function()
 			AskOtherAmount(key)
-		end)
+		end, true)
 	end
 	entries[#entries + 1] = Row(L["MENU_OFF"], keeps == nil, "MUTED", Pick(nil))
 	-- Not on the character being played: it would be recorded again the next time its gold changed.
@@ -174,6 +181,14 @@ StaticPopupDialogs[CR.KEEPS_POPUP] = {
 			box:SetText(record and record.keeps and tostring(record.keeps) or "")
 			box:HighlightText()
 			box:SetFocus()
+		end
+	end,
+	-- The game shares this edit box with every popup and never resets numbers-only or the letter limit.
+	OnHide = function(self)
+		local box = PopupEditBox(self)
+		if box then
+			box:SetNumeric(false)
+			box:SetMaxLetters(0)
 		end
 	end,
 	OnAccept = function(self, key)

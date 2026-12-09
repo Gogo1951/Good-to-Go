@@ -15,24 +15,11 @@ local CR = ns.CurrencyReplenish
         Options                                           >
 ]]
 
-local PADDING = Kit.WINDOW_EDGE
-local WINDOW_STEP = 16
---[[
-    Every row: the maintainer's row height, a line with 8 above and 8 below. Set
-    here, not read from the kit, so it holds whatever the kit's rows become.
-]]
-local ROW_HEIGHT = 28
-local ROW_INSET = Kit.WINDOW_EDGE - Kit.FLYOUT_OVERLAP -- a row's highlight reaches this far past its text, as the menus' do
--- A line's room, as a menu's spacer: one after the title, one after the Bank line.
-local LINE_BREAK = 16
-local TITLE_GAP = 16 + LINE_BREAK
-local GROUP_GAP = 8 + LINE_BREAK
-local SECTION_GAP = 16
-local BUTTON_HEIGHT = 22
--- Under the Options row: the row's own 8 below its text makes up PADDING.
-local FOOT = PADDING - 8
+local EDGE = Kit.WINDOW_EDGE
+local ROW_HEIGHT = Kit.ROW_HEIGHT
+local TEXT_INSET = Kit.WINDOW_TEXT_INSET -- From a row's edge to its text
 local COLUMN_GAP = 32 -- between the columns, so one amount doesn't run into the next
-local ARROW_WIDTH = 12
+local MIN_BUTTON_WIDTH = 160
 
 -- Room for a Forever name and surname; the check's column comes first on every row, so names line up.
 local MIN_NAME_WIDTH = 208
@@ -88,12 +75,6 @@ end
 -- Building
 --------------------------------------------------------------------------------
 
-local function Highlight(frame)
-	local highlight = frame:CreateTexture(nil, "HIGHLIGHT")
-	highlight:SetAllPoints()
-	highlight:SetColorTexture(1, 0.82, 0, 0.16)
-end
-
 local function Text(parent, justify)
 	local text = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	text:SetJustifyH(justify or "LEFT")
@@ -101,80 +82,29 @@ local function Text(parent, justify)
 	return text
 end
 
-local function HideTooltip()
-	GameTooltip:Hide()
-end
-
-local function OpenKeeps(row)
-	CR.keepsFor = row.key
-	keepsMenu:Show(row, "line")
-end
-
--- The age shows above the amount, clear of the Keeps list.
-local function EnterGold(cell)
-	local row = cell.row
-	row:LockHighlight()
-	OpenKeeps(row)
-	local record = row.record
-	if not (record and record.seen) or row.isSelf then
-		return
-	end
-	GameTooltip:SetOwner(cell, "ANCHOR_TOP")
-	GameTooltip:SetText(
-		L["CURRENCY_REPLENISH_RECORDED_AGO"]:format(SecondsToTime(math.max(time() - record.seen, 1))),
-		1,
-		1,
-		1
-	)
-	GameTooltip:Show()
-end
-
-local function LeaveGold(cell)
-	cell.row:UnlockHighlight()
-	HideTooltip()
-end
-
+--[[
+    A character's row: a window row (Kit.AddWindowRow) sharing the Keeps menu,
+    so it lights across the window and opens that menu only while the window
+    is active. Its columns sit on it as text, so hovering anywhere on it opens
+    the menu; the kit's arrow ends the Keeps column.
+]]
 local function Row(index)
 	if rows[index] then
 		return rows[index]
 	end
-	local row = CreateFrame("Button", nil, content)
-	row:SetHeight(ROW_HEIGHT)
-	row:RegisterForClicks("LeftButtonUp")
-	row:SetScript("OnEnter", OpenKeeps)
-	row:SetScript("OnClick", OpenKeeps)
-	row.window = content
-	Highlight(row)
+	local row = Kit.AddWindowRow(content, keepsMenu)
+	row.left:Hide()
+	row.right:Hide()
 
 	row.check = Text(row)
-	row.check:SetPoint("LEFT", ROW_INSET, 0)
+	row.check:SetPoint("LEFT", TEXT_INSET, 0)
 	row.check:SetWidth(CHECK_COLUMN)
 	row.check:SetText(Kit.CHECK_MARK)
 	row.name = Text(row)
-	row.name:SetPoint("LEFT", ROW_INSET + NAME_START, 0)
-
-	local gold = CreateFrame("Frame", nil, row)
-	gold:SetHeight(ROW_HEIGHT)
-	gold:EnableMouse(true)
-	gold:SetScript("OnEnter", EnterGold)
-	gold:SetScript("OnLeave", LeaveGold)
-	gold:SetScript("OnMouseUp", function()
-		OpenKeeps(row)
-	end)
-	gold.row = row
-	gold.text = Text(gold, "RIGHT")
-	gold.text:SetAllPoints()
-	row.gold = gold
-
-	local keeps = CreateFrame("Frame", nil, row)
-	keeps:SetHeight(ROW_HEIGHT)
-	keeps:SetPoint("LEFT", gold, "RIGHT", COLUMN_GAP, 0)
-	keeps.arrow = Text(keeps, "RIGHT")
-	keeps.arrow:SetPoint("RIGHT", 0, 0)
-	keeps.arrow:SetText(Kit.SUBMENU_ARROW)
-	keeps.text = Text(keeps, "RIGHT")
-	keeps.text:SetPoint("RIGHT", keeps.arrow, "LEFT", -KEEPS_ARROW_GAP, 0)
-	row.keeps = keeps
+	row.name:SetPoint("LEFT", TEXT_INSET + NAME_START, 0)
+	row.gold = Text(row, "RIGHT")
+	row.keeps = Text(row, "RIGHT")
+	row.keeps:SetPoint("RIGHT", row.arrow, "LEFT", -KEEPS_ARROW_GAP, 0)
 
 	rows[index] = row
 	return row
@@ -184,6 +114,7 @@ local function NameText(item)
 	return ns.ClassColoredName(item.record.name or "?", item.record.class)
 end
 
+-- Class color; the value color for a class the table does not hold.
 local function BankText(bank)
 	local color = ns.GetClassColor(bank.class)
 	return color and (color .. bank.name .. "|r") or Kit.Color("VALUE", bank.name)
@@ -215,24 +146,10 @@ local function Build()
 	bankMenu = Kit.CreateMenu({ publish = false, build = CR.BankEntries, afterChange = AfterChange })
 	keepsMenu = Kit.CreateMenu({ publish = false, build = CR.KeepsEntries, afterChange = AfterChange })
 
-	bankLine = CreateFrame("Button", nil, content)
-	bankLine:SetHeight(ROW_HEIGHT)
-	bankLine:RegisterForClicks("LeftButtonUp")
-	bankLine.window = content
-	Highlight(bankLine)
-	local label = Text(bankLine)
-	label:SetPoint("LEFT", ROW_INSET, 0)
-	label:SetText(L["CURRENCY_REPLENISH_BANK"])
-	local arrow = Text(bankLine, "RIGHT")
-	arrow:SetPoint("RIGHT", -ROW_INSET, 0)
-	arrow:SetText(Kit.SUBMENU_ARROW)
-	bankValue = Text(bankLine, "RIGHT")
-	bankValue:SetPoint("RIGHT", arrow, "LEFT", -4, 0)
-	local function OpenBank(self)
-		bankMenu:Show(self, "line")
-	end
-	bankLine:SetScript("OnEnter", OpenBank)
-	bankLine:SetScript("OnClick", OpenBank)
+	bankLine = Kit.AddWindowRow(content, bankMenu)
+	bankLine.left:SetText(L["CURRENCY_REPLENISH_BANK"])
+	bankValue = bankLine.right
+	ns.GoldBorderWhenActive(content)
 
 	for index, key in ipairs({
 		"CURRENCY_REPLENISH_CHARACTER",
@@ -244,7 +161,6 @@ local function Build()
 	end
 
 	sendButton = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
-	sendButton:SetHeight(BUTTON_HEIGHT)
 	sendButton:SetScript("OnClick", function()
 		if CR.IsBank() then
 			CR.Replenish()
@@ -257,7 +173,6 @@ local function Build()
 	reasonText:SetWordWrap(false)
 
 	footer = Kit.AddOptionsLine(content, L["CURRENCY_REPLENISH_OPTIONS"], CR.OptionsEntries, AfterChange)
-	footer:SetHeight(ROW_HEIGHT)
 
 	-- However it closes (X, Escape, leaving the mailbox), its menus go and the tab goes dark.
 	anchor:SetScript("OnHide", function()
@@ -308,10 +223,6 @@ local function SendState()
 	return L["CURRENCY_REPLENISH_SEND_EXCESS"]
 end
 
-local function SnapUp(value)
-	return math.ceil(value / WINDOW_STEP) * WINDOW_STEP
-end
-
 function CR.RenderWindow()
 	local bank = CR.BankRecord()
 	local ownKey = CR.OwnKey()
@@ -328,35 +239,32 @@ function CR.RenderWindow()
 	local fixedAmount = Widest({ Money(WIDEST_AMOUNT) }, 0)
 	local goldWidth = Widest({ heads[2]:GetText() }, fixedAmount)
 	local amountWidth = Widest({ heads[3]:GetText() }, fixedAmount)
-	local keepsWidth = amountWidth + KEEPS_ARROW_GAP + ARROW_WIDTH
+	local arrowWidth = Widest({ Kit.SUBMENU_ARROW }, 0)
+	local keepsWidth = amountWidth + KEEPS_ARROW_GAP + arrowWidth
 	local columns = nameWidth + COLUMN_GAP + goldWidth + COLUMN_GAP + keepsWidth
 	local label, reason, reasonColor = SendState()
 	sendButton:SetText(label)
-	local buttonWidth = math.max(sendButton:GetFontString():GetStringWidth() + 2 * PADDING, 160)
-	local inner = math.max(columns, buttonWidth)
-	local width = SnapUp(inner + 2 * PADDING)
-	inner = width - 2 * PADDING
-	local rowWidth = inner + 2 * ROW_INSET
+	local buttonWidth = math.max(sendButton:GetFontString():GetStringWidth() + 2 * EDGE, MIN_BUTTON_WIDTH)
+	local width = Kit.WindowWidth(math.max(columns, buttonWidth))
+	local goldRight = TEXT_INSET + nameWidth + COLUMN_GAP + goldWidth -- From a row's left edge
+	local keepsRight = EDGE + arrowWidth + KEEPS_ARROW_GAP -- From the window's right edge
 
-	local y = -(PADDING + Kit.WINDOW_HEADER_HEIGHT + TITLE_GAP)
+	-- Groups sit edge to edge from the body's top (Style Guide → WINDOWS).
+	local y = -Kit.WINDOW_BODY_TOP
 
-	bankLine:ClearAllPoints()
-	bankLine:SetPoint("TOPLEFT", PADDING - ROW_INSET, y)
-	bankLine:SetWidth(rowWidth)
 	bankValue:SetText(bank and BankText(bank) or Muted(L["CURRENCY_REPLENISH_NO_BANK"]))
-	y = y - ROW_HEIGHT - GROUP_GAP
+	y = Kit.PlaceWindowRow(bankLine, y)
 
-	local x = PADDING
-	local widths = { nameWidth, goldWidth, keepsWidth }
-	for index, head in ipairs(heads) do
-		head:ClearAllPoints()
-		head:SetWidth(widths[index])
-		head:SetPoint("TOPLEFT", content, "TOPLEFT", x, y - (ROW_HEIGHT - 12) / 2)
-		x = x + widths[index] + COLUMN_GAP
-	end
-	-- Character starts past the check's column; Keeps lines up with the amounts, not the arrows.
-	heads[1]:SetPoint("TOPLEFT", content, "TOPLEFT", PADDING + NAME_START, y - (ROW_HEIGHT - 12) / 2)
+	-- The column heads are a row of their own, each over its column: Character past the check, Keeps over the amounts, not the arrows.
+	local headY = y - (ROW_HEIGHT - 12) / 2
+	heads[1]:ClearAllPoints()
+	heads[1]:SetPoint("TOPLEFT", content, "TOPLEFT", EDGE + NAME_START, headY)
 	heads[1]:SetWidth(nameWidth - NAME_START)
+	heads[2]:ClearAllPoints()
+	heads[2]:SetPoint("TOPRIGHT", content, "TOPLEFT", Kit.WINDOW_ROW_INSET + goldRight, headY)
+	heads[2]:SetWidth(goldWidth)
+	heads[3]:ClearAllPoints()
+	heads[3]:SetPoint("TOPRIGHT", content, "TOPLEFT", width - keepsRight, headY)
 	heads[3]:SetWidth(amountWidth)
 	y = y - ROW_HEIGHT
 
@@ -364,49 +272,42 @@ function CR.RenderWindow()
 		local row = Row(index)
 		local record = item.record
 		local isSelf = item.key == ownKey
-		row:ClearAllPoints()
-		row:SetPoint("TOPLEFT", PADDING - ROW_INSET, y)
-		row:SetWidth(rowWidth)
+		y = Kit.PlaceWindowRow(row, y)
 		row.check:SetShown(isSelf)
 		row.name:SetWidth(nameWidth - NAME_START)
 		row.name:SetText(cells.names[index])
 		row.gold:ClearAllPoints()
-		row.gold:SetPoint("LEFT", ROW_INSET + nameWidth + COLUMN_GAP, 0)
+		row.gold:SetPoint("RIGHT", row, "LEFT", goldRight, 0)
 		row.gold:SetWidth(goldWidth)
-		row.gold.text:SetText(cells.gold[index])
+		row.gold:SetText(cells.gold[index])
 		row.key, row.record, row.isSelf = item.key, record, isSelf
-		row.keeps:SetWidth(keepsWidth)
-		row.keeps.text:SetText(cells.keeps[index])
+		row.keeps:SetWidth(amountWidth)
+		row.keeps:SetText(cells.keeps[index])
 		row:Show()
-		y = y - ROW_HEIGHT
 	end
 	for index = #roster + 1, #rows do
 		rows[index]:Hide()
 	end
 
-	y = y - SECTION_GAP
+	-- The button line is a row: the button at its right, any status at its left, where the names start.
+	local middle = y - ROW_HEIGHT / 2
 	sendButton:ClearAllPoints()
-	sendButton:SetPoint("TOPRIGHT", content, "TOPRIGHT", -PADDING, y)
+	sendButton:SetPoint("RIGHT", content, "TOPRIGHT", -EDGE, middle)
 	sendButton:SetWidth(buttonWidth)
 	sendButton:SetEnabled(reason == nil)
 	if reason then
 		reasonText:ClearAllPoints()
-		reasonText:SetPoint("LEFT", content, "TOPLEFT", PADDING + NAME_START, y - BUTTON_HEIGHT / 2)
+		reasonText:SetPoint("LEFT", content, "TOPLEFT", EDGE + NAME_START, middle)
 		reasonText:SetPoint("RIGHT", sendButton, "LEFT", -COLUMN_GAP, 0)
 		reasonText:SetText(Kit.Color(reasonColor or "MUTED", reason))
 		reasonText:Show()
 	else
 		reasonText:Hide()
 	end
-	y = y - BUTTON_HEIGHT
+	y = y - ROW_HEIGHT
 
-	-- The footer is measured first, so the height's rounding widens the gap above it, not the foot.
-	local rawHeight = -y + ROW_HEIGHT + FOOT
-	local height = SnapUp(rawHeight)
-	y = y - (height - rawHeight)
-	footer:ClearAllPoints()
-	footer:SetPoint("TOPLEFT", content, "TOPLEFT", PADDING - ROW_INSET, y)
-	footer:SetWidth(rowWidth)
+	y = Kit.PlaceOptionsLine(footer, y)
+	local height = Kit.WindowHeight(y)
 
 	anchor:SetSize(width, height)
 end
@@ -429,7 +330,7 @@ function CR.OpenWindow()
 	end
 	CR.Record()
 	anchor:ClearAllPoints()
-	anchor:SetPoint("TOPLEFT", host, "TOPRIGHT", CR.TAB_SIZE + 8, -CR.TAB_TOP)
+	anchor:SetPoint("TOPLEFT", host, "TOPRIGHT", 32, -CR.TAB_TOP) -- 32 off the mailbox, the tab's width
 	anchor:Show()
 	CR.RenderWindow()
 	CR.SyncTab()

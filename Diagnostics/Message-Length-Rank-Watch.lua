@@ -16,7 +16,11 @@ local function RankBytes(row)
 	return #name + #ns.RankWatchRankText(row)
 end
 
--- A ladder's top rank is never reported, so it is never the cast; it is the better one.
+--[[
+    The rank with the longest name in this locale among the ladders given, as the cast a whisper names, with its
+    ladder's top rank as the better one. Only a rank with one above it is ever reported, so a ladder's top rank is
+    never the cast.
+]]
 local function LongestCast(byClass, owner)
 	local castRow, betterRow, longest
 	for class, list in pairs(byClass) do
@@ -34,7 +38,14 @@ local function LongestCast(byClass, owner)
 	return castRow, betterRow
 end
 
--- Built through the real builders with the longest rank name in this locale; nothing is sent.
+--[[
+    Every whisper Rank Watch sends, built through its own ns.BuildRankWatchWhisper with the player's saved text
+    (or the Send Messages In language's default), the rank whose name runs longest in this locale and a 12-letter
+    pet name, each with its byte length against the chat limit, OVER past it. The builder links the spell, names
+    it unlinked when the link won't fit, and sends the default text when neither does; the line says which spell
+    form it took. Then the opt-out offer and its answer. A whisper the player emptied sends nothing, and says so.
+    It builds strings only: nothing is sent.
+]]
 function ns:BuildRankWatchMessageLengthReport()
 	local lines = { GetClientHeader(), "" }
 	if not ns.BuildRankWatchWhisper then
@@ -76,6 +87,10 @@ function ns:BuildRankWatchMessageLengthReport()
 			lines[#lines + 1] = string.format("%s: no ability with two ranks on this client.", whisper.label)
 		end
 	end
+	--[[
+	    The opt-out offer and its answer, each built as Rank-Watch-Check.lua sends it, in the player's saved
+	    text or the language's default.
+	]]
 	for _, whisper in ipairs({
 		{ label = "Rank Watch opt-out offer", text = ns.BuildRankWatchOptOutWhisper() },
 		{

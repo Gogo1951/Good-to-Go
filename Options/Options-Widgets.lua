@@ -7,15 +7,26 @@ local AceGUI = LibStub("AceGUI-3.0")
 --------------------------------------------------------------------------------
 
 --[[
-    The stock checkbox sets its label a pixel off the image, which crowds an
-    item icon, and AceConfig has no setting for the gap. So this is the stock
-    widget re-registered under our own name (the shared CheckBox type stays
-    untouched), its label re-placed each time the stock code places it: on
-    image set, press and release. A skin hooks the stock constructor, so these
-    rows are still skinned.
+    The stock AceGUI checkbox with air between its icon and its label, for a
+    toggle that stands for an item: a macro on the Consumable Macros panel. The
+    stock widget sets the label a pixel off the image, which suits a status
+    glyph and crowds an item icon, so these rows take the gap the Restock
+    List's own rows put between an icon and its name.
 
-    A toggle wears it with image, imageCoords (ns.OPTIONS_ICON_TEXCOORDS) and
-    dialogControl (ns.ICON_CHECKBOX_WIDGET_TYPE).
+    AceConfig has no setting for that gap, so this is a widget type of its own:
+    the stock checkbox, built by the stock constructor and handed back with its
+    label put where the row wants it every time the stock code places it --
+    when the image is set, and on the press and the release, which nudge the
+    label and put it back. It is registered under a name of ours, so the shared
+    CheckBox type, and every other add-on's checkboxes, stay exactly as they
+    were.
+
+    A skin that restyles checkboxes does so as the stock constructor registers
+    the widget, before it is renamed here, so these rows are skinned like any
+    other checkbox.
+
+    A toggle wears it with three fields: image (the item's icon), imageCoords
+    (ns.OPTIONS_ICON_TEXCOORDS) and dialogControl (ns.ICON_CHECKBOX_WIDGET_TYPE).
 ]]
 local ICON_CHECKBOX_WIDGET_VERSION = 1
 local ICON_LABEL_GAP = ns.RESTOCK_ICON_TEXT_GAP

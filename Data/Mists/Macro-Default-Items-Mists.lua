@@ -20,7 +20,7 @@ ns.MACRO_DEFAULT_ITEM_IDS = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, Mists of Pandaria Classic 5.5.4.71089
+	2026-12-08, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- The item each macro shows (#showtooltip) while the bags hold nothing it can use, keyed by ns.MACRO_CONFIG's macro type (Data/Data.lua). Read by the macro body builder, the mini-map tooltip, the rogue tools and the Macros options panel. Each only has to exist on this client for its icon and tooltip; none has to be obtainable.
@@ -46,6 +46,7 @@ wago.tools
 	https://wago.tools/db2/ItemSparse?build=5.5.4.71060
 	https://wago.tools/db2/Item?build=5.5.4.71089
 	https://wago.tools/db2/ItemSparse?build=5.5.4.71089
+	https://wago.tools/db2/Item?build=5.5.4.71317
 
 QuestieDB
 	None.

@@ -5,13 +5,17 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-    Shared by the Restock List and Staples, matching the Spellbook's window.
+    The frame the Restock List and the Staples window share, matching the
+    Spellbook's window (Features/Enhanced-Spellbook/Spellbook-Window.lua
+    and Spellbook-Page.lua): the Blizzard portrait frame, the title in the
+    add-ons' shared colors, then the bands below.
     Parented to UIParent and anchored by the caller, so nothing Blizzard owns is
     written to.
 
       title     TITLE_HEIGHT across the top, the frame's own title bar
-      header    CONTROLS_HEIGHT under it, from clear of the portrait
-                (CONTROLS_LEFT) to the frame's right
+      header    CONTROLS_HEIGHT under it, on the dark frame, from clear of the
+                portrait (CONTROLS_LEFT) to the frame's right: the window's
+                buttons and its filter, as the Spell Book's controls row
       body      an inset from under the header to the footer
       footer    FOOTER_HEIGHT along the bottom, inside FRAME_BORDER; the
                 Restock List adds its status line, STATUS_LINE_HEIGHT, under it
@@ -35,7 +39,12 @@ ns.RESTOCK_STATUS_LINE_HEIGHT = 28
 
 ns.RESTOCK_HEADER_CENTER_Y = -(BANDS.TITLE_HEIGHT + BANDS.CONTROLS_HEIGHT / 2)
 
--- A client without the portrait template gets the plain frame and no portrait.
+--[[
+    A portrait frame named name, titled "<title> // GtG" by the Menu-Kit's
+    window title, read as the frame is made: the window's own name white, the
+    slashes gray, the Short Name blue, as the Spell Book's title is. A client
+    without the portrait template gets the plain frame and no portrait.
+]]
 function ns.CreateRestockerPortraitFrame(name, title)
 	local template = ns.HasTemplate("PortraitFrameTemplate") and "PortraitFrameTemplate" or "BasicFrameTemplate"
 	local frame = CreateFrame("Frame", name, UIParent, template)
@@ -61,6 +70,11 @@ function ns.CreateRestockerBodyInset(frame, noControls, statusLine)
 	return inset
 end
 
+--[[
+    A panel button for a header or footer, sized to its caption the way the
+    Spell Book's Mark All Spells As Placed button is: its text plus room for the
+    art's ends, at the controls row's height.
+]]
 local HEADER_BUTTON_HEIGHT = 22
 local HEADER_BUTTON_PADDING = 32
 
@@ -72,7 +86,11 @@ function ns.CreateRestockerHeaderButton(parent, text)
 	return button
 end
 
--- A font not yet loaded at login measures 0, so a zero width is left alone rather than collapsing the button.
+--[[
+    Sized here and again wherever the caption may have changed: a font not yet
+    resolved at login measures as nothing, so a width of zero is left alone
+    rather than collapsing the button.
+]]
 function ns.FitRestockerHeaderButton(button)
 	local width = button:GetFontString() and button:GetFontString():GetStringWidth() or 0
 	if width > 0 then
@@ -84,7 +102,14 @@ end
 -- ElvUI
 --------------------------------------------------------------------------------
 
--- ElvUI's Skins module is another add-on's API, so each call is guarded: a change there leaves default art, not a broken window.
+--[[
+    With ElvUI loaded, its Skins module dresses a window's buttons and fields
+    as it dresses Blizzard's, so they match the rest of that UI rather than the
+    default art, as the Spell Book's controls do. The module is another
+    add-on's API, so each call is guarded: a change to it leaves a control in
+    the default art instead of breaking the window. Without ElvUI this does
+    nothing.
+]]
 function ns.ApplyRestockerElvUISkin(editBoxes, buttons, checkBoxes)
 	local elv = ElvUI and ElvUI[1]
 	local skins = elv and elv.GetModule and elv:GetModule("Skins", true)

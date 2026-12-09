@@ -8,6 +8,13 @@ local SetOtherIcon = ns.SetBuffDutyOtherIcon
 
 local Kit = ns.MenuKit
 
+--[[
+    Buff-Duty-Layout -- the Buff Duty window's layout math, shared on
+    ns.buffDutyLayout: the redraw signature, the icon grid's columns, and
+    placing a run of lines with their icons. Buff-Duty-Frame.lua measures the
+    names, sizes the window and calls these, out of combat only.
+]]
+
 local Layout = {}
 ns.buffDutyLayout = Layout
 
@@ -19,18 +26,20 @@ local NAME_GAP = 8
 local ABOVE_ROWS = 2
 
 --[[
-    Held while the window stays up for the same group, so it keeps its width
-    as buffs are cast: a buffed column stays empty rather than pulling the
-    icons left under the cursor.
+    Held while the cursor is over the window, so it keeps its width as buffs
+    are cast: a buffed column stays empty rather than pulling the icons left
+    under the cursor. Away from the cursor the window fits what it shows.
 ]]
-local held = { columns = {}, nameWidth = 0, partyBuffs = 0 }
+local held = { columns = {}, width = 0, partyWidth = 0, partyBuffs = 0 }
 
 local pool = ns.buffDutyIconPool
 
 --[[
-    Everything a redraw would write, so an unchanged list (a raid's usual aura
-    traffic) skips the redraw. A field left out keeps stale attributes or
-    names on screen.
+    Everything a redraw would write, as one string, so an unchanged list (the
+    usual result of a raid's constant aura traffic) skips the redraw entirely.
+    That includes whether an icon is held back for a PvP-flagged target, so a
+    flag change alone redraws the icons it touches. A field left out keeps
+    stale attributes or names on screen.
 ]]
 local function Signature(sections, otherBuffs)
 	local parts = {}
@@ -79,9 +88,12 @@ local function Signature(sections, otherBuffs)
 end
 
 --[[
-    Fold buttons are plain, not secure: they only ask for a redraw, and a
-    click in combat is ignored. Each sits at its group line's right end, in
-    the column the arrows and the close button use.
+    A plus while the group is folded, a minus while it's open, and a click
+    toggles it (BuffDuty.ToggleGroupFold). Fold buttons are plain, not
+    secure: they only ask for a redraw, and a click in combat is ignored.
+    Each sits at its group line's right end, in the column the arrows and the
+    close button use. Pooled like the icons, and released with them
+    (ReleaseFoldButtons).
 ]]
 local FOLD_TEXTURES = {
 	[true] = "Interface/Buttons/UI-PlusButton-Up",
@@ -119,6 +131,8 @@ local function AcquireFoldButton()
 		button:SetScript("OnClick", OnFoldClick)
 		button:SetScript("OnDragStart", OnFoldDragStart)
 		button:SetScript("OnDragStop", OnFoldDragStop)
+		-- Lit under the cursor only while the window is active, as its lines are.
+		ns.GateBuffDutyHighlight(button, pool.content)
 		foldButtons[usedFoldButtons] = button
 	end
 	return button
@@ -133,24 +147,25 @@ end
 
 --[[
     A heading with a menu is one window row across the window (Kit.AddWindowRow),
-    opening on hover through ns.ShowBuffDutyHeadingMenu, since every row shares
-    Buff Duty's one menu by key. Plain, so they work in combat; kept by menu key
+    opening through ns.HoverBuffDutyLine and ns.ClickBuffDutyLine, since every
+    row shares Buff Duty's one menu by key. Plain, so they work in combat; kept by menu key
     rather than pooled by place, so an open menu stays on its line across a
     redraw. A line with a menu and icons puts the icons on a plain row under it,
     so reaching for one never opens the menu (Style Guide → MENUS → Sub-menus).
+    The line's name is Buff Duty's own label, so the row's sides stay empty.
 ]]
 local menuRows = {}
-
-local function OpenLineMenu(self)
-	ns.ShowBuffDutyHeadingMenu(self, self.menuKey)
-end
 
 local function AcquireMenuRow(key)
 	local row = menuRows[key]
 	if not row then
 		row = Kit.AddWindowRow(pool.content, ns.buffDutyOptionsMenu)
-		row:SetScript("OnEnter", OpenLineMenu)
-		row:SetScript("OnClick", OpenLineMenu)
+		row:SetScript("OnEnter", function(self)
+			ns.HoverBuffDutyLine(self)
+		end)
+		row:SetScript("OnClick", function(self)
+			ns.ClickBuffDutyLine(self)
+		end)
 		row:RegisterForDrag("LeftButton")
 		row:SetScript("OnDragStart", OnFoldDragStart)
 		row:SetScript("OnDragStop", OnFoldDragStop)
@@ -171,19 +186,23 @@ local function IconsUnder(line)
 end
 
 --[[
-    `offsets` maps a buff's column to pixels from the grid's first icon; `edge`
+    `offsets` maps a buff's column to pixels from the grid's first icon; `x`
+    and `right` are the window column's edges, `top` the row's top, `edge`
     is the column's own right end, past the arrow's room, where a fold button
-    sits. A packed line skips the columns, so a cast leaves no gap. Returns the
+    sits. Every line is a Kit.ROW_HEIGHT row, its name and icons centered on
+    it. A packed line skips the columns, its icons side by side against the
+    right edge, so a cast leaves no gap. withMenus places a line's menu row
+    across the window, and moves its icons to the row under it. Returns the
     rows the line takes.
 ]]
-local function PlaceRow(line, x, right, edge, top, nameWidth, offsets, gridWidth, withMenus)
+local function PlaceRow(line, x, right, edge, top, offsets, gridWidth, withMenus)
 	local content = pool.content
 	local y = top - Kit.ROW_HEIGHT / 2
 	local label, indent = line.label, line.indent
 	local under = withMenus and IconsUnder(line)
 	label:ClearAllPoints()
 	label:SetPoint("LEFT", content, "TOPLEFT", x + indent, y)
-	label:SetWidth(nameWidth - indent)
+	label:SetWidth(line.nameWidth - indent)
 	label:Show()
 
 	if line.menu and withMenus then
@@ -226,6 +245,7 @@ local function PlaceRow(line, x, right, edge, top, nameWidth, offsets, gridWidth
 		button:SetPoint("LEFT", content, "TOPLEFT", iconX, iconY)
 		SetIcon(button, spec)
 	end
+	-- The Ask for Buffs header's icons: plain buttons, side by side, ending at the right edge too.
 	local partyBuffs = line.partyBuffs or {}
 	left = right - (#partyBuffs * (ICON_SIZE + ICON_GAP) - ICON_GAP)
 	for index, spec in ipairs(partyBuffs) do
@@ -238,9 +258,18 @@ local function PlaceRow(line, x, right, edge, top, nameWidth, offsets, gridWidth
 end
 
 --[[
-    One column per buff, so a party's group buff sits over the single it
-    replaces; only used columns are kept. A section or row can name its own
-    grid, so columns unlike the parties' aren't pushed right by them.
+    The icons sit in a grid: one column per buff, so a buff lines up down the
+    whole window and a party's group buff sits over the single one it
+    replaces. A member who doesn't need a buff leaves its cell empty. Only the
+    columns some icon uses are kept, in buff order, so a buff nobody needs
+    leaves no gap.
+
+    A section can name its own grid: its columns are other buffs than the
+    parties', so lining them up with the parties' would only push them right.
+    A row can name one too (each weapon hand does). Returns grid ->
+    (column -> pixels from the first icon), and grid -> the icons' whole
+    width. The party columns share one grid, so a buff sits at the same place
+    in each. The columns the window holds (held.columns) are kept too.
 ]]
 local MAIN_GRID = "main"
 
@@ -281,10 +310,9 @@ local function GridSlots(sections)
 end
 
 -- Rows stack edge to edge, groups too: their gold headings set them apart. Returns this run's lowest row edge.
-local function PlaceLines(lines, x, right, edge, top, nameWidth, offsetsByGrid, widths, withMenus)
+local function PlaceLines(lines, x, right, edge, top, offsetsByGrid, widths, withMenus)
 	for _, line in ipairs(lines) do
-		local rows =
-			PlaceRow(line, x, right, edge, top, nameWidth, offsetsByGrid[line.grid], widths[line.grid], withMenus)
+		local rows = PlaceRow(line, x, right, edge, top, offsetsByGrid[line.grid], widths[line.grid], withMenus)
 		top = top - rows * Kit.ROW_HEIGHT
 	end
 	return top

@@ -38,7 +38,7 @@ ns.POISON_DATA = {
 How We Got the Data
 
 Last Validated
-	2026-12-02, wago.tools, WoW Forever 1.60.1.71139
+	2026-12-08, wago.tools, WoW Forever 1.60.1.71309
 
 Notes
 	- ns.POISON_DATA holds every rogue poison the Poisons macro can apply, read by Features/Macros-for-Consumables/Macros/Tools-Rogues.lua: Required Level is the level the tooltip requires, and Poison Group is ns.POISON_GROUPS' numbering (Data/Data.lua), which carries no game IDs and so lives there.
@@ -74,6 +74,7 @@ wago.tools
 	https://wago.tools/db2/Item?build=1.60.1.71139
 	https://wago.tools/db2/ItemEffect?build=1.60.1.71139
 	https://wago.tools/db2/ItemXItemEffect?build=1.60.1.71139
+	https://wago.tools/db2/Item?build=1.60.1.71309
 
 QuestieDB
 	None.

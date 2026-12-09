@@ -12,13 +12,20 @@ local GetColor = ns.GetColor
 --[[
     The composer for every whisper a player words themselves.
 
+    - Send Messages In: the language the whispers go out in. One setting for
+      the account (ns.SetMessageLanguage), so picking another swaps in that
+      language's default for every whisper still on the old one's, and
+      nobody's own words are ever replaced.
     - The Star marker and "// GtG" sign-off are captions beside the box, not
       part of it: the build adds them to whatever is typed, so they can't be
-      deleted.
-    - The chat ceiling is in bytes, so Cyrillic, Korean and Chinese reach it
-      sooner. No live count: the panel redraws only on save, so one would lag
-      the typing.
-    - The Example and Send Test to Me are built by the same code that sends.
+      deleted, and showing them either side makes that plain before anything
+      is sent.
+    - Once the filled message passes the chat ceiling (in bytes, so Cyrillic,
+      Korean and Chinese get there sooner), a line says the default goes
+      instead. There is no live count: the panel only redraws on save, so one
+      would lag the typing.
+    - The Example line, drawn as the whisper the other player receives, and
+      Send Test to Me, both built by the same code that sends.
 
     `spec` says what the composer edits:
     - prefix: starts every arg key, so two composers can share a panel.
@@ -125,6 +132,7 @@ local function DefineMessageRows(args, spec, message, key, order)
 		}
 	end
 
+	-- Past the ceiling, measured in bytes: say what goes out instead.
 	local function FitsHidden()
 		return MessageHidden() or #message.fill(Text()) <= ns.CHAT_MESSAGE_MAX_LENGTH
 	end

@@ -6,11 +6,19 @@ local ADDON_NAME, ns = ...
 
 --[[
     Every feature's on/off switch, in the kit's record shape (Options-Kit.lua →
-    Features), drawn both atop the feature's panel and on the root panel.
-    Order matches the mini-map menu: its blocks first, then More Features.
+    Features). Kit.FeatureSwitch draws it atop the feature's own panel and
+    Kit.FeatureSwitches on the root panel's Features section, so both copies
+    share one tooltip, one confirm and one setter.
 
-    `confirm` asks before a macro-keeping switch turns off: off leaves every
-    macro as it last was, which a player could take for deleting them.
+    Order matches the mini-map menu: its blocks first, then More Features. The
+    settings tree lists the features' panels in the same order.
+
+    Each switch lives in ns.db.global at `setting`; `apply` runs the feature's
+    own setter, which writes it and does its side effects. `confirm` asks
+    before a switch that keeps macros current turns off: off stops the updates
+    and leaves every macro as it last was, which a player could take for
+    deleting them. The prompt says it doesn't, and turning the switch on never
+    asks.
 ]]
 ns.FEATURES = {
 	{
@@ -41,6 +49,7 @@ ns.FEATURES = {
 		name = "TAB_ENHANCED_SPELLBOOK",
 		caption = "SWITCH_SPELLBOOK",
 		desc = "SWITCH_SPELLBOOK_DESCRIPTION",
+		block = true,
 		confirm = "SWITCH_SPELLBOOK_CONFIRM_OFF",
 		apply = function(value)
 			ns.SetSpellbookEnabled(value)

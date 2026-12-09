@@ -6,13 +6,21 @@ local BuffDuty = ns.BuffDuty
 -- More Powerful Spell
 --------------------------------------------------------------------------------
 
--- The "more powerful spell" refusal comes back from the server, a moment after the cast.
+--[[
+    How long after a click or Buff Key press a "more powerful spell" refusal
+    still belongs to that cast; the error comes back from the server.
+]]
 local BOUNCE_WINDOW = 2
-local lastAttempt -- { guid, unit, key, at }: the last buff cast the window or key made
+local lastAttempt -- { guid, unit, key, ids, isPet, isNPC, at, spec, fromKey }: the last buff cast the window or key made
 -- The error type this client gives the refusal, learned from its text, for Diagnostics.
 local bounceErrorType
 
--- Forever forbids the combat log, so your own resurrection going off stands in for SPELL_RESURRECT.
+--[[
+    Registering the combat log is forbidden on Forever, so SPELL_RESURRECT never arrives to keep a
+    resurrected player's icon away while they decide to accept
+    (BuffDuty.NoteResurrect). There, a resurrection the window or key cast is
+    noted from the player's own cast going off instead.
+]]
 local RESURRECT_CAST_SECONDS = 15 -- a resurrection's cast time, with room for lag
 local lastResurrect -- { guid, ids, expires }: the last resurrection the window or key cast, on Forever
 
@@ -28,7 +36,8 @@ function ns.OnResurrectCastSucceeded(unit, spellID)
 	end
 end
 
-function ns.NoteBuffCastAttempt(spec)
+-- `fromKey` is true for a Cast Next Buff press.
+function ns.NoteBuffCastAttempt(spec, fromKey)
 	lastAttempt = nil
 	if ns.FLAVOR == "Camelot" and spec and spec.isResurrection and spec.unit then
 		local guid = UnitGUID(spec.unit)
@@ -45,7 +54,12 @@ function ns.NoteBuffCastAttempt(spec)
 	end
 	local guid = spec.favorGUID or (spec.unit and UnitGUID(spec.unit))
 	if ns.IsPlain(guid) and guid then
-		-- Anything not a player is followed through: its buffs reach the client less reliably than a player's.
+		--[[
+		    A pet (anything not a player: a party pet's token, a targeted
+		    one, or a targeted friendly NPC) has its cast followed through
+		    below, since its buffs reach the client less reliably than a
+		    player's, and a refusal holds that buff off it.
+		]]
 		local isPet, isNPC = false, false
 		if spec.unit and not spec.isGroup and not spec.favorGUID then
 			local isPlayer = UnitIsPlayer(spec.unit)
@@ -68,20 +82,30 @@ function ns.NoteBuffCastAttempt(spec)
 			isPet = isPet,
 			isNPC = isNPC,
 			at = GetTime(),
+			spec = spec,
+			fromKey = fromKey or false,
 		}
 	end
 end
 
--- A cast at a pet is taken at its word, whether or not its aura ever shows.
+--[[
+    The player's cast going off. A cast that goes off gives a target out of
+    reach for the key its turn back. One the window or key just aimed at a pet
+    is taken at its word (BuffDuty.NotePetCast): the pet isn't offered that
+    buff again until it would need a refresh, whether or not its aura ever
+    shows. One aimed at a friendly NPC moves its cycle on to the next buff
+    instead.
+]]
 function ns.OnBuffCastSucceeded(unit, spellID)
 	local attempt = lastAttempt
-	if not attempt or not attempt.isPet or not ns.IsPlain(unit) or unit ~= "player" or not ns.IsPlain(spellID) then
+	if not attempt or not ns.IsPlain(unit) or unit ~= "player" or not ns.IsPlain(spellID) then
 		return
 	end
-	if GetTime() - attempt.at > BOUNCE_WINDOW then
+	if GetTime() - attempt.at > BOUNCE_WINDOW or not attempt.ids[spellID] then
 		return
 	end
-	if attempt.ids[spellID] then
+	BuffDuty.ClearBuffKeyDeferred(attempt.spec)
+	if attempt.isPet then
 		lastAttempt = nil
 		if attempt.isNPC then
 			BuffDuty.NoteNPCCast(attempt.guid, attempt.key)
@@ -93,9 +117,9 @@ function ns.OnBuffCastSucceeded(unit, spellID)
 end
 
 --[[
-    The client's own strings, so they match in every locale. Only these mark a
-    pet as refused: range, line of sight, mana and cooldowns are worth another
-    click.
+    The client's own words for a target the spell can never land on, so they
+    match in every locale. Only these mark a pet as refused: range, line of
+    sight, mana and cooldowns pass and are worth another click.
 ]]
 local PET_REFUSALS = {}
 for _, message in ipairs({
@@ -110,21 +134,57 @@ for _, message in ipairs({
 	end
 end
 
+--[[
+    The client's own strings for a cast that can't reach its target: true for
+    line of sight, false for range. A press of the key that ends in one moves
+    on to the next target.
+]]
+local OUT_OF_REACH_ERRORS = {}
+if type(SPELL_FAILED_LINE_OF_SIGHT) == "string" then
+	OUT_OF_REACH_ERRORS[SPELL_FAILED_LINE_OF_SIGHT] = true
+end
+-- Counted, not ipairs: a string this client lacks would end the list early.
+local rangeErrors = { SPELL_FAILED_OUT_OF_RANGE, ERR_SPELL_OUT_OF_RANGE, ERR_OUT_OF_RANGE }
+for index = 1, 3 do
+	local message = rangeErrors[index]
+	if type(message) == "string" then
+		OUT_OF_REACH_ERRORS[message] = false
+	end
+end
+
 function ns.IsBuffBounceError(errorType)
 	return bounceErrorType ~= nil and errorType == bounceErrorType
 end
 
--- The refusal names no target, so it is pinned on the last cast; a favor's unit is found by GUID.
+--[[
+    The refusal names no target, so it is pinned on the cast the window or
+    the Buff Key just made. A favor's macro leaves them targeted, so a unit
+    is found for them by GUID. The text is the client's own
+    SPELL_FAILED_AURA_BOUNCED, so it matches in every locale.
+]]
 local function OnUIErrorMessage(errorType, message)
 	if not lastAttempt or not ns.IsPlain(message) then
 		return
 	end
+	--[[
+	    A pet the game won't take the buff on at all: it isn't offered that
+	    buff again while it stays around (BuffDuty.NotePetRefused).
+	]]
 	if lastAttempt.isPet and PET_REFUSALS[message] then
 		local attempt = lastAttempt
 		lastAttempt = nil
 		if GetTime() - attempt.at <= BOUNCE_WINDOW then
 			BuffDuty.NotePetRefused(attempt.guid, attempt.key)
 			ns.RequestBuffDutyRefresh()
+		end
+		return
+	end
+	local outOfSight = OUT_OF_REACH_ERRORS[message]
+	if outOfSight ~= nil and lastAttempt.fromKey then
+		local attempt = lastAttempt
+		lastAttempt = nil
+		if GetTime() - attempt.at <= BOUNCE_WINDOW then
+			ns.OnBuffKeyCastOutOfReach(outOfSight)
 		end
 		return
 	end
@@ -148,8 +208,10 @@ local function OnUIErrorMessage(errorType, message)
 		return
 	end
 	--[[
-	    A GUID can come back secret on its own, one unit at a time, and
-	    comparing a secret value errors, so each is checked before comparing.
+	    While Forever keeps auras secret the window is hidden, so there is no
+	    list to note the bounce on. A unit's GUID can come back secret on its
+	    own, one unit at a time, and comparing a secret value errors, so each
+	    GUID read is checked before it is compared.
 	]]
 	if ns.AreAurasSecret() then
 		return

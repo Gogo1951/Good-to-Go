@@ -11,15 +11,14 @@ local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_Food_02"
 -- Interaction
 --------------------------------------------------------------------------------
 
--- A click no menu row names (Left-Click) opens and holds the menu, or closes it when a click holds it.
+-- Left-Click toggles the menu; Right-Click runs the row that names it (Style Guide → MINIMAP MENU → Button Clicks).
 function ns.HandleLauncherClick(self, button)
-	if not ns.RunButtonClick(button) and button == "LeftButton" then
-		ns.ShowMenu(self, nil, "click")
-	end
+	ns.minimapMenu:HandleClick(self, button)
 end
 
+-- Opens on a rest, so a cursor passing over the button opens nothing.
 function ns.HandleLauncherEnter(self)
-	ns.ShowMenu(self, nil, "hover")
+	ns.minimapMenu:Show(self, "hover")
 end
 
 --------------------------------------------------------------------------------
@@ -70,7 +69,12 @@ end
 -- Icon
 --------------------------------------------------------------------------------
 
--- Only the LDB object's icon is set: LibDBIcon and every LDB display redraw from it.
+--[[
+    The button shows the food the Food macro will eat. Only the LDB object's
+    icon is set: LibDBIcon and every LDB display redraw from it, so nothing
+    here touches the button's texture. ns.RefreshSettings calls this, and so
+    does the macro scan when it picks a new food.
+]]
 function ns.UpdateMinimapIcon()
 	if not ns.dataBrokerObject then
 		return
@@ -83,7 +87,12 @@ end
 -- Shown or Hidden
 --------------------------------------------------------------------------------
 
--- The position is account-wide (ns.db.global.minimap), so a profile switch never moves it.
+--[[
+    The one place the button shows or hides. LibDBIcon:Refresh reads `hide`
+    from the saved table, which the Enable Mini-map Button toggle writes, and
+    re-points the button at the current table. The position is account-wide
+    (ns.db.global.minimap), so a profile switch never moves it.
+]]
 function ns:ApplyMinimapButton()
 	if not (ns.db and ns.minimapIconRegistered) then
 		return
