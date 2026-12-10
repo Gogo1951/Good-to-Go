@@ -99,11 +99,30 @@ function ns.GateBuffDutyHighlight(button, window)
 	button:HookScript("OnLeave", OnGatedLeave)
 end
 
+--[[
+    Who the tooltip names: a player by first name only, as the rows show them
+    (BuffDuty.FirstName). A bag item or a weapon hand names the item or hand,
+    and an NPC or a pet in sight keeps its whole name, since only a player's
+    name has a last name to drop.
+]]
+local function TooltipName(spec)
+	local name = spec.targetName
+	if spec.selfItem or spec.weapon then
+		return name
+	end
+	local unit = spec.unit
+	if unit and UnitExists(unit) and not UnitIsPlayer(unit) then
+		return name
+	end
+	return ns.BuffDuty.FirstName(name)
+end
+
 local function ShowIconTooltip(self)
 	local spec = self.spec
 	if not spec then
 		return
 	end
+	local who = TooltipName(spec)
 	ns.SetTooltipOwner(self)
 	if spec.itemId then
 		GameTooltip:SetItemByID(spec.itemId)
@@ -112,10 +131,14 @@ local function ShowIconTooltip(self)
 	end
 	GameTooltip:AddLine(" ")
 	-- The section the icon is in, as the window heads it (Buff-Duty-Frame.lua); a party member's icons go by their name.
-	GameTooltip:AddLine(GetColor("TITLE") .. (spec.sectionTitle or spec.targetName or "") .. "|r")
+	GameTooltip:AddLine(GetColor("TITLE") .. (spec.sectionTitle or who or "") .. "|r")
 	-- A raid group icon names who needs it (Buff-Duty-Groups.lua's spec.needs), since its rows may be folded away or covered by it.
 	if spec.count and spec.needs then
-		GameTooltip:AddLine(L["BUFF_DUTY_TOOLTIP_NEEDS"]:format(ns.JoinNames(spec.needs)), 1, 1, 1, true)
+		local needs = {}
+		for index, name in ipairs(spec.needs) do
+			needs[index] = ns.BuffDuty.FirstName(name)
+		end
+		GameTooltip:AddLine(L["BUFF_DUTY_TOOLTIP_NEEDS"]:format(ns.JoinNames(needs)), 1, 1, 1, true)
 	end
 	-- The helper line or the click hints start a new section, so one blank line sits above them.
 	GameTooltip:AddLine(" ")
@@ -132,9 +155,9 @@ local function ShowIconTooltip(self)
 		local at = ns.BuffDuty.AskedAt(spec.ask.guid, spec.askKey)
 		if at then
 			local minutes = math.ceil((at + ns.BuffDuty.ASK_TARGET_COOLDOWN - GetTime()) / 60)
-			hint = L["BUFF_DUTY_TOOLTIP_ASKED"]:format(spec.targetName, minutes)
+			hint = L["BUFF_DUTY_TOOLTIP_ASKED"]:format(who, minutes)
 		else
-			hint = L["BUFF_DUTY_TOOLTIP_ASK_TARGET"]:format(spec.targetName)
+			hint = L["BUFF_DUTY_TOOLTIP_ASK_TARGET"]:format(who)
 		end
 		GameTooltip:AddLine(GetColor("HELP") .. hint .. "|r", 1, 1, 1, true)
 	elseif spec.hint then
@@ -142,7 +165,7 @@ local function ShowIconTooltip(self)
 	else
 		local job = spec.isGroup and L["BUFF_DUTY_TOOLTIP_GROUP"] or L["BUFF_DUTY_TOOLTIP_CAST"]
 		GameTooltip:AddDoubleLine(
-			GetColor("INFO") .. job:format(spec.targetName) .. "|r",
+			GetColor("INFO") .. job:format(who) .. "|r",
 			GetColor("MUTED") .. L["TOOLTIP_KEY_CLICK"] .. "|r"
 		)
 		if spec.favorGUID then
