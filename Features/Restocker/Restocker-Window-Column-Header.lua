@@ -14,10 +14,10 @@ local LayoutColumns = ns.LayoutRestockColumns
 local ApplyColumnWidths = ns.ApplyRestockColumnWidths
 local TooltipBody = ns.RestockColumnTooltipBody
 local ResolveColumns = ns.ResolveRestockColumns
--- The caption tier's height: the header's 32 is this under the group bands' line.
-local CAPTION_HEIGHT = 16
--- The space between the captions and the first row, in place of a rule; Restocker-Window.lua reserves it too.
-local HEADER_GAP = 16
+-- The caption line's height, a table row's: the header's 56 is this under the group bands' line, also 28.
+local CAPTION_HEIGHT = 28
+-- The rows start right under the captions, each line a 28-point row; Restocker-Window.lua reserves this too.
+local HEADER_GAP = 0
 ns.RESTOCK_COLUMN_HEADER_GAP = HEADER_GAP
 
 --[[
@@ -220,9 +220,9 @@ function ns.CreateRestockColumnHeader(parent, scrollFrame)
 			end
 			local band = Caption(header, GROUP_TONE[column.group].text, BAND_LABEL_TONE[column.key])
 			band:SetJustifyH("CENTER")
-			band:SetPoint("LEFT", header.cells[column.key], "LEFT", 0, 0)
-			band:SetPoint("RIGHT", header.cells[last.key], "RIGHT", 0, 0)
-			band:SetPoint("TOP", header, "TOP", 0, -1)
+			-- Centered on the band line, one caption line above the captions.
+			band:SetPoint("LEFT", header.cells[column.key], "LEFT", 0, CAPTION_HEIGHT)
+			band:SetPoint("RIGHT", header.cells[last.key], "RIGHT", 0, CAPTION_HEIGHT)
 		end
 	end
 

@@ -36,7 +36,11 @@ function ns.OnResurrectCastSucceeded(unit, spellID)
 	end
 end
 
--- `fromKey` is true for a Cast Next Buff press.
+--[[
+    Called from a window icon's PreClick (Buff-Duty-Icons.lua) and the Buff
+    Key's (Buff-Duty-Keys.lua), for every cast they make. `fromKey` is true for
+    a Cast Next Buff press.
+]]
 function ns.NoteBuffCastAttempt(spec, fromKey)
 	lastAttempt = nil
 	if ns.FLAVOR == "Camelot" and spec and spec.isResurrection and spec.unit then
@@ -152,6 +156,7 @@ for index = 1, 3 do
 	end
 end
 
+-- Diagnostics' event-log filter (Manifests-Buff-Duty.lua) asks whether an error type is the one this file acts on.
 function ns.IsBuffBounceError(errorType)
 	return bounceErrorType ~= nil and errorType == bounceErrorType
 end

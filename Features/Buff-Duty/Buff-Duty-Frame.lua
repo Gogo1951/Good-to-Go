@@ -51,7 +51,7 @@ local MAX_NAME_WIDTH = 256
 local NAME_GAP = Layout.NAME_GAP
 local MAIN_GRID = Layout.MAIN_GRID
 local FOLD_SIZE = Layout.FOLD_SIZE
--- Every line under a heading, a member's too; a pet sits 16 in from its owner.
+-- Every line under a heading, a member's too; a pet sits 16 in from the heading, 8 past its owner.
 local MEMBER_INDENT = Data.BUFF_DUTY_ROW_INDENT
 --[[
     The sections before the parties (Self-Buffs, Party-Buffs, Target, Return the Favor) run down the top;
@@ -60,7 +60,7 @@ local MEMBER_INDENT = Data.BUFF_DUTY_ROW_INDENT
 ]]
 local PARTIES_PER_ROW = 2
 local COLUMN_GAP = 16
-local PET_INDENT = MEMBER_INDENT + 16
+local PET_INDENT = 16
 --[[
     Menu-Kit's numbers (Style Guide → WINDOWS), kept compact (the maintainer's
     pick): the body starts right under the title, groups sit edge to edge, and
@@ -479,15 +479,15 @@ function ns.RenderBuffDuty(sections, otherBuffs)
 		local y = PlaceLines(top, EDGE, edge - rightColumn, edge, -BODY_TOP, offsetsByGrid, iconWidths, anyMenu)
 		--[[
 		    One party takes the window's width, so its icons end with the lines
-		    above. Side by side, the extra widens the gap, so the last party ends
-		    at the right edge too.
+		    above. Side by side, parties stay COLUMN_GAP apart and share the
+		    extra width, so the last party ends at the right edge too.
 		]]
-		local stride = partyWidth + COLUMN_GAP
 		if partyColumns == 1 then
 			partyWidth = inner
 		elseif partyColumns > 1 then
-			stride = (inner - partyWidth) / (partyColumns - 1)
+			partyWidth = (inner - (partyColumns - 1) * COLUMN_GAP) / partyColumns
 		end
+		local stride = partyWidth + COLUMN_GAP
 		for _, partyRow in ipairs(partyRows) do
 			local nextY = y
 			for index, lines in ipairs(partyRow) do
@@ -711,12 +711,19 @@ function ns.CreateBuffDutyFrame()
 	title:SetHeight(0)
 
 	--[[
-	    A plain row above Options, shown while Cast Next Buff has no key. It goes
-	    away once a key is bound (UPDATE_BINDINGS asks for a redraw,
-	    Features/Key-Bindings.lua).
+	    A row above Options, flush with it, shown while Cast Next Buff has no
+	    key. A click opens the options panel holding Key Bindings, where Set Key
+	    is (OpenOptionsPanel refuses in combat). It goes away once a key is
+	    bound (UPDATE_BINDINGS asks for a redraw, Features/Key-Bindings.lua).
 	]]
 	keyRow = Kit.AddWindowRow(content)
-	keyRow.left:SetText(GetColor("HELP") .. L["BUFF_DUTY_KEY_ROW"] .. "|r")
+	keyRow.left:SetText(GetColor("INFO") .. L["BUFF_DUTY_KEY_ROW"] .. "|r")
+	keyRow.highlight:Show()
+	keyRow:EnableMouse(true)
+	keyRow:RegisterForClicks("LeftButtonUp")
+	keyRow:SetScript("OnClick", function()
+		ns:OpenOptionsPanel("General")
+	end)
 	keyRow:Hide()
 
 	--[[

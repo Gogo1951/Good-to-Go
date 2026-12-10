@@ -14,9 +14,10 @@ local MODULE = "CurrencyReplenish"
 
 --[[
     How an inbox tells the bank's gold from other mail. A fixed tag, never
-    translated, so a client in another language still finds it.
+    translated, so a client in another language still finds it. The Short
+    Name key is the same in every locale, so the tag stays fixed.
 ]]
-CR.MAIL_SUBJECT = "Currency Replenish // GtG"
+CR.MAIL_SUBJECT = "Currency Replenish // " .. ns.L["ADDON_SHORT_NAME"]
 
 --[[
     MIGRATION (remove after 2026-12-10)

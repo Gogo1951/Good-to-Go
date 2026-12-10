@@ -64,7 +64,7 @@ ns.SPELL_GROUPS = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, Classic Era 1.15.9.71313
+	2026-12-10, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- Each row pairs a single-target spell with its group version, as [singleSpellId] = groupSpellId: Mark of the Wild with Gift of the Wild, Arcane Intellect with Arcane Brilliance, each mage Teleport with its Portal, each paladin Blessing with its Greater Blessing, and the priest buffs with their Prayers.
@@ -83,6 +83,7 @@ wago.tools
 	https://wago.tools/db2/SpellName?build=1.15.9.70576
 	https://wago.tools/db2/Spell?build=1.15.9.70576
 	https://wago.tools/db2/SpellName?build=1.15.9.71313
+	https://wago.tools/db2/Item?build=1.15.9.71313
 
 QuestieDB
 	None.

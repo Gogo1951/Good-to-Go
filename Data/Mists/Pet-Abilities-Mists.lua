@@ -9,7 +9,7 @@ ns.DEMON_ABILITIES = {}
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-10, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- The hunter pet ability ranks and the warlock's demon ability ranks for the Pet What's Next? tab (Features/Enhanced-Spellbook/Whats-Next/Whats-Next-Pet.lua), which shows only where this table has rows.
@@ -22,7 +22,8 @@ Wowhead
 	None.
 
 wago.tools
-	None.
+	https://wago.tools/db2/Item?build=5.5.4.71317
+	https://wago.tools/db2/SpellName?build=5.5.4.71317
 
 QuestieDB
 	None.

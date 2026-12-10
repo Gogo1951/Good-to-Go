@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 --[[
 	Records the spells class trainers offer, per character, so the page can list unlearned spells that the
@@ -129,6 +130,9 @@ end
 local trainerOpen = false
 local training = false -- Train All was confirmed and buys on at each TRAINER_UPDATE
 local pendingKey -- the service just bought, until the list stops offering it
+local run -- this Train All's count when confirmed, and what it has bought so far
+local shortStatus -- the out-of-gold line, shown on What's Next?'s Train All strip until the trainer closes
+local RefreshTrainAll -- below, once the trainer window's button is built
 
 -- Read-only, for Diagnostics' Macro Context.
 function ns.TrainerVisitState()
@@ -185,22 +189,154 @@ local function BuyNext()
 	if key == pendingKey then
 		return
 	end
-	if (GetTrainerServiceCost(index) or 0) > GetMoney() then
+	local cost = GetTrainerServiceCost(index) or 0
+	if cost > GetMoney() then
 		training = false
+		ns.NoteTrainAllOutOfGold(index)
 		return
 	end
 	pendingKey = key
+	if run then
+		run.bought, run.spent = run.bought + 1, run.spent + cost
+	end
 	BuyTrainerService(index)
 end
 
-function ns.StartTrainAll()
-	training, pendingKey = true, nil
-	BuyNext()
+--[[
+	Says in chat, and on the strip, that Train All stopped for gold: how many of the confirmed spells it bought and
+	for what, then the spell it couldn't afford, with its rank.
+]]
+function ns.NoteTrainAllOutOfGold(index)
+	local name, subText = GetTrainerServiceInfo(index)
+	local id = ns.GetTrainerServiceSpellId(index)
+	local spell = id and ns.GetSpellLink(id) or name or ""
+	if subText and subText ~= "" then
+		spell = spell .. " " .. L["WHATS_NEXT_SUBTEXT"]:format(subText)
+	end
+	if run and run.bought > 0 then
+		shortStatus =
+			L["TRAIN_ALL_OUT_OF_GOLD"]:format(run.bought, run.total, ns.CurrencyReplenish.Money(run.spent), spell)
+	else
+		shortStatus = L["TRAIN_ALL_NO_GOLD"]:format(spell)
+	end
+	ns:PrintMessage(shortStatus)
+	RefreshTrainAll()
 end
 
-local function RefreshTrainAll()
+function ns.TrainAllShortStatus()
+	return shortStatus
+end
+
+function ns.StartTrainAll()
+	training, pendingKey, shortStatus = true, nil, nil
+	run = { total = ns.TrainAllSummary() or 0, bought = 0, spent = 0 }
+	BuyNext()
+	RefreshTrainAll()
+end
+
+-- The question Train All asks, read at the click so it names what the trainer offers now; shared by both buttons.
+function ns.ConfirmTrainAll()
+	local count, cost = ns.TrainAllSummary()
+	if count then
+		local money = ns.CurrencyReplenish.Money(cost)
+		local text = count == 1 and L["WHATS_NEXT_TRAIN_ALL_CONFIRM_ONE"]:format(money)
+			or L["WHATS_NEXT_TRAIN_ALL_CONFIRM"]:format(count, money)
+		ns.MenuKit.Confirm(text, ns.StartTrainAll)
+	end
+end
+
+--[[
+	A Train All button on the class trainer's own window, left of its Train button, so it's there without the
+	spellbook open. Its tooltip carries what What's Next?'s strip does: the count, then the total, or the
+	out-of-gold line once Train All stopped for gold. Built on the first class trainer visit, since the trainer
+	window loads only when one opens; hidden with nothing left to learn, and gray while Train All is buying.
+]]
+local trainerButton
+
+-- Read-only, for Diagnostics: the trainer window's Train All button, nil until a class trainer has opened.
+function ns.TrainAllTrainerButton()
+	return trainerButton
+end
+
+local function ShowTrainerButtonTooltip(self)
+	local count, cost = ns.TrainAllSummary()
+	if not count then
+		return
+	end
+	GameTooltip:SetOwner(self, "ANCHOR_TOP")
+	local title, muted = ns.COLORS_RGB.TITLE, ns.COLORS_RGB.MUTED
+	GameTooltip:AddDoubleLine(
+		L["WHATS_NEXT_TRAIN_ALL"],
+		L["ADDON_SHORT_NAME"],
+		title.r,
+		title.g,
+		title.b,
+		muted.r,
+		muted.g,
+		muted.b
+	)
+	GameTooltip:AddDoubleLine(L["WHATS_NEXT_TRAIN_AVAILABLE"], count, 1, 1, 1, 1, 1, 1)
+	local status = ns.TrainAllShortStatus()
+	if status then
+		GameTooltip:AddLine(status, 1, 1, 1, true)
+	else
+		GameTooltip:AddDoubleLine(L["WHATS_NEXT_TRAIN_TOTAL"], ns.CurrencyReplenish.Money(cost), 1, 1, 1, 1, 1, 1)
+	end
+	GameTooltip:Show()
+end
+
+--[[
+    The button hangs off UIParent, never the trainer window (COMPATIBILITY: a frame parented to a Blizzard panel
+    stays protected), so it takes the window's scale and sits in its strata, just above it.
+]]
+local function MatchTrainerFrame()
+	local trainer = _G.ClassTrainerFrame
+	trainerButton:SetScale(trainer:GetEffectiveScale() / UIParent:GetEffectiveScale())
+	trainerButton:SetFrameStrata(trainer:GetFrameStrata())
+	trainerButton:SetFrameLevel(trainer:GetFrameLevel() + 8)
+end
+
+local function BuildTrainerButton()
+	local trainButton = _G.ClassTrainerTrainButton
+	if trainerButton or not (_G.ClassTrainerFrame and trainButton) then
+		return
+	end
+	trainerButton = CreateFrame("Button", nil, UIParent, "UIPanelButtonTemplate")
+	trainerButton:SetText(L["WHATS_NEXT_TRAIN_ALL"])
+	trainerButton:SetSize(trainerButton:GetFontString():GetStringWidth() + 32, trainButton:GetHeight())
+	trainerButton:SetPoint("RIGHT", trainButton, "LEFT", -4, 0)
+	trainerButton:SetScript("OnClick", ns.ConfirmTrainAll)
+	trainerButton:SetScript("OnEnter", ShowTrainerButtonTooltip)
+	trainerButton:SetScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
+	ns.ApplyRestockerElvUISkin(nil, { trainerButton })
+	trainerButton:Hide()
+	-- The window can show after TRAINER_SHOW is handled, so it asks again once it is up.
+	_G.ClassTrainerFrame:HookScript("OnShow", function()
+		RefreshTrainAll()
+	end)
+	_G.ClassTrainerFrame:HookScript("OnHide", function()
+		trainerButton:Hide()
+	end)
+end
+
+function RefreshTrainAll()
 	if ns.RefreshWhatsNextTrainAll then
 		ns.RefreshWhatsNextTrainAll()
+	end
+	if trainerOpen and IsClassTrainer() then
+		BuildTrainerButton()
+	end
+	if trainerButton then
+		local count = ns.TrainAllSummary()
+		MatchTrainerFrame()
+		-- Off the trainer window, so it shows only while that window does.
+		trainerButton:SetShown(count ~= nil and _G.ClassTrainerFrame:IsShown())
+		trainerButton:SetEnabled(not training)
+		if trainerButton:IsMouseOver() and GameTooltip:IsOwned(trainerButton) then
+			ShowTrainerButtonTooltip(trainerButton)
+		end
 	end
 end
 
@@ -224,7 +360,7 @@ function ns:OnTrainerUpdate()
 end
 
 function ns:OnTrainerClosed()
-	trainerOpen, training, pendingKey = false, false, nil
+	trainerOpen, training, pendingKey, run, shortStatus = false, false, nil, nil, nil
 	RefreshTrainAll()
 	NoteLearned()
 	if next(learned) then

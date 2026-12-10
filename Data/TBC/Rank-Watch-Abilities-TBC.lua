@@ -2788,7 +2788,7 @@ ns.RANK_WATCH_ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, TBC Anniversary 2.5.6.71321
+	2026-12-10, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Built by Tools/Build-Rank-Watch-Abilities.py from Rank Sentinel's AbilityData/TBC.lua (MIT, Copyright (c) 2021 Gogo1951), the abilities its "Include" column keeps: heals and other spells players lower on purpose are left out there, not here.
@@ -2807,6 +2807,7 @@ wago.tools
 	https://wago.tools/db2/SpellLevels?build=2.5.6.70577
 	https://wago.tools/db2/Spell?build=2.5.6.70577
 	https://wago.tools/db2/SpellName?build=2.5.6.71321
+	https://wago.tools/db2/Item?build=2.5.6.71321
 
 QuestieDB
 	None.

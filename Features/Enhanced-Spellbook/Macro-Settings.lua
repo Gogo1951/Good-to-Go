@@ -81,6 +81,7 @@ local function StoreSetting(macro, key, value)
 	SpellSettings(key)[SettingsKey(macro)] = value
 end
 
+-- Also read by the target priority (Features/Enhanced-Spellbook/Target-Priority.lua), which stores a list the same way.
 ns.GetMacroSetting = GetSetting
 ns.StoreMacroSetting = StoreSetting
 

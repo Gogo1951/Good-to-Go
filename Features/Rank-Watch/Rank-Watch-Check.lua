@@ -19,6 +19,8 @@ local RANK_WATCH = Data.RANK_WATCH
         lowers a buff's rank on its own to fit a low-level target, so a rank lowered for a lowbie is never
         reported. Detection passes the recipient's level only when it knows the cast landed on another friendly
         player or a group member's pet, and drops the cast outright when it can't tell how low that recipient is.
+        On WoW Forever, a heal read from the damage meter and the player's own pet's helpful cast are capped by
+        the lowest level in the group instead, since the recipient isn't known.
 
     Once per caster and ladder a session, and once per caster, level and spell until the next version (settings.announced,
     shared through NOTIFY with every Rank Watch and Rank Sentinel in the group).
@@ -103,7 +105,10 @@ end
 function ns.BuildRankWatchSelfLine(castRow, betterRow, pet)
 	local cast, better = RankLink(castRow, true), RankLink(betterRow, true)
 	if pet then
-		return L[MessageKey("RANK_WATCH_PRINT_SELF", pet)]:format(pet.name, cast, better, betterRow.level)
+		local line = L[MessageKey("RANK_WATCH_PRINT_SELF", pet)]:format(pet.name, cast, better, betterRow.level)
+		-- A hunter's pet line adds how the rank is learned, where this client's pet data says.
+		local how = not pet.isDemon and ns.PetRankHowLine(betterRow.id)
+		return how and (line .. " " .. how) or line
 	end
 	return L["RANK_WATCH_PRINT_SELF"]:format(cast, better, betterRow.level)
 end

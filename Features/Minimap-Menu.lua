@@ -237,7 +237,11 @@ end
 -- Main Menu
 --------------------------------------------------------------------------------
 
--- Leads, since the button's icon shows it.
+--[[
+    Current Food leads, since the button's icon shows it: the food the Food
+    macro eats, or the "no suitable food" line while nothing resolves (or the
+    item cache is still cold), and Ignore while there is a food to ignore.
+]]
 local function AddCurrentFood(entries)
 	entries[#entries + 1] = { kind = "status", left = L["MINIMAP_BEST_FOOD"] }
 	local foodID, foodLink = ns.bestFoodID, ns.bestFoodLink
@@ -260,7 +264,7 @@ local function AddBuffDuty(entries)
 	local paused = ns.IsBuffDutyHiddenThisSession()
 	local opens = enabled and not paused
 	local right, rightColor = OnOff(enabled)
-	-- Closed for the session is a word for not acting, so it sits back in gray (MINIMAP MENU → Layout).
+	-- Paused for the session is a word for not acting, so it sits back in gray (MINIMAP MENU → Layout).
 	if paused then
 		right, rightColor = L["MENU_BUFF_DUTY_PAUSED"], "MUTED"
 	end
@@ -278,8 +282,18 @@ local function AddBuffDuty(entries)
 	if paused then
 		entries[#entries + 1] = { kind = "note", left = L["MENU_BUFF_DUTY_PAUSED_NOTE"] }
 	end
+	-- Paladins start unticked under Classes, so a Paladin's window never comes while the switch reads On.
+	local _, class = UnitClass("player")
+	if enabled and class == "PALADIN" and not ns.IsBuffDutyTrackingForClass() then
+		entries[#entries + 1] = { kind = "note", left = L["MENU_BUFF_DUTY_PALADIN_NOTE"] }
+	end
+	-- While Paused, Toggle brings the window back and leaves the switch on; otherwise it flips the switch.
 	entries[#entries + 1] = ToggleRow(function()
-		feature.apply(not enabled)
+		if paused then
+			ns.SetBuffDutyOn(true)
+		else
+			feature.apply(not enabled)
+		end
 	end)
 end
 
@@ -414,6 +428,7 @@ local function AddIgnoreList(entries)
 	end
 
 	entries[#entries + 1] = { kind = "status", left = L["MINIMAP_IGNORE_LIST"] }
+	entries[#entries + 1] = { kind = "note", left = L["MINIMAP_IGNORE_LIST_NOTE"] }
 	AddList(entries, rows)
 	entries[#entries + 1] = ActionRow(L["MENU_CLEAR_IGNORE"], ClearIgnoreList)
 	return isLoading

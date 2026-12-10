@@ -10,8 +10,9 @@ local CR = ns.CurrencyReplenish
     stays protected for good, and anything written to the panel taints it.
 ]]
 
-CR.TAB_SIZE = 32
-CR.TAB_TOP = 64 -- down from the mail window's top: Play It Forward's gift tab is at 48
+-- Play It Forward's gift tab, matched: a 40 square holding a 32 icon, so the border shows round it.
+CR.TAB_SIZE = 40
+CR.TAB_TOP = 48 -- down from the mail window's top; under any tab already there (Stacking, below)
 local ICON_SIZE = 32
 local EDGE_SIZE = 16
 local INSET = 4
@@ -186,10 +187,12 @@ end
 -- Stacking Under Other Add-ons' Tabs
 --------------------------------------------------------------------------------
 
--- In screen pixels: a frame whose left edge is this close to the mail window's right edge sits on it.
+-- In screen pixels: a frame starting this far inside the mail window's right edge still hangs off it.
 local EDGE_SLOP = 2
--- Wider or taller than this, a frame on that edge is a window, not a tab.
+-- Wider or taller than this, a frame beside the mail window is a window, not a tab.
 local MAX_SIDE_TAB = 64
+-- Between this tab and the one above it.
+local STACK_GAP = 4
 local NUDGE = 0.5
 
 local function ScreenBox(frame)
@@ -201,9 +204,14 @@ local function ScreenBox(frame)
 	return left * scale, top * scale, frame:GetWidth() * scale, frame:GetHeight() * scale
 end
 
--- Shown frames on the mail window's right edge, as screen top and bottom.
+--[[
+    Shown tab-sized frames in the column this tab hangs in, off the mail
+    window's right edge, as screen top and bottom: flush on the edge or
+    floating a little off it, whichever add-on made them.
+]]
 local function SideTabs(host, edge, scale)
 	local found = {}
+	local columnRight = edge + CR.TAB_SIZE * tab:GetEffectiveScale()
 	for _, parent in ipairs({ UIParent, host }) do
 		for _, child in ipairs({ parent:GetChildren() }) do
 			-- IsForbidden first: any other call on a frame the game locks away is an error.
@@ -211,7 +219,8 @@ local function SideTabs(host, edge, scale)
 				local left, top, width, height = ScreenBox(child)
 				if
 					left
-					and math.abs(left - edge) <= EDGE_SLOP
+					and left >= edge - EDGE_SLOP
+					and left < columnRight
 					and width <= MAX_SIDE_TAB * scale
 					and height <= MAX_SIDE_TAB * scale
 				then
@@ -232,13 +241,14 @@ local function StackTop(host)
 	local scale = host:GetEffectiveScale()
 	local others = SideTabs(host, hostLeft + hostWidth, scale)
 	local tabHeight = CR.TAB_SIZE * tab:GetEffectiveScale()
+	local gap = STACK_GAP * scale
 	local top = hostTop - CR.TAB_TOP * scale
 	local moved = true
 	while moved do
 		moved = false
 		for _, other in ipairs(others) do
-			if other.top > top - tabHeight + NUDGE and other.bottom < top - NUDGE then
-				top = other.bottom
+			if other.top + gap > top - tabHeight + NUDGE and other.bottom - gap < top - NUDGE then
+				top = other.bottom - gap
 				moved = true
 			end
 		end
@@ -291,6 +301,8 @@ end
 
 local function SyncTabSoon()
 	CR.SyncTab()
+	-- Next frame too: another add-on's tab shown on the same mailbox opening is up by then, so this one doesn't jump later.
+	C_Timer.After(0, CR.SyncTab)
 	if not ticker then
 		ticker = C_Timer.NewTicker(RECHECK, Recheck)
 	end

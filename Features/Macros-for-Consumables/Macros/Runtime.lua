@@ -193,13 +193,3 @@ function GtGMoving()
 		ns.ShowUIError(SPELL_FAILED_MOVING)
 	end
 end
-
---[[
-    MIGRATION (remove after 2026-12-08): the names these callbacks had before
-    the GtG prefix. A macro body written under them can still be pressed before
-    its next rewrite, such as after logging in mid-combat.
-]]
-ConnoisseurFire = GtGFire
-ConnoisseurTip = GtGTip
-ConnoisseurTipIf = GtGTipIf
-ConnoisseurNoItem = GtGNoItem

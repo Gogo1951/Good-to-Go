@@ -4,6 +4,8 @@ local _, ns = ...
 -- Game Names
 --------------------------------------------------------------------------------
 
+-- The client's names for game records our strings mention, read by ID (Style Guide → GAME NAMES).
+
 function ns.GetWellFedName()
 	return C_Spell.GetSpellName(ns.WELL_FED_SPELL_ID) or ""
 end
@@ -73,6 +75,8 @@ function ns.KnowsAny(spellList)
 	end
 	return false
 end
+
+-- The racial cooldown Cannibalize (Tools-Forsaken.lua) and Rapid Regeneration (Tools-Troll.lua) share.
 
 -- Keyed by spell so a second read of the same cooldown never stacks another timer.
 local rebuildAt = {}

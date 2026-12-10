@@ -183,8 +183,7 @@ function ns:BuildRankWatchContextReport()
 		lines[#lines + 1] = "Rank Watch is not part of this flavor."
 		return table.concat(lines, "\n")
 	end
-	-- Read straight from the saved table: ns.RankWatchSettings also runs a migration, and a probe never writes.
-	local settings = ns.db and ns.db.global.rankWatch
+	local settings = ns.RankWatchSettings()
 	if not settings then
 		lines[#lines + 1] = "Saved variables are not loaded yet."
 		return table.concat(lines, "\n")
@@ -205,7 +204,6 @@ function ns:BuildRankWatchContextReport()
 		tostring(settings.graceMaxLevel),
 		tostring(settings.graceLeveling)
 	)
-	lines[#lines + 1] = string.format("Rank Sentinel's settings brought over: %s", YesNo(settings.importedStandalone))
 	-- Each whisper's own text: unset follows the Send Messages In language's default, empty sends nothing.
 	local function TextState(key)
 		local saved = settings[key]
@@ -627,6 +625,19 @@ local RANK_COLUMNS = {
 }
 
 ns.AppendDiagnosticRows(ns.DIAGNOSTIC_DATA_SOURCES, {
+	-- The worn buffs that hit back, whose damage WoW Forever's damage meter books to the wearer, keyed by spell.
+	{
+		label = "Game-IDs",
+		sources = {
+			{
+				table = "RANK_WATCH_WORN_DAMAGE_SPELL_IDS",
+				kind = "spell",
+				rowId = function(key)
+					return key
+				end,
+			},
+		},
+	},
 	{
 		label = "Rank-Watch-Abilities",
 		sources = {

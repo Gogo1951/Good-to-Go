@@ -16,31 +16,16 @@ ns.ADDON_TITLE = L["ADDON_TITLE"]
 ns.SAVED_VARIABLES_NAME = "GoodToGoDB"
 
 --[[
-    The add-ons Good to Go replaces that rewrite its macros, or report every
-    low rank twice, if both run, by installed folder (Rank Sentinel under
-    either folder name it has shipped with, Data.RANK_WATCH.STANDALONE_FOLDERS).
+    The add-ons Good to Go replaces that report every low rank twice if both
+    run, by installed folder (Rank Sentinel under either folder name it has
+    shipped with, Data.RANK_WATCH.STANDALONE_FOLDERS).
     Features/Replaced-Addons.lua turns any of them that is
     running off at login and offers a reload. This is no migration and has no end date: a
-    player can install Good to Go, or turn the old add-on back on, long after
-    the settings import below is gone.
+    player can install Good to Go, or turn the old add-on back on, at any
+    time. Connoisseur & Restocker is taken over by Handover-Kit instead
+    (Features/Core.lua).
 ]]
-ns.REPLACED_ADDONS = { "Consumable-Connoisseur", "Rank-Sentinel", "RankSentinel" }
-
---[[
-    MIGRATION (remove after 2026-12-08): the add-ons Good to Go
-    replaces, by installed folder. Features/Legacy-Migration.lua copies the settings of the
-    ones with a saved-variables table here from their own table, which the
-    client loads only while that add-on is enabled, then turns every one of
-    them off itself and offers a reload. The ones also in ns.REPLACED_ADDONS
-    are turned off by that, which stays when this goes.
-]]
-ns.LEGACY_ADDONS = {
-	{ folder = "Consumable-Connoisseur", savedVariables = "ConnoisseurDB" },
-	{ folder = "MacroSpellbook" },
-	-- Rank Sentinel, under either folder name it has shipped with (Data.RANK_WATCH.STANDALONE_FOLDERS).
-	{ folder = "Rank-Sentinel" },
-	{ folder = "RankSentinel" },
-}
+ns.REPLACED_ADDONS = { "Rank-Sentinel", "RankSentinel" }
 
 --------------------------------------------------------------------------------
 -- Brand Colors
@@ -164,6 +149,7 @@ ns.OPTIONS_REGISTRY = {
 	BuffDutyFood = ADDON_NAME .. "_BuffDutyFood",
 	BuffDutyWeaponBuffs = ADDON_NAME .. "_BuffDutyWeaponBuffs",
 	BuffDutyScrolls = ADDON_NAME .. "_BuffDutyScrolls",
+	BuffDutyMageScrolls = ADDON_NAME .. "_BuffDutyMageScrolls",
 	BuffDutyElixirs = ADDON_NAME .. "_BuffDutyElixirs",
 	BuffDutyOther = ADDON_NAME .. "_BuffDutyOther",
 	Restocker = ADDON_NAME .. "_Restocker",
@@ -240,7 +226,6 @@ ns.ICON_RESTOCKER = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\
     mark can change without the headings following it.
 ]]
 ns.RESTOCKER_WINDOW_COLORS = {
-	DASH_NOT_APPLICABLE = "474747", -- Dark Gray: Settings That Cannot Apply
 	KEEP_SHORT = "FFD100", -- Yellow: A Keep Amount the Bags Are Short Of
 }
 
@@ -569,7 +554,11 @@ ns.SPELL_RANK_LINE_VALUE_COLOR = "TEXT"
 -- The arrow beside the rank the tooltip is about.
 ns.SPELL_RANK_SELECTED_COLOR = "INFO"
 
--- Dark leather beside the parchment, so the docked panels read as part of the window.
+--[[
+    Dark leather beside the parchment, so the docked panels read as part of the window.
+    Raw hex like ns.PALETTE, converted with ns.HexToColorList for both docked panels
+    in Features/Enhanced-Spellbook/Macro-Builder/Panel-Widgets.lua.
+]]
 ns.CONDITIONALS_COLORS = {
 	PANEL_FILL = "2A241C",
 	PANEL_EDGE = "4D4232",
@@ -676,7 +665,7 @@ Data.SELF_REFRESH_MISSING = 0
 Data.SELF_REFRESH_CHOICES = { "OFF", 0, 10, 5, 3 }
 
 -- In the order the window draws them.
-Data.BUFF_DUTY_ROWS = { "self", "food", "weapons", "scrolls", "elixirs", "other" }
+Data.BUFF_DUTY_ROWS = { "self", "food", "weapons", "scrolls", "mageScrolls", "elixirs", "other" }
 Data.BUFF_DUTY_ROW_WHEN = {
 	ALWAYS = "ALWAYS",
 	GROUP = "GROUP",
@@ -686,8 +675,9 @@ Data.BUFF_DUTY_ROW_WHEN_ORDER = { "ALWAYS", "GROUP", "RAID" }
 
 --[[
     The Self-Buffs types, each by its name's locale key: the Enhanced
-    Spellbook's headings, and Poisons, which it has none for. The window and
-    the menus list them by name, A to Z.
+    Spellbook's headings, Poisons, which it has none for, and Self Only, the
+    plain self-buffs, so they aren't a second "Self-Buffs" under that heading.
+    The window and the menus list them by name, A to Z.
 ]]
 Data.BUFF_DUTY_SELF_TYPE_LABELS = {
 	aspects = "CATEGORY_ASPECTS",
@@ -698,7 +688,7 @@ Data.BUFF_DUTY_SELF_TYPE_LABELS = {
 	pets = "CATEGORY_PETS",
 	poisons = "STARTER_POPUP_POISONS_HEADER",
 	seals = "CATEGORY_SEALS",
-	self = "CATEGORY_SELF_BUFFS",
+	self = "BUFF_DUTY_SELF_ONLY",
 	threat = "CATEGORY_THREAT",
 	utility = "CATEGORY_UTILITY",
 }

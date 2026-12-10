@@ -189,6 +189,7 @@ end
 -- Asking
 --------------------------------------------------------------------------------
 
+-- False while the same ask went out the same way under ASK_COOLDOWN ago. The Party-Buffs menu (Buff-Duty-Party-Buffs.lua) disables its ask rows by it.
 function ns.CanAskForBuff(way, key)
 	local last = lastAsked[way][key]
 	return not (last and GetTime() - last < ASK_COOLDOWN)

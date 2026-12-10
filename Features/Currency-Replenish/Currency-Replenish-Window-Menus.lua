@@ -161,6 +161,7 @@ local function AcceptOtherAmount(popup, key)
 	local gold = box and tonumber(box:GetText())
 	gold = gold and math.floor(gold) or nil
 	CR.SetKeeps(key, (gold and gold > 0) and gold or nil)
+	ns.RefreshSettings()
 end
 
 StaticPopupDialogs[CR.KEEPS_POPUP] = {

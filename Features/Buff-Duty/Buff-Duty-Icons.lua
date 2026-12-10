@@ -17,6 +17,7 @@ local ICON_SIZE = Data.BUFF_DUTY_ICON_SIZE
 local ASK_MARK_TEXTURE = "Interface/GossipFrame/GossipGossipIcon"
 local ASK_MARK_SIZE = 8 -- on the Spacing Scale, small enough to leave the icon readable under it
 
+-- The list's icons, shared with the window and the cooldown and range passes (Buff-Duty-Icon-State.lua).
 local pool = ns.buffDutyIconPool
 
 -- A click and a key press both skip flagged players; the line prints at most once a minute between them.

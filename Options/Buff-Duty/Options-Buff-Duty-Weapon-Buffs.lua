@@ -210,13 +210,12 @@ function ns.BuildBuffDutyWeaponBuffsOptions()
 		end
 	end
 
-	-- With Buff Duty on, the line names this page's own switch, on the Buff Duty page, while that is off.
+	-- With Buff Duty on, the line names this page's own switch, Show in Buff Duty, above, while that is off.
 	ns.AddFeatureOffLine(options.args, "buffWindow.enabled", {
 		isOn = function()
 			return Settings().weaponEnabled
 		end,
 		name = "BUFF_DUTY_WEAPON_ENABLE",
-		page = "TAB_BUFF_DUTY",
 	})
 	return options
 end

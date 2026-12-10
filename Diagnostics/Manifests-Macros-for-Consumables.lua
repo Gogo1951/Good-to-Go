@@ -36,7 +36,10 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(C_AddOns) == "table" and type(C_AddOns.GetNumAddOns) == "function"
 		end,
 	},
-	-- The legacy import (Features/Legacy-Migration.lua) turns the add-ons this one replaces off, or on for one character to read them.
+	--[[
+	    The replaced add-ons are turned off (Features/Replaced-Addons.lua), and
+	    Handover-Kit takes Connoisseur & Restocker over (Features/Core.lua): its disable and its reload popup.
+	]]
 	{
 		"C_AddOns.DisableAddOn",
 		function()
@@ -44,9 +47,33 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 		end,
 	},
 	{
-		"C_AddOns.EnableAddOn",
+		"DisableAddOn (legacy)",
 		function()
-			return type(C_AddOns) == "table" and type(C_AddOns.EnableAddOn) == "function"
+			return type(_G.DisableAddOn) == "function"
+		end,
+	},
+	{
+		"C_AddOns.IsAddOnLoaded",
+		function()
+			return type(C_AddOns) == "table" and type(C_AddOns.IsAddOnLoaded) == "function"
+		end,
+	},
+	{
+		"IsAddOnLoaded (legacy)",
+		function()
+			return type(_G.IsAddOnLoaded) == "function"
+		end,
+	},
+	{
+		"StaticPopup_Show",
+		function()
+			return type(StaticPopup_Show) == "function"
+		end,
+	},
+	{
+		"ReloadUI",
+		function()
+			return type(ReloadUI) == "function"
 		end,
 	},
 	-- The mini-map menu closes once the cursor leaves it, read this way so a controller's virtual cursor counts (Features/Menu-Kit.lua).
@@ -56,7 +83,7 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(GetCursorPosition) == "function"
 		end,
 	},
-	-- Options item lists and the Staples window ask this before naming an item.
+	-- Options item lists and the Staples window ask this before naming an item (Features/Item-Info.lua).
 	{
 		"C_Item.IsItemDataCachedByID",
 		function()
@@ -1043,33 +1070,16 @@ local function AppendMacroWriting(lines)
 		callbacks[#callbacks + 1] = string.format("%s %s", name, YesNo(type(_G[name]) == "function"))
 	end
 	lines[#lines + 1] = "Macro callbacks defined: " .. table.concat(callbacks, ", ")
-	--[[
-	    MIGRATION (remove after 2026-12-08)
-	    The settings import (Legacy-Migration.lua) reads an old add-on's table
-	    only in a session where that add-on is loaded, and only while its
-	    legacyImported entry is unset or from an older rule: 2 means done,
-	    "declined" means the player said no, and neither is asked again.
-	]]
+	-- Handover-Kit's takeover of Connoisseur & Restocker (Features/Core.lua), recorded in global.handover.
+	local handover = global and global.handover
+	local record = type(handover) == "table" and handover["Consumable-Connoisseur"] or nil
 	local imported = global and global.legacyImported
-	local imports = {}
-	for _, legacy in ipairs(ns.LEGACY_ADDONS or {}) do
-		local key = legacy.savedVariables
-		if key then
-			local _, _, _, loadable, reason = C_AddOns.GetAddOnInfo(legacy.folder)
-			imports[#imports + 1] = string.format(
-				"%s loaded %s (%s), its table present %s, import stamp %s",
-				legacy.folder,
-				YesNo(C_AddOns.IsAddOnLoaded(legacy.folder)),
-				tostring(reason or (loadable and "loadable") or "not loadable"),
-				YesNo(type(_G[key]) == "table"),
-				tostring(type(imported) == "table" and imported[key] or nil)
-			)
-		end
-	end
 	lines[#lines + 1] = string.format(
-		"Settings import: %s // question waiting for this login: %s",
-		#imports > 0 and table.concat(imports, "; ") or "(none)",
-		YesNo(ns.IsLegacyImportPending and ns.IsLegacyImportPending())
+		"Connoisseur handover: ConnoisseurDB present %s, settings copied %s, account step ran %s, old import stamp %s",
+		YesNo(type(_G.ConnoisseurDB) == "table"),
+		YesNo(type(record) == "table" and type(record.copy) == "table"),
+		YesNo(type(record) == "table" and record.account == true),
+		tostring(type(imported) == "table" and imported.ConnoisseurDB or nil)
 	)
 	--[[
 	    Macro names on action buttons are hidden by fading each button's name
@@ -1263,7 +1273,11 @@ local function AppendChoices(lines)
 		missingScrolls and table.concat(missingScrolls, ", ") or "(none)"
 	)
 	AppendScrollTypes(lines, profile)
-	-- Tracked needs the switch, its mode, the lowest pet buff food's level and a live pet of any class.
+	--[[
+	    Tracked means every gate passes: the switch, its mode, the level the
+	    food needs (the lowest of this client's pet buff foods, Scanner-Auras.lua),
+	    and a live pet of any class. A client with no pet buff foods never tracks.
+	]]
 	local petBuffFoods, petBuffMinLevel = 0, nil
 	for _, row in pairs(ns.PET_BUFF_FOODS or {}) do
 		petBuffFoods = petBuffFoods + 1
@@ -1768,7 +1782,11 @@ local function AppendSelection(lines)
 	end
 end
 
--- Current Food needs the pick's link too, and reads as no suitable food without it.
+--[[
+    What the mini-map button shows and its consumable clicks do
+    (Minimap-Button.lua, Minimap-Menu.lua, Macro-Notes.lua). Current Food
+    needs the pick's link too, and reads as no suitable food without it.
+]]
 local function AppendMinimap(lines)
 	local profile = ns.db and ns.db.profile
 	if not profile then
@@ -2228,11 +2246,11 @@ function ns:BuildReadinessDiagnosticReport()
 		YesNo(ns.db.profile)
 	)
 	--[[
-	    The report hears READY_CHECK only while its switch is on
-	    (ns.SyncReadinessReportEvents, at login and from the switch). The
-	    subscription itself is Core's own state, so this reads the event's
-	    standing on this client; the Event Log shows each READY_CHECK that
-	    arrives.
+	    The report hears READY_CHECK and PLAYER_ENTERING_WORLD only while its
+	    switch is on (ns.SyncReadinessReportEvents, at login and from the
+	    switch). The subscription itself is Core's own state, so this reads the
+	    event's standing on this client; the Event Log shows each READY_CHECK
+	    that arrives.
 	]]
 	local isEventValid = C_EventUtils and C_EventUtils.IsEventValid
 	local listed = false
@@ -2257,7 +2275,19 @@ function ns:BuildReadinessDiagnosticReport()
 	)
 	-- An arena drops the buff, expiring and missing-item clauses, and an arena or battleground the PvP entry.
 	lines[#lines + 1] = string.format("Instance type: %s", tostring(select(2, IsInInstance())))
-	-- A ready check can only start in a group, so solo the report never runs.
+	--[[
+	    Walking into a dungeon or raid prints the report once, a few seconds
+	    after the loading screen and never on a reload; it stays quiet while
+	    the remembered instance is still the one you're in.
+	]]
+	local instanceType = select(2, IsInInstance())
+	lines[#lines + 1] = string.format(
+		"Dungeon or raid entry: in one now %s (instance ID %s) // already printed for instance %s",
+		YesNo(instanceType == "party" or instanceType == "raid"),
+		tostring(select(8, GetInstanceInfo())),
+		ns.ReadinessEnteredInstance and tostring(ns.ReadinessEnteredInstance()) or "not loaded"
+	)
+	-- A ready check can only start in a group; a dungeon or raid entry prints solo too.
 	lines[#lines + 1] = string.format(
 		"In group: %s // In raid: %s // Members: %d",
 		tostring(IsInGroup()),
@@ -2290,7 +2320,8 @@ function ns:BuildReadinessDiagnosticReport()
 		--[[
 		    The gates behind each line besides its own switch
 		    (Readiness-Report.lua): a line whose gate is closed stays silent
-		    even while what it checks is missing.
+		    even while what it checks is missing. Item lines stay silent before
+		    the first bag scan, and count an ignored item as carried.
 		]]
 		local profile = ns.db.profile
 		local okGates, gates = pcall(function()
@@ -2846,6 +2877,7 @@ ns.DIAGNOSTIC_ITEM_ID_CONSTANTS = {
 ns.DIAGNOSTIC_OTHER_ID_CONSTANTS = {
 	"ALCHEMY_SKILL_LINE_ID",
 	"CALL_PET_FLYOUT_ID",
+	"COMPREHENSION_SKILL_LINE_ID",
 	"ENGINEERING_SKILL_LINE_ID",
 	"FIRST_AID_SKILL_LINE_ID",
 	"FISHING_SKILL_LINE_ID",

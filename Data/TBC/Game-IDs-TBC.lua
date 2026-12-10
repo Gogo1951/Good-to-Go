@@ -107,11 +107,14 @@ ns.FOOD_SPELL_ID = 433
 ns.DRINK_SPELL_ID = 430
 ns.BLOODRAGE_SPELL_ID = 2687
 
+-- [spellID] = true, keyed by each ladder's first rank
+ns.RANK_WATCH_WORN_DAMAGE_SPELL_IDS = {}
+
 --[[
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, TBC Anniversary 2.5.6.71321
+	2026-12-10, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Single spell, item, race and skill-line IDs the feature code reads by name, grouped by use. The client supplies every name the player sees from these IDs.
@@ -124,6 +127,7 @@ Notes
 	- The Options Examples: RANK_SWAP_SAMPLE_SPELL_ID is Renew (Rank 6, 6078), which the Swap New Ranks Example shows replacing Rank 5 (6077); both ranks are in this client's spell tables (Spell, build 2.5.6.71321). Big Bear Meat (3730) and Oily Blackmouth (6358) are the two pet foods the Avoid Crafting Reagents tooltip names, read for their names.
 	- ns.PET_BUFF_FOODS holds the Hunter and Warlock pet buff foods: the pet-buff override offers the highest rank the bags hold, settingKey names each food's petBuffTypes toggle, and requiredLevel is the level a player needs before the food is offered.
 	- The profession skill lines are the ones the usability gates read ranks from; each is found in the skill list by the name the client gives its ID. The Goblin Engineer specialization is what Diagnostics checks the player for.
+	- RANK_WATCH_WORN_DAMAGE_SPELL_IDS is empty here: only WoW Forever's Rank Watch reads the damage meter (Features/Rank-Watch/Rank-Watch-Detection-Forever.lua), the one place a worn buff's damage is booked to the wrong player.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query

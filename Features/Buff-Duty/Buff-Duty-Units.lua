@@ -68,8 +68,10 @@ function BuffDuty.HoldGroupMembers(hold)
 end
 
 --[[
-    SOLO is the Solo group context. Someone outside your group is judged as
-    when you're solo, so your own group doesn't change what they're offered.
+    Whether a Count as Tanks entry (a class token, or Data.TANK_WHEN_PET)
+    applies right now; SOLO is the Solo group context. Someone outside your
+    group is judged as when you're solo, so your own group doesn't change what
+    they're offered.
 ]]
 local function CountsAsTank(key)
 	local when = key and ns.db.global.buffWindow.tankWhen[key]
@@ -199,8 +201,13 @@ local function FlaggedName(unit)
 	if not ns.IsPlain(flagged) or not flagged then
 		return nil
 	end
+	-- In class color, as every player's name in a printed line.
 	local name = GetUnitName(unit, false)
-	return ns.IsPlain(name) and name or nil
+	if not ns.IsPlain(name) then
+		return nil
+	end
+	local _, class = UnitClass(unit)
+	return ns.ClassColoredName(name, class)
 end
 
 --[[
@@ -303,12 +310,29 @@ local function RoleIcon(role)
 end
 
 --[[
-    A player's row label: role icon, then the name in its class color -- the
-    color already says the class, so the icon says the role. `unit` is nil for
-    a stranger out of sight, who is shown as damage.
+    The name a row shows: the first name only. WoW Forever names players
+    "First Last" with no realm, so this drops a realm and then everything after
+    the first space; a realm client's short name has no space and comes through
+    whole. A secret name is passed through untouched.
+]]
+function BuffDuty.FirstName(name)
+	if type(name) ~= "string" or not ns.IsPlain(name) then
+		return name
+	end
+	local short = Ambiguate(name, "short")
+	return short:match("^%S+") or short
+end
+
+--[[
+    A player's row label: role icon, then the first name in its class color --
+    the color already says the class, so the icon says the role. `unit` is nil
+    for a stranger out of sight, who is shown as damage.
 ]]
 function BuffDuty.PlayerLabel(name, class, unit)
-	return RoleIcon(BuffDuty.RoleOf(unit, class)) .. (ns.GetClassColor(class) or ns.GetColor("TEXT")) .. name .. "|r"
+	return RoleIcon(BuffDuty.RoleOf(unit, class))
+		.. (ns.GetClassColor(class) or ns.GetColor("TEXT"))
+		.. BuffDuty.FirstName(name)
+		.. "|r"
 end
 
 --------------------------------------------------------------------------------

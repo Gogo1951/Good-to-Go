@@ -99,6 +99,21 @@ function ns.BuildSpellbookControls(page)
 				ns:OnActionbarSlotChanged() -- redraws the glows, and brings Mark All Spells as Placed back
 			end)
 		end
+		--[[
+			Update Old Ranks on Your Bars: every spell button (not a macro) holding a lower rank than known, swapped
+			to the highest; with how many on the right, and gray with nothing to update.
+		]]
+		if ns.HAS_SPELL_RANKS then
+			local count = ns.OldRankButtonCount()
+			rootDescription:CreateSpacer()
+			rootDescription:CreateDivider()
+			local update = rootDescription:CreateButton(L["SPELLBOOK_UPDATE_OLD_RANKS"], ns.UpdateOldRanksOnBars)
+			update:SetValue(
+				count == 1 and L["SPELLBOOK_UPDATE_OLD_RANKS_ONE"]
+					or L["SPELLBOOK_UPDATE_OLD_RANKS_COUNT"]:format(count)
+			)
+			update:SetEnabled(count > 0)
+		end
 	end
 
 	-- the controls row: on the dark frame under the title, from clear of the portrait to the frame's right

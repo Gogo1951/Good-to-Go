@@ -334,7 +334,7 @@ ns.FOOD_AND_WATER = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, WoW Forever 1.60.1.71309
+	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
 
 Notes
 	- Every food and drink this client knows that restores health or mana while seated, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Food and Water macros and the buff-food choices.
@@ -412,6 +412,13 @@ wago.tools
 	https://wago.tools/db2/SpellEffect?build=1.60.1.71309
 	https://wago.tools/db2/SpellMisc?build=1.60.1.71309
 	https://wago.tools/db2/SpellDuration?build=1.60.1.71309
+	https://wago.tools/db2/Item?build=1.60.1.71346
+	https://wago.tools/db2/SpellName?build=1.60.1.71346
+	https://wago.tools/db2/ItemXItemEffect?build=1.60.1.71346
+	https://wago.tools/db2/ItemEffect?build=1.60.1.71346
+	https://wago.tools/db2/SpellEffect?build=1.60.1.71346
+	https://wago.tools/db2/SpellMisc?build=1.60.1.71346
+	https://wago.tools/db2/SpellDuration?build=1.60.1.71346
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Forever/foreverItemDB.lua

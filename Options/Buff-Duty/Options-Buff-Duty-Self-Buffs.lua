@@ -59,7 +59,7 @@ local function Settings()
 	return ns.db.global.buffWindow
 end
 
--- A caption beside its dropdown, at the tree pane's own widths.
+-- A caption beside its dropdown. The tree's pane is narrower than the panel: its own caption and control widths.
 local function TreeRow(order, caption, control)
 	control.name = ""
 	control.width = Kit.TREE_CONTROL_WIDTH
@@ -68,8 +68,9 @@ end
 
 --[[
     A type's own Show in Buff Duty, When to Use, Show and Use with Cast Next
-    Buff, as its menu in the window has them, keyed by `prefix`. Takes the
-    orders `order` to `order` + 0.4.
+    Buff, as its menu in the window has them, keyed by `prefix`, a spacer
+    between each as a category's page has them (ns.AddBuffDutyRowControls).
+    Takes the orders `order` to `order` + 0.4.
 ]]
 local function AddTypeControls(args, prefix, row, order)
 	local BuffDuty = ns.BuffDuty
@@ -87,6 +88,7 @@ local function AddTypeControls(args, prefix, row, order)
 			ns.RefreshBuffDuty()
 		end,
 	}
+	args[prefix .. "spaceRowOn"] = Kit.Spacer(order + 0.05)
 	local values = {}
 	for _, value in ipairs(Data.BUFF_DUTY_ROW_WHEN_ORDER) do
 		values[value] = L["BUFF_DUTY_ROW_WHEN_" .. value]
@@ -104,6 +106,7 @@ local function AddTypeControls(args, prefix, row, order)
 			ns.RefreshBuffDuty()
 		end,
 	})
+	args[prefix .. "spaceRowWhen"] = Kit.Spacer(order + 0.12)
 	args[prefix .. "rowShow"] = TreeRow(order + 0.2, L["BUFF_DUTY_REFRESH"], {
 		type = "select",
 		desc = L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"],
@@ -117,6 +120,7 @@ local function AddTypeControls(args, prefix, row, order)
 			ns.RefreshBuffDuty()
 		end,
 	})
+	args[prefix .. "spaceRowShow"] = Kit.Spacer(order + 0.25)
 	args[prefix .. "rowKey"] = {
 		type = "toggle",
 		name = L["BUFF_DUTY_ROW_KEY"]:format(L["BUFF_KEY"]),

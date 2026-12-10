@@ -5,7 +5,8 @@ local Kit = ns.OptionsKit
 --[[
     The pages for the consumables any class keeps up, one per category (and
     section of the Buff Duty window), under Buff Duty: Well Fed, Scrolls (with
-    the scroll types the window and the Readiness Report check), Flasks or
+    the scroll types the window and the Readiness Report check), Mage Scrolls
+    (a Mage's, on WoW Forever), Flasks or
     Elixirs, and Other Buffs (Winterfall Firewater). Each opens with the
     category's own settings (ns.AddBuffDutyRowControls); Other Buffs then
     has an On and Off per consumable. Which buff food, scrolls and elixirs
@@ -15,10 +16,10 @@ local Kit = ns.OptionsKit
 
 --[[
     A page: its title, intro, then the category's settings. While Buff Duty is
-    off, or it's on and the category's switch on the Buff Duty page is off, the
-    page opens with a line saying so (ns.AddFeatureOffLine). switchName is that
-    switch's name as the Buff Duty page has it: a locale key, or a function for
-    a name the client supplies (Well Fed).
+    off, or it's on and the category's Show in Buff Duty, on this page, is off,
+    the page opens with a line saying so (ns.AddFeatureOffLine). switchName
+    names the category in that line: a locale key, or a function for a name
+    the client supplies (Well Fed).
 ]]
 local function BuildPage(title, intro, row, switchName)
 	local options = {
@@ -35,7 +36,6 @@ local function BuildPage(title, intro, row, switchName)
 			return ns.BuffDuty.RowOn(row)
 		end,
 		name = switchName,
-		page = "TAB_BUFF_DUTY",
 	})
 	return options
 end
@@ -82,6 +82,15 @@ function ns.BuildBuffDutyScrollsOptions()
 	return options
 end
 
+function ns.BuildBuffDutyMageScrollsOptions()
+	return BuildPage(
+		L["BUFF_DUTY_ROW_MAGE_SCROLLS"],
+		L["BUFF_DUTY_MAGE_SCROLLS_PAGE_DESCRIPTION"],
+		"mageScrolls",
+		"BUFF_DUTY_ROW_MAGE_SCROLLS"
+	)
+end
+
 function ns.BuildBuffDutyElixirsOptions()
 	return BuildPage(
 		L["BUFF_DUTY_ROW_ELIXIRS"],
@@ -96,7 +105,7 @@ function ns.BuildBuffDutyOtherOptions()
 		BuildPage(L["BUFF_DUTY_ROW_OTHER"], L["BUFF_DUTY_OTHER_PAGE_DESCRIPTION"], "other", "BUFF_DUTY_ROW_OTHER")
 	local order = 10
 	for index, entry in ipairs(ns.BuffDuty.selfItemEntries) do
-		if not (entry.wellFed or entry.scrolls or entry.elixirs) then
+		if not ns.BuffDuty.EntryRow(entry) then
 			local spellName = entry.name or C_Spell.GetSpellName(entry.ids[1]) or tostring(entry.itemId)
 			local row = { key = entry.key, ids = entry.ids, spellName = spellName }
 			if order > 10 then

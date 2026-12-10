@@ -149,12 +149,19 @@ function ns.BuildMacrosOptions()
 			return ns.PrintedExampleLines(ns.BuildNoItemLine("Food"))
 		end),
 		spaceEnable3 = Spacer(16),
-		-- In the control column, as every button on a page sits, not a lone button at the left edge.
-		openMacroWindow = Kit.LabelRow(17, nil, L["OPTIONS_MACROS_WINDOW"], {
-			type = "execute",
-			name = L["OPTIONS_OPEN"],
-			desc = L["OPTIONS_OPEN_MACRO_WINDOW_DESCRIPTION"],
-			func = OpenMacroWindow,
+		--[[
+		    In the control column, as every button on a page sits, not a lone button at the left edge. Built as a
+		    plain row, since Kit.LabelRow clears its control's name and the button would have no word on it.
+		]]
+		openMacroWindow = Kit.Row(17, nil, {
+			Kit.Label(L["OPTIONS_MACROS_WINDOW"], nil, Kit.LABEL_WIDTH, L["OPTIONS_OPEN_MACRO_WINDOW_DESCRIPTION"]),
+			{
+				type = "execute",
+				name = L["OPTIONS_OPEN"],
+				desc = L["OPTIONS_OPEN_MACRO_WINDOW_DESCRIPTION"],
+				width = Kit.CONTROL_WIDTH,
+				func = OpenMacroWindow,
+			},
 		}),
 
 		-- Action Bars: shown even while Consumable Macros is off, since the names it hides aren't only this feature's.

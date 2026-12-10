@@ -163,8 +163,8 @@ L["READINESS_QUESTIONABLE_GEAR"] = "Надето небоевое снаряже
 --[[
     What the report calls each thing. The Readiness Report panel labels its
     switches with these same keys, so a switch names exactly the line it
-    controls; a switch whose line is a client name (Main Hand, Off Hand) keeps
-    a label of its own.
+    controls; a switch whose line is a client name (Main Hand, Off Hand)
+    reads that same client name.
     Well Fed, Main Hand and Off Hand are the client's own names (the buff,
     MAINHANDSLOT and SECONDARYHANDSLOT), so they have no keys here, and
     READINESS_PET_FORMAT puts Well Fed in the pet's line (%s is that name).
@@ -244,6 +244,9 @@ L["MINIMAP_BEST_FOOD"] = "Текущая еда"
     the row that clears the list, and the line under each listed item's own tooltip.
 ]]
 L["MINIMAP_IGNORE_LIST"] = "Список игнорирования"
+-- The note under the Ignore List heading.
+L["MINIMAP_IGNORE_LIST_NOTE"] =
+	"Щёлкните по предмету, чтобы убрать его из списка."
 L["MENU_IGNORE"] = "Игнорировать"
 L["MENU_CLEAR_IGNORE"] = "Очистить список игнорирования"
 L["IGNORE_LIST_CLICK_HINT"] = "Щёлкните, чтобы убрать из списка игнорирования."
@@ -263,7 +266,7 @@ L["IGNORE_LIST_CLICK_HINT"] = "Щёлкните, чтобы убрать из с
     being stocked, and NOTHING_LOW the line when rows are short but none is
     under the Low Means Under threshold.
 ]]
-L["MINIMAP_RESTOCKER_ITEM_COUNT"] = "%d/%d"
+L["MINIMAP_RESTOCKER_ITEM_COUNT"] = "%d / %d"
 L["MINIMAP_RESTOCKER_STOCKED"] = "Поздравляем, запасы полностью пополнены!"
 L["MINIMAP_RESTOCKER_EMPTY"] = "Ваш список пуст."
 L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "Ничего не на исходе и не закончилось."
@@ -279,9 +282,12 @@ L["MENU_RESTOCKER_DESCRIPTION"] =
 L["MENU_OPTIONS"] = "Настройки GtG"
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
-L["MENU_BUFF_DUTY_PAUSED"] = "Закрыто"
+L["MENU_BUFF_DUTY_PAUSED"] = "Пауза"
 L["MENU_BUFF_DUTY_PAUSED_NOTE"] =
-	"Закрыто, пока вы не вступите в группу, не войдёте в игру снова или не перезагрузите интерфейс."
+	'На паузе, пока вы не вступите в группу, не войдёте в игру снова, не перезагрузите интерфейс или не нажмёте "Переключить".'
+-- Buff Duty's block on a Paladin while Paladin is unticked under Classes, as it starts so Buff Duty and the Pally Power add-on don't overlap.
+L["MENU_BUFF_DUTY_PALADIN_NOTE"] =
+	'Для паладинов по умолчанию выключено, чтобы не пересекаться с Pally Power. Чтобы показать, отметьте "Паладин" в разделе "Классы" в "Все настройки Дежурства по баффам".'
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
 L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
@@ -545,7 +551,7 @@ L["SWITCH_INVENTORY_REPORT_DESCRIPTION"] =
 	"Добавляет в подсказку предмета, сколько таких предметов у вас в сумках, в банке и у других ваших персонажей в этом игровом мире. Выключите, если эти данные уже показывает другой аддон."
 L["SWITCH_READINESS_REPORT"] = "Включить отчёт о готовности"
 L["SWITCH_READINESS_REPORT_DESCRIPTION"] =
-	"Когда начинается проверка готовности, выводит видимый только вам список того, что ещё нужно исправить, например недостающий бафф, зелье или повреждённое снаряжение. Если вы готовы, ничего не пишет."
+	"Когда начинается проверка готовности и когда вы входите в подземелье или рейд, выводит видимый только вам список того, что ещё нужно исправить, например недостающий бафф, зелье или повреждённое снаряжение. Если вы готовы, ничего не пишет."
 
 -- Features: each feature's master switch, also on the panel that configures it.
 L["OPTIONS_RESTOCKER_ENABLE"] = "Включить Restocker"
@@ -923,9 +929,9 @@ L["OPTIONS_IGNORE_ADD_FROM_BAGS_DESCRIPTION"] =
 	"Выберите любой предмет из тех, что вы несёте. Сумки закрываются при открытии интерфейса настроек, поэтому это заменяет перетаскивание предмета сюда."
 L["OPTIONS_IGNORE_ADD_ID"] = "Добавить по ID предмета"
 L["OPTIONS_IGNORE_ADD_ID_DESCRIPTION"] =
-	"Введите ID предмета или сделайте Shift + Клик по ссылке на предмет в чате, пока это поле активно."
+	"Введите ID предмета или сделайте Shift + ЛКМ по ссылке на предмет в чате, пока это поле активно."
 L["OPTIONS_IGNORE_ADD_ID_INVALID"] =
-	"Введите ID предмета или сделайте Shift + Клик по ссылке на предмет в чате."
+	"Введите ID предмета или сделайте Shift + ЛКМ по ссылке на предмет в чате."
 L["OPTIONS_IGNORE_REMOVE"] = "Убрать"
 L["OPTIONS_IGNORE_EMPTY"] = "Список пуст."
 L["OPTIONS_IGNORE_CLEAR"] = "Очистить список"
@@ -1081,14 +1087,12 @@ L["OPTIONS_READINESS_SCROLLS_DESCRIPTION"] =
 ]]
 L["OPTIONS_READINESS_SOULSTONE_DESCRIPTION"] =
 	"Сообщает, когда ни на ком из вашей группы нет активного Камня души; камень в сумке не считается. Сообщается только чернокнижнику, который может его создать."
-L["OPTIONS_READINESS_MAIN_HAND"] = "Правая рука"
 --[[
     Says the Shaman exemption outright, because a main-hand line that goes quiet
     the moment a Shaman joins reads as a broken switch otherwise.
 ]]
 L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION"] =
 	"Сообщает, если на оружии в правой руке нет временного улучшения. Засчитывается любое улучшение; если в вашей группе есть шаман, эта проверка не срабатывает."
-L["OPTIONS_READINESS_OFF_HAND"] = "Левая рука"
 L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION"] =
 	"Сообщает, если на оружии в левой руке нет временного улучшения. Засчитывается любое улучшение. Подойдут камень, масло, яд или шаманский бафф оружия."
 -- WoW Forever, where an imbue sits beside an oil or stone (ns.WEAPON_ENCHANTS_STACK).
@@ -1166,7 +1170,7 @@ L["RANK_WATCH_RANK"] = "Уровень %d"
 
 -- Printed when a group member whispers "Opt Out". %s is their name.
 L["RANK_WATCH_OPT_OUT_ADDED"] =
-	'Игрок %s шепнул "Opt Out", и теперь дозор рангов его игнорирует. Отменить это можно в разделе "Игнорируемые игроки" дозора рангов.'
+	'Игрок %s шепнул "Opt Out", и теперь дозор рангов его игнорирует. Чтобы отменить это, откройте Настройки > Модификации > Good to Go > Дозор рангов > Игнорируемые игроки.'
 -- Printed when you cast a low rank yourself. { the spell and rank, the higher spell and rank, its level }
 L["RANK_WATCH_PRINT_SELF"] =
 	"Вы применили %s, а %s можно получить с %d-го уровня. Загляните к учителю или обновите панели команд."
@@ -1358,9 +1362,9 @@ L["RESTOCKER_STOPPED_BAG_FULL"] =
 L["RESTOCKER_STOPPED_NO_PROGRESS"] = "Пополнение остановлено. Продвижения нет."
 L["RESTOCKER_STOPPED_COULD_NOT_MOVE"] =
 	"Пополнение остановлено. Не удалось переместить %s."
--- { count, item name }
-L["RESTOCKER_STUCK_ITEM_FORMAT"] = "%dx %s"
-L["RESTOCKER_STUCK_ITEM_EXTRA_FORMAT"] = "%dx %s (лишнее)"
+-- { item link, count }, as the purchase line writes a count
+L["RESTOCKER_STUCK_ITEM_FORMAT"] = "%s x%d"
+L["RESTOCKER_STUCK_ITEM_EXTRA_FORMAT"] = "%s x%d (лишнее)"
 L["RESTOCKER_STOPPED_ERROR"] = "Пополнение остановлено из-за ошибки. %s"
 --[[
     Printed during a merchant restock when the crafting-reagent buyer stands
@@ -1660,7 +1664,7 @@ L["RESTOCKER_ADD_DUPLICATE"] = "Уже в этом списке."
 L["RESTOCKER_ADD_FROM_BAGS"] = "Добавить предмет из сумок"
 L["RESTOCKER_ADD_FROM_BAGS_TOOLTIP"] =
 	"Все предметы из ваших сумок, которых ещё нет в этом списке, готовые к добавлению."
-L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "В сумках нечего добавить"
+L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "В сумках нечего добавить."
 
 --[[
     The list bar across the top of the window: the selector, the characters on
@@ -1907,17 +1911,18 @@ L["POPUP_REPLACED_RELOAD"] =
 L["POPUP_REPLACED_RELOAD_ACCEPT"] = "Перезагрузить"
 L["POPUP_REPLACED_LATER"] = "Позже"
 
--- MIGRATION (remove after 2026-12-08): the import from the add-ons this one replaces.
-L["CHAT_LEGACY_IMPORTED"] = "Настройки %s скопированы."
-
-L["POPUP_LEGACY_RELOAD_COPIED"] =
-	"Good to Go скопировал ваши настройки из %s и отключил заменяемый им аддон %s. Перезагрузить интерфейс сейчас, чтобы старая версия перестала работать?"
-L["POPUP_LEGACY_IMPORT_SETTINGS"] =
-	"Good to Go обнаружил установленные, но отключённые аддоны (%s). Перенести настройки? Старые аддоны будут снова включены, а интерфейс перезагружен, после чего вам предложат ещё одну перезагрузку, чтобы снова их отключить."
-L["POPUP_LEGACY_IMPORT_LISTS"] =
-	"Good to Go обнаружил установленные, но отключённые аддоны (%s). Перенести настройки и списки пополнения? Старые аддоны будут снова включены, а интерфейс перезагружен, после чего вам предложат ещё одну перезагрузку, чтобы снова их отключить."
-L["POPUP_LEGACY_IMPORT_ACCEPT"] = "Перенести"
-L["POPUP_LEGACY_IMPORT_DECLINE"] = "Нет, спасибо"
+-- Handover-Kit's popups when Connoisseur & Restocker is taken over (Features/Handover-Kit.lua, Features/Core.lua).
+L["HANDOVER_TAKEN_OVER"] =
+	"{old} теперь входит в {new}. Все ваши настройки перенесены, а {old} отключён."
+L["HANDOVER_DISABLED_AGAIN"] =
+	"{old} теперь входит в {new}, поэтому он снова отключён."
+L["HANDOVER_RELOAD"] = "Перезагрузить интерфейс сейчас, чтобы завершить?"
+L["HANDOVER_RELOAD_NOW"] = "Перезагрузить сейчас"
+L["HANDOVER_LATER"] = "Позже"
+L["HANDOVER_INSTALL"] =
+	"{old} теперь входит в {new}. Установите {new}, чтобы и дальше получать обновления."
+L["HANDOVER_COPY_HINT"] = "Нажмите {keys}, чтобы скопировать ссылку."
+L["HANDOVER_OKAY"] = "Хорошо"
 
 --------------------------------------------------------------------------------
 -- Options: Group Buffs and Reported Ranks
@@ -1984,10 +1989,10 @@ L["BUFF_DUTY_TARGET_ENABLE_DESCRIPTION"] =
 L["BUFF_DUTY_TARGET_NPCS"] = "Включать НИП"
 L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
 	"Также показывает дружественного НИП в цели, например раненого солдата из задания, с баффами, которые вы можете ему дать."
--- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
+-- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Group Buffs Under.
 L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "Обновлять, если осталось меньше 50%"
 L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
-	'Снова предлагает бафф вашей цели, когда остаётся половина его времени. Если выключено, действует "Обновлять, если осталось меньше".'
+	'Снова предлагает бафф вашей цели, когда остаётся половина его времени. Если выключено, баффы цели следуют настройке "Обновлять баффы группы, если осталось меньше".'
 -- Under Your Target: an Ask row of the buffs of theirs you're missing, whispered for on a click or Cast Next Buff.
 L["BUFF_DUTY_ASK_TARGET"] = "Просить баффы у цели"
 L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"] =
@@ -2011,10 +2016,12 @@ L["BUFF_DUTY_ASK_OTHERS_DESCRIPTION"] =
 L["BUFF_DUTY_ASK_MESSAGE_DESCRIPTION"] =
 	'Задаёт, что Good to Go шепчет игрокам, которые могут наложить недостающий бафф, когда вы нажимаете по нему ПКМ в строке "Просить баффы". {names} заменяется игроками без баффа или их числом, а {spell} баффом. Оставьте пустым, чтобы не отправлять шепот.'
 L["BUFF_DUTY_ASK_TOKENS"] = "Метки: %s игроки без баффа или их число, %s бафф"
--- Group Buffs page: the Refresh section around Refresh Under.
+-- Group Buffs page: the Refresh section around Refresh Group Buffs Under.
 L["BUFF_DUTY_REFRESH_HEADER"] = "Обновление"
 L["BUFF_DUTY_REFRESH_SUMMARY"] = "Предлагать бафф снова до того, как он спадёт."
 L["BUFF_DUTY_REFRESH"] = "Обновлять, если осталось меньше"
+-- The group buffs' Refresh Under, on the Group Buffs page and in the window's Options menu, named apart from each category's own.
+L["BUFF_DUTY_REFRESH_GROUP"] = "Обновлять баффы группы, если осталось меньше"
 L["BUFF_DUTY_REFRESH_DESCRIPTION"] =
 	"Задает, при каком оставшемся времени бафф считается отсутствующим, чтобы вы успели обновить его до того, как он спадет. Бафф, который длится не дольше этого времени, учитывается только после того, как спадет."
 -- Count as Tanks: one dropdown per class, then Pets, each with these three choices.
@@ -2042,6 +2049,8 @@ L["BUFF_DUTY_BUFFS_DESCRIPTION"] =
 
 -- The Self-Buffs panel, under Buff Duty: its name and description.
 L["BUFF_DUTY_SELF_HEADER"] = "Баффы на себя"
+-- Under the Self-Buffs heading, the self-buffs that aren't a group buff (Inner Fire, Frost Armor): their line, menu and Options section.
+L["BUFF_DUTY_SELF_ONLY"] = "Только на себя"
 L["BUFF_DUTY_SELF_DESCRIPTION"] =
 	"Все баффы, которые вы можете наложить на себя, закреплённые вверху окна. Здесь и ваши групповые баффы, на случай, когда они на вас. Кому ещё их давать, выбирается в разделе Баффы группы."
 --[[
@@ -2098,6 +2107,12 @@ L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] =
 	"Свитки из ваших сумок, предлагаемые в окне, когда у вас нет их баффа."
 L["BUFF_DUTY_SCROLLS_DESCRIPTION"] =
 	"Показывает свиток для каждого недостающего баффа от свитка, пока этот свиток есть у вас в сумках. Нажмите на свиток в окне, чтобы прочитать его. Отслеживаются типы свитков, отмеченные ниже."
+-- The Mage Scrolls category (a Mage's, on WoW Forever): its name, its page's description, and its row's hover text.
+L["BUFF_DUTY_ROW_MAGE_SCROLLS"] = "Свитки мага"
+L["BUFF_DUTY_MAGE_SCROLLS_PAGE_DESCRIPTION"] =
+	'Свитки мага, которые у вас есть и которые вы можете прочесть, предлагаются в окне, когда нет их зачарования, фамильяра или баффа. Чтобы убрать свиток, отключите его в разделе "Свитки мага" в настройках окна.'
+L["BUFF_DUTY_MAGE_SCROLLS_DESCRIPTION"] =
+	"Показывает каждый свиток мага в сумках, который вы можете прочесть, пока нет его зачарования, фамильяра или баффа. Нажмите на свиток в окне, чтобы прочесть его."
 -- The Flasks & Elixirs page's description, and its Elixirs row: one icon per elixir in your bags whose buff you're missing.
 L["BUFF_DUTY_ELIXIRS_PAGE_DESCRIPTION"] =
 	'Эликсиры из ваших сумок, предлагаемые в окне, когда у вас нет их баффа. Чтобы убрать эликсир, выключите его в разделе "Настои и эликсиры" в параметрах окна.'
@@ -2178,6 +2193,9 @@ L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"] =
 L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"] = "Показывать нехватку в сумках"
 L["BUFF_DUTY_ROW_OUT_DESCRIPTION"] =
 	'Показывает "Нет в сумках!" в окне, когда баффа на вас нет и в сумках нет ничего, что его дает.'
+-- A category's menu: the group over When to Use and Refresh Under, then the group over Use with Cast Next Buff and Show Missing Inventory.
+L["BUFF_DUTY_MENU_TIMING"] = "Время"
+L["BUFF_DUTY_MENU_EXTRAS"] = "Дополнительно"
 L["BUFF_DUTY_MENU_IN_YOUR_BAGS"] = "В ваших сумках"
 L["BUFF_DUTY_MENU_NONE_IN_BAGS"] = "В сумках ничего нет."
 L["BUFF_DUTY_MENU_NO_SPELLS"] = "Для вашего класса баффов нет."
@@ -2190,9 +2208,11 @@ L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] =
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "Другие игроки"
 -- The Options menu's group over Refresh Under and Group Buffs.
 L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "Группа или рейд"
--- The Options menu's group over a toggle per raid group (%d is 1 to 8), then Skip Offline Players.
+-- The Options menu's group over a toggle per raid group (%d is 1 to 8).
 L["BUFF_DUTY_MENU_RAID_GROUPS"] = "Группы рейда"
 L["BUFF_DUTY_MENU_GROUP_NUMBER"] = "Группа %d"
+-- The Options menu's group over Skip Offline Players.
+L["BUFF_DUTY_MENU_RAID_PLAYERS"] = "Игроки рейда"
 L["BUFF_DUTY_MENU_SKIP_OFFLINE"] = "Пропускать игроков не в сети"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] =
 	"Предлагает %s в окне, когда у вас нет его баффа. Если выключено, пропускается."
@@ -2211,8 +2231,7 @@ L["BUFF_DUTY_TOOLTIP_ASKED"] = "Уже попросили %s. Снова мож�
 -- An Ask for Buffs icon's menu, its ask rows: one asks the group for the buff (PARTY, RAID, BATTLEGROUND or INSTANCE, the client's own word), the other whispers the players who can cast it, as a Right-Click on the icon does (MENU_CLICK_RIGHT on its right): %s is one or two names (LIST_PAIR_FORMAT), or BUFF_DUTY_OTHERS_ASK_PEOPLE past two.
 L["BUFF_DUTY_OTHERS_HINT_ASK"] = "Попросить (%s)"
 L["BUFF_DUTY_OTHERS_HINT_WHISPER"] = "Шепнуть: %s"
--- An Ask for Buffs menu's name row, on the right: the whole minutes left on that player's buff, or Missing once there is none.
-L["BUFF_DUTY_OTHERS_MINUTES"] = "%d мин"
+-- An Ask for Buffs menu's name row, on the right, once that player's buff is gone (the minutes left are the client's own wording).
 L["BUFF_DUTY_OTHERS_MISSING"] = "Нет"
 -- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d чел."
@@ -2237,8 +2256,8 @@ L["BUFF_KEY_MOVING_ON"] = "Переходим к %s."
 L["BUFF_DUTY_PVP_FLAGGED"] =
 	'Игрок %s пропущен, у него включён PvP. Чтобы всё равно наложить баффы, включите "Накладывать баффы на игроков с PvP".'
 L["BUFF_KEY_OFF"] = "Дежурство по баффам выключено."
--- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; /gtg is OPTIONS_COMMAND. One row that never wraps.
-L["BUFF_DUTY_KEY_ROW"] = 'Назначьте "Наложить следующий бафф" в /gtg'
+-- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; a click opens Key Bindings in Options. One row that never wraps.
+L["BUFF_DUTY_KEY_ROW"] = 'Назначьте "Наложить следующий бафф"'
 
 --------------------------------------------------------------------------------
 -- Spellbook
@@ -2602,6 +2621,12 @@ L["WHATS_NEXT_TRAIN_ALL"] = "Изучить всё"
 L["WHATS_NEXT_TRAIN_TOTAL"] = "Всего"
 -- TRANSLATORS: asked before Train All buys; %d is how many spells, %s their summed cost in coins.
 L["WHATS_NEXT_TRAIN_ALL_CONFIRM"] = "Изучить заклинания (%d) за %s?"
+-- TRANSLATORS: the same question when the trainer offers just one spell; %s is its cost in coins.
+L["WHATS_NEXT_TRAIN_ALL_CONFIRM_ONE"] = "Изучить 1 заклинание за %s?"
+-- TRANSLATORS: printed, and shown on the Train All strip, when Train All stops for gold. %d is how many it bought, %d how many were confirmed, %s the gold spent in coins, %s the spell it couldn't afford, a link with its rank ("[Frostbolt] (Rank 4)").
+L["TRAIN_ALL_OUT_OF_GOLD"] = "Изучено %d из %d за %s. Не хватает золота на %s."
+-- TRANSLATORS: the same, when it couldn't afford even the first spell; %s is that spell with its rank.
+L["TRAIN_ALL_NO_GOLD"] = "Не хватает золота на %s."
 
 --[[
     TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
@@ -2744,7 +2769,7 @@ L["OPTIONS_KEY_BINDING_BUFF_DESCRIPTION"] =
 	"Применяет следующий бафф, предлагаемый окном дежурства по баффам, по одному за нажатие, вне боя. Чтобы нажимать эту кнопку из макроса, скопируйте в него строку ниже. Щёлкните по ней, затем нажмите Ctrl+A и Ctrl+C."
 L["OPTIONS_ABILITY_TOOLTIPS_HEADER"] = "Подсказки уровней заклинаний"
 L["OPTIONS_ABILITY_TOOLTIPS_DESCRIPTION"] =
-	"Подсказка каждой способности показывает её уровни и уровень персонажа, нужный для каждого. Известные вам уровни показаны белым, те, что можно изучить уже сейчас, зелёным, а ещё недоступные серым. Это быстрая самопроверка, что вы используете лучший уровень заклинания и всегда играете на пределе возможностей. В бою уровни не показываются, чтобы подсказки оставались короткими, когда это важно."
+	'Подсказка каждой способности показывает её уровни, каждый с пометкой "Изучено" или с нужным уровнем персонажа. Это быстрая самопроверка, что вы используете лучший уровень заклинания и всегда играете на пределе возможностей. В бою уровни не показываются, чтобы подсказки оставались короткими, когда это важно.'
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE"] = "Включить подсказки уровней заклинаний"
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE_DESCRIPTION"] =
 	"Добавляет уровни каждой способности в её подсказку на панелях команд, в игровой книге заклинаний и в других аддонах. При выключении эти подсказки остаются такими, какими их показывает игра. Собственное окно улучшенной книги заклинаний показывает уровни в любом случае."
@@ -2753,15 +2778,20 @@ L["OPTIONS_SWAP_NEW_RANKS_DESCRIPTION"] =
 	"Когда вы закрываете окно учителя класса, каждое только что изученное заклинание занимает место своих низших уровней на панелях команд. В бою замена ждёт окончания боя."
 --[[
     TRANSLATORS: printed once a trainer visit's new ranks are on the bars. %s is the spell's link, then its old and
-    new rank numbers; the BARS form ends with the number of action bar slots.
+    new rank numbers; the BARS form ends with the number of action buttons.
 ]]
 L["SPELLBOOK_RANK_SWAP_ONE_BAR"] =
-	"Заклинание %s уровня %d заменено на уровень %d на 1 панели."
+	"Заклинание %s уровня %d заменено на уровень %d на 1 кнопке."
 L["SPELLBOOK_RANK_SWAP_BARS"] =
-	"Заклинание %s уровня %d заменено на уровень %d на панелях (%d)."
--- the same for several spells: how many spells, then how many action bar slots
+	"Заклинание %s уровня %d заменено на уровень %d на кнопках (%d)."
+-- the same for several spells: how many spells, then how many action buttons
 L["SPELLBOOK_RANK_SWAP_SPELLS"] =
-	"Новые уровни заклинаний (%d) поставлены на панели (%d)."
+	"Новые уровни заклинаний (%d) поставлены на кнопки (%d)."
+-- The spellbook gear menu's button, every spell button on your bars to its highest known rank, and how many it would change.
+L["SPELLBOOK_UPDATE_OLD_RANKS"] = "Обновить старые уровни на панелях"
+-- { number of buttons }
+L["SPELLBOOK_UPDATE_OLD_RANKS_COUNT"] = "Кнопки (%d)"
+L["SPELLBOOK_UPDATE_OLD_RANKS_ONE"] = "1 кнопка"
 L["OPTIONS_DELETE_MACROS_HEADER"] = "Удаление макросов"
 L["OPTIONS_DELETE_MACROS_DESCRIPTION"] =
 	"Удаляет макросы, созданные улучшенной книгой заклинаний, и тем самым убирает их с панелей команд. Ваши собственные макросы не затрагиваются, а страница создаст любой из них заново, если нажать на него или перетащить."
@@ -2836,6 +2866,9 @@ L["CURRENCY_REPLENISH_REASON_NO_BANK"] = "Сначала выберите бан
 L["CURRENCY_REPLENISH_REASON_NO_KEEPS"] = "Сначала задайте целевую сумму."
 L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "%s или меньше."
 L["CURRENCY_REPLENISH_REASON_FULL"] = "Всем хватает."
+-- In place of "Everyone is full." while this character is the only one recorded.
+L["CURRENCY_REPLENISH_REASON_ALONE"] =
+	"Зайдите в игру другими персонажами, чтобы добавить их сюда."
 L["CURRENCY_REPLENISH_REASON_NO_GOLD"] = "Не хватает золота."
 
 -- Chat after a send. %s is gold and %s a character, except where %d counts characters. OUT_OF_GOLD's %s is a list of SHORT_BY lines.

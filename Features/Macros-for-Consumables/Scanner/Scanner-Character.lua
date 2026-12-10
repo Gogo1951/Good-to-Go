@@ -184,10 +184,12 @@ function ns.UpdateProfessionSkills()
 	return changed
 end
 
+-- Puts the read off until ns.RereadProfessionSkillsIfPending, which PLAYER_REGEN_ENABLED calls.
 function ns.DeferProfessionSkillsRead()
 	rereadPending = true
 end
 
+-- Reads the ranks again when a read was put off for combat or the open Skills tab, and returns whether any changed.
 function ns.RereadProfessionSkillsIfPending()
 	if not rereadPending then
 		return false

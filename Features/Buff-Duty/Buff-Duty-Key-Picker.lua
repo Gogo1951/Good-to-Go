@@ -74,7 +74,7 @@ local function GlobalCooldownSpell()
 	return nil
 end
 
--- 0 when none is running or the client won't say.
+-- When the running global cooldown ends, or 0 when none is running or the client won't say. Buff-Duty-Rage.lua reads it too.
 function BuffDuty.GlobalCooldownEnd()
 	local spellId = GlobalCooldownSpell()
 	local info = spellId and C_Spell.GetSpellCooldown(spellId)

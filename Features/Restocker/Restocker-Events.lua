@@ -157,17 +157,8 @@ local EVENTS = {
 ns.RegisterEventModule(MODULE, function(event, ...)
 	if event == "PLAYER_LOGIN" then
 		ns.InitializeRestocker()
-		--[[
-		    After the Restocker, whose settings the report reads for a list
-		    item's Keep amount. MIGRATION (remove after 2026-12-08): tested
-		    for, since the client reads a TOC's file list only at startup, so a
-		    player who updates with the game running and reloads gets this file
-		    without Inventory-Report-Recording.lua until the next restart. The
-		    report just stays off until then.
-		]]
-		if ns.InitializeInventoryReport then
-			ns.InitializeInventoryReport()
-		end
+		-- After the Restocker, whose settings the report reads for a list item's Keep amount.
+		ns.InitializeInventoryReport()
 		ns.SyncRestockerEvents()
 		return
 	end

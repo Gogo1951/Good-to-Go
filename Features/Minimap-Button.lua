@@ -4,7 +4,7 @@ local L = ns.L
 local LibDataBroker = LibStub("LibDataBroker-1.1")
 local LibDBIcon = LibStub("LibDBIcon-1.0")
 
--- Also shown whenever no food icon resolves.
+-- The button's icon before the first ns.UpdateMinimapIcon, and whenever no food icon resolves.
 local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_Food_02"
 
 --------------------------------------------------------------------------------
@@ -42,6 +42,7 @@ ns.dataBrokerObject = LibDataBroker:NewDataObject(ADDON_NAME, {
 -- Registration
 --------------------------------------------------------------------------------
 
+-- After ns.db exists, so LibDBIcon gets the saved button position.
 function ns.RegisterMinimapIcon()
 	if ns.dataBrokerObject and not ns.minimapIconRegistered then
 		LibDBIcon:Register(ADDON_NAME, ns.dataBrokerObject, ns.db.global.minimap)

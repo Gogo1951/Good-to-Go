@@ -70,7 +70,7 @@ end
 local CALL_PET_ERROR_WINDOW = 1
 local callPetSentAt
 
--- A secret spell ID (Forever) is treated as not Call Pet.
+-- UNIT_SPELLCAST_SENT, the player's own; a secret spell ID (Forever, while casts are restricted) is never Call Pet.
 function ns.OnHunterSpellcastSent(spellID)
 	if not ns.IsSecretValue(spellID) and spellID == ns.CALL_PET_SPELL_ID then
 		callPetSentAt = GetTime()

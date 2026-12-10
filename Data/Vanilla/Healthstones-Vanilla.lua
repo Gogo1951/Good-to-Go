@@ -32,7 +32,7 @@ ns.HEALTHSTONES = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, Classic Era 1.15.9.71313
+	2026-12-10, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- Every item that heals instantly on the healthstone cooldown, keyed by the cooldown category Charged Crystal Focus (32578) uses, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Healthstone and Health Potion macros. Healthstone Amount is the low end of the heal; Required Level is the level the tooltip requires (0 for none).
@@ -89,6 +89,7 @@ wago.tools
 	https://wago.tools/db2/SpellCategories?build=1.15.9.70576
 	https://wago.tools/db2/SpellName?build=1.15.9.70576
 	https://wago.tools/db2/Item?build=1.15.9.71313
+	https://wago.tools/db2/SpellName?build=1.15.9.71313
 
 QuestieDB
 	None.

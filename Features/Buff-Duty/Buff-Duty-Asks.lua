@@ -218,8 +218,9 @@ function BuffDuty.TargetAskRow(class, short)
 	if not ask.specs[1] then
 		return nil
 	end
-	local label =
-		L["BUFF_DUTY_ASK_TARGET_ROW"]:format((ns.GetClassColor(class) or ns.GetColor("TEXT")) .. short .. "|r")
+	local label = L["BUFF_DUTY_ASK_TARGET_ROW"]:format(
+		(ns.GetClassColor(class) or ns.GetColor("TEXT")) .. BuffDuty.FirstName(short) .. "|r"
+	)
 	-- A grid of its own: its columns are their class's buffs, not the ones you cast.
 	return { label = label, icons = ask.specs, grid = "ask" }
 end

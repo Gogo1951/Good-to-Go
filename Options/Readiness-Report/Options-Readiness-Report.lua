@@ -35,7 +35,13 @@ local function ReportsHidden()
 	return not (ns.db and ns.db.global.readinessReportEnabled)
 end
 
--- Matches the check: Era raids don't run on flasks (the maintainer's choice).
+--[[
+    Hidden on Classic Era and Forever on top of the standard gate, matching the
+    check itself (the maintainer's choice): Era raids have flasks and elixirs but
+    do not run on them, so the switch would only offer a line that is wrong for
+    most of the characters it fired at. See ns.HasFlaskOrElixirs' caller in
+    Features/Readiness-Report/Readiness-Report.lua.
+]]
 local function FlaskHidden()
 	return ReportsHidden() or ns.EXPANSION < 2
 end
@@ -223,13 +229,17 @@ local SECTIONS = {
 			},
 			{
 				key = "readinessMainHandBuff",
-				name = "OPTIONS_READINESS_MAIN_HAND",
+				name = function()
+					return MAINHANDSLOT
+				end,
 				description = ns.WEAPON_ENCHANTS_STACK and "OPTIONS_READINESS_MAIN_HAND_DESCRIPTION_STACKED"
 					or "OPTIONS_READINESS_MAIN_HAND_DESCRIPTION",
 			},
 			{
 				key = "readinessOffHandBuff",
-				name = "OPTIONS_READINESS_OFF_HAND",
+				name = function()
+					return SECONDARYHANDSLOT
+				end,
 				description = ns.WEAPON_ENCHANTS_STACK and "OPTIONS_READINESS_OFF_HAND_DESCRIPTION_STACKED"
 					or "OPTIONS_READINESS_OFF_HAND_DESCRIPTION",
 			},

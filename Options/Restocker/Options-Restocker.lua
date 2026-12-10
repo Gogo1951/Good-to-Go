@@ -83,7 +83,7 @@ local function ReminderExample(order, enabledKey, modeKey, headlineFunction)
 	end)
 end
 
--- The line every buying visit prints, whether or not the closing reminder is on; its Example shows only beside that reminder.
+-- The line every buying visit prints, whether or not the closing reminder is on, so its Example sits under Enable Restocker.
 local SAMPLE_PURCHASE_UNITS = 20
 local SAMPLE_PURCHASE_COST = 560 -- 5s 60c
 
@@ -119,6 +119,7 @@ local function AllRemindersOff()
 	return not (settings and (settings.restockReminderChat or settings.merchantReminder or settings.bankReminder))
 end
 
+-- The thresholds as percentages, the same in every locale.
 local function LowThresholds()
 	local values = {}
 	for _, percent in ipairs(ns.RESTOCK_LOW_THRESHOLDS) do
@@ -127,6 +128,7 @@ local function LowThresholds()
 	return values
 end
 
+-- The Gold Reserve amounts as the game writes money: the number and the gold coin.
 local function GoldReserveAmounts()
 	local values = {}
 	for _, amount in ipairs(ns.GOLD_RESERVE_AMOUNTS) do
@@ -213,6 +215,7 @@ function ns.BuildRestockerOptions()
 			),
 			spaceEnabled = Spacer(1.1),
 			toggleRestockerEnabled = Kit.FeatureSwitch("restockerEnabled", 1.2),
+			exampleRestockerMerchantSummary = Kit.Example(1.3, RestockerOff, MerchantSummaryExampleLine),
 
 			--[[
 			    The Gold Reserve: the floor the merchant restock never spends
@@ -350,11 +353,6 @@ function ns.BuildRestockerOptions()
 				"merchantReminder",
 				"merchantReminderMode",
 				ClosingHeadline
-			),
-			exampleRestockerMerchantSummary = Kit.Example(
-				15.6,
-				ReminderOff("merchantReminder"),
-				MerchantSummaryExampleLine
 			),
 
 			spaceBank0 = Spacer(16),

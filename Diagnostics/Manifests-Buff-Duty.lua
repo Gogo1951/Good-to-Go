@@ -60,6 +60,7 @@ local function CooldownLeft(start, duration)
 	return "none"
 end
 
+-- The Buff Key weighs a group version against single casts by mana cost (nil when the client names none).
 local function ManaCost(id)
 	local costs = C_Spell.GetSpellPowerCost and C_Spell.GetSpellPowerCost(id)
 	if type(costs) ~= "table" then
@@ -137,6 +138,7 @@ local function PetState(BW, pet)
 	)
 end
 
+-- visible and afk: a group buff on the Buff Key waits for a member out of sight unless AFK.
 local function MemberLine(BW, member, rangeSpell)
 	local unit = member.unit
 	local _, class = UnitClass(unit)
@@ -280,7 +282,7 @@ local function TimeLeftText(expires)
 	return math.floor(seconds / 60) .. "m" .. (seconds % 60) .. "s"
 end
 
--- had is nil when an aura is secret.
+-- The buff food's eating aura is read too, since the icon waits while you eat. had is nil when an aura is secret.
 local function ReadWellFed(eatingSpellId)
 	local had, expires, duration, eating = false, nil, nil, false
 	for index = 1, 40 do
@@ -392,9 +394,10 @@ local function ScrollLines(lines, buff, aurasSecret)
 				end
 			end
 		end
-		local itemId, amount = ns.FindBestScroll(scrollType, counts)
+		local itemId, amount = ns.FindBestScroll(scrollType, counts, snapshot)
 		local aura = snapshot.scrolls[scrollType] or {}
-		local covered = aura.conflictAmount and aura.conflictAmount >= (amount or 0) or false
+		local conflictAmount = ns.ScrollConflictAmount(scrollType, itemId, aura)
+		local covered = conflictAmount and conflictAmount >= (amount or 0) or false
 		local shows = "no"
 		if not types[scrollType] then
 			shows = "no (unticked)"
@@ -422,6 +425,82 @@ local function ScrollLines(lines, buff, aurasSecret)
 end
 
 -- The rank a stranger would put on you, read as Buff-Duty-Asks.lua's BestRank reads it.
+--[[
+    Mage Scrolls, as BuffDuty.AddMageScrollIcons decides it (Buff-Duty-Scrolls.lua): your level and Comprehension
+    rank against each scroll's tier, a weapon in your main hand for an imbue, how long each kind has left, and
+    the Ignore List, the Mage Scrolls menu's switch and your bags. Imbues share one timer, as do familiars.
+]]
+local function MageScrollLines(lines, BW, buff, aurasSecret)
+	if aurasSecret then
+		lines[#lines + 1] = "    (auras secret: no Mage scroll icon shows)"
+		return
+	end
+	local level = UnitLevel("player") or 1
+	local skill, up = BW.MageScrollState()
+	local mainHand = GetInventoryItemID("player", ns.Data.WEAPON_HAND_SLOTS.MAIN)
+	local weaponSubclass
+	if ns.IsPlain(mainHand) and mainHand then
+		local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(mainHand)
+		if classID == (Enum.ItemClass and Enum.ItemClass.Weapon or 2) then
+			weaponSubclass = subclassID
+		end
+	end
+	local upParts = {}
+	for kind, seconds in pairs(up) do
+		upParts[#upParts + 1] =
+			string.format("%s=%s", tostring(kind), seconds == 0 and "no timer" or math.floor(seconds) .. "s")
+	end
+	table.sort(upParts)
+	lines[#lines + 1] = string.format(
+		"    level=%d comprehension=%s mainHandWeaponSubclass=%s showUnder=%s up=%s",
+		level,
+		skill == nil and "(unreadable: tier unchecked)"
+			or (skill == 0 and "0 (unlearned: none shows)" or tostring(skill)),
+		weaponSubclass and tostring(weaponSubclass) or "none",
+		buff and tostring(buff.refreshSeconds) or "(row off)",
+		#upParts > 0 and table.concat(upParts, " ") or "none"
+	)
+	local scrollOff = ns.db.global.buffWindow.scrollOff or {}
+	for _, entry in ipairs(ns.MAGE_SCROLL_DATA) do
+		local itemId, kind = entry[1], entry[4]
+		local key = (kind == "imbue" or kind == "familiar") and kind or entry[5]
+		local left = up[key]
+		local count = C_Item.GetItemCount(itemId)
+		local shows = "yes"
+		if count == 0 then
+			shows = "no (none in bags)"
+		elseif scrollOff[itemId] then
+			shows = "no (turned off in the menu)"
+		elseif ns.IsIgnored(itemId) then
+			shows = "no (ignored)"
+		elseif skill == 0 then
+			shows = "no (Comprehension unlearned)"
+		elseif level < entry[2] then
+			shows = "no (level)"
+		elseif skill ~= nil and skill < entry[3] then
+			shows = "no (Comprehension)"
+		elseif kind == "imbue" and not weaponSubclass then
+			shows = "no (no main-hand weapon)"
+		elseif kind == "imbue" and entry[6] and bit.band(entry[6], bit.lshift(1, weaponSubclass)) == 0 then
+			shows = "no (wrong weapon type)"
+		elseif not buff then
+			shows = "no (Mage Scrolls off)"
+		elseif left ~= nil and (left == 0 or left >= buff.refreshSeconds) then
+			shows = "no (up)"
+		end
+		lines[#lines + 1] = string.format(
+			"    item %d (%s): kind=%s needs level %d and Comprehension %d, inBags=%d shows=%s",
+			itemId,
+			tostring(C_Item.GetItemNameByID(itemId)),
+			kind,
+			entry[2],
+			entry[3],
+			count,
+			shows
+		)
+	end
+end
+
 local function AskBestRank(BW, entry, level)
 	local known = ns.IsPlain(level) and level and level > 0
 	local ranks = {}
@@ -1042,7 +1121,7 @@ function ns:BuildBuffDutyContextReport()
 	end
 	lines[#lines + 1] = ""
 	lines[#lines + 1] = "Consumables:"
-	local hasWellFed, hasScrolls = false, false
+	local hasWellFed, hasScrolls, hasMageScrolls = false, false, false
 	for _, entry in ipairs(BW.selfItemEntries) do
 		local buff = castableItems[entry.key]
 		local name = entry.name or C_Spell.GetSpellName(entry.ids[1]) or tostring(entry.itemId or entry.key)
@@ -1059,6 +1138,9 @@ function ns:BuildBuffDutyContextReport()
 		elseif entry.scrolls then
 			hasScrolls = true
 			ScrollLines(lines, buff, aurasSecret)
+		elseif entry.mageScrolls then
+			hasMageScrolls = true
+			MageScrollLines(lines, BW, buff, aurasSecret)
 		elseif entry.itemId then
 			local onFor = "(auras secret)"
 			if not aurasSecret then
@@ -1100,6 +1182,12 @@ function ns:BuildBuffDutyContextReport()
 	end
 	if not hasScrolls then
 		lines[#lines + 1] = "  Scrolls: no row on this client"
+	end
+	-- The row needs this client's Mage scrolls, a Mage, and Scroll of Comprehension's buff for its icon (Buff-Duty-Lookups.lua).
+	if not hasMageScrolls then
+		lines[#lines + 1] = "  Mage Scrolls: no row ("
+			.. (not ns.MAGE_SCROLL_DATA and "no Mage scrolls on this client" or class ~= "MAGE" and "not a Mage" or "Scroll of Comprehension's buff not on this client")
+			.. ")"
 	end
 	for _, row in ipairs(ns.Data.BUFF_DUTY_ROWS) do
 		lines[#lines + 1] = string.format(
@@ -2248,6 +2336,53 @@ if ns.WEAPON_ENCHANTS_STACK then
 						end
 						return found
 					end,
+				},
+			},
+		},
+	})
+end
+
+--[[
+    Only WoW Forever ships the Mage scrolls: elsewhere the table is rightly absent, not missing. Each row's
+    scroll is an item; a "buff" or "familiar" row's fifth column is the buff it leaves, while an "imbue" row's
+    is a weapon enchant, which no lookup reads.
+]]
+if ns.MAGE_SCROLL_DATA then
+	local MAGE_SCROLL_KIND = {
+		"DATA_KIND",
+		function(_, row)
+			return row[4]
+		end,
+	}
+	ns.AppendDiagnosticRows(ns.DIAGNOSTIC_DATA_SOURCES, {
+		{
+			label = "Scrolls",
+			sources = {
+				{
+					table = "MAGE_SCROLL_DATA",
+					kind = "item",
+					collect = function(rows)
+						local found = {}
+						for _, row in ipairs(rows) do
+							found[#found + 1] = { id = row[1], row = row }
+						end
+						return found
+					end,
+					dataColumns = { MAGE_SCROLL_KIND },
+				},
+				{
+					table = "MAGE_SCROLL_DATA",
+					kind = "spell",
+					collect = function(rows)
+						local found = {}
+						for _, row in ipairs(rows) do
+							if row[4] ~= "imbue" then
+								found[#found + 1] = { id = row[5], row = row }
+							end
+						end
+						return found
+					end,
+					dataColumns = { MAGE_SCROLL_KIND },
 				},
 			},
 		},

@@ -12,8 +12,8 @@ local ADDON_NAME, ns = ...
     list in the kit's dress.
 
     Copied unchanged from Common-Core's addon-kits/Menu-Kit/ into
-    Features/Menu-Kit.lua, after Features/Utilities.lua in the TOC, with its
-    plate at Includes/Images/Menu-Plate.tga and its sub-menu arrow at
+    Features/Menu-Kit.lua, just before Features/Minimap-Menu.lua in the TOC
+    (TOC FILE FORMAT -> File Group Order), with its plate at Includes/Images/Menu-Plate.tga and its sub-menu arrow at
     Includes/Images/Menu-Arrow.tga, and checked byte for byte by CI.
     Never edit a copy: change Common-Core's and sync it
     (Common-Core/scripts/sync-addon-kits.sh).

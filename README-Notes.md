@@ -34,12 +34,6 @@
 - **Instead:** The prune also drops other-client characters' Restock List choices, Inventory Report records and Currency Replenish records from `ns.db.global`, telling a realm-free record by its name's shape and, for one with no surname, by its realm.
 - **Why:** Those records are keyed by character outside AceDB's `char` and `profileKeys`, so the stock prune leaves copied characters in the Restock List and the Inventory Report.
 
-### Older Forever character keys kept until 2026-12-08
-
-- **Departs from:** SAVED VARIABLES → Other-Client Characters, the prune carries no `MIGRATION` tag.
-- **Instead:** A tagged branch in `IsOtherClientKey` keeps Forever keys shaped "First Name - Rule Set" from an older AceDB.
-- **Why:** The Default-Profile migration reads those keys after the prune, and pruning them first would lose those characters' settings.
-
 ### Rank Watch's reset reaches its account-wide settings
 
 - **Departs from:** SAVED VARIABLES → Reset, Reset Profile clears only the active profile.
@@ -126,3 +120,9 @@
 
 - **Lowercase "Hey mate" in the default target ask:** declined. "Hey Mate" stays, because "Mate" is a name there, as in "Hey Joe".
 - **An unhappy hunter pet shows a Feed Pet line in Buff Duty:** declined in the UX Review of 2026-12-08.
+- **Conjured food beats buff food while missing Well Fed:** declined 2026-12-10. The Food macro still eats buff food first until Well Fed is up, then conjured.
+- **Use Conjured Food & Water First on at any level by default:** declined 2026-12-10. Its When to Use level stays Leveling.
+- **The mini-map menu's restock list matches the Restock List's short count:** declined in the UX Review of 2026-12-10. The menu keeps listing only items under Low Means Under.
+- **Spell rank lines say "Learn Now" or "At Trainer Now" in place of "Trainer":** declined in the UX Review of 2026-12-10. A rank isn't always learned at a trainer; it can come from a quest or a book.
+- **The Restock List shows what a restock will cost:** declined in the UX Review of 2026-12-10.
+- **A Bag Space check in the Readiness Report:** declined in the UX Review of 2026-12-10.

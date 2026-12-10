@@ -4,8 +4,9 @@ local L = ns.L
 -- Kit menus serve every Restock List menu: their own frames, never the game's shared dropdowns, which taint.
 
 --[[
-    ns.RestockMenu:Open(anchor, entries, onClose, offButton): a field's list
-    hangs straight under it, as Menu-Kit places a dropdown; with offButton, a
+    ns.RestockMenu:Open(anchor, entries, onClose, offButton, upward): a field's
+    list hangs straight under it, as Menu-Kit places a dropdown, or sits over
+    it when upward (a field on the window's footer); with offButton, a
     button's menu opens off its corner, as Menu-Kit places a button menu. A
     click on the open anchor closes it, and a row's click closes the menu unless
     the entry sets keepOpen.
@@ -78,7 +79,7 @@ function ns.RestockMenu:Close()
 	buttonMenu:Close()
 end
 
-function ns.RestockMenu:Open(anchor, entries, onClose, offButton)
+function ns.RestockMenu:Open(anchor, entries, onClose, offButton, upward)
 	if self:IsOpenFor(anchor) then
 		self:Close()
 		return
@@ -87,7 +88,7 @@ function ns.RestockMenu:Open(anchor, entries, onClose, offButton)
 	if offButton then
 		buttonMenu:Open(anchor, entries, onClose)
 	else
-		fieldMenu:Open(anchor, entries, onClose)
+		fieldMenu:Open(anchor, entries, onClose, upward)
 	end
 end
 

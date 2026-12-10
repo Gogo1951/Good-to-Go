@@ -135,6 +135,7 @@ local RANKING_PRIORITY = {
 	]]
 	{ field = "isConjured", kind = "bool", gatedOnAllowConjuredFirst = true },
 
+	-- Percent-based restores beat flat values.
 	{ field = "isPercent", kind = "bool" },
 
 	--[[

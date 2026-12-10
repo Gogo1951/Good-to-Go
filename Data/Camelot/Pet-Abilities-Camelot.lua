@@ -878,7 +878,7 @@ ns.DEMON_ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, WoW Forever 1.60.1.71309
+	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
 
 Notes
 	- The hunter pet ability ranks for the Pet What's Next? tab (Features/Enhanced-Spellbook/Whats-Next/Whats-Next-Pet.lua), which shows only where this table has rows, and for Ability Alerts While Leveling's pet lines (Features/Rank-Watch/Rank-Watch-Level-Up.lua), which take only the HUNTER_TRAINER rows.
@@ -924,6 +924,8 @@ wago.tools
 	https://wago.tools/db2/AreaTable?build=1.60.1.71037
 	https://wago.tools/db2/SpellName?build=1.60.1.71309
 	https://wago.tools/db2/AreaTable?build=1.60.1.71309
+	https://wago.tools/db2/Item?build=1.60.1.71346
+	https://wago.tools/db2/SpellName?build=1.60.1.71346
 
 QuestieDB
 	None.

@@ -22,7 +22,7 @@ ns.SOULSTONE_BUFF_SPELL_IDS = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, WoW Forever 1.60.1.71309
+	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
 
 Notes
 	- ns.SOULSTONES holds the warlock's soulstones, read by the item cache and the Readiness Report. Rank Value is the stone's resurrection health, used as a sortable preference score (Minor < Lesser < Soulstone < Greater < Major).
@@ -71,6 +71,8 @@ wago.tools
 	https://wago.tools/db2/SpellLevels?build=1.60.1.71139
 	https://wago.tools/db2/Item?build=1.60.1.71309
 	https://wago.tools/db2/SpellName?build=1.60.1.71309
+	https://wago.tools/db2/Item?build=1.60.1.71346
+	https://wago.tools/db2/SpellName?build=1.60.1.71346
 
 QuestieDB
 	None.

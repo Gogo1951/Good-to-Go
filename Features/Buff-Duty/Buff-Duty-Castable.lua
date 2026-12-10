@@ -82,6 +82,7 @@ BuffDuty.weaponByEnchant = weaponByEnchant
 BuffDuty.soulstoneEntry = nil
 BuffDuty.soulstoneBuff = nil
 BuffDuty.resurrection = nil
+-- Each class's resurrection ranks, { class, ranks }, lowest first; filled by BuffDuty.BuildLookup.
 BuffDuty.resurrections = {}
 --[[
     Seconds left under which a buff counts as missing; set from the
@@ -302,13 +303,13 @@ function BuffDuty.BuildBuffs()
 	--[[
 	    Self items are for any class, after the Soulstone's column. Shaped like
 	    the Soulstone: no ranks, only auras, so any version on you counts.
-	    Well Fed, Scrolls and Flasks or Elixirs go by their category's own
+	    Well Fed, Scrolls, Mage Scrolls and Flasks or Elixirs go by their category's own
 	    switch; Other Buffs by its switch and each one's own. Each takes its
 	    category's Show.
 	]]
 	wipe(selfItemBuffs)
 	for _, entry in ipairs(selfItemEntries) do
-		local row = entry.wellFed and "food" or entry.scrolls and "scrolls" or entry.elixirs and "elixirs" or "other"
+		local row = BuffDuty.EntryRow(entry) or "other"
 		if BuffDuty.RowOn(row) and (row ~= "other" or BuffDuty.SelfItemOn(entry.key)) then
 			selfItemBuffs[#selfItemBuffs + 1] = {
 				column = #selfBuffs + 2 + #selfItemBuffs,
@@ -316,6 +317,7 @@ function BuffDuty.BuildBuffs()
 				itemId = entry.itemId,
 				wellFed = entry.wellFed,
 				scrolls = entry.scrolls,
+				mageScrolls = entry.mageScrolls,
 				elixirs = entry.elixirs,
 				auraIds = entry.auraIds,
 				rankLevels = {},

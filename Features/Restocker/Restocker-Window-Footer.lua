@@ -7,14 +7,11 @@ local GetColor = ns.GetColor
 --------------------------------------------------------------------------------
 
 --[[
-    A table's status: its own line under the list bar, at the left, gray while
-    short and green once stocked, as Currency Replenish's is. Anchor footer
-    controls to the row, never the window, or they land mid-window behind the list.
+    A table's status: on the List row, at its right, gray while short and green
+    once stocked, as Currency Replenish's is. Anchor footer controls to the row,
+    never the window, or they land mid-window behind the list.
 ]]
-local FOOTER_X = ns.RESTOCK_FOOTER_X
-local FOOTER_RIGHT_INSET = 32 -- clear of the resize grip
-local STATUS_LINE_HEIGHT = ns.RESTOCK_STATUS_LINE_HEIGHT
-local FOOTER_Y = ns.RESTOCK_WINDOW_BANDS.FRAME_BORDER
+local RIGHT_INSET = 16 -- past the bar's own inset, clear of the resize grip
 
 -- The most short items the hover lists one per row; past it, one closing line counts the rest.
 local ORDERS_TOOLTIP_MAX_ROWS = 20
@@ -108,21 +105,23 @@ end
 -- Assembly
 --------------------------------------------------------------------------------
 
+-- On the List row (ns.CreateRestockListBar, made first), whose characters' line now stops short of it.
 function ns.CreateRestockWindowFooter(addonFrame)
-	local footer = CreateFrame("Frame", nil, addonFrame)
-	footer:SetPoint("BOTTOMLEFT", addonFrame, "BOTTOMLEFT", FOOTER_X, FOOTER_Y)
-	footer:SetPoint("BOTTOMRIGHT", addonFrame, "BOTTOMRIGHT", -FOOTER_RIGHT_INSET, FOOTER_Y)
-	footer:SetHeight(STATUS_LINE_HEIGHT)
+	local bar = addonFrame.listBar
+	local footer = CreateFrame("Frame", nil, bar)
+	footer:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
+	footer:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", -RIGHT_INSET, 0)
 
 	--[[
 	    A button only so it can be hovered: a FontString takes no mouse. A click
 	    does nothing but take an item dropped on it.
 	]]
 	local status = CreateFrame("Button", nil, footer)
-	status:SetPoint("LEFT", footer, "LEFT", 0, 0)
-	status:SetHeight(STATUS_LINE_HEIGHT)
+	status:SetPoint("RIGHT", footer, "RIGHT", 0, 0)
+	status:SetHeight(ns.RESTOCK_BAR_HEIGHT)
 	local statusText = status:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	statusText:SetPoint("LEFT", status, "LEFT", 0, 0)
+	statusText:SetPoint("RIGHT", status, "RIGHT", 0, 0)
+	bar.users:SetPoint("RIGHT", status, "LEFT", -ns.RESTOCK_LIST_BAR_ITEM_GAP, 0)
 	status:SetScript("OnEnter", ShowOrdersTooltip)
 	status:SetScript("OnLeave", function()
 		GameTooltip:Hide()

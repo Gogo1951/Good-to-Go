@@ -173,6 +173,7 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 		for place = 1, ns.TARGET_PRIORITY_SLOTS do
 			local placeKey = "MENU_PRIORITY_" .. place
 			local slotMenu = submenu(targetMenu, L[placeKey])
+			slotMenu:SetSetting()
 			slotMenus[place] = slotMenu
 			if place > 1 then
 				radio(slotMenu, L["MENU_UNIT_NONE"], prioritized, function(macro)
@@ -203,7 +204,13 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 	end)
 	if #rightClick > 0 then
 		section()
+		-- the kit's switch, as the single-spell menu draws it: On when every macro here has it
 		local groupedMenu = submenu(root, L["MENU_GROUP_GROUPED"])
+		groupedMenu:SetToggle(function()
+			return all(rightClick, function(macro)
+				return ns.IsOptionOn(macro, "groupVersion")
+			end)
+		end)
 		checkbox(groupedMenu, "groupVersion", L["MENU_RIGHT_CLICK_GROUP"], rightClick)
 	end
 
@@ -233,7 +240,9 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 		gap()
 	end
 
+	-- When, First, Then and Error Messages each open a list of choices, so their rows read as settings' rows
 	local whenMenu = submenu(root, L["MENU_GROUP_WHEN"])
+	whenMenu:SetSetting()
 	local checked = offeringOption("combatOnly")
 	for _, choice in ipairs(COMBAT) do
 		local check = choice[1]
@@ -265,6 +274,7 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 	if anyOffered(FIRST) or #slots > 0 then
 		gap()
 		local firstMenu = submenu(root, L["MENU_GROUP_FIRST"])
+		firstMenu:SetSetting()
 		local offered = false
 		for _, option in ipairs(FIRST) do
 			offered = checkbox(firstMenu, option[1], L[option[2]]) or offered
@@ -296,6 +306,7 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 	local THEN = ns.MenuThenOptions()
 	if anyOffered(THEN) then
 		local thenMenu = submenu(root, L["MENU_GROUP_THEN"])
+		thenMenu:SetSetting()
 		for _, option in ipairs(THEN) do
 			if option[2] then
 				checkbox(thenMenu, option[1], option[2])
@@ -305,6 +316,7 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 
 	gap()
 	local errorsMenu = submenu(root, L["MENU_GROUP_ERRORS"])
+	errorsMenu:SetSetting()
 	for _, option in ipairs(ERRORS) do
 		checkbox(errorsMenu, option[1], L[option[2]])
 	end

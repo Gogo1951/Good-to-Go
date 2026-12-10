@@ -6,8 +6,8 @@ local FOOTER_HEIGHT, FRAME_BORDER = ns.SPELLBOOK_FOOTER_HEIGHT, ns.SPELLBOOK_FRA
 local COLUMN_TOP, COLUMN_SIDE = ns.SPELLBOOK_COLUMN_TOP, ns.SPELLBOOK_COLUMN_SIDE
 local INK = ns.INK_COLOR
 
-local BUTTON_HEIGHT, LINE_GAP = 22, 6
-local TRAIN_ALL_HEIGHT, TRAIN_ALL_GAP = 44, 16 -- the band, and the space between it and the columns
+local BUTTON_HEIGHT, LINE_GAP = 22, 8
+local TRAIN_ALL_HEIGHT, TRAIN_ALL_GAP = 32, 16 -- the band, and the space between it and the columns
 
 local function nop() end
 
@@ -40,26 +40,27 @@ local function BuildTrainAll(page)
 	button:SetText(L["WHATS_NEXT_TRAIN_ALL"])
 	button:SetSize(button:GetFontString():GetStringWidth() + 32, BUTTON_HEIGHT)
 	button:SetPoint("TOPRIGHT")
-	-- read again at the click, so the question names what the trainer offers now
 	button:SetScript("OnClick", function()
-		local count, cost = ns.TrainAllSummary()
-		if count then
-			local text = L["WHATS_NEXT_TRAIN_ALL_CONFIRM"]:format(count, ns.CurrencyReplenish.Money(cost))
-			ns.MenuKit.Confirm(text, ns.StartTrainAll)
-		end
+		ns.ConfirmTrainAll()
 	end)
 
 	local available = CreateInkLine(band)
 	available:SetPoint("LEFT", band, "TOPLEFT", 0, -BUTTON_HEIGHT / 2)
 	local total = CreateInkLine(band)
 	total:SetPoint("TOPLEFT", band, "TOPLEFT", 0, -(BUTTON_HEIGHT + LINE_GAP))
+	total:SetPoint("RIGHT", band, "RIGHT")
+	total:SetJustifyH("LEFT")
+	total:SetWordWrap(false)
 
 	-- True when the band was shown or hidden, so the columns move.
 	function page.UpdateTrainAll()
 		local count, cost = ns.TrainAllSummary()
 		if count then
 			available:SetText(ns.GetColor("ON") .. L["WHATS_NEXT_TRAIN_AVAILABLE"] .. "|r " .. count)
-			total:SetText(L["WHATS_NEXT_TRAIN_TOTAL"] .. " " .. ns.CurrencyReplenish.Money(cost))
+			-- Once Train All stops for gold, the strip says so in place of the total.
+			total:SetText(
+				ns.TrainAllShortStatus() or (L["WHATS_NEXT_TRAIN_TOTAL"] .. " " .. ns.CurrencyReplenish.Money(cost))
+			)
 		end
 		band:SetShown(count ~= nil)
 		local topInset = count and TRAIN_ALL_HEIGHT + TRAIN_ALL_GAP or 0

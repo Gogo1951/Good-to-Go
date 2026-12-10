@@ -179,8 +179,9 @@ BuffDuty.CanBuffPet = CanBuffPet
 ]]
 local holds = {}
 
--- Until you've seen how long the buff lasts.
+-- How long a cast on a pet is trusted when you haven't seen how long that buff lasts yet.
 local PET_HOLD_FALLBACK = 600
+-- The shortest a cast on a pet is trusted, however soon it would want a refresh.
 local PET_HOLD_MINIMUM = 60
 
 local function BuffByKey(key)
@@ -228,6 +229,7 @@ local function IsHeld(guid, key)
 end
 BuffDuty.IsHeld = IsHeld
 
+-- Drops every hold but those on the GUIDs in `keep`, from BuffDuty.PruneAuraCache.
 function BuffDuty.PrunePetHolds(keep)
 	for guid in pairs(holds) do
 		if not keep[guid] then
@@ -292,7 +294,11 @@ function BuffDuty.PetRow(unit, castUnit, ownerClass, ownerName)
 	end
 	if ownerName then
 		return {
-			label = PetLabel(unit, ns.L["NAME_WITH_DETAIL_FORMAT"]:format(name, ownerName), ownerClass),
+			label = PetLabel(
+				unit,
+				ns.L["NAME_WITH_DETAIL_FORMAT"]:format(name, BuffDuty.FirstName(ownerName)),
+				ownerClass
+			),
 			icons = icons,
 		}
 	end

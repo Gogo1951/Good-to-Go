@@ -470,7 +470,11 @@ function ns.BuildStandardBody(
 	if #body > ns.MACRO_BODY_MAX_LENGTH and (combatCast or leadCast) then
 		return ns.BuildStandardBody(definition, itemID, useIDs, stackIDs, conjureInfo, nil, nil, nil)
 	end
-	-- Nothing left to shed: write it anyway, and tell the player once.
+	--[[
+	    Past that only the tooltip, conjure and first /use lines are left,
+	    which nothing can shorten: the body is written as it is, the game
+	    cuts off its end, and the player is told once per macro.
+	]]
 	if #body > ns.MACRO_BODY_MAX_LENGTH then
 		local macroName = ns.MACRO_CONFIG[definition.typeName].macro
 		ns.WarnOnce(

@@ -22,6 +22,7 @@ local Spacer = Kit.Spacer
     ns.db.global itself (Data/Default-Settings.lua).
 ]]
 
+-- Whatever the report's switch turns off leaves the page with it.
 local function ReportOff()
 	return not ns.db.global.inventoryReport
 end

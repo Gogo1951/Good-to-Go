@@ -74,10 +74,6 @@ local function PoisonsMacroOff()
 	return not ns.IsMacroEnabled("Poisons")
 end
 
-local function PoisonRowsHidden()
-	return NO_POISONS or PoisonsMacroOff()
-end
-
 --------------------------------------------------------------------------------
 -- Shared Widget Factories
 --------------------------------------------------------------------------------
@@ -185,9 +181,9 @@ end
     The Feed Pet, Soulstone and Poisons macros themselves are switched on and
     off on Consumable Macros; Stealth Eating is with the food, on Food &
     Drinks. Every section shows on every character, the maintainer's choice;
-    the only gates are flavor ones (no pet buff food, no Poisons skill), and
-    the Rogue section's rows, which hide while the Poisons macro is off,
-    leaving its header and a line saying so.
+    the only gates are flavor ones (no pet buff food, no Poisons skill). While
+    the Poisons macro is off, the Rogue section keeps its rows under a line
+    saying so, as every sub-page keeps its settings.
 
     Order values are spaced blocks so a section can be reordered or extended
     without renumbering its neighbors. Registered as this builder function
@@ -257,6 +253,10 @@ function ns.BuildClassMacrosOptions()
 			22.8,
 			NoReagentPetFoods
 		),
+		-- Feed Pet's switch and Pet Food Buffs' are separate settings, so a spacer parts them.
+		spacePetBuffs = Spacer(22.9, function()
+			return NoReagentPetFoods() or NoPetBuffFoods()
+		end),
 		--[[
 		    Hunters -- Pet Food Buffs: pet buff food in the Food macro while the
 		    pet lacks the buff, with its When to Use and the food types. Hidden
@@ -304,7 +304,7 @@ function ns.BuildClassMacrosOptions()
 		    (ns.GetPoisonGroupName), so the dropdown labels localize for free.
 		    Where the flavor has no Poisons skill (Mists) there is no Poisons
 		    macro, so the section hides. While the Poisons macro is off, its
-		    rows hide and a line under the header says where to switch it on.
+		    rows stay, under a line saying where to switch it on.
 		]]
 		spaceRogue0 = Spacer(40, NO_POISONS),
 		headerRogue = Header(L["OPTIONS_CLASS_HEADER_FORMAT"]:format(LOCALIZED_CLASS_NAMES_MALE.ROGUE), 41, NO_POISONS),
@@ -315,19 +315,19 @@ function ns.BuildClassMacrosOptions()
 			end
 			return ns.OptionsSwitchOffStatus(L["NOTE_MACRO_POISONS"], L["TAB_CONSUMABLE_MACROS"])
 		end, 42.5),
-		descPoisons = Desc(GetColor("BODY") .. L["OPTIONS_POISONS_DESCRIPTION"] .. "|r", 43, PoisonRowsHidden),
-		spaceRogue2 = Spacer(44, PoisonRowsHidden),
+		descPoisons = Desc(GetColor("BODY") .. L["OPTIONS_POISONS_DESCRIPTION"] .. "|r", 43, NO_POISONS),
+		spaceRogue2 = Spacer(44, NO_POISONS),
 		-- Label-beside-control rows: the caption, then the unlabeled dropdown, one row wide together.
 		mainHandPoison = Kit.LabelRow(
 			45,
-			PoisonRowsHidden,
+			NO_POISONS,
 			GetColor("BODY") .. L["OPTIONS_POISON_MAIN_HAND"] .. "|r",
 			PoisonHandDropdown(L["OPTIONS_POISON_MAIN_HAND_DESCRIPTION"], "mainHandPoisonGroup")
 		),
-		spaceRogue3 = Spacer(47, PoisonRowsHidden),
+		spaceRogue3 = Spacer(47, NO_POISONS),
 		offHandPoison = Kit.LabelRow(
 			48,
-			PoisonRowsHidden,
+			NO_POISONS,
 			GetColor("BODY") .. L["OPTIONS_POISON_OFF_HAND"] .. "|r",
 			PoisonHandDropdown(L["OPTIONS_POISON_OFF_HAND_DESCRIPTION"], "offHandPoisonGroup")
 		),

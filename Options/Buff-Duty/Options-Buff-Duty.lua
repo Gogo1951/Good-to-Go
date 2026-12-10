@@ -254,7 +254,7 @@ function ns.BuildBuffDutyOptions()
 			--[[
 			    The window's optional rows, in the order it shows them and under
 			    the window's Options' own headers: your categories (Self-Buffs,
-			    Well Fed, Weapon Buffs, Scrolls, Flasks or Elixirs, Other Buffs),
+			    Well Fed, Weapon Buffs, Scrolls, Mage Scrolls, Flasks or Elixirs, Other Buffs),
 			    then, under Other Players, Ask for Buffs, Your Target, Return the
 			    Favor and Buff PvP-Flagged Players.
 			]]
@@ -274,6 +274,10 @@ function ns.BuildBuffDutyOptions()
 			),
 			spaceScrolls = Kit.Spacer(8.65, Hidden),
 			rowOnScrolls = CategoryToggle("scrolls", L["BUFF_DUTY_SCROLLS"], 8.7),
+			spaceMageScrolls = Kit.Spacer(8.72, function()
+				return Hidden() or not ns.BuffDuty.RowExists("mageScrolls")
+			end),
+			rowOnMageScrolls = CategoryToggle("mageScrolls", L["BUFF_DUTY_ROW_MAGE_SCROLLS"], 8.73),
 			spaceElixirs = Kit.Spacer(8.75, Hidden),
 			rowOnElixirs = CategoryToggle("elixirs", L["BUFF_DUTY_ROW_ELIXIRS"], 8.8),
 			spaceOther = Kit.Spacer(8.85, Hidden),
@@ -289,9 +293,9 @@ function ns.BuildBuffDutyOptions()
 				L["BUFF_DUTY_ASK_OTHERS_DESCRIPTION"],
 				10
 			),
-			-- 10.3 through 10.49 belong to the whisper composer, added below; the party ask's Example sits with its own.
+			-- The party ask's Example sits under Ask for Buffs, which sends it; 10.3 through 10.49 belong to the whisper composer, added below.
+			askExample = Kit.Example(10.1, AskExampleHidden, AskExample),
 			askComposerSpace = Kit.Spacer(10.25, AskHidden),
-			askExample = Kit.Example(10.475, AskExampleHidden, AskExample),
 			space4 = Kit.Spacer(11, Hidden),
 			targetEnabled = Toggle(
 				"targetEnabled",
@@ -342,7 +346,9 @@ function ns.BuildBuffDutyOptions()
 			examplePvP = Kit.Example(12.8, function()
 				return Hidden() or Settings().buffPvPFlagged
 			end, function()
-				return ns.PrintedExampleLines(L["BUFF_DUTY_PVP_FLAGGED"]:format(ns.SAMPLE_NAMES.WARRIOR))
+				return ns.PrintedExampleLines(
+					L["BUFF_DUTY_PVP_FLAGGED"]:format(ns.ClassColoredName(ns.SAMPLE_NAMES.WARRIOR, "WARRIOR"))
+				)
 			end),
 			space5 = Kit.Spacer(13, Hidden),
 

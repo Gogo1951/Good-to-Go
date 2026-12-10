@@ -8,6 +8,7 @@ local MACRO_CONFIG = ns.MACRO_CONFIG
 --[[
     The body is the first step the character still misses (gear, then fishing
     food, then lure), so each press does one step and a done step drops out.
+    The lure step never drops out while a lure is carried: each press overwrites the old one.
     What it reads beyond the bags is watched here, since no bag event covers it.
 ]]
 
@@ -216,8 +217,9 @@ local function CarriedFishingFood(settings)
 	return best and best.itemID
 end
 
+-- Offered even with a lure on, so every press puts on a fresh one.
 local function LureToApply(settings)
-	if not settings.fishingUseLure or not WornPoleID() or LureOnPole() then
+	if not settings.fishingUseLure or not WornPoleID() then
 		return nil
 	end
 	local best = BestCarried(RANKED_LURES)
@@ -266,7 +268,14 @@ local function BuildBody(settings)
 
 	local lureID = LureToApply(settings)
 	if lureID then
-		return "#showtooltip item:" .. lureID .. "\n/use item:" .. lureID .. "\n/use " .. MAIN_HAND_SLOT,
+		-- GtGReplace confirms the replace popup, so a press overwrites a lure that's still on.
+		return "#showtooltip item:"
+			.. lureID
+			.. "\n/use item:"
+			.. lureID
+			.. "\n/use "
+			.. MAIN_HAND_SLOT
+			.. "\n/run GtGReplace()\n/run UIErrorsFrame:Clear()",
 			"LURE_" .. lureID
 	end
 

@@ -188,6 +188,7 @@ local function Refresh()
 	end
 end
 
+-- Every trigger funnels through here, so a burst of them costs one Refresh.
 function ns.RequestBuffDutyRefresh()
 	if refreshQueued then
 		return
@@ -203,10 +204,12 @@ local function ApplySettings()
 	settingsPending = not ns.ApplyBuffDutySettings()
 end
 
+-- Re-applies the window's settings, its position included, once combat ends.
 function ns.QueueBuffDutySettings()
 	settingsPending = true
 end
 
+-- The options panel's entry point after any Buff Duty setting changes; it ends in ns.RefreshSettings.
 function ns.RefreshBuffDuty()
 	if not BuffDuty.isSetUp then
 		ns.RefreshSettings()

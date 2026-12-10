@@ -12,6 +12,7 @@ local KnownRanks = BuffDuty.KnownRanks
 local IMBUE, TEMPORARY = Data.WEAPON_LAYERS.IMBUE, Data.WEAPON_LAYERS.TEMPORARY
 local MAIN_SLOT, OFF_SLOT = Data.WEAPON_HAND_SLOTS.MAIN, Data.WEAPON_HAND_SLOTS.OFF
 
+-- The client's own "Main Hand" and "Off Hand", for the tooltip and the options panel.
 ns.WEAPON_HAND_LABELS = { MAIN = INVTYPE_WEAPONMAINHAND, OFF = INVTYPE_WEAPONOFFHAND }
 
 local GetItemCount = C_Item.GetItemCount

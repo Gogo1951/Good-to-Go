@@ -69,6 +69,11 @@ end
 
 ns.PaintRestockKeep = PaintKeep
 
+--[[
+    The Keep box: how many of this item the list keeps in the bags. The caller
+    places it and sets its width, since the row lays its controls out from the
+    right edge inward and this one hangs off the leftmost column.
+]]
 local function CreateAmountEditBox(frame)
 	local editBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
 	editBox:SetFontObject("GameFontHighlight") -- the rows' font, not the template's larger chat font

@@ -336,6 +336,7 @@ local function BuildPage(frame, model)
 	divider:SetPoint("TOP", 0, -COLUMN_TOP / 2)
 	divider:SetPoint("BOTTOM", 0, PAGER_HEIGHT)
 
+	-- the source column's width: its widest label, measured in the rows' own font
 	local measure = page:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	measure:Hide()
 	page.sourceWidth = MIN_SOURCE_WIDTH
