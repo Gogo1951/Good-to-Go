@@ -105,7 +105,8 @@ local function SoulstoneIcon()
 		column = buff.column,
 		unit = target,
 		targetName = targetName,
-		hint = L["BUFF_DUTY_TOOLTIP_USE"]:format(targetName),
+		-- The tooltip names a player by first name only, as the rows do.
+		hint = L["BUFF_DUTY_TOOLTIP_USE"]:format(BuffDuty.FirstName(targetName)),
 	}, lowExpires, lowDuration)
 end
 

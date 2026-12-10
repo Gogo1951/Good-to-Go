@@ -177,8 +177,9 @@ end
 
 --[[
     Confirms the client's "replace your current enchant/poison" popup for the
-    Poisons macro (`/run GtGReplace()`), and only that popup: a Delete Item or
-    any other confirmation that happens to be open is left alone.
+    Poisons and Fishing Lure macros (`/run GtGReplace()`), and only that popup:
+    a Delete Item or any other confirmation that happens to be open is left
+    alone.
 ]]
 function GtGReplace()
 	if StaticPopup_Visible("REPLACE_ENCHANT") then
