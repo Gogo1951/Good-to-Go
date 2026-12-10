@@ -522,13 +522,11 @@ do
 	Check("the other-client prune reads from Features/Core.lua", Prune ~= nil)
 	if Prune then
 		-- Forever: a realm client's character goes, Default stays.
-		local forever = SeededDB("First Last", { "First Last", "Name - Realm", "First - PvE" })
+		local forever = SeededDB("First Last", { "First Last", "Name - Realm" })
 		Prune(forever)
 		Check("Forever drops a copied realm character", Gone(forever, "Name - Realm"))
 		Check("Forever keeps its own character", Kept(forever, "First Last"))
 		Check("Forever leaves the Default profile", forever.sv.profiles.Default ~= nil)
-		-- MIGRATION (remove after 2026-12-08): the older Forever name (IsOlderForeverKey) stays for its copy.
-		Check("Forever keeps an older Forever name", Kept(forever, "First - PvE"))
 
 		-- A realm client: a Forever character goes, another realm's character stays.
 		local realm = SeededDB("Me - Realm", { "Me - Realm", "First Last", "Other - OtherRealm" })

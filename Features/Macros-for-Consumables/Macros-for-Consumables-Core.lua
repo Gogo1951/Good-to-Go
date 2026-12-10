@@ -169,10 +169,14 @@ local function OnEvent(event, ...)
 	    potion is pressed mid-fight — exactly when the guard below would
 	    swallow it — and the dead-pet branch only flips a flag plus
 	    RequestUpdate, whose OnUpdate handler already defers macro writes
-	    until combat drops.
+	    until combat drops. A secret message (WoW Forever) is skipped, as
+	    Buff Duty skips it, since comparing one throws.
 	]]
 	if event == "UI_ERROR_MESSAGE" then
 		local _, message = ...
+		if not ns.IsPlain(message) then
+			return
+		end
 
 		ns.OnHunterUiErrorMessage(message)
 
@@ -396,7 +400,11 @@ end
 -- Events
 --------------------------------------------------------------------------------
 
--- DEFERRED_EVENTS subscribe only while needed, each from its own feature file.
+--[[
+    DEFERRED_EVENTS skip the load-time loop: UNIT_PET subscribes below, the cast events and QUEST_LOG_UPDATE
+    from InitializeConsumableMacros and RefreshArrivalState, and UNIT_AURA and the gear events from
+    Scanner-Auras.lua and Fishing-Lure.lua while needed.
+]]
 local EVENTS = {
 	"BAG_UPDATE_DELAYED",
 	"ITEM_PUSH",

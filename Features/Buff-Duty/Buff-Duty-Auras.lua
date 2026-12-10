@@ -229,6 +229,7 @@ function BuffDuty.ReadAuras(unit)
 	end
 end
 
+-- Asked after ReadAuras(unit): whether every aura on the unit could be read.
 function BuffDuty.AurasReadable()
 	return not auraUnreadable
 end

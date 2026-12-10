@@ -14,8 +14,9 @@ local L = ns.L
     they are the sum of three things that each have their own floor:
 
       the category pane   its widest ALLOWED width (176) plus the gap (16)
-      the table           714, which holds the item name at its readable floor
-                          with the check columns 32 apart, for a sum of 906
+      the table           710, which holds the item name at its readable floor
+                          with the Keep box and the check columns 32 apart,
+                          for a sum of 902, and a minimum of 944
       window chrome       the inset (ns.RESTOCK_WINDOW_BANDS: 4 left, 4 right), its
                           padding (8), the scroll bar (26)
 
@@ -35,11 +36,11 @@ local L = ns.L
 
     Both height numbers include the title and the header above the list.
 ]]
-local DEFAULT_WIDTH = 980
+local DEFAULT_WIDTH = 976
 local DEFAULT_HEIGHT = 448
 local BANDS = ns.RESTOCK_WINDOW_BANDS
-local MIN_WIDTH = 176 + 16 + 714 + BANDS.INSET_LEFT + BANDS.INSET_RIGHT + 8 + 26
-local MIN_HEIGHT = 304 + ns.RESTOCK_STATUS_LINE_HEIGHT
+local MIN_WIDTH = 176 + 16 + 710 + BANDS.INSET_LEFT + BANDS.INSET_RIGHT + 8 + 26
+local MIN_HEIGHT = 304
 local MAX_WIDTH = 1600
 local MAX_HEIGHT = 1200
 
@@ -233,7 +234,7 @@ end
 
 -- Two corners instead of a size (ns.CreateRestockerBodyInset): the inset then tracks the window by itself.
 local function CreateListInset(addonFrame)
-	local listInset = ns.CreateRestockerBodyInset(addonFrame, false, true)
+	local listInset = ns.CreateRestockerBodyInset(addonFrame, false)
 	addonFrame.listInset = listInset
 	return listInset
 end

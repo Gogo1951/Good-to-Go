@@ -20,9 +20,10 @@ local RANK_WATCH = Data.RANK_WATCH
         changed. Their pets' spells come the same way, folded into the owner's list, and are checked as that
         owner's pet while it is still out.
 
-    Every cast ends in ns.CheckRankWatchCast, with the recipient's level when it landed on another friendly
-    player, none when it landed on the caster, an enemy or nobody, and dropped when that friendly player's level
-    can't be read, since a rank the game lowered for a lowbie can't be told from one the caster chose.
+    Every cast ends in ns.CheckRankWatchCast. A buff or the player's own cast carries the recipient's level when it
+    landed on another friendly player, none when it landed on the caster, an enemy or nobody, and is dropped when
+    that friendly player's level can't be read, since a rank the game lowered for a lowbie can't be told from one
+    the caster chose. A heal from the meter or a helpful pet cast carries the lowest level in the group (below).
 ]]
 
 local Check = ns.CheckRankWatchCast
@@ -204,17 +205,6 @@ local meterTotals = {}
 local needsBaseline = true
 local ticker
 
---[[
-    A buff that hits back (Thorns, Retribution Aura, the Imp's Fire Shield) books its damage to whoever wears
-    it, under the buff's own spell ID, so the meter would blame the wearer. The real caster is caught by
-    UNIT_AURA above. Keyed by each ladder's first rank.
-]]
-local WORN_DAMAGE = {
-	[467] = true, -- Thorns
-	[7294] = true, -- Retribution Aura
-	[2947] = true, -- Fire Shield
-}
-
 local function LowestGroupLevel()
 	local lowest = ns.RankWatchUnitLevel("player")
 	local prefix, count = "party", GetNumSubgroupMembers()
@@ -303,7 +293,12 @@ local function ReadMeterType(meterType, baseline, recipientLevel)
 					local spellID = ns.IsPlain(spell) and type(spell) == "table" and spell.spellID
 					local total = ns.IsPlain(spellID) and spellID and spell.totalAmount
 					local lookup = ns.IsPlain(total) and total and ns.RankWatchReportableLookup(spellID)
-					if lookup and not WORN_DAMAGE[lookup.ladder.id] then
+					--[[
+					    A buff that hits back (Thorns, Retribution Aura, the Imp's Fire Shield) books its damage to
+					    whoever wears it, under the buff's own spell ID, so the meter would blame the wearer. The real
+					    caster is caught by UNIT_AURA above.
+					]]
+					if lookup and not ns.RANK_WATCH_WORN_DAMAGE_SPELL_IDS[lookup.ladder.id] then
 						local key = guid .. "-" .. spellID
 						local moved = meterTotals[key] ~= total
 						meterTotals[key] = total

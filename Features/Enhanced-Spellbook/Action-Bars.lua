@@ -156,40 +156,56 @@ function ns.BuildRankSwapLine(spells, slots, link, oldRank, newRank)
 end
 
 local held = {} -- spells learned at a trainer that closed in combat, swapped once it ends
+local heldUpdate = false -- Update Old Ranks on Your Bars, clicked in combat, run once it ends
 
 -- Read-only, for Diagnostics' Macro Context.
 function ns.HeldRankSwaps()
 	return held
 end
 
+-- Read-only, for Diagnostics: whether Update Old Ranks on Your Bars was clicked in combat and waits for it to end.
+function ns.OldRanksUpdateHeld()
+	return heldUpdate
+end
+
 --[[
-	learned is a set of spell IDs. Only each spell's highest new rank is placed, over any lower rank of it; a higher
-	rank already on a bar stays.
+	learned is a set of spell IDs. The spell buttons (not macros) a swap would change: each slot holding a lower
+	rank of one of them, with that spell's highest rank in learned and the slot's own rank; a higher rank already on
+	a bar stays.
 ]]
-local function Swap(learned)
-	local newest, count = {}, 0
+local function SwapPlan(learned)
+	local newest = {}
 	for id in pairs(learned) do
 		local name, rank = C_Spell.GetSpellName(id), RankNumber(id)
 		if name and rank and (not newest[name] or rank > newest[name].rank) then
 			newest[name] = { id = id, rank = rank }
 		end
 	end
-	local swapped, slots, first = {}, 0, nil
-	ClearCursor()
+	local plan = {}
 	for slot = 1, MAX_ACTION_SLOTS do
 		local actionType, id = GetActionInfo(slot)
 		local new = actionType == "spell" and id and newest[C_Spell.GetSpellName(id) or ""]
 		local oldRank = new and RankNumber(id)
 		if oldRank and oldRank < new.rank then
-			C_Spell.PickupSpell(new.id)
-			PlaceAction(slot)
-			ClearCursor()
-			slots = slots + 1
-			if not swapped[new.id] then
-				swapped[new.id] = true
-				count = count + 1
-				first = first or { id = new.id, oldRank = oldRank, newRank = new.rank }
-			end
+			plan[#plan + 1] = { slot = slot, new = new, oldRank = oldRank }
+		end
+	end
+	return plan
+end
+
+local function Swap(learned)
+	local swapped, count, slots, first = {}, 0, 0, nil
+	ClearCursor()
+	for _, step in ipairs(SwapPlan(learned)) do
+		local new = step.new
+		C_Spell.PickupSpell(new.id)
+		PlaceAction(step.slot)
+		ClearCursor()
+		slots = slots + 1
+		if not swapped[new.id] then
+			swapped[new.id] = true
+			count = count + 1
+			first = first or { id = new.id, oldRank = step.oldRank, newRank = new.rank }
 		end
 	end
 	if slots > 0 then
@@ -212,8 +228,42 @@ function ns.SwapNewRanksOnBars(learned)
 	Swap(learned)
 end
 
+--[[
+	Every spell the spellbook lists, as a set of IDs. Its book lists each spell's highest known rank (unless Show
+	All Spell Ranks is ticked, which adds the lower ones), so a swap from it places that rank.
+]]
+local function KnownSpells()
+	local known = {}
+	ns.ForEachClassSpell(function(_, _, id)
+		if id then
+			known[id] = true
+		end
+	end)
+	return known
+end
+
+-- For the spellbook gear menu's Update Old Ranks on Your Bars: how many spell buttons hold a lower rank than known.
+function ns.OldRankButtonCount()
+	return #SwapPlan(KnownSpells())
+end
+
+-- Update Old Ranks on Your Bars: every spell button to its highest known rank, whatever Swap New Ranks is set to.
+function ns.UpdateOldRanksOnBars()
+	if InCombatLockdown() then
+		heldUpdate = true
+		return
+	end
+	Swap(KnownSpells())
+end
+
 -- From PLAYER_REGEN_ENABLED (Macro-Sync.lua).
 function ns.SwapHeldRanks()
+	if heldUpdate then
+		heldUpdate = false
+		held = {}
+		Swap(KnownSpells())
+		return
+	end
 	if next(held) and ns.SwapsNewRanks() then
 		local learned = held
 		held = {}

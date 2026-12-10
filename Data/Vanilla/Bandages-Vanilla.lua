@@ -38,7 +38,7 @@ ns.BANDAGES = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, Classic Era 1.15.9.71313
+	2026-12-10, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- Every First Aid bandage on this client, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) to rank the Bandage macro's picks.
@@ -104,6 +104,7 @@ wago.tools
 	https://wago.tools/db2/UiMapAssignment?build=1.15.9.70576
 	https://wago.tools/db2/SpellName?build=1.15.9.70576
 	https://wago.tools/db2/Item?build=1.15.9.71313
+	https://wago.tools/db2/SpellName?build=1.15.9.71313
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicItemDB.lua

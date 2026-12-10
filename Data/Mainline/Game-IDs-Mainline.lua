@@ -24,6 +24,9 @@ ns.FOOD_SPELL_ID = 433
 ns.DRINK_SPELL_ID = 430
 ns.BLOODRAGE_SPELL_ID = 2687
 
+-- [spellID] = true, keyed by each ladder's first rank
+ns.RANK_WATCH_WORN_DAMAGE_SPELL_IDS = {}
+
 --[[
 How We Got the Data
 

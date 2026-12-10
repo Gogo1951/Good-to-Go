@@ -411,6 +411,7 @@ function ns.SpellCastChangesMacros(spellID)
 		or false
 end
 
+-- The Macros master switch. Back on, every body is rewritten from the bags as they are now.
 function ns.SetMacrosEnabled(value)
 	ns.db.global.macrosEnabled = value
 	if value then

@@ -506,7 +506,7 @@ AddDefaults("global", {
 		},
 		locked = false,
 		hideInCombat = true,
-		-- Background only, in percent; the menus' own plate is 80.
+		-- Background only, in percent: one of Data.BUFF_DUTY_OPACITY_CHOICES; the menus' own plate is 80.
 		windowOpacity = 40,
 		-- A SharedMedia font name, or "" for the game's own font; points for the window's text.
 		font = "",
@@ -564,15 +564,24 @@ AddDefaults("global", {
 			food = "ALWAYS",
 			weapons = "ALWAYS",
 			scrolls = "ALWAYS",
+			mageScrolls = "ALWAYS",
 			elixirs = "ALWAYS",
 			other = "ALWAYS",
 		},
-		rowKey = { self = true, food = true, weapons = true, scrolls = true, elixirs = false, other = false },
+		rowKey = {
+			self = true,
+			food = true,
+			weapons = true,
+			scrolls = true,
+			mageScrolls = true,
+			elixirs = false,
+			other = false,
+		},
 		--[[
 		    Each category's Show in Buff Duty switch, keyed by
 		    Data.BUFF_DUTY_ROWS. Self-Buffs and Weapon Buffs keep theirs
-		    in selfEnabled and weaponEnabled above. Well Fed, Scrolls and
-		    Flasks or Elixirs have no default here: each is seeded once
+		    in selfEnabled and weaponEnabled above. Well Fed, Scrolls, Mage
+		    Scrolls and Flasks or Elixirs have no default here: each is seeded once
 		    from the switch it had before it became a category's
 		    (selfRefresh's wellFed, scrolls and elixirs keys), so each
 		    flavor's own default carries over.
@@ -582,9 +591,9 @@ AddDefaults("global", {
 		    Each category's Show timing, for everything in it: one of
 		    Data.BUFF_DUTY_ROW_SHOW_CHOICES (0 for When Missing).
 		]]
-		rowShow = { self = 3, food = 3, weapons = 3, scrolls = 3, elixirs = 3, other = 3 },
+		rowShow = { self = 3, food = 3, weapons = 3, scrolls = 3, mageScrolls = 3, elixirs = 3, other = 3 },
 		-- Show Missing Inventory. Self-Buffs has none: spells need no bags.
-		rowOut = { food = false, weapons = false, scrolls = false, elixirs = false, other = false },
+		rowOut = { food = false, weapons = false, scrolls = false, mageScrolls = false, elixirs = false, other = false },
 		favorEnabled = true,
 		-- One of Data.BUFF_DUTY_FAVOR_CHOICES.
 		favorSeconds = 40,
@@ -669,7 +678,6 @@ AddDefaults("global", {
 		levelUpAlertsPast = true, -- and the ones from earlier levels not learned yet
 		levelUpAlertsPet = true, -- and a hunter's pet trainer ranks, or a warlock's grimoires, the level opened
 		levelUpAlertsPetPast = true, -- and a hunter's pet trainer ranks from earlier levels not learned yet
-		importedStandalone = false, -- MIGRATION (remove after 2026-12-08): the standalone add-on's settings were copied in
 	},
 })
 

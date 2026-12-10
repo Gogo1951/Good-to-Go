@@ -426,21 +426,20 @@ function ns.BuildReadinessLines(inArena)
 end
 
 --[[
-    Called on READY_CHECK by this file's own event module, below. Owns the master switch, the
-    gate that decides whether the report is allowed to speak at all, and hands
-    ns.BuildReadinessLines the live arena test; what it would say is that
-    function's business.
+    Called on READY_CHECK and once per dungeon or raid entry
+    (ns.OnReadinessEnteringWorld), both from this file's own event module
+    below. Owns the master switch, the gate that decides whether the report is
+    allowed to speak at all, and hands ns.BuildReadinessLines the live arena
+    test; what it would say is that function's business.
 
-    THERE IS NO GROUP TEST, deliberately: a ready check cannot be STARTED outside
-    a group, so the event never arrives solo and such a test could never be false
-    here. Every group-dependent entry already gates on the relevant class being
-    present.
+    There is no group test: every group-dependent entry already gates on the
+    relevant class being present.
 
     While the client restricts aura data (Forever, typically a ready check
     fired mid-pull), every aura field comes back secret and comparing one
     errors, so the report stays silent and the next ready check reports.
 ]]
-function ns.OnReadyCheck()
+local function PrintReport()
 	local reports = ns.db and ns.db.global
 	if not (reports and reports.readinessReportEnabled) then
 		return
@@ -460,13 +459,59 @@ function ns.OnReadyCheck()
 	end
 end
 
+function ns.OnReadyCheck()
+	PrintReport()
+end
+
+--[[
+    Walking into a dungeon or raid prints the report once for that entry: the
+    instance is remembered until you leave it, so a loading screen inside it
+    (a portal, a release and run back) doesn't print it again, and neither
+    does a reload there. It waits ENTRY_DELAY seconds after the loading screen
+    so auras and bags have been read, and prints only if you're still in that
+    instance.
+]]
+local ENTRY_DELAY = 3
+local enteredInstance -- the instance this entry's report was for, until you leave it
+
+-- Read-only, for Diagnostics: the dungeon or raid this entry's report was for, nil outside one.
+function ns.ReadinessEnteredInstance()
+	return enteredInstance
+end
+
+local function CurrentInstance()
+	local inInstance, instanceType = IsInInstance()
+	if not inInstance or (instanceType ~= "party" and instanceType ~= "raid") then
+		return nil
+	end
+	local _, _, _, _, _, _, _, instanceID = GetInstanceInfo()
+	return instanceID
+end
+
+function ns.OnReadinessEnteringWorld(_, isReloadingUi)
+	local instance = CurrentInstance()
+	if instance == enteredInstance then
+		return
+	end
+	enteredInstance = instance
+	if not instance or isReloadingUi then
+		return
+	end
+	C_Timer.After(ENTRY_DELAY, function()
+		if CurrentInstance() == instance then
+			PrintReport()
+		end
+	end)
+end
+
 --------------------------------------------------------------------------------
 -- Events
 --------------------------------------------------------------------------------
 
 --[[
-    The report's own event module, so it hears READY_CHECK only while its
-    switch is on and whether or not the Macros feature is. Nothing here waits
+    The report's own event module, so it hears READY_CHECK and
+    PLAYER_ENTERING_WORLD only while its switch is on and whether or not the
+    Macros feature is. Nothing here waits
     for combat to end: a ready check routinely fires with the raid already
     pulling, and the report only reads auras and the last bag scan before
     printing, so it touches nothing protected.
@@ -476,14 +521,18 @@ local MODULE = "ReadinessReport"
 -- Called at login and by the report's switch (Options/Options-Feature-Switches.lua).
 function ns.SyncReadinessReportEvents()
 	local reports = ns.db and ns.db.global
-	ns.SetModuleEvent(MODULE, "READY_CHECK", reports and reports.readinessReportEnabled and true or false)
+	local enabled = reports and reports.readinessReportEnabled and true or false
+	ns.SetModuleEvent(MODULE, "READY_CHECK", enabled)
+	ns.SetModuleEvent(MODULE, "PLAYER_ENTERING_WORLD", enabled)
 end
 
-ns.RegisterEventModule(MODULE, function(event)
+ns.RegisterEventModule(MODULE, function(event, ...)
 	if event == "PLAYER_LOGIN" then
 		ns.SyncReadinessReportEvents()
 	elseif event == "READY_CHECK" then
 		ns.OnReadyCheck()
+	elseif event == "PLAYER_ENTERING_WORLD" then
+		ns.OnReadinessEnteringWorld(...)
 	end
 end)
 

@@ -164,16 +164,15 @@ local function CreateMacroButton(parent)
 	button.name = button:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	button.name:SetShadowOffset(0, 0)
 	button.name:SetPoint("TOPLEFT", button.icon, "TOPRIGHT", 8, -2)
-	button.name:SetPoint("TOPRIGHT", button, "TOPRIGHT", 0, -3)
+	button.name:SetPoint("TOPRIGHT", button, "TOPRIGHT", 0, -2)
 	button.name:SetJustifyH("LEFT")
 	button.name:SetWordWrap(false)
 	--[[
-		the note under it, in faded ink on the parchment, its letters' foot level with the icon's bottom: the
-		line's box drops a unit below the icon, the room it keeps under the letters for descenders
+		the note under it, in faded ink on the parchment, its line's box level with the icon's bottom
 	]]
 	button.subText = button:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 	button.subText:SetShadowOffset(0, 0)
-	button.subText:SetPoint("BOTTOMLEFT", button.icon, "BOTTOMRIGHT", 8, -1)
+	button.subText:SetPoint("BOTTOMLEFT", button.icon, "BOTTOMRIGHT", 8, 0)
 	button.subText:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 0, 0)
 	button.subText:SetJustifyH("LEFT")
 	button.subText:SetWordWrap(false)

@@ -50,7 +50,7 @@ ns.POTIONS = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, WoW Forever 1.60.1.71309
+	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
 
 Notes
 	- Every potion this client knows that restores health or mana instantly on the potion cooldown, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Health Potion and Mana Potion macros. Healing Amount and Mana Amount are each effect's low end (SpellEffect's EffectBasePointsF times 1 minus half its Variance, to the nearest whole point); requiredAlchemy is the Alchemy rank the tooltip requires.
@@ -110,6 +110,11 @@ wago.tools
 	https://wago.tools/db2/ItemXItemEffect?build=1.60.1.71309
 	https://wago.tools/db2/ItemEffect?build=1.60.1.71309
 	https://wago.tools/db2/SpellEffect?build=1.60.1.71309
+	https://wago.tools/db2/Item?build=1.60.1.71346
+	https://wago.tools/db2/SpellName?build=1.60.1.71346
+	https://wago.tools/db2/ItemXItemEffect?build=1.60.1.71346
+	https://wago.tools/db2/ItemEffect?build=1.60.1.71346
+	https://wago.tools/db2/SpellEffect?build=1.60.1.71346
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Forever/foreverItemDB.lua

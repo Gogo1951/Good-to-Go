@@ -3,8 +3,8 @@ local _, ns = ...
 --[[
     Scanner-Auras -- reads live player/pet auras and decides which buffs the
     character still needs: aura probes (Well Fed, scroll, and pet-food buffs),
-    early re-application, and the UNIT_AURA handler. Scrolls are Buff Duty's,
-    which reads Scanner-Scrolls.lua.
+    early re-application, and the UNIT_AURA handler. Scrolls are Buff Duty's
+    (Buff-Duty-Scrolls.lua), which reads Scanner-Scrolls.lua.
 ]]
 
 --------------------------------------------------------------------------------
@@ -74,11 +74,39 @@ for scrollType, data in pairs(ns.SCROLL_DATA) do
 		owners[#owners + 1] = scrollType
 		scrollBuffOwners[spellID] = owners
 	end
+	local stackingSpells = data.stacksWith and data.stacksWith.spells or {}
 	for spellID, amount in pairs(data.conflictSpells) do
 		local owners = scrollConflictOwners[spellID] or {}
-		owners[#owners + 1] = { scrollType = scrollType, amount = amount }
+		owners[#owners + 1] = {
+			scrollType = scrollType,
+			amount = amount,
+			stacks = stackingSpells[spellID] == true,
+		}
 		scrollConflictOwners[spellID] = owners
 	end
+end
+
+-- Mage Scrolls (Data/{Game}/Scrolls-{Game}.lua, WoW Forever only) are scrolls too, under the type "Mage".
+for _, entry in ipairs(ns.MAGE_SCROLL_DATA or {}) do
+	ns.SCROLL_ITEM_LOOKUP[entry[1]] = "Mage"
+end
+
+--[[
+    The conflicting buff amount that counts against one scroll, from a
+    snapshot entry: the largest of them all, or for a scroll in its type's
+    stacksWith.items the largest of those it doesn't stack with. nil when
+    none is up.
+]]
+function ns.ScrollConflictAmount(scrollType, itemID, entry)
+	if not entry then
+		return nil
+	end
+	local data = ns.SCROLL_DATA[scrollType]
+	local stacking = data and data.stacksWith and data.stacksWith.items
+	if stacking and itemID and stacking[itemID] then
+		return entry.hardConflictAmount
+	end
+	return entry.conflictAmount
 end
 
 --------------------------------------------------------------------------------
@@ -196,6 +224,7 @@ function ns.GetPlayerBuffSnapshot()
 	for _, entry in pairs(snapshot.scrolls) do
 		entry.expiration = nil
 		entry.conflictAmount = nil
+		entry.hardConflictAmount = nil
 	end
 
 	for i = 1, 40 do
@@ -233,6 +262,9 @@ function ns.GetPlayerBuffSnapshot()
 				if not entry.conflictAmount or owner.amount > entry.conflictAmount then
 					entry.conflictAmount = owner.amount
 				end
+				if not owner.stacks and (not entry.hardConflictAmount or owner.amount > entry.hardConflictAmount) then
+					entry.hardConflictAmount = owner.amount
+				end
 			end
 		end
 	end
@@ -269,12 +301,16 @@ end
     amount is at least as large as the scroll we would use — otherwise the
     scroll would still improve the stat.
 
+    scrollItemID is the scroll we would use, since a scroll in its type's
+    stacksWith.items isn't covered by the buffs it stacks with
+    (ns.ScrollConflictAmount).
+
     callerSnapshot is an optional snapshot from ns.GetPlayerBuffSnapshot.
     Callers asking about more than one scroll type pass one in, so a single
     walk of the player's auras serves the whole set; omitting it takes a
     fresh one.
 ]]
-function ns.HasScrollBuff(scrollType, scrollAmount, callerSnapshot)
+function ns.HasScrollBuff(scrollType, scrollItemID, scrollAmount, callerSnapshot)
 	if not ns.SCROLL_DATA[scrollType] then
 		return true
 	end
@@ -292,7 +328,8 @@ function ns.HasScrollBuff(scrollType, scrollAmount, callerSnapshot)
 	    stronger buff cannot be overwritten, so treating it as expired
 	    would build a scroll line that errors on use.
 	]]
-	return entry.conflictAmount ~= nil and entry.conflictAmount >= (scrollAmount or 0)
+	local conflictAmount = ns.ScrollConflictAmount(scrollType, scrollItemID, entry)
+	return conflictAmount ~= nil and conflictAmount >= (scrollAmount or 0)
 end
 
 --------------------------------------------------------------------------------
@@ -306,6 +343,7 @@ for _, row in pairs(ns.PET_BUFF_FOODS) do
 	PET_BUFF_FOOD_MIN_LEVEL = math.min(PET_BUFF_FOOD_MIN_LEVEL or row[4], row[4])
 end
 
+-- A flavor whose data folder has no pet buff food runs none of this feature.
 local HAS_PET_BUFF_FOODS = next(ns.PET_BUFF_FOODS) ~= nil
 
 --[[

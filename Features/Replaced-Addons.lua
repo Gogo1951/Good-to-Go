@@ -14,16 +14,14 @@ local L = ns.L
 
 --[[
     An add-on Good to Go replaces (ns.REPLACED_ADDONS) that runs alongside it
-    rewrites the same macros, each undoing the other. So whenever one is
-    running at login, it is turned off for every character and the player is
-    offered a reload, since the old copy runs on until then. This outlives the
-    settings import (Features/Legacy-Migration.lua): a player can install Good
-    to Go, or turn the old add-on back on, long after the import is gone.
+    reports every low rank a second time. So whenever one is running at
+    login, it is turned off for every character and the player is offered a
+    reload, since the old copy runs on until then. This never expires: a
+    player can install Good to Go, or turn the old add-on back on, at any
+    time.
 ]]
 
 local turnedOff = {}
--- The legacy import adds the rest it turns off (Features/Legacy-Migration.lua).
-ns.turnedOffAddOnTitles = turnedOff
 
 local function AddOnTitle(folder)
 	return C_AddOns.GetAddOnMetadata(folder, "Title") or folder
@@ -32,10 +30,6 @@ end
 local function JoinTitles(titles)
 	return table.concat(titles, L["LIST_SEPARATOR"])
 end
-
--- Both shared with the legacy import (Features/Legacy-Migration.lua).
-ns.AddOnTitle = AddOnTitle
-ns.JoinAddOnTitles = JoinTitles
 
 function ns.TurnOffReplacedAddons()
 	for _, folder in ipairs(ns.REPLACED_ADDONS) do

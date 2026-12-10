@@ -90,6 +90,9 @@ ns.ALCHEMY_SKILL_LINE_ID = 171
 ns.ENGINEERING_SKILL_LINE_ID = 202
 ns.FISHING_SKILL_LINE_ID = 356
 
+-- The Mage's Comprehension skill, which Mage Scrolls read a scroll's tier against.
+ns.COMPREHENSION_SKILL_LINE_ID = 3012
+
 -- The Engineering specialization Diagnostics checks the player for.
 ns.GOBLIN_ENGINEER_SPELL_ID = 20222
 
@@ -110,11 +113,18 @@ ns.FOOD_SPELL_ID = 433
 ns.DRINK_SPELL_ID = 430
 ns.BLOODRAGE_SPELL_ID = 2687
 
+-- [spellID] = true, keyed by each ladder's first rank
+ns.RANK_WATCH_WORN_DAMAGE_SPELL_IDS = {
+	[467] = true, -- Thorns
+	[7294] = true, -- Retribution Aura
+	[2947] = true, -- Fire Shield
+}
+
 --[[
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, WoW Forever 1.60.1.71309
+	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
 
 Notes
 	- Single spell, item, race and skill-line IDs the feature code reads by name, grouped by use. The client supplies every name the player sees from these IDs.
@@ -127,6 +137,8 @@ Notes
 	- ns.PET_BUFF_FOODS holds the Hunter and Warlock pet buff foods: the pet-buff override offers the highest rank the bags hold, settingKey names each food's petBuffTypes toggle, and requiredLevel is the level a player needs before the food is offered. This client has none.
 	- There is no GLOBAL_COOLDOWN_SPELL_ID: this client has no Global Cooldown spell (61304), so the Buff Duty key picker reads the global cooldown from one of the player's own Buff Duty spells, one with no cooldown of its own.
 	- The profession skill lines are the ones the usability gates read ranks from; each is found in the skill list by the name the client gives its ID. The Goblin Engineer specialization is what Diagnostics checks the player for.
+	- Comprehension (3012) is the Mage skill on this client that Buff Duty's Mage Scrolls read against each scroll's tier (Features/Buff-Duty/Buff-Duty-Scrolls.lua); SkillLine names it Comprehension.
+	- RANK_WATCH_WORN_DAMAGE_SPELL_IDS lists the buffs that hit back, keyed by each Rank Watch ladder's first rank: the damage meter books their damage to whoever wears them, so Features/Rank-Watch/Rank-Watch-Detection-Forever.lua ignores their meter rows. They are every Rank Watch spell with a Damage Shield aura (SpellEffect EffectAura 15) on this build: Thorns, Retribution Aura and the Imp's Fire Shield.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -165,6 +177,10 @@ wago.tools
 	https://wago.tools/db2/SkillLine?build=1.60.1.71139
 	https://wago.tools/db2/Item?build=1.60.1.71309
 	https://wago.tools/db2/SpellName?build=1.60.1.71309
+	https://wago.tools/db2/Item?build=1.60.1.71346
+	https://wago.tools/db2/SpellName?build=1.60.1.71346
+	https://wago.tools/db2/SkillLine?build=1.60.1.71346
+	https://wago.tools/db2/SpellEffect?build=1.60.1.71346
 
 QuestieDB
 	None.

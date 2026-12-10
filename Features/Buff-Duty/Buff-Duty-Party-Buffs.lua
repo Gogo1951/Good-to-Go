@@ -42,9 +42,14 @@ end
 -- More players than this are counted instead of named on the whisper row.
 local WHISPER_MAX_NAMES = 2
 
+-- Named by first name, as the window names them; the whisper itself still goes to each full name.
 local function WhisperTargets(recipients)
 	if #recipients <= WHISPER_MAX_NAMES then
-		return ns.JoinNames(recipients)
+		local shown = {}
+		for index, name in ipairs(recipients) do
+			shown[index] = ns.BuffDuty.FirstName(name)
+		end
+		return ns.JoinNames(shown)
 	end
 	return L["BUFF_DUTY_OTHERS_ASK_PEOPLE"]:format(#recipients)
 end
@@ -52,7 +57,8 @@ end
 local function TimeLeft(expires)
 	local now = GetTime()
 	if expires and expires > now then
-		return L["BUFF_DUTY_OTHERS_MINUTES"]:format(math.ceil((expires - now) / 60)), "VALUE"
+		-- The client's own "12 Minutes", as Buff Duty's other menus write a time.
+		return D_MINUTES:format(math.ceil((expires - now) / 60)), "VALUE"
 	end
 	return L["BUFF_DUTY_OTHERS_MISSING"], "MUTED"
 end
@@ -85,7 +91,7 @@ local function BuildEntries(spec)
 			local right, rightColor = TimeLeft(group.expires[row])
 			entries[#entries + 1] = {
 				kind = "value",
-				left = color .. name .. "|r",
+				left = color .. ns.BuffDuty.FirstName(name) .. "|r",
 				right = right,
 				rightColor = rightColor,
 			}

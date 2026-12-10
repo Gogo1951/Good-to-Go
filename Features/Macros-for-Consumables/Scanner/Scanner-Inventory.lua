@@ -29,8 +29,8 @@ ns.bestFoodLink = nil
 --[[
     The buff food the Food macro would eat while it puts buff food first: the
     best one in the bags by the same ladder, ignored items aside. Buff Duty's
-    Well Fed icon uses it. nil when the bags hold none, including in an arena,
-    where none can be eaten.
+    Well Fed icon uses it (Features/Buff-Duty/Buff-Duty-Well-Fed.lua). nil when
+    the bags hold none, including in an arena, where none can be eaten.
 ]]
 ns.bestBuffFoodID = nil
 local bestBuffFood = {}
@@ -226,7 +226,7 @@ function ns.ScanBags()
 
 	for id, hyperlink in pairs(slotItems) do
 		local ignored = characterIgnoreList[id] or globalIgnoreList[id]
-		-- Scroll items skip normal consumable processing: scrolls are Buff Duty's.
+		-- Scroll items skip normal consumable processing: scrolls are Buff Duty's (Buff-Duty-Scrolls.lua).
 		if not (ns.SCROLL_ITEM_LOOKUP and ns.SCROLL_ITEM_LOOKUP[id]) then
 			-- The session's record, built here the first time the scan meets the item (Item-Cache.lua).
 			local data = ns.CacheItemData(id)

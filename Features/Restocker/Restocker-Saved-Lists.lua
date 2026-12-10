@@ -565,19 +565,6 @@ function ns.PruneEmptyOrphanRestockLists(db)
 	for _, listName in pairs(db.listChoices or {}) do
 		keep[listName] = true
 	end
-	--[[
-	    MIGRATION (remove after 2026-12-08): an empty legacy "Name-Realm" list
-	    still named for a character AceDB knows is kept too -- older versions
-	    made one per character, and a player who kept theirs must not lose it to
-	    a prune. A leftover "default" list from those versions goes like any
-	    other empty orphan.
-	]]
-	for profileKey in pairs(ns.db.sv.profileKeys or {}) do
-		local name, realm = ns.SplitCharacterProfileName(profileKey)
-		if name and realm then
-			keep[name .. "-" .. (realm:gsub("%s+", ""))] = true
-		end
-	end
 	if db.currentList then
 		keep[db.currentList] = true
 	end

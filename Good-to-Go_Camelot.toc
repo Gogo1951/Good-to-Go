@@ -24,6 +24,7 @@
 ## X-Wago-ID: mKOa1PNx
 
 ## SavedVariables: GoodToGoDB
+## OptionalDeps: Consumable-Connoisseur
 
 # Includes
 Includes/Libraries/LibStub/LibStub.lua
@@ -91,9 +92,8 @@ Data/Default-Settings.lua
 # Good to Go
 Features/Core.lua
 Features/Replaced-Addons.lua
-# MIGRATION (remove after 2026-12-08)
-Features/Legacy-Migration.lua
 Features/Utilities.lua
+Features/Handover-Kit.lua
 Features/Menu-Kit.lua
 Features/Minimap-Menu.lua
 # MIGRATION (remove after 2026-12-11)
@@ -107,10 +107,6 @@ Features/Item-Info.lua
 # Macros for Consumables
 Features/Macros-for-Consumables/Macros-for-Consumables-Core.lua
 Features/Macros-for-Consumables/Macros-for-Consumables-Utilities.lua
-# MIGRATION (remove after 2026-12-08)
-Features/Macros-for-Consumables/Default-Profile-Migration.lua
-# MIGRATION (remove after 2026-12-08)
-Features/Macros-for-Consumables/Character-Key-Migration.lua
 Features/Macros-for-Consumables/Item-Cache.lua
 Features/Macros-for-Consumables/Scanner/Scanner-Character.lua
 Features/Macros-for-Consumables/Scanner/Scanner-Auras.lua

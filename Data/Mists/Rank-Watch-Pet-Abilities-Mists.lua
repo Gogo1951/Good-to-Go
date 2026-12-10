@@ -7,7 +7,7 @@ ns.RANK_WATCH_PET_ABILITIES = {}
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-10, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Empty: this flavor's pets learn their abilities as they level, with no ranks to train, or no TOC lists this folder.
@@ -19,7 +19,8 @@ Wowhead
 	None.
 
 wago.tools
-	None.
+	https://wago.tools/db2/Item?build=5.5.4.71317
+	https://wago.tools/db2/SpellName?build=5.5.4.71317
 
 QuestieDB
 	None.

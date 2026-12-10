@@ -1706,9 +1706,9 @@ end
 
 --[[
 	For "Train All isn't there" or "Train All stopped early", and "my bars kept the old rank": Train All shows on
-	the What's Next? tab only while a class trainer's window lists something to learn, and stops at the first spell
-	it can't afford; the rank swap runs when the trainer window closes, on spells learned in that visit, and waits
-	for combat to end.
+	the What's Next? tab, and as a button left of the class trainer window's Train button, only while that window
+	lists something to learn, and stops at the first spell it can't afford; the rank swap runs when the trainer
+	window closes, on spells learned in that visit, and waits for combat to end.
 ]]
 local function TrainAllLines(lines)
 	if not ns.TrainerVisitState then
@@ -1721,9 +1721,19 @@ local function TrainAllLines(lines)
 		"Train All: trainer window open as the add-on saw it %s; buying now %s; shows %s; your money %s copper",
 		YesNo(trainerOpen),
 		YesNo(training),
-		count and string.format("yes, %d spells for %s copper", count, ns:FormatCommaNumber(cost))
+		count and string.format("yes, %d spells for %s copper", count, ns.FormatDiagnosticNumber(cost))
 			or "no (no class trainer open, or nothing it lists is available)",
-		ns:FormatCommaNumber(GetMoney())
+		ns.FormatDiagnosticNumber(GetMoney())
+	)
+	local button = ns.TrainAllTrainerButton and ns.TrainAllTrainerButton()
+	lines[#lines + 1] = string.format(
+		"Train All on the trainer window: trainer window %s, its Train button %s; button built %s, shown %s, clickable %s; stopped for gold: %s",
+		YesNo(_G.ClassTrainerFrame),
+		YesNo(_G.ClassTrainerTrainButton),
+		YesNo(button),
+		YesNo(button and button:IsShown()),
+		YesNo(button and button:IsEnabled()),
+		ns.TrainAllShortStatus and Shown(ns.TrainAllShortStatus() or "no") or "not loaded"
 	)
 	lines[#lines + 1] = string.format(
 		"Rank swap onto action bars: setting %s; offered on this client %s (needs spell ranks); this visit: offered and not learned yet %d, learned %s; waiting for combat to end: %s",
@@ -1732,6 +1742,13 @@ local function TrainAllLines(lines)
 		CountKeys(offered),
 		SpellIdNames(learned),
 		ns.HeldRankSwaps and SpellIdNames(ns.HeldRankSwaps()) or "not loaded"
+	)
+	-- The spellbook gear menu's Update Old Ranks on Your Bars: spell ranks only, gray with nothing to update.
+	lines[#lines + 1] = string.format(
+		"Update Old Ranks on Your Bars: in the menu %s; spell buttons it would update %s; clicked in combat, waiting %s",
+		YesNo(ns.HAS_SPELL_RANKS),
+		ns.HAS_SPELL_RANKS and ns.OldRankButtonCount and tostring(ns.OldRankButtonCount()) or "n/a",
+		ns.OldRanksUpdateHeld and YesNo(ns.OldRanksUpdateHeld()) or "not loaded"
 	)
 end
 

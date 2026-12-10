@@ -35,6 +35,15 @@ local function RegisterBuffDutyPanels()
 		"BuffDuty"
 	)
 	Kit.RegisterPanel("BuffDutyScrolls", ns.BuildBuffDutyScrollsOptions, L["BUFF_DUTY_SCROLLS"], "BuffDuty")
+	-- Read before Buff Duty builds its categories, so it asks the data and class itself.
+	if ns.MAGE_SCROLL_DATA and select(2, UnitClass("player")) == "MAGE" then
+		Kit.RegisterPanel(
+			"BuffDutyMageScrolls",
+			ns.BuildBuffDutyMageScrollsOptions,
+			L["BUFF_DUTY_ROW_MAGE_SCROLLS"],
+			"BuffDuty"
+		)
+	end
 	Kit.RegisterPanel("BuffDutyElixirs", ns.BuildBuffDutyElixirsOptions, L["BUFF_DUTY_ROW_ELIXIRS"], "BuffDuty")
 	Kit.RegisterPanel("BuffDutyOther", ns.BuildBuffDutyOtherOptions, L["BUFF_DUTY_ROW_OTHER"], "BuffDuty")
 end

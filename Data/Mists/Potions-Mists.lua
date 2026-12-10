@@ -83,7 +83,7 @@ ns.POTIONS = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-10, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Every potion this client knows that restores health or mana instantly on the potion cooldown (category 4), read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Health Potion and Mana Potion macros. requiredAlchemy is the Alchemy rank the item requires (the Endless potions and the Alchemist's potions).
@@ -132,6 +132,7 @@ wago.tools
 	https://wago.tools/db2/SpellMisc?build=5.5.4.71089
 	https://wago.tools/db2/SpellDuration?build=5.5.4.71089
 	https://wago.tools/db2/Item?build=5.5.4.71317
+	https://wago.tools/db2/SpellName?build=5.5.4.71317
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/MoP/mopItemDB.lua

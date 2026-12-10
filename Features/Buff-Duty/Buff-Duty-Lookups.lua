@@ -350,6 +350,26 @@ function BuffDuty.BuildLookup()
 	end
 
 	--[[
+	    Mage Scrolls, for a Mage wherever the flavor has them (WoW Forever):
+	    one entry for every Mage scroll, offered as an icon per scroll in your
+	    bags (Buff-Duty-Scrolls.lua). Named on the panel as Mage Scrolls, with
+	    Scroll of Comprehension's buff for its icon. Shows When Missing by
+	    default.
+	]]
+	local mageScrollIds = LiveIds({ 435563 })
+	if ns.MAGE_SCROLL_DATA and select(2, UnitClass("player")) == "MAGE" and mageScrollIds[1] then
+		selfItemEntries[#selfItemEntries + 1] = {
+			key = "mageScrolls",
+			row = { default = Data.SELF_REFRESH_MISSING },
+			mageScrolls = true,
+			name = L["BUFF_DUTY_ROW_MAGE_SCROLLS"],
+			ids = mageScrollIds,
+			auraIds = {},
+			desc = L["BUFF_DUTY_MAGE_SCROLLS_DESCRIPTION"],
+		}
+	end
+
+	--[[
 	    Elixirs, for any class, wherever the flavor lists elixir buffs: one
 	    entry for every elixir, offered as an icon per elixir in your bags
 	    (Buff-Duty-Elixirs.lua). Named on the panel as Elixirs, with the lowest

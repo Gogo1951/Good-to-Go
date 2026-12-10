@@ -37,7 +37,7 @@ ns.POISON_RECIPES = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, WoW Forever 1.60.1.71309
+	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
 
 Notes
 	- What a rogue poison costs to craft, read by Features/Restocker/Restocker-Crafting-Reagents.lua: when the Restock List is short of a poison, the shortfall becomes an order for these reagents, and the vendor has to stock every one of them before any is bought.
@@ -71,6 +71,8 @@ wago.tools
 	https://wago.tools/db2/ItemSparse?build=1.60.1.71139
 	https://wago.tools/db2/ItemXItemEffect?build=1.60.1.71139
 	https://wago.tools/db2/Item?build=1.60.1.71309
+	https://wago.tools/db2/Item?build=1.60.1.71346
+	https://wago.tools/db2/SpellName?build=1.60.1.71346
 
 QuestieDB
 	None.

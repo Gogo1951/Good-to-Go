@@ -149,7 +149,7 @@ local COLUMNS = {
 
 local COLUMN_GAP = 32 -- between columns inside a group, the Spacing Scale's table gap
 local COLUMN_GROUP_GAP = 32 -- where the grouping changes
-local KEEP_GAP = 16 -- leftmost column to the Keep box
+local KEEP_GAP = 32 -- leftmost column to the Keep box, the table's column gap
 local COLUMN_PAD_X = 8 -- caption to column edge, both sides together
 local COLUMN_MIN_WIDTH = 24
 
@@ -157,18 +157,18 @@ local COLUMN_MIN_WIDTH = 24
     A starting width, replaced once the font resolves (see ResolveColumns).
     The Keep box -- the row's amount, which is the name the code and the saved
     rows still use for it -- is measured like every other column: against its
-    own caption AND against a four-digit count, since the edit box under it has
+    own caption AND against a five-digit count, since the edit box under it has
     to hold what the caption names. A fixed width truncates a longer locale's
     heading, so this one is measured too.
 
-    Keep (the row's `amount`) is measured against its caption and four digits in
+    Keep (the row's `amount`) is measured against its caption and five digits in
     GameFontHighlight, the font every text box in the window draws in, as the
-    rows do. Four digits is what a hunter's ammo needs; the padding is wider for
-    the template's border art.
+    rows do. Five digits holds 18 stacks of ammo that stacks to 1000; the
+    padding is wider for the template's border art.
 ]]
 ns.restockAmountWidth = 44
 -- The Keep box takes at most this many digits, and is measured to show them all.
-ns.RESTOCK_KEEP_MAX_DIGITS = 4
+ns.RESTOCK_KEEP_MAX_DIGITS = 5
 local AMOUNT_DIGITS_SAMPLE = string.rep("8", ns.RESTOCK_KEEP_MAX_DIGITS)
 local AMOUNT_BOX_FONT = "GameFontHighlight"
 local AMOUNT_BOX_PAD_X = 16 -- digits to box edge, both sides together
@@ -283,12 +283,12 @@ function ns.RefreshRestockRowMetrics()
 	local line = FontLineHeight()
 	ns.restockButtonHeight = math.max(22, math.ceil(line + BUTTON_PAD_Y))
 	ns.restockRowHeight = math.max(ROW_MIN_HEIGHT, ns.restockButtonHeight + ROW_PAD_Y)
-	-- The group bands' line over the 16 caption tier (Restocker-Window-Column-Header.lua).
-	ns.restockColumnHeaderHeight = 32
+	-- The group bands' line over the caption line, each a table row (Restocker-Window-Column-Header.lua).
+	ns.restockColumnHeaderHeight = 56
 	ResolveColumns()
 end
 
-ns.restockColumnHeaderHeight = 32
+ns.restockColumnHeaderHeight = 56
 
 --[[
     Size a button to the caption it is currently showing. The button keeps its
@@ -354,15 +354,15 @@ local REMOVE_GAP = 8 -- last column to the remove control
 
     Not-applicable is a third state, and it is the reason off cannot simply be
     blank: an item with no upgrade ladder and an item with upgrading switched off
-    are different facts. It draws the same dash, dimmer, and takes no clicks.
-    Off is the palette's gray; not-applicable's dimmer gray is this window's own.
+    are different facts. It draws the same dash, in the same palette gray as
+    Off, and takes no clicks.
 ]]
 local GOLD = ns.COLORS_RGB.TITLE
 local WHITE = ns.COLORS_RGB.TEXT
 local WINDOW_COLORS = ns.RESTOCKER_WINDOW_COLORS
 
 local DASH_OFF = ns.COLORS_RGB.MUTED
-local DASH_NOT_APPLICABLE = ns.HexToRGB(WINDOW_COLORS.DASH_NOT_APPLICABLE)
+local DASH_NOT_APPLICABLE = ns.COLORS_RGB.MUTED
 local KEEP_SHORT = ns.HexToRGB(WINDOW_COLORS.KEEP_SHORT)
 
 local CELL_HIGHLIGHT = "Interface\\Buttons\\UI-Listbox-Highlight2"

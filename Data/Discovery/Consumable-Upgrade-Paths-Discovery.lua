@@ -400,7 +400,7 @@ ns.CONSUMABLE_UPGRADE_CHAINS = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, Season of Discovery 1.15.9.71313
+	2026-12-10, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- The staple ladders, read by Features/Restocker/Restocker-Upgrade.lua and the Starter List (Restocker-Starter-List.lua). Each family goes up in fixed steps, so a Restock List entry can follow the player instead of going stale: at level 45 "Soft Banana Bread" is what you want, at 55 it is not.
@@ -466,6 +466,7 @@ wago.tools
 	https://wago.tools/db2/Item?build=1.15.9.70576
 	https://wago.tools/db2/ItemSparse?build=1.15.9.70576
 	https://wago.tools/db2/Item?build=1.15.9.71313
+	https://wago.tools/db2/SpellName?build=1.15.9.71313
 
 QuestieDB
 	None.

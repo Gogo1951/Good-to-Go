@@ -30,6 +30,7 @@ function BuffDuty.NoteNPCCast(guid, key)
 	cycled[guid][key] = true
 end
 
+-- Drops every NPC's cycle but those on the GUIDs in `keep`, from BuffDuty.PruneAuraCache (Buff-Duty-Auras.lua).
 function BuffDuty.PruneNPCCycles(keep)
 	for guid in pairs(cycled) do
 		if not keep[guid] then

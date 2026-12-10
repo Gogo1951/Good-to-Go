@@ -7,7 +7,7 @@ ns.RANK_WATCH_ABILITIES = {}
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-10, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Empty: Rank Watch reports a rank lower than the caster could have, and this flavor has no ranks to compare, or no TOC lists this folder.
@@ -21,6 +21,8 @@ Wowhead
 wago.tools
 	https://wago.tools/db2/Spell?build=5.5.4.71089
 	https://wago.tools/db2/SkillLineAbility?build=5.5.4.71089
+	https://wago.tools/db2/Item?build=5.5.4.71317
+	https://wago.tools/db2/SpellName?build=5.5.4.71317
 
 QuestieDB
 	None.

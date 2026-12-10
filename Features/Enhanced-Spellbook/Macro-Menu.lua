@@ -35,16 +35,26 @@ function ns.ShowMacroMenu(button)
 		local function gap()
 			root:CreateSpacer()
 		end
-		-- a group's heading waits for its first row, so a group with nothing to show has no heading
-		local pending
+		--[[
+			a group's heading waits for its first row, so a group with nothing to show has no heading. A group whose
+			one row would only repeat its heading is set apart by a gap instead, which waits the same way; one that
+			opens the menu needs no gap, and drops a heading still waiting.
+		]]
+		local GAP = {}
+		local pending, shown
 		local function heading(labelKey)
 			pending = labelKey
 		end
+		local function apart()
+			pending = shown and GAP or nil
+		end
 		local function section()
-			if pending then
+			if pending == GAP then
+				gap()
+			elseif pending then
 				root:CreateTitle(L[pending])
-				pending = nil
 			end
+			pending, shown = nil, true
 		end
 
 		local function checkbox(menu, key, label)
@@ -159,13 +169,13 @@ function ns.ShowMacroMenu(button)
 		ns.MacroMenuTarget(menuState)
 		ns.MacroMenuGroupedSpells(menuState)
 		ns.MacroMenuRank(menuState)
-		-- When alone, First and Then together under First, Error Messages alone
-		heading("MENU_GROUP_WHEN")
+		-- When alone, First and Then together, Error Messages alone: each set apart by a gap, never a heading
+		apart()
 		ns.MacroMenuWhen(menuState)
-		heading("MENU_GROUP_FIRST")
+		apart()
 		ns.MacroMenuFirst(menuState)
 		ns.MacroMenuThen(menuState)
-		heading("MENU_GROUP_ERRORS")
+		apart()
 		ns.MacroMenuErrorMessages(menuState)
 
 		heading("MENU_HEADING_MACRO")

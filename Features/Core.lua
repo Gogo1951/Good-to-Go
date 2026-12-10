@@ -221,34 +221,12 @@ end
 ]]
 local REALM_KEY_SEPARATOR = " - "
 
---[[
-    MIGRATION (remove after 2026-12-08, with Default-Profile-Migration.lua)
-    One "Name - Realm" shape is Forever's own: an older AceDB's name for a
-    Forever character, its first name and the rule set ("Gogodruid - PvE").
-    Forever's Older Names in that file reads it after this prune, and every
-    character on the account takes its copy at its own login, so every rule
-    set's keys stay, not just this one's. These are the vendored AceDB's own
-    rule-set names. Once this comes out, the next login prunes them.
-]]
-local FOREVER_RULE_SETS = { Hardcore = true, ["RP-PvP"] = true, RP = true, PvP = true, PvE = true }
-
----@param characterKey string
----@return boolean
-local function IsOlderForeverKey(characterKey)
-	local firstName, ruleSet = characterKey:match("^(%S+) %- (.+)$")
-	return firstName ~= nil and FOREVER_RULE_SETS[ruleSet] == true
-end
-
 ---@param characterKey any
 ---@param realmClient boolean
 ---@return boolean
 local function IsOtherClientKey(characterKey, realmClient)
 	if type(characterKey) ~= "string" then
 		return true
-	end
-	-- MIGRATION (remove after 2026-12-08)
-	if not realmClient and IsOlderForeverKey(characterKey) then
-		return false
 	end
 	return (characterKey:find(REALM_KEY_SEPARATOR, 1, true) ~= nil) ~= realmClient
 end
@@ -392,9 +370,9 @@ end
     macro it had: left at the old default (absent from the saved table), it
     gets an explicit true, so the new default doesn't remove a macro sitting
     on someone's bar. An account carried over from Connoisseur keeps its
-    macro through the Connoisseur importer itself (Legacy-Migration.lua),
-    whichever login the import lands on. Reads the raw saved table before
-    AceDB fills in defaults. A table holding only the import's own
+    macro through the Connoisseur handover itself (TakeOverConnoisseur below),
+    whichever login it lands on. Reads the raw saved table before
+    AceDB fills in defaults. A table holding only the old import's own
     record (legacyImported) is a fresh install, which gets the new default.
     Runs once per account, stamped (poisonsDefaultMigrated, right after AceDB
     opens), fresh installs included, so a later uncheck stays.
@@ -436,6 +414,262 @@ local function KeepPoisonsMacro()
 	end
 end
 
+--------------------------------------------------------------------------------
+-- Connoisseur & Restocker Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Connoisseur & Restocker is now part of Good to Go. Handover-Kit keeps a
+    copy of its saved table, fills the account and each profile in from it
+    once, and turns it off for every character. An account the old import
+    already brought over (legacyImported.ConnoisseurDB at 2, or "declined")
+    still gets the copy, the turn-off and the popup, with nothing applied.
+
+    Settings Good to Go has reshaped since land in today's shape, done here
+    because the migrations that reshape them expire: the When to Use
+    dropdowns onto their checkboxes and level filter (Group-Context-Migration.lua),
+    the profile's Restock List onto the character's list choice, and every restock reminder onto Simple
+    (Restock-Reminders-Migration.lua). Profile keys Good to Go no longer has
+    (Prioritize Buff Food, Scroll Buffs and their modes, the item cache) stay
+    behind.
+]]
+local CONNOISSEUR_FOLDER = "Consumable-Connoisseur"
+
+-- Connoisseur & Restocker's own AceDB defaults (its Data/Default-Settings.lua).
+local CONNOISSEUR_DEFAULTS = {
+	profile = {
+		ignoreList = {},
+		useConjuredFirst = false,
+		conjuredFirstMode = "leveling",
+		useRestockLast = false,
+		potionsUseFoodAndWater = false,
+		combineHealthstones = false,
+		includeManaRunes = false,
+		earlyReapply = false,
+		earlyReapplyThreshold = 120,
+		useBuffFood = false,
+		buffFoodMode = "always",
+		useScrolls = false,
+		scrollsMode = "always",
+		scrollTypes = {
+			Agility = true,
+			Intellect = true,
+			Protection = true,
+			Spirit = true,
+			Stamina = true,
+			Strength = true,
+		},
+		usePetBuffFood = false,
+		petBuffFoodMode = "always",
+		petBuffTypes = {
+			KiblersBits = true,
+			SporelingSnacks = true,
+		},
+		explosivesClickMode = "atplayer",
+		enableDruidMacroHelper = false,
+		druidReturnForm = "bear",
+		enableShadowmeldDrinking = false,
+		enableStealthEating = false,
+		enableCannibalizeEating = false,
+		enableCannibalizeDrinking = false,
+		mainHandPoisonGroup = 4,
+		offHandPoisonGroup = 4,
+	},
+	global = {
+		showWelcome = true,
+		macrosEnabled = true,
+		restockerEnabled = true,
+		restocker = {
+			lists = {},
+			starterListDismissed = {},
+			framePosition = {},
+			restockReminderChat = true,
+			restockReminderSound = true,
+			restockReminderMode = "verbose",
+			merchantReminder = true,
+			merchantReminderMode = "simple",
+			bankReminder = true,
+			bankReminderMode = "simple",
+			autoOpenAtBank = false,
+			autoOpenAtMerchant = false,
+			goldReserve = true,
+			goldReserveAmount = 1,
+		},
+		inventoryReport = true,
+		inventory = {},
+		ignoreList = {},
+		showMacroNames = false,
+		readinessReportEnabled = false,
+		readinessFlask = false,
+		readinessWellFed = false,
+		readinessPetWellFed = false,
+		readinessScrolls = false,
+		readinessSoulstone = true,
+		readinessMainHandBuff = false,
+		readinessOffHandBuff = false,
+		readinessExpiring = false,
+		readinessExpiringThreshold = 150,
+		readinessHealthstone = true,
+		readinessManaGem = true,
+		readinessHealingPotion = false,
+		readinessManaPotion = false,
+		readinessBandages = false,
+		readinessDurability = false,
+		readinessDurabilityThreshold = 20,
+		readinessSpec = false,
+		readinessPvP = false,
+		readinessQuestionableGear = false,
+		enabledMacros = {
+			["Bandage"] = true,
+			["Explosive"] = true,
+			["Feed Pet"] = true,
+			["Food"] = true,
+			["Health Potion"] = true,
+			["Healthstone"] = true,
+			["Mana Gem"] = true,
+			["Mana Potion"] = true,
+			["Poisons"] = true,
+			["Soulstone"] = true,
+			["Water"] = true,
+		},
+		minimap = {
+			hide = false,
+		},
+	},
+}
+
+-- What legacyImported.ConnoisseurDB holds once the old import brought the account over.
+local CONNOISSEUR_IMPORTED = { [2] = true, declined = true }
+
+-- The account keys Good to Go keeps its own of; restocker is merged instead.
+local CONNOISSEUR_ACCOUNT_SKIPPED = { restocker = true, legacyImported = true, handover = true }
+
+-- Each When to Use dropdown (<prefix>Mode) and the boxes its old mode leaves unticked, as Group-Context-Migration.lua.
+local CONNOISSEUR_USE_WHEN_PREFIXES = { "conjuredFirst", "petBuffFood" }
+local CONNOISSEUR_UNTICKED_BY_MODE = {
+	solo = { "party", "raid", "battleground" },
+	party = { "solo" },
+	raid = { "solo", "party" },
+}
+
+local CONNOISSEUR_REMINDER_MODE_KEYS = { "restockReminderMode", "merchantReminderMode", "bankReminderMode" }
+
+local function CopyValue(value)
+	if type(value) ~= "table" then
+		return value
+	end
+	local copy = {}
+	for key, inner in pairs(value) do
+		copy[key] = CopyValue(inner)
+	end
+	return copy
+end
+
+---@return boolean
+local function WasConnoisseurImported()
+	local imported = ns.db.global.legacyImported
+	return type(imported) == "table" and CONNOISSEUR_IMPORTED[imported.ConnoisseurDB] == true
+end
+
+-- Every account key but the skipped ones, old wins; the Restock Lists merge by name.
+---@param data table
+---@return nil
+local function ApplyConnoisseurAccount(data)
+	if WasConnoisseurImported() or type(data.global) ~= "table" then
+		return
+	end
+	local old, global = data.global, ns.db.global
+	for key, value in pairs(old) do
+		if not CONNOISSEUR_ACCOUNT_SKIPPED[key] then
+			global[key] = CopyValue(value)
+		end
+	end
+	if type(old.restocker) == "table" then
+		global.restocker = type(global.restocker) == "table" and global.restocker or {}
+		local restocker = global.restocker
+		for key, value in pairs(old.restocker) do
+			if key ~= "lists" then
+				restocker[key] = CopyValue(value)
+			end
+		end
+		restocker.lists = type(restocker.lists) == "table" and restocker.lists or {}
+		for name, list in pairs(type(old.restocker.lists) == "table" and old.restocker.lists or {}) do
+			restocker.lists[name] = CopyValue(list)
+		end
+		for _, key in ipairs(CONNOISSEUR_REMINDER_MODE_KEYS) do
+			restocker[key] = ns.REMINDER_SIMPLE
+		end
+	end
+	-- Connoisseur's Poisons macro was on by default, so an unset entry meant on.
+	if type(global.enabledMacros) ~= "table" then
+		global.enabledMacros = {}
+	end
+	if global.enabledMacros["Poisons"] == nil then
+		global.enabledMacros["Poisons"] = true
+	end
+end
+
+--[[
+    The profile this character used in Connoisseur, saved under its real name
+    as Good to Go saves it, over this profile key by key: old wins, and keys
+    only Good to Go has stay.
+]]
+---@param data table
+---@param oldProfileName string
+---@return nil
+local function ApplyConnoisseurProfile(data, oldProfileName)
+	if WasConnoisseurImported() or type(data.profiles) ~= "table" then
+		return
+	end
+	local ownProfileKey = ns.GetCharacterProfileName()
+	local old = data.profiles[oldProfileName]
+	if type(old) ~= "table" then
+		return
+	end
+	local profile = ns.db.profile
+	for key, value in pairs(old) do
+		if ns.DATABASE_DEFAULTS.profile[key] ~= nil then
+			profile[key] = CopyValue(value)
+		end
+	end
+	for _, prefix in ipairs(CONNOISSEUR_USE_WHEN_PREFIXES) do
+		local mode = old[prefix .. "Mode"]
+		if mode ~= nil then
+			local boxes = {}
+			for _, context in ipairs(ns.GROUP_CONTEXTS) do
+				boxes[context] = true
+			end
+			-- An unknown mode reads as always, as the old dropdown read it.
+			for _, context in ipairs(CONNOISSEUR_UNTICKED_BY_MODE[mode] or {}) do
+				boxes[context] = false
+			end
+			profile[prefix .. "In"] = boxes
+			profile[prefix .. "Level"] = (mode == "leveling" or mode == "maxlevel") and mode or "any"
+		end
+	end
+	-- The Restock List this profile used becomes this character's choice, once the account step has brought it.
+	local restocker = ns.db.global.restocker
+	local lists = type(restocker) == "table" and restocker.lists
+	if ownProfileKey and type(old.restockList) == "string" and type(lists) == "table" and lists[old.restockList] then
+		restocker.listChoices = type(restocker.listChoices) == "table" and restocker.listChoices or {}
+		restocker.listChoices[ownProfileKey] = old.restockList
+	end
+end
+
+---@return nil
+local function TakeOverConnoisseur()
+	ns.HandoverKit.TakeOver({
+		folder = CONNOISSEUR_FOLDER,
+		title = "Connoisseur & Restocker",
+		savedVariables = "ConnoisseurDB",
+		db = ns.db,
+		defaults = CONNOISSEUR_DEFAULTS,
+		charKey = ns.GetCharacterProfileName(),
+		applyAccount = ApplyConnoisseurAccount,
+		applyProfile = ApplyConnoisseurProfile,
+	})
+end
+
 --[[
     One account-wide SavedVariable managed by AceDB-3.0, Per-Character: every
     character lands on a profile of its own, named as AceDB names the
@@ -448,19 +682,18 @@ end
 local function InitializeDatabase()
 	--[[
 	    MIGRATION (remove after 2026-12-13): Send Messages In keeps a whispering account's client language. Before
-	    the legacy import, so only what Good to Go itself saved counts.
+	    the Connoisseur handover, so only what Good to Go itself saved counts.
 	]]
 	MigrateMessageLanguage()
 
-	-- MIGRATION (remove after 2026-12-08)
-	ns.ImportLegacySettings()
-
-	-- MIGRATION (remove after 2026-12-19): an account that had Good to Go, or Connoisseur before it, keeps its Poisons macro.
+	-- MIGRATION (remove after 2026-12-19): an account that had Good to Go keeps its Poisons macro.
 	KeepPoisonsMacro()
 
 	ns.db = LibStub("AceDB-3.0"):New(ns.SAVED_VARIABLES_NAME, ns.DATABASE_DEFAULTS)
 	PruneOtherClientCharacters()
 	UseOwnProfileWhenUnnamed()
+	-- After the profile switch above, so the profile step lands on this character's own profile.
+	TakeOverConnoisseur()
 
 	-- MIGRATION (remove after 2026-12-13): stamps the account so MigrateMessageLanguage runs once, fresh installs included.
 	ns.db.global.messageLanguageMigrated = true
@@ -478,26 +711,6 @@ local function InitializeDatabase()
 	if ns.MoveRestockRemindersOntoSimple then
 		ns.MoveRestockRemindersOntoSimple()
 	end
-
-	-- MIGRATION (remove after 2026-12-08)
-	ns.RetireAutomatedAppreciation()
-
-	-- MIGRATION (remove after 2026-12-08)
-	ns.RetireSavedItemCache()
-
-	--[[
-	    MIGRATION (remove after 2026-12-08)
-	    Connoisseur & Restocker's saved-data repairs, run on what it copied in:
-	    first each Forever character's list choice and Inventory Report
-	    record move to its whole-name key, then every
-	    character still on the shared Default profile gets one of its own. Both
-	    run before the callbacks below are wired, so their profile switch fires
-	    no handler halfway through login. Features/Macros-for-Consumables/Character-Key-Migration.lua
-	    and Features/Macros-for-Consumables/Default-Profile-Migration.lua list the pieces
-	    that come out together.
-	]]
-	ns.RekeyCharactersByFullName()
-	ns.MoveCharactersOntoOwnProfiles()
 
 	for _, message in ipairs({ "OnProfileChanged", "OnProfileReset", "OnProfileCopied" }) do
 		ns.db.RegisterCallback(ns, message, "ApplyProfile")
@@ -542,12 +755,7 @@ function ns:PrintWelcome()
 	if ns.db.global.showWelcome then
 		ns:PrintMessage(L["CHAT_LOADED"]:format(ns.Version))
 	end
-	-- MIGRATION (remove after 2026-12-08)
-	ns.PrintLegacyNotices()
-	-- MIGRATION (remove after 2026-12-08): the OfferLegacySteps test, leaving the OfferReplacedReload call.
-	if not ns.OfferLegacySteps() then
-		ns.OfferReplacedReload()
-	end
+	ns.OfferReplacedReload()
 end
 
 --------------------------------------------------------------------------------

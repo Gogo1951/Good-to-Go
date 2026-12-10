@@ -37,11 +37,12 @@ local BuffDuty = ns.BuffDuty
 -- A macro's /click finds the button by this exact, case-sensitive name.
 local KEY_BUTTON = "GtGBuffKey"
 
--- As Bindings.xml names it.
+-- The binding command, as Bindings.xml names it; the options panel binds keys to it.
 ns.BUFF_KEY_COMMAND = "CLICK " .. KEY_BUTTON .. ":LeftButton"
 
 ns.BUFF_KEY_MACRO = "/click " .. KEY_BUTTON
 
+-- The name the game's Key Bindings list shows (the add-on's header is set in Features/Key-Bindings.lua).
 _G["BINDING_NAME_" .. ns.BUFF_KEY_COMMAND] = L["BUFF_KEY"]
 
 --------------------------------------------------------------------------------
@@ -63,7 +64,7 @@ local RESURRECTION_SKIP_SECONDS = 60
     (ns.OnBuffKeyCastSucceeded).
 ]]
 local FAVOR_RETRY_SECONDS = 30
--- A Resurrection takes 10 seconds to cast.
+-- How long a press waits to hear its cast went off; a Resurrection takes 10 seconds.
 local PENDING_SECONDS = 15
 
 --[[

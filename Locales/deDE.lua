@@ -159,8 +159,8 @@ L["READINESS_QUESTIONABLE_GEAR"] = "Nicht kampftaugliche Ausrüstung angelegt:"
 --[[
     What the report calls each thing. The Readiness Report panel labels its
     switches with these same keys, so a switch names exactly the line it
-    controls; a switch whose line is a client name (Main Hand, Off Hand) keeps
-    a label of its own.
+    controls; a switch whose line is a client name (Main Hand, Off Hand)
+    reads that same client name.
     Well Fed, Main Hand and Off Hand are the client's own names (the buff,
     MAINHANDSLOT and SECONDARYHANDSLOT), so they have no keys here, and
     READINESS_PET_FORMAT puts Well Fed in the pet's line (%s is that name).
@@ -236,6 +236,8 @@ L["MINIMAP_BEST_FOOD"] = "Aktuelles Essen"
     the row that clears the list, and the line under each listed item's own tooltip.
 ]]
 L["MINIMAP_IGNORE_LIST"] = "Ignorierliste"
+-- The note under the Ignore List heading.
+L["MINIMAP_IGNORE_LIST_NOTE"] = "Klicke auf einen Gegenstand, um ihn von der Liste zu nehmen."
 L["MENU_IGNORE"] = "Ignorieren"
 L["MENU_CLEAR_IGNORE"] = "Ignorierliste leeren"
 L["IGNORE_LIST_CLICK_HINT"] = "Klicken, um es von deiner Ignorierliste zu nehmen."
@@ -255,7 +257,7 @@ L["IGNORE_LIST_CLICK_HINT"] = "Klicken, um es von deiner Ignorierliste zu nehmen
     being stocked, and NOTHING_LOW the line when rows are short but none is
     under the Low Means Under threshold.
 ]]
-L["MINIMAP_RESTOCKER_ITEM_COUNT"] = "%d/%d"
+L["MINIMAP_RESTOCKER_ITEM_COUNT"] = "%d / %d"
 L["MINIMAP_RESTOCKER_STOCKED"] = "Glückwunsch, deine Vorräte sind vollständig aufgefüllt!"
 L["MINIMAP_RESTOCKER_EMPTY"] = "Deine Liste ist leer."
 L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "Nichts ist knapp oder aufgebraucht."
@@ -270,8 +272,12 @@ L["MENU_RESTOCKER_DESCRIPTION"] = "Kauft die Gegenstände auf deiner Liste und l
 L["MENU_OPTIONS"] = "GtG-Optionen"
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
-L["MENU_BUFF_DUTY_PAUSED"] = "Geschlossen"
-L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "Geschlossen, bis du einer Gruppe beitrittst, dich erneut einloggst oder neu lädst."
+L["MENU_BUFF_DUTY_PAUSED"] = "Pausiert"
+L["MENU_BUFF_DUTY_PAUSED_NOTE"] =
+	"Pausiert, bis du einer Gruppe beitrittst, dich erneut einloggst, neu lädst oder auf Umschalten klickst."
+-- Buff Duty's block on a Paladin while Paladin is unticked under Classes, as it starts so Buff Duty and the Pally Power add-on don't overlap.
+L["MENU_BUFF_DUTY_PALADIN_NOTE"] =
+	"Für Paladine standardmäßig aus, damit es sich nicht mit Pally Power überschneidet. Hake Paladin unter Klassen in Alle Buff-Dienst-Einstellungen an, um es anzuzeigen."
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
 L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
@@ -531,7 +537,7 @@ L["SWITCH_INVENTORY_REPORT_DESCRIPTION"] =
 	"Ergänzt den Tooltip eines Gegenstands darum, wie viele du in deinen Taschen, in deiner Bank und auf deinen anderen Charakteren dieses Realms hast. Schalte ihn ab, wenn ein anderes Add-on diese Zahlen bereits anzeigt."
 L["SWITCH_READINESS_REPORT"] = "Bereitschaftsbericht aktivieren"
 L["SWITCH_READINESS_REPORT_DESCRIPTION"] =
-	"Gibt beim Start eines Bereitschaftschecks eine private Liste mit allem aus, was du noch beheben musst, etwa ein fehlender Buff, ein fehlender Trank oder beschädigte Ausrüstung. Bleibt still, wenn du bereit bist."
+	"Gibt beim Start eines Bereitschaftschecks und beim Betreten eines Dungeons oder Schlachtzugs eine private Liste mit allem aus, was du noch beheben musst, etwa ein fehlender Buff, ein fehlender Trank oder beschädigte Ausrüstung. Bleibt still, wenn du bereit bist."
 
 -- Features: each feature's master switch, also on the panel that configures it.
 L["OPTIONS_RESTOCKER_ENABLE"] = "Restocker aktivieren"
@@ -894,9 +900,9 @@ L["OPTIONS_IGNORE_ADD_FROM_BAGS_DESCRIPTION"] =
 	"Wähle etwas aus, das du bei dir trägst. Die Taschen schließen sich, wenn das Optionsmenü geöffnet wird, daher ersetzt dies das Hineinziehen eines Gegenstands."
 L["OPTIONS_IGNORE_ADD_ID"] = "Per Gegenstands-ID hinzufügen"
 L["OPTIONS_IGNORE_ADD_ID_DESCRIPTION"] =
-	"Gib eine Gegenstands-ID ein oder mache Shift + Klick auf einen Gegenstandslink im Chat, während dieses Feld ausgewählt ist."
+	"Gib eine Gegenstands-ID ein oder mache Shift + Linksklick auf einen Gegenstandslink im Chat, während dieses Feld ausgewählt ist."
 L["OPTIONS_IGNORE_ADD_ID_INVALID"] =
-	"Gib eine Gegenstands-ID ein oder mache Shift + Klick auf einen Gegenstandslink im Chat."
+	"Gib eine Gegenstands-ID ein oder mache Shift + Linksklick auf einen Gegenstandslink im Chat."
 L["OPTIONS_IGNORE_REMOVE"] = "Entfernen"
 L["OPTIONS_IGNORE_EMPTY"] = "Diese Liste ist leer."
 L["OPTIONS_IGNORE_CLEAR"] = "Liste leeren"
@@ -1044,14 +1050,12 @@ L["OPTIONS_READINESS_SCROLLS_DESCRIPTION"] =
 ]]
 L["OPTIONS_READINESS_SOULSTONE_DESCRIPTION"] =
 	"Meldet sich, wenn auf niemandem in deiner Gruppe ein Seelenstein aktiv ist; einer in einer Tasche zählt nicht. Wird nur einem Hexenmeister gemeldet, der einen herstellen kann."
-L["OPTIONS_READINESS_MAIN_HAND"] = "Waffenhand"
 --[[
     Says the Shaman exemption outright, because a main-hand line that goes quiet
     the moment a Shaman joins reads as a broken switch otherwise.
 ]]
 L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION"] =
 	"Meldet eine Waffe in der Waffenhand ohne temporäre Verzauberung. Jede Verzauberung zählt, und der Bericht schweigt dazu, wenn ein Schamane in deiner Gruppe ist."
-L["OPTIONS_READINESS_OFF_HAND"] = "Schildhand"
 L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION"] =
 	"Meldet eine Waffe in der Schildhand ohne temporäre Verzauberung. Jede Verzauberung zählt. Ein Stein, ein Öl, ein Gift oder ein Schamanen-Waffenbuff reichen alle."
 -- WoW Forever, where an imbue sits beside an oil or stone (ns.WEAPON_ENCHANTS_STACK).
@@ -1128,7 +1132,7 @@ L["RANK_WATCH_RANK"] = "Rang %d"
 
 -- Printed when a group member whispers "Opt Out". %s is their name.
 L["RANK_WATCH_OPT_OUT_ADDED"] =
-	'%s hat dir "Opt Out" geflüstert, daher ignoriert Rangwache diesen Spieler jetzt. Unter Rangwache > Ignorierte Spieler lässt sich das rückgängig machen.'
+	'%s hat dir "Opt Out" geflüstert, daher ignoriert Rangwache diesen Spieler jetzt. Zum Rückgängigmachen öffne Optionen > AddOns > Good to Go > Rangwache > Ignorierte Spieler.'
 -- Printed when you cast a low rank yourself. { the spell and rank, the higher spell and rank, its level }
 L["RANK_WATCH_PRINT_SELF"] =
 	"Du hast %s gewirkt, und %s ist ab Stufe %d verfügbar. Besuche deinen Lehrer oder aktualisiere deine Aktionsleisten."
@@ -1304,9 +1308,9 @@ L["RESTOCKER_STOPPED_BAG_FULL"] =
 	"Auffüllen gestoppt. Deine Taschen sind voll; mache einen Platz frei und öffne die Bank erneut."
 L["RESTOCKER_STOPPED_NO_PROGRESS"] = "Auffüllen gestoppt. Es konnte kein Fortschritt erzielt werden."
 L["RESTOCKER_STOPPED_COULD_NOT_MOVE"] = "Auffüllen gestoppt. %s konnte nicht verschoben werden."
--- { count, item name }
-L["RESTOCKER_STUCK_ITEM_FORMAT"] = "%dx %s"
-L["RESTOCKER_STUCK_ITEM_EXTRA_FORMAT"] = "%dx %s (überschüssig)"
+-- { item link, count }, as the purchase line writes a count
+L["RESTOCKER_STUCK_ITEM_FORMAT"] = "%s x%d"
+L["RESTOCKER_STUCK_ITEM_EXTRA_FORMAT"] = "%s x%d (überschüssig)"
 L["RESTOCKER_STOPPED_ERROR"] = "Auffüllen wegen eines Fehlers gestoppt. %s"
 --[[
     Printed during a merchant restock when the crafting-reagent buyer stands
@@ -1596,7 +1600,7 @@ L["RESTOCKER_ADD_DUPLICATE"] = "Schon auf dieser Liste."
 L["RESTOCKER_ADD_FROM_BAGS"] = "Gegenstand aus Taschen hinzufügen"
 L["RESTOCKER_ADD_FROM_BAGS_TOOLTIP"] =
 	"Alle Gegenstände in deinen Taschen, die noch nicht auf dieser Liste stehen, bereit zum Hinzufügen."
-L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "Nichts in deinen Taschen zum Hinzufügen"
+L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "Nichts in deinen Taschen zum Hinzufügen."
 
 --[[
     The list bar across the top of the window: the selector, the characters on
@@ -1834,17 +1838,16 @@ L["POPUP_REPLACED_RELOAD"] =
 L["POPUP_REPLACED_RELOAD_ACCEPT"] = "Jetzt neu laden"
 L["POPUP_REPLACED_LATER"] = "Später"
 
--- MIGRATION (remove after 2026-12-08): the import from the add-ons this one replaces.
-L["CHAT_LEGACY_IMPORTED"] = "Deine Einstellungen aus %s wurden kopiert."
-
-L["POPUP_LEGACY_RELOAD_COPIED"] =
-	"Good to Go hat deine Einstellungen aus %s kopiert und %s abgeschaltet, das es ersetzt. Jetzt neu laden, damit die alte Version nicht mehr läuft?"
-L["POPUP_LEGACY_IMPORT_SETTINGS"] =
-	"Good to Go hat %s gefunden, installiert, aber deaktiviert. Die Einstellungen übernehmen? Dabei werden die alten Add-ons wieder aktiviert und dein Interface neu geladen, danach wird ein weiteres Neuladen angeboten, um sie wieder abzuschalten."
-L["POPUP_LEGACY_IMPORT_LISTS"] =
-	"Good to Go hat %s gefunden, installiert, aber deaktiviert. Die Einstellungen und Nachschublisten übernehmen? Dabei werden die alten Add-ons wieder aktiviert und dein Interface neu geladen, danach wird ein weiteres Neuladen angeboten, um sie wieder abzuschalten."
-L["POPUP_LEGACY_IMPORT_ACCEPT"] = "Übernehmen"
-L["POPUP_LEGACY_IMPORT_DECLINE"] = "Nein, danke"
+-- Handover-Kit's popups when Connoisseur & Restocker is taken over (Features/Handover-Kit.lua, Features/Core.lua).
+L["HANDOVER_TAKEN_OVER"] =
+	"{old} ist jetzt ein Teil von {new}. Alle deine Einstellungen wurden übernommen, und {old} wurde deaktiviert."
+L["HANDOVER_DISABLED_AGAIN"] = "{old} ist jetzt ein Teil von {new} und wurde deshalb erneut deaktiviert."
+L["HANDOVER_RELOAD"] = "Jetzt neu laden, um abzuschließen?"
+L["HANDOVER_RELOAD_NOW"] = "Jetzt neu laden"
+L["HANDOVER_LATER"] = "Später"
+L["HANDOVER_INSTALL"] = "{old} ist jetzt ein Teil von {new}. Installiere {new}, um weiterhin Updates zu erhalten."
+L["HANDOVER_COPY_HINT"] = "Drücke {keys}, um den Link zu kopieren."
+L["HANDOVER_OKAY"] = "Okay"
 
 --------------------------------------------------------------------------------
 -- Options: Group Buffs and Reported Ranks
@@ -1905,10 +1908,10 @@ L["BUFF_DUTY_TARGET_ENABLE_DESCRIPTION"] =
 L["BUFF_DUTY_TARGET_NPCS"] = "NPCs einbeziehen"
 L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
 	"Listet auch einen freundlichen NPC auf, den du anvisierst, etwa den verwundeten Soldaten einer Quest, mit den Buffs, die du ihm geben kannst."
--- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
+-- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Group Buffs Under.
 L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "Auffrischen unter 50 %"
 L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
-	"Bietet deinem Ziel einen Buff erneut an, sobald nur noch die Hälfte seiner Dauer übrig ist. Aus richtet es sich nach Auffrischen unter."
+	"Bietet deinem Ziel einen Buff erneut an, sobald nur noch die Hälfte seiner Dauer übrig ist. Aus richten sich die Buffs deines Ziels nach Gruppenbuffs auffrischen unter."
 -- Under Your Target: an Ask row of the buffs of theirs you're missing, whispered for on a click or Cast Next Buff.
 L["BUFF_DUTY_ASK_TARGET"] = "Dein Ziel um Buffs bitten"
 L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"] =
@@ -1932,10 +1935,12 @@ L["BUFF_DUTY_ASK_OTHERS_DESCRIPTION"] =
 L["BUFF_DUTY_ASK_MESSAGE_DESCRIPTION"] =
 	'Legt fest, was Good to Go den Spielern flüstert, die einen fehlenden Buff wirken können, wenn du ihn unter "Um Buffs bitten" rechtsklickst. {names} wird zu den Spielern, denen er fehlt, oder zu ihrer Anzahl, und {spell} zum Buff. Leer lassen, um nichts zu flüstern.'
 L["BUFF_DUTY_ASK_TOKENS"] = "Platzhalter: %s die Spieler, denen er fehlt, oder ihre Anzahl, %s der Buff"
--- Group Buffs page: the Refresh section around Refresh Under.
+-- Group Buffs page: the Refresh section around Refresh Group Buffs Under.
 L["BUFF_DUTY_REFRESH_HEADER"] = "Auffrischen"
 L["BUFF_DUTY_REFRESH_SUMMARY"] = "Einen Buff erneut anbieten, bevor er ausläuft."
 L["BUFF_DUTY_REFRESH"] = "Auffrischen unter"
+-- The group buffs' Refresh Under, on the Group Buffs page and in the window's Options menu, named apart from each category's own.
+L["BUFF_DUTY_REFRESH_GROUP"] = "Gruppenbuffs auffrischen unter"
 L["BUFF_DUTY_REFRESH_DESCRIPTION"] =
 	"Legt fest, wie wenig Restzeit ein Buff haben darf, bevor er als fehlend gilt, damit du ihn auffrischen kannst, bevor er ausläuft. Ein Buff, der nicht länger als diese Zeit hält, zählt erst, wenn er abgelaufen ist."
 -- Count as Tanks: one dropdown per class, then Pets, each with these three choices.
@@ -1963,6 +1968,8 @@ L["BUFF_DUTY_BUFFS_DESCRIPTION"] =
 
 -- The Self-Buffs panel, under Buff Duty: its name and description.
 L["BUFF_DUTY_SELF_HEADER"] = "Selbstbuffs"
+-- Under the Self-Buffs heading, the self-buffs that aren't a group buff (Inner Fire, Frost Armor): their line, menu and Options section.
+L["BUFF_DUTY_SELF_ONLY"] = "Nur auf dich"
 L["BUFF_DUTY_SELF_DESCRIPTION"] =
 	"Jeder Buff, den du dir selbst geben kannst, oben im Fenster angeheftet. Auch deine Gruppenbuffs stehen hier, für die Zeit, in der sie auf dir sind. Wer sie sonst bekommt, legst du unter Gruppenbuffs fest."
 --[[
@@ -2017,6 +2024,12 @@ L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] =
 	"Schriftrollen, die du dabeihast, angeboten im Fenster, wenn dir ihr Buff fehlt."
 L["BUFF_DUTY_SCROLLS_DESCRIPTION"] =
 	"Zeigt eine Schriftrolle für jeden fehlenden Schriftrollen-Buff, solange du diese Schriftrolle dabeihast. Klicke im Fenster auf eine, um sie zu lesen. Beobachtet werden die unten angehakten Schriftrollenarten."
+-- The Mage Scrolls category (a Mage's, on WoW Forever): its name, its page's description, and its row's hover text.
+L["BUFF_DUTY_ROW_MAGE_SCROLLS"] = "Magierschriftrollen"
+L["BUFF_DUTY_MAGE_SCROLLS_PAGE_DESCRIPTION"] =
+	"Magierschriftrollen, die du dabeihast und lesen kannst, angeboten im Fenster, wenn ihre Verzauberung, ihr Vertrauter oder ihr Buff fehlt. Um eine auszuschließen, schalte sie unter Magierschriftrollen in den Optionen des Fensters aus."
+L["BUFF_DUTY_MAGE_SCROLLS_DESCRIPTION"] =
+	"Zeigt jede Magierschriftrolle in deinen Taschen, die du lesen kannst, solange ihre Verzauberung, ihr Vertrauter oder ihr Buff fehlt. Klicke im Fenster auf eine, um sie zu lesen."
 -- The Flasks & Elixirs page's description, and its Elixirs row: one icon per elixir in your bags whose buff you're missing.
 L["BUFF_DUTY_ELIXIRS_PAGE_DESCRIPTION"] =
 	"Elixiere, die du dabeihast, angeboten im Fenster, wenn dir ihr Buff fehlt. Um eins auszuschließen, schalte es in den Optionen des Fensters unter Fläschchen und Elixiere aus."
@@ -2093,6 +2106,9 @@ L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"] = "Zeigt diese Buffs, sobald sie ablaufen od
 L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"] = "Fehlendes Inventar anzeigen"
 L["BUFF_DUTY_ROW_OUT_DESCRIPTION"] =
 	'Zeigt "Inventar fehlt!" im Fenster, wenn du den Buff nicht hast und nichts in deinen Taschen ihn gibt.'
+-- A category's menu: the group over When to Use and Refresh Under, then the group over Use with Cast Next Buff and Show Missing Inventory.
+L["BUFF_DUTY_MENU_TIMING"] = "Zeitpunkt"
+L["BUFF_DUTY_MENU_EXTRAS"] = "Extras"
 L["BUFF_DUTY_MENU_IN_YOUR_BAGS"] = "In deinen Taschen"
 L["BUFF_DUTY_MENU_NONE_IN_BAGS"] = "Nichts in deinen Taschen."
 L["BUFF_DUTY_MENU_NO_SPELLS"] = "Keine Buffs für deine Klasse."
@@ -2105,9 +2121,11 @@ L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] =
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "Andere Spieler"
 -- The Options menu's group over Refresh Under and Group Buffs.
 L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "Gruppe oder Schlachtzug"
--- The Options menu's group over a toggle per raid group (%d is 1 to 8), then Skip Offline Players.
+-- The Options menu's group over a toggle per raid group (%d is 1 to 8).
 L["BUFF_DUTY_MENU_RAID_GROUPS"] = "Schlachtzugsgruppen"
 L["BUFF_DUTY_MENU_GROUP_NUMBER"] = "Gruppe %d"
+-- The Options menu's group over Skip Offline Players.
+L["BUFF_DUTY_MENU_RAID_PLAYERS"] = "Schlachtzugsspieler"
 L["BUFF_DUTY_MENU_SKIP_OFFLINE"] = "Offline-Spieler überspringen"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] = "Bietet %s im Fenster an, wenn dir sein Buff fehlt. Aus überspringt es."
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.
@@ -2124,8 +2142,7 @@ L["BUFF_DUTY_TOOLTIP_ASKED"] = "%s schon gefragt. Du kannst in %d Min. erneut fr
 -- An Ask for Buffs icon's menu, its ask rows: one asks the group for the buff (PARTY, RAID, BATTLEGROUND or INSTANCE, the client's own word), the other whispers the players who can cast it, as a Right-Click on the icon does (MENU_CLICK_RIGHT on its right): %s is one or two names (LIST_PAIR_FORMAT), or BUFF_DUTY_OTHERS_ASK_PEOPLE past two.
 L["BUFF_DUTY_OTHERS_HINT_ASK"] = "In %s fragen"
 L["BUFF_DUTY_OTHERS_HINT_WHISPER"] = "%s anflüstern"
--- An Ask for Buffs menu's name row, on the right: the whole minutes left on that player's buff, or Missing once there is none.
-L["BUFF_DUTY_OTHERS_MINUTES"] = "%d Min."
+-- An Ask for Buffs menu's name row, on the right, once that player's buff is gone (the minutes left are the client's own wording).
 L["BUFF_DUTY_OTHERS_MISSING"] = "Fehlt"
 -- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d Spieler"
@@ -2150,8 +2167,8 @@ L["BUFF_KEY_MOVING_ON"] = "Weiter mit %s."
 L["BUFF_DUTY_PVP_FLAGGED"] =
 	"%s übersprungen, da PvP aktiv ist. Um trotzdem zu buffen, schalte PvP-aktive Spieler buffen ein."
 L["BUFF_KEY_OFF"] = "Buff-Dienst ist aus."
--- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; /gtg is OPTIONS_COMMAND. One row that never wraps.
-L["BUFF_DUTY_KEY_ROW"] = '"Nächsten Buff wirken" in /gtg belegen'
+-- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; a click opens Key Bindings in Options. One row that never wraps.
+L["BUFF_DUTY_KEY_ROW"] = '"Nächsten Buff wirken" belegen'
 
 --------------------------------------------------------------------------------
 -- Spellbook
@@ -2496,6 +2513,12 @@ L["WHATS_NEXT_TRAIN_ALL"] = "Alle trainieren"
 L["WHATS_NEXT_TRAIN_TOTAL"] = "Gesamt"
 -- TRANSLATORS: asked before Train All buys; %d is how many spells, %s their summed cost in coins.
 L["WHATS_NEXT_TRAIN_ALL_CONFIRM"] = "%d Zauber für %s trainieren?"
+-- TRANSLATORS: the same question when the trainer offers just one spell; %s is its cost in coins.
+L["WHATS_NEXT_TRAIN_ALL_CONFIRM_ONE"] = "1 Zauber für %s trainieren?"
+-- TRANSLATORS: printed, and shown on the Train All strip, when Train All stops for gold. %d is how many it bought, %d how many were confirmed, %s the gold spent in coins, %s the spell it couldn't afford, a link with its rank ("[Frostbolt] (Rank 4)").
+L["TRAIN_ALL_OUT_OF_GOLD"] = "%d von %d für %s trainiert. Nicht genug Gold für %s."
+-- TRANSLATORS: the same, when it couldn't afford even the first spell; %s is that spell with its rank.
+L["TRAIN_ALL_NO_GOLD"] = "Nicht genug Gold für %s."
 
 --[[
     TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
@@ -2627,7 +2650,7 @@ L["OPTIONS_KEY_BINDING_BUFF_DESCRIPTION"] =
 	"Wirkt außerhalb des Kampfes den nächsten Buff, den dein Buff-Dienst-Fenster anbietet, einen pro Tastendruck. Um die Taste aus einem Makro zu drücken, kopiere die Zeile unten hinein. Klicke sie an und drücke dann Strg+A und Strg+C."
 L["OPTIONS_ABILITY_TOOLTIPS_HEADER"] = "Zauberrang-Tooltips"
 L["OPTIONS_ABILITY_TOOLTIPS_DESCRIPTION"] =
-	"Der Tooltip jeder Fähigkeit listet ihre Ränge und die Stufe, die jeder braucht. Ränge, die du kennst, sind weiß, Ränge, die du jetzt trainieren könntest, grün, und Ränge, die noch kommen, grau. So prüfst du schnell selbst, ob du deinen besten Rang nutzt, damit du immer dein Bestes geben kannst. Im Kampf werden die Ränge nicht angezeigt, damit deine Tooltips kurz bleiben, wenn es darauf ankommt."
+	"Der Tooltip jeder Fähigkeit listet ihre Ränge, jeder als Bekannt markiert oder mit der Stufe, die er braucht. So prüfst du schnell selbst, ob du deinen besten Rang nutzt, damit du immer dein Bestes geben kannst. Im Kampf werden die Ränge nicht angezeigt, damit deine Tooltips kurz bleiben, wenn es darauf ankommt."
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE"] = "Zauberrang-Tooltips aktivieren"
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE_DESCRIPTION"] =
 	"Fügt die Ränge jeder Fähigkeit ihrem Tooltip auf deinen Aktionsleisten, im Zauberbuch des Spiels und in anderen Add-ons hinzu. Ausgeschaltet bleiben diese Tooltips so, wie das Spiel sie zeigt. Das eigene Fenster des Erweiterten Zauberbuchs zeigt die Ränge in jedem Fall."
@@ -2636,12 +2659,17 @@ L["OPTIONS_SWAP_NEW_RANKS_DESCRIPTION"] =
 	"Wenn du das Fenster eines Klassenlehrers schließt, ersetzt jeder Zauber, den du gerade gelernt hast, seine niedrigeren Ränge auf deinen Aktionsleisten. Im Kampf wartet das, bis der Kampf endet."
 --[[
     TRANSLATORS: printed once a trainer visit's new ranks are on the bars. %s is the spell's link, then its old and
-    new rank numbers; the BARS form ends with the number of action bar slots.
+    new rank numbers; the BARS form ends with the number of action buttons.
 ]]
-L["SPELLBOOK_RANK_SWAP_ONE_BAR"] = "%s Rang %d durch Rang %d ersetzt, auf 1 Leiste."
-L["SPELLBOOK_RANK_SWAP_BARS"] = "%s Rang %d durch Rang %d ersetzt, auf %d Leisten."
--- the same for several spells: how many spells, then how many action bar slots
-L["SPELLBOOK_RANK_SWAP_SPELLS"] = "Neue Ränge von %d Zaubern auf %d Leisten gelegt."
+L["SPELLBOOK_RANK_SWAP_ONE_BAR"] = "%s Rang %d durch Rang %d ersetzt, auf 1 Button."
+L["SPELLBOOK_RANK_SWAP_BARS"] = "%s Rang %d durch Rang %d ersetzt, auf %d Buttons."
+-- the same for several spells: how many spells, then how many action buttons
+L["SPELLBOOK_RANK_SWAP_SPELLS"] = "Neue Ränge von %d Zaubern auf %d Buttons gelegt."
+-- The spellbook gear menu's button, every spell button on your bars to its highest known rank, and how many it would change.
+L["SPELLBOOK_UPDATE_OLD_RANKS"] = "Alte Ränge auf deinen Leisten aktualisieren"
+-- { number of buttons }
+L["SPELLBOOK_UPDATE_OLD_RANKS_COUNT"] = "%d Buttons"
+L["SPELLBOOK_UPDATE_OLD_RANKS_ONE"] = "1 Button"
 L["OPTIONS_DELETE_MACROS_HEADER"] = "Makros löschen"
 L["OPTIONS_DELETE_MACROS_DESCRIPTION"] =
 	"Löscht die Makros, die das Erweiterte Zauberbuch erstellt hat, und nimmt sie damit auch von deinen Aktionsleisten. Deine eigenen Makros bleiben unberührt, und die Seite erstellt jedes davon neu, wenn du es anklickst oder ziehst."
@@ -2711,6 +2739,8 @@ L["CURRENCY_REPLENISH_REASON_NO_BANK"] = "Wähle zuerst eine Bank."
 L["CURRENCY_REPLENISH_REASON_NO_KEEPS"] = "Lege zuerst deinen Zielbetrag fest."
 L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "Bei oder unter %s."
 L["CURRENCY_REPLENISH_REASON_FULL"] = "Alle sind voll."
+-- In place of "Everyone is full." while this character is the only one recorded.
+L["CURRENCY_REPLENISH_REASON_ALONE"] = "Logge dich mit deinen anderen Charakteren ein, um sie hier hinzuzufügen."
 L["CURRENCY_REPLENISH_REASON_NO_GOLD"] = "Nicht genug Gold."
 
 -- Chat after a send. %s is gold and %s a character, except where %d counts characters. OUT_OF_GOLD's %s is a list of SHORT_BY lines.

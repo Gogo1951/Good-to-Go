@@ -2,6 +2,8 @@ local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
 local TOOLTIP_BODY = ns.COLORS_RGB.TEXT
+local TOOLTIP_TITLE = ns.COLORS_RGB.TITLE
+local TOOLTIP_MUTED = ns.COLORS_RGB.MUTED
 local StackChoices = ns.StarterStackChoices
 local StackLabel = ns.StarterStackLabel
 local OfferedSections = ns.StarterOfferedSections
@@ -48,10 +50,11 @@ local PARAGRAPH_GAP = 8
 local SECTION_GAP = 16
 local HEADER_HEIGHT = 16
 local HEADER_GAP = 8 -- a section's name to its first row
-local ROW_HEIGHT = 32
+local ROW_HEIGHT = 28
 local COLUMN_GAP = 32
 
-local CHECKBOX_SIZE = 16
+-- 24 in a 28-point row: at 16 the box was hard to see under ElvUI's skin.
+local CHECKBOX_SIZE = 24
 local ICON_SIZE = 20
 local ICON_GAP = 4
 local NAME_GAP = 8
@@ -59,8 +62,6 @@ local DROPDOWN_WIDTH = 128
 local DROPDOWN_HEIGHT = 16 -- a field's height, as the Restock List's own pickers
 local DROPDOWN_ARROW_SIZE = 16
 local DROPDOWN_GAP = 8
--- The window's height is drawn in to a whole number of these.
-local HEIGHT_STEP = 16
 
 -- The key the window's cold items wait under (ns.WarmItemCache).
 local WARM_KEY = "StaplesWindow"
@@ -274,7 +275,7 @@ local function CreateStapleCell(content)
 	label:SetScript("OnClick", function()
 		checkbox:Click()
 	end)
-	-- The game's own item tooltip, with the add-on's line under it after one blank line.
+	-- The game's own item tooltip, then after one blank line a section line ("Staples" ... "GtG") over the add-on's line.
 	label:SetScript("OnEnter", function(self)
 		local category = cell.category
 		local body, itemID = ns.DescribeStarterCategory(category)
@@ -285,6 +286,16 @@ local function CreateStapleCell(content)
 		ns.SetTooltipOwner(self)
 		GameTooltip:SetItemByID(itemID)
 		GameTooltip:AddLine(" ")
+		GameTooltip:AddDoubleLine(
+			L["STARTER_POPUP_TITLE"],
+			L["ADDON_SHORT_NAME"],
+			TOOLTIP_TITLE.r,
+			TOOLTIP_TITLE.g,
+			TOOLTIP_TITLE.b,
+			TOOLTIP_MUTED.r,
+			TOOLTIP_MUTED.g,
+			TOOLTIP_MUTED.b
+		)
 		GameTooltip:AddLine(body, TOOLTIP_BODY.r, TOOLTIP_BODY.g, TOOLTIP_BODY.b, true)
 		GameTooltip:Show()
 	end)
@@ -293,6 +304,8 @@ local function CreateStapleCell(content)
 	end)
 
 	ns.ApplyRestockerElvUISkin({ dropdown }, nil, { checkbox })
+	-- After the skin, so a skin that resizes the box can't shrink it.
+	checkbox:SetSize(CHECKBOX_SIZE, CHECKBOX_SIZE)
 	return cell
 end
 
@@ -418,8 +431,9 @@ local function Layout(frame)
 	y = y + CONTENT_PADDING
 	content:SetHeight(y)
 
+	-- Fitted to its rows, with no filler.
 	local chrome = BANDS.TITLE_HEIGHT + BANDS.FOOTER_HEIGHT + BANDS.FRAME_BORDER + 8
-	local height = math.ceil((y + chrome) / HEIGHT_STEP) * HEIGHT_STEP
+	local height = y + chrome
 	frame:SetHeight(math.max(WINDOW_MIN_HEIGHT, math.min(WINDOW_MAX_HEIGHT, height)))
 end
 

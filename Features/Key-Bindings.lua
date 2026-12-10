@@ -51,7 +51,11 @@ local function FindKeyBindingsCategoryID()
 	return nil
 end
 
--- The client's own label, so the fallback line matches what the player sees in every locale.
+--[[
+	The fallback line names the menus by the client's own labels, so it matches what the player sees in every
+	locale. All three clients label the list SETTINGS_KEYBINDINGS_LABEL; KEY_BINDINGS stands in where that is
+	missing.
+]]
 local KEY_BINDINGS_LABEL = SETTINGS_KEYBINDINGS_LABEL ~= nil and SETTINGS_KEYBINDINGS_LABEL or KEY_BINDINGS
 
 function ns:OpenKeyBindings()

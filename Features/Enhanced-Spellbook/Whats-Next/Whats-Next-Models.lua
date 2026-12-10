@@ -287,17 +287,7 @@ local PET_MODEL = {
 		if row.ready then
 			AddBody(L[row.item and "WHATS_NEXT_PET_TOOLTIP_GRIMOIRE_IN_BAGS" or "WHATS_NEXT_PET_TOOLTIP_HUNTER_KNOWS"])
 		else
-			--[[
-				WoW Forever has no Beast Training, so a taming rank comes only with the beast tamed, and no grimoires,
-				so the demon trainer teaches a demon's rank itself
-			]]
-			local how = "WHATS_NEXT_PET_TOOLTIP_HOW_" .. row.source
-			if row.source == "TAMING" and not ns.WhatsNextPetUsesBeastTraining() then
-				how = "WHATS_NEXT_PET_TOOLTIP_HOW_TAMING_NEW_PET"
-			elseif row.source == "DEMON_TRAINER" and not row.item then
-				how = "WHATS_NEXT_PET_TOOLTIP_HOW_DEMON_TRAINER_TEACHES"
-			end
-			AddBody(L[how])
+			AddBody(L[ns.WhatsNextPetHowKey(row)])
 			if row.beasts then
 				AddBeasts(row.beasts)
 			end

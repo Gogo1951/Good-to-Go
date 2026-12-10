@@ -151,14 +151,11 @@ function ns.MacroMenuGroupedSpells(menuState)
 				local function isOn()
 					return ns.IsGroupedSpellOn(menuState.macro, name)
 				end
+				-- a switch's name is white, whatever the spell's rank; its rank note says the rest
 				local element = groupedMenu:CreateCheckbox(name, isOn, function()
 					change(function()
 						ns.ToggleGroupedSpell(menuState.macro, name)
 					end)
-				end)
-				-- in its rank color while on, gray like every option while off
-				element:SetLabel(function()
-					return isOn() and ns.RankLabel(rank, name) or name
 				end)
 				AddRankNote(element, rank)
 				unlearned = unlearned or not member.learned

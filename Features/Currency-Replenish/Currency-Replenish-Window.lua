@@ -38,6 +38,21 @@ local sendButton, reasonText
 local footer
 local bankMenu, keepsMenu
 
+--[[
+    The Options line shows only while the window is active, as Buff Duty's
+    does; inactive, the window ends at its button line.
+]]
+local heightWithOptions, heightWithoutOptions
+
+local function ShowOptionsWhenActive()
+	if not heightWithOptions then
+		return
+	end
+	local active = Kit.IsWindowActive(content)
+	anchor:SetHeight(active and heightWithOptions or heightWithoutOptions)
+	footer:SetShown(active)
+end
+
 --------------------------------------------------------------------------------
 -- Text
 --------------------------------------------------------------------------------
@@ -173,6 +188,11 @@ local function Build()
 	reasonText:SetWordWrap(false)
 
 	footer = Kit.AddOptionsLine(content, L["CURRENCY_REPLENISH_OPTIONS"], CR.OptionsEntries, AfterChange)
+	-- The kit shows its edge as the window turns active and hides it as it goes inactive.
+	local edge = content.menuKitFocus.edge
+	edge:HookScript("OnShow", ShowOptionsWhenActive)
+	edge:HookScript("OnHide", ShowOptionsWhenActive)
+	content:HookScript("OnShow", ShowOptionsWhenActive)
 
 	-- However it closes (X, Escape, leaving the mailbox), its menus go and the tab goes dark.
 	anchor:SetScript("OnHide", function()
@@ -208,6 +228,10 @@ local function SendState()
 		local sends, _, short = CR.ReplenishPlan()
 		if #sends == 0 then
 			local reason = #short > 0 and "CURRENCY_REPLENISH_REASON_NO_GOLD" or "CURRENCY_REPLENISH_REASON_FULL"
+			-- With only you recorded there's no one to fill yet, so it says how to add someone, in gray.
+			if #short == 0 and #CR.Roster() <= 1 then
+				reason = "CURRENCY_REPLENISH_REASON_ALONE"
+			end
 			return L["CURRENCY_REPLENISH_REPLENISH"], L[reason], REASON_COLORS[reason]
 		end
 		return L["CURRENCY_REPLENISH_REPLENISH"]
@@ -306,10 +330,12 @@ function CR.RenderWindow()
 	end
 	y = y - ROW_HEIGHT
 
+	heightWithoutOptions = Kit.WindowHeight(y)
 	y = Kit.PlaceOptionsLine(footer, y)
-	local height = Kit.WindowHeight(y)
+	heightWithOptions = Kit.WindowHeight(y)
 
-	anchor:SetSize(width, height)
+	anchor:SetWidth(width)
+	ShowOptionsWhenActive()
 end
 
 --------------------------------------------------------------------------------
@@ -330,7 +356,7 @@ function CR.OpenWindow()
 	end
 	CR.Record()
 	anchor:ClearAllPoints()
-	anchor:SetPoint("TOPLEFT", host, "TOPRIGHT", 32, -CR.TAB_TOP) -- 32 off the mailbox, the tab's width
+	anchor:SetPoint("TOPLEFT", host, "TOPRIGHT", CR.TAB_SIZE, -CR.TAB_TOP) -- off the mailbox by the tab's width
 	anchor:Show()
 	CR.RenderWindow()
 	CR.SyncTab()

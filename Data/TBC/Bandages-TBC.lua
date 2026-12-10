@@ -36,7 +36,7 @@ ns.BANDAGES = {
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, TBC Anniversary 2.5.6.71321
+	2026-12-10, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Every First Aid bandage on this client, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) to rank the Bandage macro's picks.
@@ -110,6 +110,7 @@ wago.tools
 	https://wago.tools/db2/SpellCastingRequirements?build=2.5.6.70577
 	https://wago.tools/db2/AreaGroupMember?build=2.5.6.70577
 	https://wago.tools/db2/Item?build=2.5.6.71321
+	https://wago.tools/db2/SpellName?build=2.5.6.71321
 
 QuestieDB
 	None.

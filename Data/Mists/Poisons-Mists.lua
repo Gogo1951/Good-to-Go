@@ -10,7 +10,7 @@ ns.POISON_DATA = {}
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-10, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Both tables are empty: this client has no rogue poison items. A rogue's poisons are spells in the Poisons flyout (SpellFlyout 66): Deadly Poison (2823), Wound Poison (8679), Crippling Poison (3408), Mind-numbing Poison (5761), and the talents Leeching Poison (108211) and Paralytic Poison (108215).
@@ -34,6 +34,8 @@ wago.tools
 	https://wago.tools/db2/ItemEffect?build=5.5.4.71089
 	https://wago.tools/db2/SpellEffect?build=5.5.4.71089
 	https://wago.tools/db2/SpellName?build=5.5.4.71089
+	https://wago.tools/db2/Item?build=5.5.4.71317
+	https://wago.tools/db2/SpellName?build=5.5.4.71317
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/MoP/mopItemDB.lua

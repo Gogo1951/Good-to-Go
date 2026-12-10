@@ -172,6 +172,7 @@ local OFFERED = {
 	cancelForm = function(macro)
 		return not macro.toggles and not macro.noGlow and not macro.stealth
 	end,
+	-- a ranged enemy spell, but not the ranged attack itself
 	autoShot = function(macro)
 		local autoShot = ns.ClassConfig().autoShot
 		return autoShot ~= nil and macro.target == "harm" and macro.name ~= autoShot

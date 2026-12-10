@@ -8,8 +8,7 @@ local GetColor = ns.GetColor
 
 --[[
     Header:  [filter] ...... [Add Item From Bags v]  [add box....] [Add] [Pick Staples]
-    Footer:  List [selector....v] [Manage Lists] Used by Mossbark, Thornhoof ...
-             (the status line, on its own row under it)
+    Footer:  List [selector....v] [Manage Lists] Used by Mossbark, Thornhoof ... [status]
 
     The window's list management lives along the bottom-left of its footer:
     which Restock List this character is on, the button that acts on a whole
@@ -155,7 +154,8 @@ local function OpenListPullout(anchor)
 	listAnchor = anchor
 	-- The control's own tooltip would sit over the menu it opened.
 	GameTooltip:Hide()
-	ns.RestockMenu:Open(anchor, entries)
+	-- Upward: the selector sits on the window's footer, so a list hung under it would run off the window.
+	ns.RestockMenu:Open(anchor, entries, nil, nil, true)
 end
 
 local function ToggleListPullout(anchor)
@@ -231,8 +231,8 @@ end
     anchored to the window lands at its middle and disappears behind the list.
 ]]
 function ns.CreateRestockListBar(addonFrame)
-	-- On the footer row, above the status line.
-	local bottom = 8 + ns.RESTOCK_STATUS_LINE_HEIGHT
+	-- On the footer row, the status at its right (Restocker-Window-Footer.lua).
+	local bottom = 8
 	local bar = CreateFrame("Frame", nil, addonFrame)
 	bar:SetPoint("BOTTOMLEFT", addonFrame, "BOTTOMLEFT", FOOTER_X, bottom)
 	bar:SetPoint("BOTTOMRIGHT", addonFrame, "BOTTOMRIGHT", -BAR_INSET_RIGHT, bottom)

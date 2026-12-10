@@ -226,7 +226,7 @@ read_globals = {
 	"PlaySound",
 	"PlaySoundFile",
 	"RAID",
-	"RankSentinelDB", -- MIGRATION (remove after 2026-12-08): the standalone Rank Sentinel add-on's saved variables, read once by Rank Watch's migration
+	"RankSentinelDB", -- the standalone Rank Sentinel add-on's saved variables, read by Rank Watch's takeover
 	"RegionalUniqueNamesEnabled",
 	"ReloadUI",
 	"RegisterStateDriver",
@@ -339,11 +339,6 @@ globals = {
 	"GtGNoItem",
 	"GtGReplace",
 	"GtGMoving",
-	-- MIGRATION (remove after 2026-12-08): the callbacks' names before the GtG prefix
-	"ConnoisseurFire",
-	"ConnoisseurTip",
-	"ConnoisseurTipIf",
-	"ConnoisseurNoItem",
 	"SLASH_GOODTOGO1",
 	"SLASH_GOODTOGORESTOCK1",
 	SlashCmdList = { fields = { "GOODTOGO", "GOODTOGORESTOCK" } },
@@ -358,7 +353,6 @@ globals = {
 			"GOODTOGO_RESTOCKER_COPY_LIST",
 			"GOODTOGO_RESTOCKER_DELETE_LIST",
 			"GOODTOGO_REPLACED_RELOAD",
-			"GOODTOGO_LEGACY_IMPORT", -- MIGRATION (remove after 2026-12-08)
 		},
 	},
 }

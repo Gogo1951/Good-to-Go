@@ -107,6 +107,32 @@ function ns.WhatsNextPetReadsHunterLevel(row, beastTraining)
 	return row.source == "TAMING" and not beastTraining
 end
 
+--[[
+	The locale key for how a rank not yet ready is learned, by its source. WoW Forever has no Beast Training, so a
+	taming rank comes only with the beast tamed, and no grimoires, so the demon trainer teaches a demon's rank itself.
+]]
+function ns.WhatsNextPetHowKey(row)
+	if row.source == "TAMING" and not ns.WhatsNextPetUsesBeastTraining() then
+		return "WHATS_NEXT_PET_TOOLTIP_HOW_TAMING_NEW_PET"
+	elseif row.source == "DEMON_TRAINER" and not row.item then
+		return "WHATS_NEXT_PET_TOOLTIP_HOW_DEMON_TRAINER_TEACHES"
+	end
+	return "WHATS_NEXT_PET_TOOLTIP_HOW_" .. row.source
+end
+
+--[[
+	The sentence on how a hunter learns a pet ability's rank, from this client's pet data (ns.PET_ABILITIES); nil
+	where the data has no source for it, as on clients with no pet data.
+]]
+function ns.PetRankHowLine(spellID)
+	for _, row in ipairs(ns.PET_ABILITIES or {}) do
+		if row.id == spellID and row.source then
+			return ns.L[ns.WhatsNextPetHowKey(row)]
+		end
+	end
+	return nil
+end
+
 -- Whether any rank in this client's data is limited to some pet families (families), so Other Families has rows.
 function ns.WhatsNextPetHasFamilies()
 	for _, row in ipairs(ClassAbilities()) do

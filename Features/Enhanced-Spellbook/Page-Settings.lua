@@ -60,12 +60,7 @@ end
 	(ns.MacroIdentity), so two spells whose shortened names match never share one.
 ]]
 function ns.IsMarkedPlaced(macro)
-	local marks = ns.db.profile.markedPlaced
-	if marks[ns.MacroIdentity(macro)] == true then
-		return true
-	end
-	-- MIGRATION (remove after 2026-12-08): marks saved by WoW macro name
-	return marks[macro.macroName] == true
+	return ns.db.profile.markedPlaced[ns.MacroIdentity(macro)] == true
 end
 
 function ns.MarkAllPlaced()

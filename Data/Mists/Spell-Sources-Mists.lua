@@ -7,7 +7,7 @@ ns.EXTRA_SPELL_SOURCES = {}
 How We Got the Data
 
 Last Validated
-	2026-12-08, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-10, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Empty on purpose. Where each class list's extraSpells entry is learned, for the What's Next? tab (Features/Enhanced-Spellbook/Whats-Next/Whats-Next.lua), which no TOC for this client loads yet. Data/Vanilla/ has the full notes.
@@ -19,7 +19,8 @@ Wowhead
 	None.
 
 wago.tools
-	None.
+	https://wago.tools/db2/Item?build=5.5.4.71317
+	https://wago.tools/db2/SpellName?build=5.5.4.71317
 
 QuestieDB
 	None.

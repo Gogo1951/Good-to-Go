@@ -209,13 +209,13 @@ function RestockState:StuckMessage()
 			withdrawStuck[#withdrawStuck + 1] = itemID
 			parts[#parts + 1] = string.format(
 				L["RESTOCKER_STUCK_ITEM_FORMAT"],
-				math.min(wanted - haveInBag, haveInBank),
-				ns.GetItemHyperlink(itemID)
+				ns.GetItemHyperlink(itemID),
+				math.min(wanted - haveInBag, haveInBank)
 			)
 		elseif (eachItem.stashToBank or self.overshotItems[itemID]) and haveInBag > wanted then
 			depositStuck = true
 			parts[#parts + 1] =
-				string.format(L["RESTOCKER_STUCK_ITEM_EXTRA_FORMAT"], haveInBag - wanted, ns.GetItemHyperlink(itemID))
+				string.format(L["RESTOCKER_STUCK_ITEM_EXTRA_FORMAT"], ns.GetItemHyperlink(itemID), haveInBag - wanted)
 		end
 	end
 

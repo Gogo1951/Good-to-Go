@@ -27,7 +27,6 @@ end
     placeholder until it answers (GAME NAMES). A comma inside the name only splits
     the label, which nothing reads. There is no version stamp, and none is needed:
     the data starts at the first numeric field.
-    MIGRATION (remove after 2026-12-08): so a line saved with a type ahead of the name still reads, and the next save rewrites it in the current form.
 ]]
 
 local function ItemToString(item)
@@ -60,7 +59,6 @@ local function ItemFromString(line, key)
 	--[[
 	    The label is the leading run of non-numeric fields, skipped whole; the
 	    numeric data (amount, flags, [reaction]) follows.
-	    MIGRATION (remove after 2026-12-08): a line saved with a type ahead of the name skips the same way.
 	]]
 	local dataStart
 	for j = 1, #fields do

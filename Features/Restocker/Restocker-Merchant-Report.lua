@@ -151,6 +151,7 @@ local function ReportRun(run)
 	end
 end
 
+-- Called on BAG_UPDATE_DELAYED (Restocker-Events.lua): reports the pending run once all its buys are in.
 function ns.SettleMerchantBuys()
 	if pendingRun and AllBuysLanded(pendingRun) then
 		ReportRun(pendingRun)

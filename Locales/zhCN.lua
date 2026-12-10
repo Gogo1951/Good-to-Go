@@ -159,8 +159,8 @@ L["READINESS_QUESTIONABLE_GEAR"] = "装备了非战斗装备："
 --[[
     What the report calls each thing. The Readiness Report panel labels its
     switches with these same keys, so a switch names exactly the line it
-    controls; a switch whose line is a client name (Main Hand, Off Hand) keeps
-    a label of its own.
+    controls; a switch whose line is a client name (Main Hand, Off Hand)
+    reads that same client name.
     Well Fed, Main Hand and Off Hand are the client's own names (the buff,
     MAINHANDSLOT and SECONDARYHANDSLOT), so they have no keys here, and
     READINESS_PET_FORMAT puts Well Fed in the pet's line (%s is that name).
@@ -236,6 +236,8 @@ L["MINIMAP_BEST_FOOD"] = "当前食物"
     the row that clears the list, and the line under each listed item's own tooltip.
 ]]
 L["MINIMAP_IGNORE_LIST"] = "忽略列表"
+-- The note under the Ignore List heading.
+L["MINIMAP_IGNORE_LIST_NOTE"] = "点击物品可将其移出列表。"
 L["MENU_IGNORE"] = "忽略"
 L["MENU_CLEAR_IGNORE"] = "清除忽略列表"
 L["IGNORE_LIST_CLICK_HINT"] = "点击将其移出你的忽略列表。"
@@ -255,7 +257,7 @@ L["IGNORE_LIST_CLICK_HINT"] = "点击将其移出你的忽略列表。"
     being stocked, and NOTHING_LOW the line when rows are short but none is
     under the Low Means Under threshold.
 ]]
-L["MINIMAP_RESTOCKER_ITEM_COUNT"] = "%d/%d"
+L["MINIMAP_RESTOCKER_ITEM_COUNT"] = "%d / %d"
 L["MINIMAP_RESTOCKER_STOCKED"] = "恭喜，你的补给已全部备齐！"
 L["MINIMAP_RESTOCKER_EMPTY"] = "你的清单是空的。"
 L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "没有快用完或已用完的物品。"
@@ -270,8 +272,11 @@ L["MENU_RESTOCKER_DESCRIPTION"] = "购买你清单上的物品，并在银行存
 L["MENU_OPTIONS"] = "GtG 选项"
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
-L["MENU_BUFF_DUTY_PAUSED"] = "已关闭"
-L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "已关闭，直到你加入队伍、重新登录或重载界面。"
+L["MENU_BUFF_DUTY_PAUSED"] = "已暂停"
+L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "已暂停，直到你加入队伍、重新登录、重载界面或点击切换。"
+-- Buff Duty's block on a Paladin while Paladin is unticked under Classes, as it starts so Buff Duty and the Pally Power add-on don't overlap.
+L["MENU_BUFF_DUTY_PALADIN_NOTE"] =
+	"圣骑士默认关闭，以免与 Pally Power 重叠。要显示它，请在所有增益值班设置的职业下勾选圣骑士。"
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
 L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
@@ -526,7 +531,7 @@ L["SWITCH_INVENTORY_REPORT_DESCRIPTION"] =
 	"在物品的鼠标提示中显示你的背包、银行以及本服务器其他角色各有多少件该物品。如果其他插件已显示这些数量，可以将其关闭。"
 L["SWITCH_READINESS_REPORT"] = "启用就绪报告"
 L["SWITCH_READINESS_REPORT_DESCRIPTION"] =
-	"就位确认开始时，私下列出你仍需处理的问题，例如缺少的增益、药水或受损的装备。一切就绪时不会输出任何内容。"
+	"就位确认开始时，以及进入地下城或团队副本时，私下列出你仍需处理的问题，例如缺少的增益、药水或受损的装备。一切就绪时不会输出任何内容。"
 
 -- Features: each feature's master switch, also on the panel that configures it.
 L["OPTIONS_RESTOCKER_ENABLE"] = "启用 Restocker"
@@ -880,8 +885,8 @@ L["OPTIONS_IGNORE_ADD_FROM_BAGS_DESCRIPTION"] =
 	"从你携带的物品中任选一件。打开选项界面时背包会关闭，所以这里代替了把物品拖到此处的操作。"
 L["OPTIONS_IGNORE_ADD_ID"] = "按物品 ID 添加"
 L["OPTIONS_IGNORE_ADD_ID_DESCRIPTION"] =
-	"输入物品 ID，或在此输入框处于焦点时按住 Shift + 点击聊天中的物品链接。"
-L["OPTIONS_IGNORE_ADD_ID_INVALID"] = "输入物品 ID，或按住 Shift + 点击聊天中的物品链接。"
+	"输入物品 ID，或在此输入框处于焦点时按住 Shift + 左键点击聊天中的物品链接。"
+L["OPTIONS_IGNORE_ADD_ID_INVALID"] = "输入物品 ID，或按住 Shift + 左键点击聊天中的物品链接。"
 L["OPTIONS_IGNORE_REMOVE"] = "移除"
 L["OPTIONS_IGNORE_EMPTY"] = "此列表为空。"
 L["OPTIONS_IGNORE_CLEAR"] = "清空列表"
@@ -1020,14 +1025,12 @@ L["OPTIONS_READINESS_SCROLLS_DESCRIPTION"] =
 ]]
 L["OPTIONS_READINESS_SOULSTONE_DESCRIPTION"] =
 	"当队伍中没有人身上有生效的灵魂石时提醒；背包里的灵魂石不算。仅提醒能制造灵魂石的术士。"
-L["OPTIONS_READINESS_MAIN_HAND"] = "主手"
 --[[
     Says the Shaman exemption outright, because a main-hand line that goes quiet
     the moment a Shaman joins reads as a broken switch otherwise.
 ]]
 L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION"] =
 	"主手武器没有临时附魔时提醒。任何附魔都算，且队伍中有萨满祭司时不会报告此项。"
-L["OPTIONS_READINESS_OFF_HAND"] = "副手"
 L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION"] =
 	"副手武器没有临时附魔时提醒。任何附魔都算。磨刀石、油剂、毒药或萨满祭司的武器增益都可以。"
 -- WoW Forever, where an imbue sits beside an oil or stone (ns.WEAPON_ENCHANTS_STACK).
@@ -1102,7 +1105,7 @@ L["RANK_WATCH_RANK"] = "等级 %d"
 
 -- Printed when a group member whispers "Opt Out". %s is their name.
 L["RANK_WATCH_OPT_OUT_ADDED"] =
-	'%s 密语了"Opt Out"，等级守望现在会忽略此玩家。可在等级守望的"已忽略的玩家"中撤销。'
+	'%s 密语了"Opt Out"，等级守望现在会忽略此玩家。要撤销，请打开 选项 > 插件 > Good to Go > 等级守望 > 已忽略的玩家。'
 -- Printed when you cast a low rank yourself. { the spell and rank, the higher spell and rank, its level }
 L["RANK_WATCH_PRINT_SELF"] =
 	"你施放了%s，而%s从%d级起即可获得。去找训练师或更新你的动作条吧。"
@@ -1271,9 +1274,9 @@ L["RESTOCKER_STOPPED_BANK_FULL"] = "补货已停止。你的银行已满；请�
 L["RESTOCKER_STOPPED_BAG_FULL"] = "补货已停止。你的背包已满；请腾出一格后重新打开银行。"
 L["RESTOCKER_STOPPED_NO_PROGRESS"] = "补货已停止。无法继续进行。"
 L["RESTOCKER_STOPPED_COULD_NOT_MOVE"] = "补货已停止。无法移动%s。"
--- { count, item name }
-L["RESTOCKER_STUCK_ITEM_FORMAT"] = "%dx %s"
-L["RESTOCKER_STUCK_ITEM_EXTRA_FORMAT"] = "%dx %s（多余）"
+-- { item link, count }, as the purchase line writes a count
+L["RESTOCKER_STUCK_ITEM_FORMAT"] = "%s x%d"
+L["RESTOCKER_STUCK_ITEM_EXTRA_FORMAT"] = "%s x%d（多余）"
 L["RESTOCKER_STOPPED_ERROR"] = "补货因错误而停止。%s"
 --[[
     Printed during a merchant restock when the crafting-reagent buyer stands
@@ -1557,7 +1560,7 @@ L["RESTOCKER_ADD_DUPLICATE"] = "已在此清单中。"
 ]]
 L["RESTOCKER_ADD_FROM_BAGS"] = "从背包添加物品"
 L["RESTOCKER_ADD_FROM_BAGS_TOOLTIP"] = "你背包中尚未加入此清单的所有物品，随时可以添加。"
-L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "背包中没有可添加的物品"
+L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "背包中没有可添加的物品。"
 
 --[[
     The list bar across the top of the window: the selector, the characters on
@@ -1792,17 +1795,15 @@ L["POPUP_REPLACED_RELOAD"] =
 L["POPUP_REPLACED_RELOAD_ACCEPT"] = "立即重载"
 L["POPUP_REPLACED_LATER"] = "稍后"
 
--- MIGRATION (remove after 2026-12-08): the import from the add-ons this one replaces.
-L["CHAT_LEGACY_IMPORTED"] = "已复制你的 %s 设置。"
-
-L["POPUP_LEGACY_RELOAD_COPIED"] =
-	"Good to Go 已从 %s 复制了你的设置，并关闭了被它取代的 %s。现在重载界面，让旧插件停止运行吗？"
-L["POPUP_LEGACY_IMPORT_SETTINGS"] =
-	"Good to Go 发现已安装但被关闭的 %s。要把设置迁移过来吗？这会重新开启旧插件并重载界面，之后会再提供一次重载，将它们重新关闭。"
-L["POPUP_LEGACY_IMPORT_LISTS"] =
-	"Good to Go 发现已安装但被关闭的 %s。要把设置和补货清单迁移过来吗？这会重新开启旧插件并重载界面，之后会再提供一次重载，将它们重新关闭。"
-L["POPUP_LEGACY_IMPORT_ACCEPT"] = "迁移过来"
-L["POPUP_LEGACY_IMPORT_DECLINE"] = "不用了，谢谢"
+-- Handover-Kit's popups when Connoisseur & Restocker is taken over (Features/Handover-Kit.lua, Features/Core.lua).
+L["HANDOVER_TAKEN_OVER"] = "{old} 现已并入 {new}。你的所有设置均已迁移，{old} 已被禁用。"
+L["HANDOVER_DISABLED_AGAIN"] = "{old} 现已并入 {new}，因此已再次将其禁用。"
+L["HANDOVER_RELOAD"] = "现在重载界面以完成？"
+L["HANDOVER_RELOAD_NOW"] = "立即重载"
+L["HANDOVER_LATER"] = "稍后"
+L["HANDOVER_INSTALL"] = "{old} 现已并入 {new}。安装 {new} 以继续获得更新。"
+L["HANDOVER_COPY_HINT"] = "按 {keys} 复制链接。"
+L["HANDOVER_OKAY"] = "确定"
 
 --------------------------------------------------------------------------------
 -- Options: Group Buffs and Reported Ranks
@@ -1860,10 +1861,10 @@ L["BUFF_DUTY_TARGET_ENABLE_DESCRIPTION"] =
 L["BUFF_DUTY_TARGET_NPCS"] = "包括NPC"
 L["BUFF_DUTY_TARGET_NPCS_DESCRIPTION"] =
 	"同时列出你选中的友方NPC（例如任务中的受伤士兵），以及你可以为其施放的增益。"
--- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Under.
+-- Under Your Target: offers your target a buff again at half its time, instead of at Refresh Group Buffs Under.
 L["BUFF_DUTY_TARGET_REFRESH_HALF"] = "剩余低于50%时补充"
 L["BUFF_DUTY_TARGET_REFRESH_HALF_DESCRIPTION"] =
-	'目标的增益剩余一半时间时再次提供。关闭时按"剩余低于此值时补充"。'
+	'目标的增益剩余一半时间时再次提供。关闭时，目标的增益按"队伍增益剩余低于此值时补充"。'
 -- Under Your Target: an Ask row of the buffs of theirs you're missing, whispered for on a click or Cast Next Buff.
 L["BUFF_DUTY_ASK_TARGET"] = "向你的目标请求增益"
 L["BUFF_DUTY_ASK_TARGET_DESCRIPTION"] =
@@ -1887,10 +1888,12 @@ L["BUFF_DUTY_ASK_OTHERS_DESCRIPTION"] =
 L["BUFF_DUTY_ASK_MESSAGE_DESCRIPTION"] =
 	'设置你在"请求增益"下右键点击某个增益时，Good to Go 密语给能施放该增益的玩家的内容。{names} 会替换为缺少该增益的玩家或人数，{spell} 替换为该增益。留空则不发送密语。'
 L["BUFF_DUTY_ASK_TOKENS"] = "占位符：%s 缺少增益的玩家或人数，%s 增益"
--- Group Buffs page: the Refresh section around Refresh Under.
+-- Group Buffs page: the Refresh section around Refresh Group Buffs Under.
 L["BUFF_DUTY_REFRESH_HEADER"] = "补充"
 L["BUFF_DUTY_REFRESH_SUMMARY"] = "在增益消失前再次提供。"
 L["BUFF_DUTY_REFRESH"] = "剩余低于此值时补充"
+-- The group buffs' Refresh Under, on the Group Buffs page and in the window's Options menu, named apart from each category's own.
+L["BUFF_DUTY_REFRESH_GROUP"] = "队伍增益剩余低于此值时补充"
 L["BUFF_DUTY_REFRESH_DESCRIPTION"] =
 	"设置增益剩余时间低于多少时视为缺失，方便你在增益消失前及时补上。持续时间不超过此值的增益，只有在消失后才会视为缺失。"
 -- Count as Tanks: one dropdown per class, then Pets, each with these three choices.
@@ -1918,6 +1921,8 @@ L["BUFF_DUTY_BUFFS_DESCRIPTION"] =
 
 -- The Self-Buffs panel, under Buff Duty: its name and description.
 L["BUFF_DUTY_SELF_HEADER"] = "自身增益"
+-- Under the Self-Buffs heading, the self-buffs that aren't a group buff (Inner Fire, Frost Armor): their line, menu and Options section.
+L["BUFF_DUTY_SELF_ONLY"] = "仅限自身"
 L["BUFF_DUTY_SELF_DESCRIPTION"] =
 	"你能对自己施放的所有增益，固定在窗口顶部。你的队伍增益也在这里，用于它们在你身上时。其他人是否获得由队伍增益决定。"
 --[[
@@ -1970,6 +1975,12 @@ L["BUFF_DUTY_SCROLL_TYPES"] = "卷轴类型"
 L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] = "你携带的卷轴，在你缺少其增益时显示在窗口中。"
 L["BUFF_DUTY_SCROLLS_DESCRIPTION"] =
 	"对于你缺少的每种卷轴增益，只要身上带有该卷轴，就显示一个卷轴。在窗口中点击即可阅读。监视的卷轴类型为下方勾选的那些。"
+-- The Mage Scrolls category (a Mage's, on WoW Forever): its name, its page's description, and its row's hover text.
+L["BUFF_DUTY_ROW_MAGE_SCROLLS"] = "法师卷轴"
+L["BUFF_DUTY_MAGE_SCROLLS_PAGE_DESCRIPTION"] =
+	"你携带且能阅读的法师卷轴，在缺少其灌注、魔宠或增益时于窗口中提供。要排除某个卷轴，请在窗口选项的法师卷轴下将其关闭。"
+L["BUFF_DUTY_MAGE_SCROLLS_DESCRIPTION"] =
+	"在缺少灌注、魔宠或增益时，显示你背包中每个能阅读的法师卷轴。在窗口中点击一个即可阅读。"
 -- The Flasks & Elixirs page's description, and its Elixirs row: one icon per elixir in your bags whose buff you're missing.
 L["BUFF_DUTY_ELIXIRS_PAGE_DESCRIPTION"] =
 	'你携带的药剂，在你缺少其增益时显示在窗口中。要排除某个药剂，请在窗口选项的"合剂和药剂"下将它关闭。'
@@ -2046,6 +2057,9 @@ L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"] = "在这些增益消失或剩余时间达�
 L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"] = "显示缺少物品"
 L["BUFF_DUTY_ROW_OUT_DESCRIPTION"] =
 	'当你没有该增益且背包中没有能提供它的物品时，在窗口中显示"缺少物品！"。'
+-- A category's menu: the group over When to Use and Refresh Under, then the group over Use with Cast Next Buff and Show Missing Inventory.
+L["BUFF_DUTY_MENU_TIMING"] = "时机"
+L["BUFF_DUTY_MENU_EXTRAS"] = "附加"
 L["BUFF_DUTY_MENU_IN_YOUR_BAGS"] = "背包中"
 L["BUFF_DUTY_MENU_NONE_IN_BAGS"] = "背包中没有。"
 L["BUFF_DUTY_MENU_NO_SPELLS"] = "你的职业没有增益。"
@@ -2057,9 +2071,11 @@ L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"] = "选择你不在该形态时窗口�
 L["BUFF_DUTY_MENU_OTHER_PLAYERS"] = "其他玩家"
 -- The Options menu's group over Refresh Under and Group Buffs.
 L["BUFF_DUTY_MENU_PARTY_OR_RAID"] = "小队或团队"
--- The Options menu's group over a toggle per raid group (%d is 1 to 8), then Skip Offline Players.
+-- The Options menu's group over a toggle per raid group (%d is 1 to 8).
 L["BUFF_DUTY_MENU_RAID_GROUPS"] = "团队小队"
 L["BUFF_DUTY_MENU_GROUP_NUMBER"] = "第%d队"
+-- The Options menu's group over Skip Offline Players.
+L["BUFF_DUTY_MENU_RAID_PLAYERS"] = "团队玩家"
 L["BUFF_DUTY_MENU_SKIP_OFFLINE"] = "跳过离线玩家"
 L["BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT"] = "缺少其增益时在窗口中提供%s。关闭则跳过。"
 -- The Well Fed category's name while the client hasn't named the Well Fed buff yet.
@@ -2076,8 +2092,7 @@ L["BUFF_DUTY_TOOLTIP_ASKED"] = "已经请求过 %s。%d 分钟后可再次请求
 -- An Ask for Buffs icon's menu, its ask rows: one asks the group for the buff (PARTY, RAID, BATTLEGROUND or INSTANCE, the client's own word), the other whispers the players who can cast it, as a Right-Click on the icon does (MENU_CLICK_RIGHT on its right): %s is one or two names (LIST_PAIR_FORMAT), or BUFF_DUTY_OTHERS_ASK_PEOPLE past two.
 L["BUFF_DUTY_OTHERS_HINT_ASK"] = "在%s中请求"
 L["BUFF_DUTY_OTHERS_HINT_WHISPER"] = "密语%s"
--- An Ask for Buffs menu's name row, on the right: the whole minutes left on that player's buff, or Missing once there is none.
-L["BUFF_DUTY_OTHERS_MINUTES"] = "%d 分钟"
+-- An Ask for Buffs menu's name row, on the right, once that player's buff is gone (the minutes left are the client's own wording).
 L["BUFF_DUTY_OTHERS_MISSING"] = "缺少"
 -- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d 名玩家"
@@ -2102,8 +2117,8 @@ L["BUFF_KEY_MOVING_ON"] = "转向 %s。"
 L["BUFF_DUTY_PVP_FLAGGED"] =
 	'已跳过 %s，该玩家已开启 PvP。要仍为其施放增益，请开启"为已开启 PvP 的玩家施放增益"。'
 L["BUFF_KEY_OFF"] = "增益值班已关闭。"
--- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; /gtg is OPTIONS_COMMAND. One row that never wraps.
-L["BUFF_DUTY_KEY_ROW"] = "在 /gtg 中绑定施放下一个增益"
+-- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; a click opens Key Bindings in Options. One row that never wraps.
+L["BUFF_DUTY_KEY_ROW"] = "绑定施放下一个增益"
 
 --------------------------------------------------------------------------------
 -- Spellbook
@@ -2443,6 +2458,12 @@ L["WHATS_NEXT_TRAIN_ALL"] = "全部训练"
 L["WHATS_NEXT_TRAIN_TOTAL"] = "总计"
 -- TRANSLATORS: asked before Train All buys; %d is how many spells, %s their summed cost in coins.
 L["WHATS_NEXT_TRAIN_ALL_CONFIRM"] = "训练 %d 个法术，花费 %s？"
+-- TRANSLATORS: the same question when the trainer offers just one spell; %s is its cost in coins.
+L["WHATS_NEXT_TRAIN_ALL_CONFIRM_ONE"] = "训练 1 个法术，花费 %s？"
+-- TRANSLATORS: printed, and shown on the Train All strip, when Train All stops for gold. %d is how many it bought, %d how many were confirmed, %s the gold spent in coins, %s the spell it couldn't afford, a link with its rank ("[Frostbolt] (Rank 4)").
+L["TRAIN_ALL_OUT_OF_GOLD"] = "已训练 %d/%d 个，花费 %s。金币不足，无法训练 %s。"
+-- TRANSLATORS: the same, when it couldn't afford even the first spell; %s is that spell with its rank.
+L["TRAIN_ALL_NO_GOLD"] = "金币不足，无法训练 %s。"
 
 --[[
     TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
@@ -2571,7 +2592,7 @@ L["OPTIONS_KEY_BINDING_BUFF_DESCRIPTION"] =
 	"非战斗时，每按一次施放你的增益值班窗口提供的下一个增益。要在宏中按下它，请将下面这一行复制到宏中。点击该行，然后按 Ctrl+A 和 Ctrl+C。"
 L["OPTIONS_ABILITY_TOOLTIPS_HEADER"] = "法术等级提示"
 L["OPTIONS_ABILITY_TOOLTIPS_DESCRIPTION"] =
-	"每个技能的鼠标提示都会列出它的各个等级及每级所需的角色等级。已学会的等级显示为白色，现在就能训练的显示为绿色，以后才能学的显示为灰色。这能让你快速自查是否在使用最高等级，始终发挥最佳水平。战斗中不会显示这些等级，让你的提示在关键时刻保持简短。"
+	'每个技能的鼠标提示都会列出它的各个等级，每级标注"已学会"或所需的角色等级。这能让你快速自查是否在使用最高等级，始终发挥最佳水平。战斗中不会显示这些等级，让你的提示在关键时刻保持简短。'
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE"] = "启用法术等级提示"
 L["OPTIONS_ABILITY_TOOLTIPS_ENABLE_DESCRIPTION"] =
 	"在动作条、游戏法术书和其他插件中，把每个技能的等级加入它的鼠标提示。关闭后这些提示保持游戏原样。增强法术书自己的窗口无论如何都会显示等级。"
@@ -2580,12 +2601,17 @@ L["OPTIONS_SWAP_NEW_RANKS_DESCRIPTION"] =
 	"关闭职业训练师窗口时，你刚学会的每个法术会在动作条上替换其低等级版本。战斗中会等到战斗结束。"
 --[[
     TRANSLATORS: printed once a trainer visit's new ranks are on the bars. %s is the spell's link, then its old and
-    new rank numbers; the BARS form ends with the number of action bar slots.
+    new rank numbers; the BARS form ends with the number of action buttons.
 ]]
-L["SPELLBOOK_RANK_SWAP_ONE_BAR"] = "已将%s 等级 %d 换成等级 %d，共 1 个动作条。"
-L["SPELLBOOK_RANK_SWAP_BARS"] = "已将%s 等级 %d 换成等级 %d，共 %d 个动作条。"
--- the same for several spells: how many spells, then how many action bar slots
-L["SPELLBOOK_RANK_SWAP_SPELLS"] = "已将 %d 个法术的新等级换到 %d 个动作条上。"
+L["SPELLBOOK_RANK_SWAP_ONE_BAR"] = "已将%s 等级 %d 换成等级 %d，共 1 个按钮。"
+L["SPELLBOOK_RANK_SWAP_BARS"] = "已将%s 等级 %d 换成等级 %d，共 %d 个按钮。"
+-- the same for several spells: how many spells, then how many action buttons
+L["SPELLBOOK_RANK_SWAP_SPELLS"] = "已将 %d 个法术的新等级换到 %d 个按钮上。"
+-- The spellbook gear menu's button, every spell button on your bars to its highest known rank, and how many it would change.
+L["SPELLBOOK_UPDATE_OLD_RANKS"] = "更新动作条上的旧等级"
+-- { number of buttons }
+L["SPELLBOOK_UPDATE_OLD_RANKS_COUNT"] = "%d 个按钮"
+L["SPELLBOOK_UPDATE_OLD_RANKS_ONE"] = "1 个按钮"
 L["OPTIONS_DELETE_MACROS_HEADER"] = "删除宏"
 L["OPTIONS_DELETE_MACROS_DESCRIPTION"] =
 	"删除增强法术书创建的宏，这也会将它们从动作条上移除。你自己的宏绝不会被改动，在页面上点击或拖动任意一个法术即可重新创建它的宏。"
@@ -2655,6 +2681,8 @@ L["CURRENCY_REPLENISH_REASON_NO_BANK"] = "请先选择银行。"
 L["CURRENCY_REPLENISH_REASON_NO_KEEPS"] = "请先设置你的目标金额。"
 L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "不超过%s。"
 L["CURRENCY_REPLENISH_REASON_FULL"] = "大家都已满。"
+-- In place of "Everyone is full." while this character is the only one recorded.
+L["CURRENCY_REPLENISH_REASON_ALONE"] = "登录你的其他角色即可将其添加到这里。"
 L["CURRENCY_REPLENISH_REASON_NO_GOLD"] = "金币不足。"
 
 -- Chat after a send. %s is gold and %s a character, except where %d counts characters. OUT_OF_GOLD's %s is a list of SHORT_BY lines.

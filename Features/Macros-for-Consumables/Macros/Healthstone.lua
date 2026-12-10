@@ -4,6 +4,7 @@ local _, ns = ...
 -- Healthstone Macro
 --------------------------------------------------------------------------------
 
+-- Multi-use ranked macro (ns.MULTI_USE_MACRO_TYPES, Data/Data.lua).
 ns.RegisterMacroType({
 	typeName = "Healthstone",
 

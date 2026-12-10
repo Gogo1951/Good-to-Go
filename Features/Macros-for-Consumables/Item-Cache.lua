@@ -19,6 +19,7 @@ local _, ns = ...
 ]]
 local itemCache = {}
 
+-- The record ns.CacheItemData built for the item this session, or nil while it waits on the server's item info.
 function ns.GetCachedItemData(itemID)
 	return itemCache[itemID]
 end
@@ -51,23 +52,6 @@ local function FindConsumableRow(itemID)
 		local row = ns[entry[1]][itemID]
 		if row then
 			return row, entry[2]
-		end
-	end
-end
-
---[[
-    MIGRATION (remove after 2026-12-08)
-    Releases before this one saved the item cache on every profile, with its
-    itemCacheVersion and itemCacheFolder stamps. InitializeDatabase in
-    Features/Core.lua clears them from every profile at every login, which is
-    harmless to repeat once they are gone.
-]]
-function ns.RetireSavedItemCache()
-	for _, profile in pairs(ns.db.sv.profiles or {}) do
-		if type(profile) == "table" then
-			profile.itemCache = nil
-			profile.itemCacheVersion = nil
-			profile.itemCacheFolder = nil
 		end
 	end
 end

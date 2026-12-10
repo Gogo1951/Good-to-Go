@@ -13,13 +13,13 @@ Auto-updating macros for your best food, water, potions, and healthstones, a Res
 * **Gentle Reminders for the Group** // See which buffs your group is missing, then ask the group, or whisper the class that can cast them.
 * **Your Rules** // Choose which characters and which kinds of group it shows for, or switch it off entirely.
 
-> Sample Messages
+Sample Messages
 
-> **Ask Your Group, Party:** Could someone give Katz and Aero [Arcane Intellect], please? // GtG
+**Ask Your Group, Party:** Could someone give Katz and Aero [Arcane Intellect], please? // GtG
 
-> **Whisper Who Can Cast It, Message To Portalrico:** Could you give 7 people [Arcane Intellect], please? // GtG
+**Whisper Who Can Cast It, Message To Portalrico:** Could you give 7 people [Arcane Intellect], please? // GtG
 
-> **Ask Your Target, Message To Katz:** Hey Mate, any chance I could snag a [Power Word: Fortitude]? Pretty please? // GtG
+**Ask Your Target, Message To Katz:** Hey Mate, any chance I could snag a [Power Word: Fortitude]? Pretty please? // GtG
 
 ### Restocker
 
@@ -31,9 +31,9 @@ Auto-updating macros for your best food, water, potions, and healthstones, a Res
 * **Never Run Dry** // Get a heads-up in town, or as you leave a merchant or the bank, whenever something on your list is low or out.
 * **Your Rules** // Hold Shift while opening a merchant or the bank to skip restocking that time, or switch it off entirely.
 
-> Sample Messages
+Sample Messages
 
-> **Back in Town, 🔊 & Self:** Good to Go // Remember to restock while you're in town! You're out of 1 item, and low on 2.
+**Back in Town, 🔊 & Self:** Good to Go // Remember to restock while you're in town! You're out of 1 item, and low on 2.
 
 ### Consumable Macros
 
@@ -66,9 +66,9 @@ Auto-updating macros for your best food, water, potions, and healthstones, a Res
 * **No Nagging** // Only one player per group whispers, even alongside RankSentinel, and anyone tired of tips can reply Opt Out.
 * **Off Until You Want It** // Starts off. Turn it on whenever you're ready, and pick which ranks are worth a mention.
 
-> Sample Messages
+Sample Messages
 
-> **Low Rank Cast, Message To Portalrico:** FYI, no biggie, but you used [Fireball] (Rank 5). There's a newer rank at level 30. Update your action bars or visit your trainer and you'll be Good to Go. // GtG
+**Low Rank Cast, Message To Portalrico:** FYI, no biggie, but you used [Fireball] (Rank 5). There's a newer rank at level 30. Update your action bars or visit your trainer and you'll be Good to Go. // GtG
 
 ### Enhanced Spellbook
 
@@ -77,11 +77,12 @@ Auto-updating macros for your best food, water, potions, and healthstones, a Res
 * **Pro Macros, Zero Typing** // Every class spell becomes a smart button in one click, and it stays up to date as you level and train.
 * **One Button, Many Jobs** // Heal whoever your mouse is over, cast the rank that fits a lower-level friend, or pop a trinket and send in your pet, all from one button.
 * **What's Next?** // Each time you level, chat lists the new abilities you can learn, from your trainer or a class quest, and the tab shows what's coming soon.
+* **Train All in One Click** // Learn every new spell at the trainer at once, and the new ranks replace the old ones on your bars.
 * **Your Rules** // Choose what each button does, or hide the tab entirely.
 
-> Sample Messages
+Sample Messages
 
-> **Level Up, Self:** Good to Go // You can now learn [Corruption] (Rank 3), [Drain Mana], and [Drain Soul] (Rank 2).
+**Level Up, Self:** Good to Go // You can now learn [Corruption] (Rank 3), [Drain Mana], and [Drain Soul] (Rank 2).
 
 ## Setup
 

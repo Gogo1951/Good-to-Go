@@ -26,6 +26,7 @@ local rangeTicker
 
 local GetItemCooldown = C_Container.GetItemCooldown
 
+-- Each spell's cooldown, read once per pass of ns.UpdateBuffDutyCooldowns: false where the client had none.
 local cooldownsThisPass = {}
 
 local function GetCooldown(spec)

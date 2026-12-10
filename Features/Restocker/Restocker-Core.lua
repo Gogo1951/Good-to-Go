@@ -36,8 +36,6 @@ function ns.InitializeRestocker()
 	    filled in by hand here.
 	]]
 	ns.restockSettings = ns.db.global.restocker
-	-- MIGRATION (remove after 2026-12-08): the staples window's retired don't-show-again answers.
-	ns.restockSettings.starterListDismissed = nil
 
 	ns.restockRowPool = {}
 	ns.restockCategoryRowPool = {}

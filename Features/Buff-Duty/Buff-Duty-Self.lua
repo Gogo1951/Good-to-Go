@@ -238,7 +238,7 @@ function BuffDuty.AddSelfSection(sections)
 		ReadAuras("player")
 	end
 
-	local food, scrolls, elixirs, other, weapons = {}, {}, {}, {}, {}
+	local food, scrolls, mageScrolls, elixirs, other, weapons = {}, {}, {}, {}, {}, {}
 	local missing = {}
 	if BuffDuty.RowShows("weapons") then
 		BuffDuty.AddWeaponRows(weapons)
@@ -253,6 +253,10 @@ function BuffDuty.AddSelfSection(sections)
 			if BuffDuty.RowShows("scrolls") then
 				BuffDuty.AddScrollIcons(buff, scrolls)
 				missing.scrolls = BuffDuty.RowOut("scrolls") and BuffDuty.ScrollsMissing()
+			end
+		elseif buff.mageScrolls then
+			if BuffDuty.RowShows("mageScrolls") then
+				BuffDuty.AddMageScrollIcons(buff, mageScrolls)
 			end
 		elseif buff.elixirs then
 			if BuffDuty.RowShows("elixirs") then
@@ -286,7 +290,7 @@ function BuffDuty.AddSelfSection(sections)
 	end
 	AddSection(L["BUFF_DUTY_WEAPON_PANEL_HEADER"], weapons, "weapons")
 
-	-- Well Fed, Scrolls, Flasks & Elixirs and Other Buffs: a line each under Consumables, each on its own grid.
+	-- Well Fed, Scrolls, Mage Scrolls, Flasks & Elixirs and Other Buffs: a line each under Consumables, each on its own grid.
 	local consumables = {}
 	local function AddConsumable(label, list, row)
 		if list[1] or missing[row] then
@@ -301,6 +305,7 @@ function BuffDuty.AddSelfSection(sections)
 	end
 	AddConsumable(BuffDuty.WellFedLabel(), food, "food")
 	AddConsumable(L["BUFF_DUTY_SCROLLS"], scrolls, "scrolls")
+	AddConsumable(L["BUFF_DUTY_ROW_MAGE_SCROLLS"], mageScrolls, "mageScrolls")
 	AddConsumable(L["BUFF_DUTY_ROW_ELIXIRS"], elixirs, "elixirs")
 	AddConsumable(L["BUFF_DUTY_ROW_OTHER"], other, "other")
 	AddSection(L["BUFF_DUTY_CONSUMABLES"], consumables, "consumables")

@@ -317,7 +317,12 @@ function ns:BuildRestockerContextReport()
 		MoneyText(math.max(0, GetMoney() - reserve))
 	)
 
-	-- A row without an item ID never matches a vendor slot; one needing a standing waits for a vendor who grants it.
+	--[[
+	    The row switches each step skips on (Restocker-Merchant.lua,
+	    Restocker-Bank-Visit.lua, Restocker-Upgrade.lua): Buy and Upgrade
+	    default on when unset. A row without an item ID never matches a vendor
+	    slot; one needing a standing waits for a vendor who grants it.
+	]]
 	local buyOff, noID, takeOn, storeOn, upgradeOff, onLadder, unnamed, keepNone = 0, 0, 0, 0, 0, 0, 0, 0
 	local extraOn, notCached = 0, 0
 	-- A row whose item is not cached has no stack size or bag family to go on (Restocker-Merchant.lua, Restocker-Bags.lua).
@@ -650,7 +655,7 @@ function ns:BuildRestockerContextReport()
 	--[[
 	    The staples offer opens once, on a fresh login (never a /reload), only
 	    when every gate below passes (Restocker-Starter-List.lua): the
-	    Restocker on and started, no pending legacy import, level 6 or above, a
+	    Restocker on and started, level 6 or above, a
 	    list that exists and is empty, a staple offered for the class, and out
 	    of combat.
 	]]
@@ -668,8 +673,7 @@ function ns:BuildRestockerContextReport()
 		end
 	end
 	lines[#lines + 1] = string.format(
-		"Staples offer: legacy import pending %s // level %d (needs 6) // list exists %s, empty %s // class %s, staples offered %d // in combat %s",
-		YesNo(ns.IsLegacyImportPending and ns.IsLegacyImportPending()),
+		"Staples offer: level %d (needs 6) // list exists %s, empty %s // class %s, staples offered %d // in combat %s",
 		UnitLevel("player") or 0,
 		YesNo(list),
 		YesNo(ns.restockerLoaded and ns.IsRestockListEmpty()),

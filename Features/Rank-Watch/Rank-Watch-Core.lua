@@ -47,12 +47,7 @@ ns.RegisterEventModule(MODULE, function(event, ...)
 end)
 
 function ns.RankWatchSettings()
-	local settings = ns.db and ns.db.global.rankWatch
-	-- MIGRATION (remove after 2026-12-08): Max-Level Characters Only gave way to the two grace periods.
-	if settings and settings.maxLevelOnly ~= nil then
-		settings.maxLevelOnly = nil
-	end
-	return settings
+	return ns.db and ns.db.global.rankWatch
 end
 
 --------------------------------------------------------------------------------
@@ -81,10 +76,8 @@ function ns.RankWatchStandaloneTitle()
 end
 
 --[[
-    MIGRATION (remove after 2026-12-08)
-    A player who ran the standalone add-on keeps their choices: once, in a session where it runs (the client
-    loads its saved variables only then), its settings for this character are copied in. Its on/off switch is
-    handled apart, by TakeOverFromStandalone.
+    The standalone add-on's saved profile for this character, for TakeOverFromStandalone: there only in a
+    session where it runs (the client loads its saved variables only then).
 ]]
 local function StandaloneProfile()
 	local db = RankSentinelDB
@@ -96,33 +89,6 @@ local function StandaloneProfile()
 		or keys[UnitName("player") .. " - " .. GetRealmName()]
 		or next(db.profiles)
 	return profileName and db.profiles[profileName]
-end
-
-local function ImportStandaloneSettings(settings)
-	if settings.importedStandalone or not standaloneTitle then
-		return
-	end
-	local profile = StandaloneProfile()
-	if type(profile) ~= "table" then
-		return
-	end
-	settings.importedStandalone = true
-	if profile.whisper ~= nil then
-		settings.whisper = profile.whisper and true or false
-	end
-	if profile.quietMode ~= nil then
-		settings.print = not profile.quietMode
-	end
-	for guid, name in pairs(type(profile.ignoredPlayers) == "table" and profile.ignoredPlayers or {}) do
-		if type(guid) == "string" and type(name) == "string" then
-			settings.ignoredPlayers[guid] = name
-		end
-	end
-	for index in pairs(type(profile.announcedSpells) == "table" and profile.announcedSpells or {}) do
-		if type(index) == "string" then
-			settings.announced[index] = true
-		end
-	end
 end
 
 --[[
@@ -285,8 +251,7 @@ end
     switched off, both messages on, the default grace periods, every rank on Reported Ranks following the data
     again, and every Ability Alerts While Leveling choice back on. Rank Watch's settings are account-wide, so
     AceDB's reset, which clears the profile alone, never reaches them by itself. Kept: the Ignored Players list
-    (a list the player built, one name at a time), the casts already reported, and the migration's own
-    bookkeeping.
+    (a list the player built, one name at a time) and the casts already reported.
 ]]
 local RESET_KEYS = {
 	"enabled",
@@ -315,7 +280,6 @@ end
 local function OnPlayerLogin()
 	local settings = ns.RankWatchSettings()
 	standaloneTitle = FindStandalone()
-	ImportStandaloneSettings(settings) -- MIGRATION (remove after 2026-12-08)
 	--[[
 	    MIGRATION (remove after 2026-12-15): the opt-out number gave way to a whispered "Opt Out", offered once a
 	    session. The saved list of players offered the number goes, and an offer the player wrote around {code}

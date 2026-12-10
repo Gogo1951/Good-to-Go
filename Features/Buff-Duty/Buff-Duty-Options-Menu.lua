@@ -86,6 +86,8 @@ local function CategoryName(row)
 		return L["BUFF_DUTY_WEAPON_PANEL_HEADER"]
 	elseif row == "scrolls" then
 		return L["BUFF_DUTY_SCROLLS"]
+	elseif row == "mageScrolls" then
+		return L["BUFF_DUTY_ROW_MAGE_SCROLLS"]
 	elseif row == "elixirs" then
 		return L["BUFF_DUTY_ROW_ELIXIRS"]
 	end
@@ -107,21 +109,13 @@ local function NoneInBags(entries)
 	entries[#entries + 1] = { kind = "note", left = L["BUFF_DUTY_MENU_NONE_IN_BAGS"] }
 end
 
--- A pick-one family (the druid forms): None, then each of them, one picked at a time.
+-- A pick-one family (the druid forms): each of them, then None, last and gray as an Off-like choice; one picked at a time.
 local function AddPickRows(entries, picks)
 	local family = picks[1].pickOne
 	local any = false
 	for _, entry in ipairs(picks) do
 		any = any or BuffDuty.SelfItemOn(entry.key)
 	end
-	entries[#entries + 1] = {
-		kind = "choice",
-		left = L["BUFF_DUTY_MENU_PICK_NONE"],
-		selected = not any,
-		onClick = function()
-			BuffDuty.PickSelfItem(picks, family, nil)
-		end,
-	}
 	for _, entry in ipairs(picks) do
 		local key = entry.key
 		entries[#entries + 1] = {
@@ -136,6 +130,15 @@ local function AddPickRows(entries, picks)
 			end,
 		}
 	end
+	entries[#entries + 1] = {
+		kind = "choice",
+		left = L["BUFF_DUTY_MENU_PICK_NONE"],
+		leftColor = "MUTED",
+		selected = not any,
+		onClick = function()
+			BuffDuty.PickSelfItem(picks, family, nil)
+		end,
+	}
 end
 
 -- Your class's spells of one Self-Buffs type, under the type's name.
@@ -240,9 +243,9 @@ local function WeaponHeadingEntries()
 	return entries
 end
 
-local CONSUMABLE_ROWS = { "food", "scrolls", "elixirs", "other" }
+local CONSUMABLE_ROWS = { "food", "scrolls", "mageScrolls", "elixirs", "other" }
 
--- Off the Consumables heading: Well Fed, Scrolls, Flasks & Elixirs and Other Buffs.
+-- Off the Consumables heading: Well Fed, Scrolls, Mage Scrolls, Flasks & Elixirs and Other Buffs.
 local function ConsumableHeadingEntries()
 	local entries = {}
 	for _, row in ipairs(CONSUMABLE_ROWS) do
@@ -326,8 +329,8 @@ local function AddScrollRows(entries)
 
 	SectionHeader(entries, L["BUFF_DUTY_MENU_IN_YOUR_BAGS"])
 	local scrolls = {}
-	for itemId in pairs(ns.SCROLL_ITEM_LOOKUP or {}) do
-		if GetItemCount(itemId) > 0 then
+	for itemId, scrollType in pairs(ns.SCROLL_ITEM_LOOKUP or {}) do
+		if scrollType ~= "Mage" and GetItemCount(itemId) > 0 then
 			scrolls[#scrolls + 1] = { id = itemId, name = ItemName(itemId) }
 		end
 	end
@@ -341,7 +344,29 @@ local function AddScrollRows(entries)
 	end
 end
 
--- Whatever the Ignore List says.
+--[[
+    Mage Scrolls: the Mage scrolls in your bags, each on unless turned off
+    here (scrollOff, shared with Scrolls), whatever the Ignore List says.
+]]
+local function AddMageScrollRows(entries)
+	SectionHeader(entries, L["BUFF_DUTY_MENU_IN_YOUR_BAGS"])
+	local scrolls = {}
+	for _, entry in ipairs(ns.MAGE_SCROLL_DATA or {}) do
+		if GetItemCount(entry[1]) > 0 then
+			scrolls[#scrolls + 1] = { id = entry[1], name = ItemName(entry[1]) }
+		end
+	end
+	table.sort(scrolls, ByName)
+	local off = Settings().scrollOff
+	for _, scroll in ipairs(scrolls) do
+		entries[#entries + 1] = ItemToggle(scroll.id, scroll.name, off)
+	end
+	if not scrolls[1] then
+		NoneInBags(entries)
+	end
+end
+
+-- Flasks & Elixirs: every elixir in your bags, whatever the Ignore List says, each on unless turned off here (elixirOff).
 local function AddElixirRows(entries)
 	SectionHeader(entries, L["BUFF_DUTY_MENU_IN_YOUR_BAGS"])
 	local off = Settings().elixirOff
@@ -490,6 +515,7 @@ end
 local ITEM_ROWS = {
 	food = AddFoodRows,
 	scrolls = AddScrollRows,
+	mageScrolls = AddMageScrollRows,
 	elixirs = AddElixirRows,
 	other = AddOtherRows,
 }
@@ -504,6 +530,7 @@ local function CategoryEntries(row, sub)
 	end
 	local settings = Settings()
 	local entries = {}
+	SectionHeader(entries, L["BUFF_DUTY_MENU_TIMING"])
 	entries[#entries + 1] = {
 		kind = "value",
 		left = L["BUFF_DUTY_ROW_WHEN"],
@@ -516,7 +543,7 @@ local function CategoryEntries(row, sub)
 		right = ShowText(settings.rowShow[row] or Data.BUFF_DUTY_ROW_SHOW_DEFAULT),
 		submenu = "show:" .. row,
 	}
-	entries[#entries + 1] = { kind = "spacer" }
+	SectionHeader(entries, L["BUFF_DUTY_MENU_EXTRAS"])
 	entries[#entries + 1] = Toggle(L["BUFF_DUTY_ROW_KEY"]:format(L["BUFF_KEY"]), BuffDuty.RowOnKey(row), function(value)
 		settings.rowKey[row] = value
 	end)
@@ -775,7 +802,7 @@ local function OptionsEntries()
 	SectionHeader(entries, L["BUFF_DUTY_MENU_PARTY_OR_RAID"])
 	entries[#entries + 1] = {
 		kind = "value",
-		left = L["BUFF_DUTY_REFRESH"],
+		left = L["BUFF_DUTY_REFRESH_GROUP"],
 		right = RefreshText(Settings().refreshMinutes),
 		submenu = "refresh",
 	}
@@ -787,7 +814,7 @@ local function OptionsEntries()
 			submenu = "groupbuffs",
 		}
 	end
-	-- Which raid groups the window watches (you are always kept), then whether it skips players who aren't connected.
+	-- Which raid groups the window watches (you are always kept), then, under Raid Players, whether it skips players who aren't connected.
 	SectionHeader(entries, L["BUFF_DUTY_MENU_RAID_GROUPS"])
 	local raidGroups = Settings().raidGroups
 	for subgroup = 1, 8 do
@@ -799,7 +826,7 @@ local function OptionsEntries()
 			end
 		)
 	end
-	entries[#entries + 1] = { kind = "spacer" }
+	SectionHeader(entries, L["BUFF_DUTY_MENU_RAID_PLAYERS"])
 	entries[#entries + 1] = SettingToggle("skipOffline", L["BUFF_DUTY_MENU_SKIP_OFFLINE"])
 	SectionHeader(entries, L["BUFF_DUTY_HEADER"])
 	entries[#entries + 1] = {

@@ -10,7 +10,7 @@ local ShownText = ns.DiagnosticShownText
 -- The longest name a character or a hunter's pet can have, in letters.
 local NAME_MAX_LETTERS = 12
 
--- Unlinked, in bytes.
+-- A rank as a whisper names it, unlinked: the client's spell name and rank text, in bytes.
 local function RankBytes(row)
 	local name = C_Spell.GetSpellName(row.id) or tostring(row.id)
 	return #name + #ns.RankWatchRankText(row)

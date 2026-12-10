@@ -189,6 +189,7 @@ function ns.Conditionals(macro)
 	return type(rows) == "table" and rows or NO_ROWS
 end
 
+-- A copy of the macro's rows, each row and its conditions copied too, for a setter to change and store.
 local function CopyRows(macro)
 	local rows = {}
 	for i, row in ipairs(ns.Conditionals(macro)) do

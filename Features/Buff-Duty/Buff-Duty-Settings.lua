@@ -112,12 +112,12 @@ local function PopulateBuffDutyAudience()
 		end
 	end
 	--[[
-	    A Well Fed, Scrolls or Flasks or Elixirs category never set takes the
+	    A Well Fed, Scrolls, Mage Scrolls or Flasks or Elixirs category never set takes the
 	    saved answer of that item's own Self-Buffs switch, seeded above from
 	    the flavor's default.
 	]]
 	for _, entry in ipairs(BuffDuty.selfItemEntries) do
-		local row = entry.wellFed and "food" or entry.scrolls and "scrolls" or entry.elixirs and "elixirs"
+		local row = BuffDuty.EntryRow(entry)
 		if row and settings.rowOn[row] == nil then
 			settings.rowOn[row] = BuffDuty.SelfItemOn(entry.key)
 		end
@@ -213,6 +213,19 @@ function BuffDuty.SetRowOn(row, value)
 	end
 end
 
+--[[
+    The category a self item entry belongs to: Well Fed, Scrolls, Mage
+    Scrolls or Flasks or Elixirs, each a category of its own; nil for the
+    rest, which share Other Buffs.
+]]
+function BuffDuty.EntryRow(entry)
+	return entry.wellFed and "food"
+		or entry.scrolls and "scrolls"
+		or entry.mageScrolls and "mageScrolls"
+		or entry.elixirs and "elixirs"
+		or nil
+end
+
 -- 0 for When Missing.
 function BuffDuty.RowShowSeconds(row)
 	return (ns.db.global.buffWindow.rowShow[row] or Data.BUFF_DUTY_ROW_SHOW_DEFAULT) * 60
@@ -226,6 +239,7 @@ end
 --[[
     Whether this client has anything for a category, so a menu leaves out
     one that could never show: Scrolls where the client has no scroll types,
+    Mage Scrolls for anyone but a Mage on a client that has them,
     Flasks or Elixirs where it has no elixir buffs, Other Buffs where it has
     no consumable of that kind, Weapon Buffs where your class has no
     choices and the client no oils, stones or lures.
@@ -233,11 +247,18 @@ end
 function BuffDuty.RowExists(row)
 	if row == "scrolls" then
 		return ns.SCROLL_TYPE_LABELS ~= nil and #ns.SCROLL_TYPE_LABELS > 0
+	elseif row == "mageScrolls" then
+		for _, entry in ipairs(BuffDuty.selfItemEntries) do
+			if entry.mageScrolls then
+				return true
+			end
+		end
+		return false
 	elseif row == "elixirs" then
 		return ns.ELIXIR_BUFF_IDS ~= nil and next(ns.ELIXIR_BUFF_IDS) ~= nil
 	elseif row == "other" then
 		for _, entry in ipairs(BuffDuty.selfItemEntries) do
-			if not (entry.wellFed or entry.scrolls or entry.elixirs) then
+			if not BuffDuty.EntryRow(entry) then
 				return true
 			end
 		end

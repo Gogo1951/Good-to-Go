@@ -437,10 +437,6 @@ function ns.MaybeShowStarterListPopup()
 	if not ns.restockerLoaded or not ns.IsRestockerEnabled() then
 		return
 	end
-	-- MIGRATION (remove after 2026-12-08): an old add-on's Restock Lists may be about to come over.
-	if ns.IsLegacyImportPending() then
-		return
-	end
 	if (UnitLevel("player") or 1) < STARTER_MIN_LEVEL then
 		return
 	end

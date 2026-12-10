@@ -45,7 +45,7 @@ function ns.BuildBuffDutyBuffsOptions()
 		refreshValues[minutes] = D_MINUTES:format(minutes)
 	end
 	Kit.Section(options.args, "refresh", 20, L["BUFF_DUTY_REFRESH_HEADER"], L["BUFF_DUTY_REFRESH_SUMMARY"])
-	options.args.refreshMinutes = Kit.LabelRow(21, nil, L["BUFF_DUTY_REFRESH"], {
+	options.args.refreshMinutes = Kit.LabelRow(21, nil, L["BUFF_DUTY_REFRESH_GROUP"], {
 		type = "select",
 		desc = L["BUFF_DUTY_REFRESH_DESCRIPTION"],
 		values = refreshValues,
