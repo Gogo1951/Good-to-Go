@@ -282,8 +282,8 @@ local function AppendSpellbookLines(lines)
 end
 
 --[[
-	The Restock List window saves its last anchor and size (ns.restockSettings.framePosition) when dragged or
-	resized, and opens clamped to the screen; the Staples window saves its last anchor
+	The Restock List window saves its last anchor and size (ns.restockSettings.framePosition) when dragged,
+	and opens clamped to the screen; the Staples window saves its last anchor
 	(ns.restockSettings.staplesPosition) when dragged, and opens in the middle until then.
 ]]
 local function AppendRestockLines(lines)

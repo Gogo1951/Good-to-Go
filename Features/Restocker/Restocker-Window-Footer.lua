@@ -11,8 +11,6 @@ local GetColor = ns.GetColor
     once stocked, as Currency Replenish's is. Anchor footer controls to the row,
     never the window, or they land mid-window behind the list.
 ]]
-local RIGHT_INSET = 16 -- past the bar's own inset, clear of the resize grip
-
 -- The most short items the hover lists one per row; past it, one closing line counts the rest.
 local ORDERS_TOOLTIP_MAX_ROWS = 20
 
@@ -105,12 +103,15 @@ end
 -- Assembly
 --------------------------------------------------------------------------------
 
--- On the List row (ns.CreateRestockListBar, made first), whose characters' line now stops short of it.
+--[[
+    On the List row (ns.CreateRestockListBar, made first), whose characters'
+    line now stops short of it, ending at the row's right, the plate's text edge.
+]]
 function ns.CreateRestockWindowFooter(addonFrame)
 	local bar = addonFrame.listBar
 	local footer = CreateFrame("Frame", nil, bar)
 	footer:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
-	footer:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", -RIGHT_INSET, 0)
+	footer:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 0, 0)
 
 	--[[
 	    A button only so it can be hovered: a FontString takes no mouse. A click

@@ -17,8 +17,7 @@ local L = ns.L
 ]]
 local CONTROL = ns.RESTOCK_CONTROL
 local BAR_HEIGHT = CONTROL.DROPDOWN_HEIGHT -- the tallest control on it
-local BAR_INSET_LEFT = 16 -- past the portrait's clearance
-local BAR_INSET_RIGHT = 16
+local BAR_INSET_RIGHT = ns.MenuKit.WINDOW_EDGE -- the plate's text edge, as the left's (CONTROLS_LEFT)
 ns.RESTOCK_BAR_HEIGHT = BAR_HEIGHT
 ns.RESTOCK_BAR_INSET_RIGHT = BAR_INSET_RIGHT
 
@@ -219,8 +218,7 @@ local function CreateStaplesButton(header)
 end
 
 --[[
-    The header bar, on the dark frame under the title like the Spell Book's
-    controls row, with the filter at its left end and Pick Staples at its
+    The header bar, the plate's toolbar line under the title, with the filter at its left end and Pick Staples at its
     right. Returns the bar; the adders are placed in it afterward
     (ns.CreateRestockAddButton and the two after it), chained off Pick Staples.
 
@@ -231,7 +229,7 @@ function ns.CreateRestockHeader(addonFrame)
 	local bands = ns.RESTOCK_WINDOW_BANDS
 	local top = ns.RESTOCK_HEADER_CENTER_Y + BAR_HEIGHT / 2
 	local header = CreateFrame("Frame", nil, addonFrame)
-	header:SetPoint("TOPLEFT", addonFrame, "TOPLEFT", bands.CONTROLS_LEFT + BAR_INSET_LEFT, top)
+	header:SetPoint("TOPLEFT", addonFrame, "TOPLEFT", bands.CONTROLS_LEFT, top)
 	header:SetPoint("TOPRIGHT", addonFrame, "TOPRIGHT", -BAR_INSET_RIGHT, top)
 	header:SetHeight(BAR_HEIGHT)
 	header.leading = CreateFilterBox(addonFrame, header)

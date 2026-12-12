@@ -92,6 +92,8 @@ ns.FISHING_SKILL_LINE_ID = 356
 
 -- The Mage's Comprehension skill, which Mage Scrolls read a scroll's tier against.
 ns.COMPREHENSION_SKILL_LINE_ID = 3012
+-- Scroll of Comprehension, whose buff Buff Duty's Mage Scrolls row shows for its icon.
+ns.COMPREHENSION_SCROLL_ITEM_ID = 215257
 
 -- The Engineering specialization Diagnostics checks the player for.
 ns.GOBLIN_ENGINEER_SPELL_ID = 20222

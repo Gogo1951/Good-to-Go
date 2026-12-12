@@ -10,7 +10,7 @@ local HasTemplate = ns.HasTemplate
 
 -- The window's bands, in UI units from its edges, as Features/Enhanced-Spellbook/Spellbook-Page.lua sets them.
 local TITLE_HEIGHT, CONTROLS_HEIGHT = ns.SPELLBOOK_TITLE_HEIGHT, ns.SPELLBOOK_CONTROLS_HEIGHT
-local CONTROLS_LEFT = 64 -- clear of the portrait
+local CONTROLS_LEFT = ns.MenuKit.WINDOW_EDGE -- the plate's text edge
 
 --[[
 	ElvUI's Skins module is another add-on's API, so each call is guarded: a change to it leaves a control in
@@ -60,7 +60,7 @@ local function CreateFilterBox(page, hint, onChange)
 	end
 	filterBox:SetAutoFocus(false)
 	filterBox:SetSize(160, 16)
-	filterBox:SetPoint("LEFT", page, "TOPLEFT", CONTROLS_LEFT + 8, -(TITLE_HEIGHT + CONTROLS_HEIGHT / 2))
+	filterBox:SetPoint("LEFT", page, "TOPLEFT", CONTROLS_LEFT, -(TITLE_HEIGHT + CONTROLS_HEIGHT / 2))
 	local instructions = filterBox.Instructions
 	if instructions then
 		instructions:SetText(hint)

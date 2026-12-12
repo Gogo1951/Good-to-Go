@@ -116,13 +116,13 @@ function ns.BuildSpellbookControls(page)
 		end
 	end
 
-	-- the controls row: on the dark frame under the title, from clear of the portrait to the frame's right
+	-- the controls row: the plate's toolbar line under the title, from its text edge on the left to the right
 	local rowY = -(TITLE_HEIGHT + CONTROLS_HEIGHT / 2)
 
 	-- the page-wide settings menu, from the gear at the row's right end
 	local options = CreateGearButton(page, 16)
 	page.options = options
-	options:SetPoint("RIGHT", page, "TOPRIGHT", -8, rowY)
+	options:SetPoint("RIGHT", page, "TOPRIGHT", -ns.MenuKit.WINDOW_EDGE, rowY)
 	local menu = ns.MacroMenuGear(options, SetupSettingsMenu)
 	options:SetScript("OnEnter", function(self)
 		menu:Show(self, "hover")

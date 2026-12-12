@@ -8,7 +8,9 @@ local L = ns.L
 --[[
     Size and position both live in ns.db.global.restocker.framePosition. That is the
     account-wide half of the AceDB database, so one window layout follows the
-    player across every character and no profile switch can move it.
+    player across every character and no profile switch can move it. The
+    window sits on the menu plate, which has no resize grip, so the size is the
+    one saved from before, or the default.
 
     Both width numbers are set by the LIST, not the rows above and below it, and
     they are the sum of three things that each have their own floor:
@@ -17,18 +19,17 @@ local L = ns.L
       the table           710, which holds the item name at its readable floor
                           with the Keep box and the check columns 32 apart,
                           for a sum of 902, and a minimum of 944
-      window chrome       the inset (ns.RESTOCK_WINDOW_BANDS: 4 left, 4 right), its
-                          padding (8), the scroll bar (26)
+      window chrome       the body's sides (ns.RESTOCK_WINDOW_BANDS: 8 left, 8 right),
+                          its padding (8), the scroll bar (26)
 
     and MIN_WIDTH is that sum, built from the bands' own numbers so a change to
     the inset carries through. The pane sizes itself to the longest type
     name it actually has to draw (see ns.ResolveRestockGroupPaneWidth) and is capped so this
     number stays honest: MIN_WIDTH is set against the CAP rather than the usual
     width, so the item name keeps its floor even on a client whose type names run
-    long. Raising that cap means raising this. The header's own floor (the
-    portrait's clearance, the filter, the bag menu, the add box, Add and Pick
-    Staples) sits under it by about 60 pixels in English, which is the room
-    longer button captions have.
+    long. Raising that cap means raising this. The header's own floor (its
+    margins, the filter, the bag menu, the add box, Add and Pick Staples) sits
+    under it, and the difference is the room longer button captions have.
 
     DEFAULT_WIDTH is a step above the floor so a fresh window opens with room for
     a long consumable name rather than at the edge of truncation. MAX_* is a
@@ -38,7 +39,7 @@ local L = ns.L
     footer below it, each band of controls ns.RESTOCK_CONTROL.BAND_HEIGHT tall.
 ]]
 local DEFAULT_WIDTH = 976
-local DEFAULT_HEIGHT = 468
+local DEFAULT_HEIGHT = 476
 local BANDS = ns.RESTOCK_WINDOW_BANDS
 local MIN_WIDTH = 176 + 16 + 710 + BANDS.INSET_LEFT + BANDS.INSET_RIGHT + 8 + 26
 local MIN_HEIGHT = 324
@@ -111,7 +112,7 @@ local RefitGroupPane
 
 local function CreateAddonFrame()
 	local settings = ns.restockSettings
-	local addonFrame = ns.CreateRestockerPortraitFrame("GoodToGoRestockFrame", L["RESTOCKER_WINDOW_TITLE"])
+	local addonFrame = ns.CreateRestockerPlateFrame("GoodToGoRestockFrame", L["RESTOCKER_WINDOW_TITLE"])
 	addonFrame:SetSize(
 		Clamp(settings.framePosition.width, MIN_WIDTH, MAX_WIDTH, DEFAULT_WIDTH),
 		Clamp(settings.framePosition.height, MIN_HEIGHT, MAX_HEIGHT, DEFAULT_HEIGHT)
@@ -121,7 +122,6 @@ local function CreateAddonFrame()
 	-- A saved position from another resolution or UI scale must not open off-screen.
 	addonFrame:SetClampedToScreen(true)
 	addonFrame:SetMovable(true)
-	addonFrame:SetResizable(true)
 	addonFrame:EnableMouse(true)
 	addonFrame:RegisterForDrag("LeftButton")
 	addonFrame:SetScript("OnDragStart", addonFrame.StartMoving)
@@ -130,13 +130,11 @@ local function CreateAddonFrame()
 		ns.SaveRestockWindowGeometry()
 	end)
 
-	addonFrame:SetResizeBounds(MIN_WIDTH, MIN_HEIGHT, MAX_WIDTH, MAX_HEIGHT)
-
 	--[[
 	    Children are anchored to two corners rather than given a size, so the whole
 	    layout follows the window on its own. Only the scroll child and the pooled
 	    rows need telling -- a scroll child is sized, not anchored -- which is what
-	    RelayoutFrame does.
+	    RelayoutFrame does, here and when the category pane's width changes.
 	]]
 	addonFrame:SetScript("OnSizeChanged", function(self)
 		RelayoutFrame(self)
@@ -157,8 +155,8 @@ local function CreateAddonFrame()
 	    The "New" group lasts exactly as long as the window is open, and an open
 	    menu is parented to UIParent rather than to the window, so it would outlive
 	    it. Hooked on OnHide rather than in ns.HideRestockWindow because the frame
-	    also closes by routes that never reach it -- the title bar's X, and Escape
-	    via UISpecialFrames.
+	    also closes by routes that never reach it -- the title's close button, and
+	    Escape via UISpecialFrames.
 	]]
 	addonFrame:SetScript("OnHide", function()
 		ns.CloseRestockMenus()
@@ -190,8 +188,7 @@ end
 
 --[[
     Push the current window size down into the parts that cannot follow it by
-    anchoring alone. Cheap enough to run on every frame of a resize drag: it
-    sets widths and never rebuilds the list.
+    anchoring alone. It sets widths and never rebuilds the list.
 ]]
 function RelayoutFrame(addonFrame)
 	local scrollChild = addonFrame.scrollChild
@@ -210,30 +207,7 @@ function RelayoutFrame(addonFrame)
 	end
 end
 
---[[
-    The corner grip that resizes the window. A child button, so it takes the
-    mouse before the frame-wide drag-to-move handler sees it.
-]]
-local function CreateResizeGrip(addonFrame)
-	local grip = CreateFrame("Button", nil, addonFrame)
-	grip:SetSize(16, 16)
-	grip:SetPoint("BOTTOMRIGHT", addonFrame, "BOTTOMRIGHT", -4, 4)
-	grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-	grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
-	grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
-	grip:SetScript("OnMouseDown", function()
-		addonFrame:StartSizing("BOTTOMRIGHT")
-	end)
-	grip:SetScript("OnMouseUp", function()
-		addonFrame:StopMovingOrSizing()
-		RelayoutFrame(addonFrame)
-		ns.SaveRestockWindowGeometry()
-	end)
-	addonFrame.resizeGrip = grip
-	return grip
-end
-
--- Two corners instead of a size (ns.CreateRestockerBodyInset): the inset then tracks the window by itself.
+-- Two corners instead of a size (ns.CreateRestockerBodyInset): the body then tracks the window by itself.
 local function CreateListInset(addonFrame)
 	local listInset = ns.CreateRestockerBodyInset(addonFrame, false)
 	addonFrame.listInset = listInset
@@ -448,7 +422,6 @@ function ns.CreateRestockWindow()
 	    the frame deliberately has no Settings button.
 	]]
 	ns.CreateRestockWindowFooter(addonFrame)
-	CreateResizeGrip(addonFrame)
 	-- The two dropdowns are AceGUI's, which a skin dresses as it dresses the options panel's.
 	ns.ApplyRestockerElvUISkin({
 		addonFrame.filterBox,

@@ -217,8 +217,6 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 	Global("SpellBookFrame"),
 	Global("SpellBookSkillLineTab1"),
 	Global("UISpecialFrames"),
-	Template("PortraitFrameTemplate"),
-	Template("BasicFrameTemplate"),
 	{
 		"SpellBookFrame.Update",
 		function()

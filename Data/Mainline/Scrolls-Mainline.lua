@@ -3,6 +3,9 @@ local _, ns = ...
 -- [scrollType] = { items = { ... }, conflictSpells = { ... } }
 ns.SCROLL_DATA = {}
 
+-- { itemID, requiredLevel, requiredComprehension, kind, enchantID or buffID, weaponSubclassMask or nil }, -- Name
+ns.MAGE_SCROLL_DATA = {}
+
 --[[
 How We Got the Data
 

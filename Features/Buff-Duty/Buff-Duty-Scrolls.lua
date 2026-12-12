@@ -112,7 +112,7 @@ end
     while auras can't be read, as with Scrolls. In the data's order.
 ]]
 function BuffDuty.AddMageScrollIcons(buff, icons)
-	if not MAGE_SCROLLS or ns.AreAurasSecret() then
+	if not next(MAGE_SCROLLS or {}) or ns.AreAurasSecret() then
 		return
 	end
 	local name = GetUnitName("player", false) or ""
