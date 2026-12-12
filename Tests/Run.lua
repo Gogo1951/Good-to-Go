@@ -542,43 +542,59 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    Diagnostics/Event-Log.lua's capture filter (Build Reference: Event Log
-    Noise), run in a sandbox against UI_ERROR_MESSAGE, which carries its
-    message id first. ns.IsCorrelatedMessage stands in for Buff Duty's
-    allowlist, correlating only CORRELATED_ID.
+    Diagnostics-Kit's capture filter (Build Reference: Event Log Noise), fed
+    by Diagnostics/Manifests.lua's event filters, run in a sandbox against
+    UI_ERROR_MESSAGE, which carries its message id first. Both files load in
+    TOC order. ns.IsCorrelatedMessage stands in for Buff Duty's allowlist,
+    correlating only CORRELATED_ID.
 ]]
 local CORRELATED_ID = 300
 local NOISE_ID = 51
 
 -- globals stands in for the client's own (_G), for the checks that read its strings.
 local function LoadEventLog(globals)
-	local chunk = assert(loadstring(ReadFile("Diagnostics/Event-Log.lua"), "Event-Log"))
 	local ns = {
-		diagnostics = {},
-		GetDiagnosticClientHeader = function()
-			return "Header"
-		end,
+		L = { ADDON_TITLE = "Good to Go" },
 		IsCorrelatedMessage = function(event, id)
 			return event == "UI_ERROR_MESSAGE" and id == CORRELATED_ID
 		end,
 	}
-	setfenv(chunk, {
+	local env = {
 		bit = { band = function() end },
+		C_Item = {},
+		C_Spell = {},
+		C_QuestLog = {},
+		C_Map = {},
+		GetBuildInfo = function()
+			return "1.15.8", "65000", "Jan 1 2026", 11508
+		end,
+		GetLocale = function()
+			return "enUS"
+		end,
 		GetTime = function()
 			return 0
+		end,
+		LibStub = function()
+			return {}
 		end,
 		rawget = rawget,
 		select = select,
 		type = type,
 		pairs = pairs,
 		ipairs = ipairs,
+		pcall = pcall,
+		error = error,
 		tostring = tostring,
 		unpack = unpack,
 		string = string,
 		table = table,
 		_G = globals or {},
-	})
-	chunk("Good-to-Go", ns)
+	}
+	for _, path in ipairs({ "Diagnostics/Diagnostics-Kit.lua", "Diagnostics/Manifests.lua" }) do
+		local chunk = assert(loadstring(ReadFile(path), path))
+		setfenv(chunk, env)
+		chunk("Good-to-Go", ns)
+	end
 	return ns
 end
 

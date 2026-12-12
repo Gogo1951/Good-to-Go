@@ -76,7 +76,7 @@ local function BuildDruidMacroHelperBody(
 		"/run GtGFire(" .. useIDs[1] .. ")",
 	}
 	--[[
-	    Food or water out of combat (potionsUseFoodAndWater): the same lines
+	    Food or water out of combat (potionsUseFood, potionsUseWater): the same lines
 	    the standard body carries, above the guards so an out-of-combat press
 	    never starts a powershift. A druid in a form has to leave it to eat,
 	    as with the Food and Water macros. A Night Elf druid's Shadowmeld,

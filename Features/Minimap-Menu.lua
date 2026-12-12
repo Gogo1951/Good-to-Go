@@ -239,14 +239,14 @@ end
 
 --[[
     Current Food leads, since the button's icon shows it: the food the Food
-    macro eats, or the "no suitable food" line while nothing resolves (or the
+    macro eats, or the "no food" line while nothing resolves (or the
     item cache is still cold), and Ignore while there is a food to ignore.
 ]]
 local function AddCurrentFood(entries)
 	entries[#entries + 1] = { kind = "status", left = L["MINIMAP_BEST_FOOD"] }
 	local foodID, foodLink = ns.bestFoodID, ns.bestFoodLink
 	if not (foodID and foodLink) then
-		entries[#entries + 1] = { kind = "note", left = format(L["MESSAGE_NO_ITEM"], L["LABEL_FOOD"]) }
+		entries[#entries + 1] = { kind = "note", left = L["MINIMAP_NO_FOOD"] }
 		return
 	end
 	entries[#entries + 1] = ItemRow(foodID, nil, C_Item.GetItemCount(foodID))

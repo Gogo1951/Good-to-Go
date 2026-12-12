@@ -79,11 +79,16 @@ ns.POTIONS = {
 	[9144] = { 759, 759, nil, nil, 35, 250, 20, 0 }, -- Wildvine Potion
 }
 
+-- [itemId] = true, -- Name: what else it does
+ns.POTION_SIDE_EFFECTS = {
+	[34440] = true, -- Mad Alchemist's Potion: its text says it sometimes has side effects
+}
+
 --[[
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-12, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Every potion this client knows that restores health or mana instantly on the potion cooldown (category 4), read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Health Potion and Mana Potion macros. requiredAlchemy is the Alchemy rank the item requires (the Endless potions and the Alchemist's potions).
@@ -94,6 +99,7 @@ Notes
 	- Left out: Holy Spring Water (737), an oddball on the potion cooldown, and potions that do something else (rage, speed, protection, invisibility). Items named Deprecated, DEPCREATED or PLACEHOLDER are left out.
 	- Mysterious Potion (57099) is crafted, but both the heal and the mana effect of its spell (78778) hold 0 in this client's tables, so it has no amount to rank by and is left out.
 	- Every row has a source: a drop, vendor or quest reward in QuestieDB's MoP item table, or a spell that creates it. Left out for having neither: Full Moonshine (1072), Diet McWeaksauce (23578), The McWeaksauce Classic (23579), the first Healing and Mana Potion Injectors (23822, 23823; the 33092 and 33093 copies are kept), Rulkster's Brain Juice and Secret Sauce (32762, 32763), Runic Battle Potion (39971), Argent Healing and Mana Potion (43531, 43530), Jillian's Genius Juice and Savior Sauce (45276, 45277), Mythical Battle Draught (67416), Adrenaline Shot (88416), Brawler's Healing Potion (92954) and the Healing Potion that restores 25% of maximum health (93742).
+	- POTION_SIDE_EFFECTS lists the potions in POTIONS whose use spell's text says it also harms you or has side effects. Features/Macros-for-Consumables/Item-Cache.lua reads it (hasSideEffects), and the Health Potion and Mana Potion macros leave these out unless Include Potions with Side Effects is on in that macro's section. Mad Alchemist's Potion's use spell says it sometimes has side effects. Crazy Alchemist's Potion (40077) is left out: its extra effect is another random potion's, not a harm.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -133,6 +139,9 @@ wago.tools
 	https://wago.tools/db2/SpellDuration?build=5.5.4.71089
 	https://wago.tools/db2/Item?build=5.5.4.71317
 	https://wago.tools/db2/SpellName?build=5.5.4.71317
+	https://wago.tools/db2/ItemSparse?build=5.5.4.71317
+	https://wago.tools/db2/ItemEffect?build=5.5.4.71317
+	https://wago.tools/db2/Spell?build=5.5.4.71317
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/MoP/mopItemDB.lua

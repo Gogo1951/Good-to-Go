@@ -4,6 +4,13 @@ local _, ns = ...
 ns.POTIONS = {}
 
 --[[
+    Potions whose use also does something unwanted. The Health Potion and
+    Mana Potion macros leave them out unless Include Potions with Side
+    Effects is on in that macro's section.
+]]
+ns.POTION_SIDE_EFFECTS = {}
+
+--[[
 How We Got the Data
 
 Last Validated

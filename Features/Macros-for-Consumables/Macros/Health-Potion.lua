@@ -11,18 +11,24 @@ ns.RegisterMacroType({
 	    Selection: every potion with a heal value competes (a hybrid potion
 	    also feeds Mana Potion), ranked by raw heal — then by the ladder's
 	    burn-first steps — into topIDs for the stacked /use fallback lines.
+	    A potion with side effects competes only while the player opts in.
 	]]
 	itemTypes = { potion = true },
 	accepts = function(data)
-		return data.healthValue > 0
+		if data.healthValue <= 0 then
+			return false
+		end
+		local settings = ns.db and ns.db.profile
+		return not data.hasSideEffects or (settings and settings.healthPotionsSideEffects and true or false)
 	end,
 	score = function(data)
 		return data.healthValue
 	end,
 	ranked = true,
 
-	-- Behind potionsUseFoodAndWater, the macro eats the Food macro's pick while out of combat.
+	-- Behind potionsUseFood, the macro eats the Food macro's pick while out of combat.
 	outOfCombatTypeName = "Food",
+	outOfCombatSetting = "potionsUseFood",
 
 	--[[
 	    Healthstone stacking: when the player opts in, the Health Potion

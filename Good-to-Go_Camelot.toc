@@ -96,8 +96,6 @@ Features/Utilities.lua
 Features/Handover-Kit.lua
 Features/Menu-Kit.lua
 Features/Minimap-Menu.lua
-# MIGRATION (remove after 2026-12-11)
-Features/Group-Context-Migration.lua
 # MIGRATION (remove after 2026-12-13)
 Features/Restock-Reminders-Migration.lua
 Features/Announcements.lua
@@ -160,6 +158,7 @@ Features/Restocker/Restocker-Purchase-Space.lua
 Features/Restocker/Restocker-Bank-Tidy.lua
 Features/Restocker/Restocker-Bank-State.lua
 Features/Restocker/Restocker-Bank-Visit.lua
+Features/Restocker/Restocker-Guild-Bank.lua
 Features/Restocker/Restocker-Merchant.lua
 Features/Restocker/Restocker-Merchant-Report.lua
 Features/Restocker/Restocker-Shortfall.lua
@@ -310,7 +309,6 @@ Features/Enhanced-Spellbook/Macro-Builder/Conditionals-Panel.lua
 Features/Enhanced-Spellbook/Macro-Builder/Spell-Pick.lua
 Features/Enhanced-Spellbook/Macro-Builder/Conditionals-Rows.lua
 Features/Enhanced-Spellbook/Macro-Builder/Cast-Sequence-Panel.lua
-Features/Enhanced-Spellbook/Spellbook-Tabs.lua
 Features/Enhanced-Spellbook/Spellbook-Host-Modern.lua
 Features/Enhanced-Spellbook/Key-Bindings.lua
 
@@ -319,7 +317,7 @@ Features/Macros-for-Consumables/Macro-Notes.lua
 Features/Minimap-Button.lua
 
 # Diagnostics
-Diagnostics/Diagnostics-Core.lua
+Diagnostics/Diagnostics-Kit.lua
 Diagnostics/Manifests.lua
 Diagnostics/Manifests-Macros-for-Consumables.lua
 Diagnostics/Manifests-Restocker.lua
@@ -327,16 +325,11 @@ Diagnostics/Manifests-Currency-Replenish.lua
 Diagnostics/Manifests-Buff-Duty.lua
 Diagnostics/Manifests-Enhanced-Spellbook.lua
 Diagnostics/Manifests-Rank-Watch.lua
-Diagnostics/Event-Log.lua
-Diagnostics/Code-Reports.lua
-Diagnostics/Settings-Reports.lua
-Diagnostics/Validate-Data.lua
-Diagnostics/Localization-Reports.lua
+Diagnostics/Manifests-Display.lua
 Diagnostics/Message-Length-Macros-for-Consumables.lua
 Diagnostics/Message-Length-Buff-Duty.lua
 Diagnostics/Message-Length-Enhanced-Spellbook.lua
 Diagnostics/Message-Length-Rank-Watch.lua
-Diagnostics/Report-Runner.lua
 
 # Options
 Options/Options-Kit.lua
@@ -372,7 +365,6 @@ Options/Enhanced-Spellbook/Options-Enhanced-Spellbook.lua
 Options/Enhanced-Spellbook/Options-Ability-Alerts.lua
 Options/Options-Profiles.lua
 Options/Options-Feedback-Support.lua
-Diagnostics/Options-Diagnostics.lua
 Options/Options.lua
 
 # Feedback Welcome! (=

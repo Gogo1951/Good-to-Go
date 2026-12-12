@@ -24,11 +24,9 @@ local GetColor = ns.GetColor
     particular should not be one stray click from the controls used every
     visit.
 
-    The list selector is an InputBoxTemplate field, not an AceGUI Dropdown.
-    Every other control in this window is a Blizzard template, so an AceGUI
-    widget reads as foreign -- and skins that restyle AceGUI globally (ElvUI
-    ships one) restyle it and nothing around it, moving the geometry its
-    neighbors are positioned against.
+    The list selector is the window's dropdown (ns.CreateRestockDropdown in
+    Restocker-Window-Widgets.lua): the options panel's own AceGUI dropdown
+    box, so it looks like every dropdown in the options panel, skinned or not.
 
     It opens the window's kit menu on click (ns.RestockMenu, in
     Restocker-Window-Menus.lua), as the reputation and column menus do:
@@ -36,13 +34,13 @@ local GetColor = ns.GetColor
     uses and leaves taint behind, and the kit's frames are its own. Manage
     Lists opens the same menu.
 ]]
+local CONTROL = ns.RESTOCK_CONTROL
 local BAR_HEIGHT = ns.RESTOCK_BAR_HEIGHT -- the header's, so the two bars match (Restocker-Window-Header.lua)
 local BAR_INSET_RIGHT = ns.RESTOCK_BAR_INSET_RIGHT
 local FOOTER_X = ns.RESTOCK_FOOTER_X
-local LIST_SELECTOR_WIDTH = 192 -- holds a full Name-Realm, which an old list can be named
-local SELECTOR_ARROW_SIZE = 16
-ns.RESTOCK_BAR_FIELD_HEIGHT = 16
-local BAR_ITEM_GAP = 16
+local LIST_SELECTOR_WIDTH = 208 -- holds a full Name-Realm, which an old list can be named, beside the arrow
+local LABEL_GAP = CONTROL.NEAR -- "List" to its dropdown
+local BAR_ITEM_GAP = CONTROL.APART
 -- Shared with the Manage Lists button and the rename field (Restocker-Window-List-Manage.lua).
 ns.RESTOCK_LIST_SELECTOR_WIDTH = LIST_SELECTOR_WIDTH
 ns.RESTOCK_LIST_BAR_ITEM_GAP = BAR_ITEM_GAP
@@ -107,23 +105,10 @@ end
 
 ns.CloseRestockListMenus = CloseListMenus
 
--- "Used by Katz and Aiek.": each name in its class color where it's recorded, the rest the note's gray.
-local function UsedByNote(listName)
-	local names = {}
-	for index, user in ipairs(ns.GetRestockListUsers(listName)) do
-		local color = ns.GetClassColor(user.class)
-		names[index] = color and (color .. user.name .. "|r") or user.name
-	end
-	if #names == 0 then
-		return nil
-	end
-	return { kind = "note", left = string.format(L["RESTOCKER_LIST_USED_BY_NOTE"], ns.JoinNames(names)) }
-end
-
 --[[
-    Rebuilt on every open, so nothing needs syncing. Characters ride in a note
-    under each list because a list's name doesn't say whose it is, and
-    switching onto another character's list means editing theirs.
+    Rebuilt on every open, so nothing needs syncing. The list's names and New
+    List, nothing else: who is on the list in use is the bar's own Used By
+    line, and a dropdown's list holds only its choices.
 ]]
 local function OpenListPullout(anchor)
 	local settings = ns.restockSettings
@@ -138,7 +123,6 @@ local function OpenListPullout(anchor)
 				ns.SwitchRestockList(name)
 			end
 		end)
-		entries[#entries + 1] = UsedByNote(name)
 	end
 
 	entries[#entries + 1] = { kind = "spacer" }
@@ -173,7 +157,7 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The closed selector: the window's menu field (ns.CreateRestockMenuField in
+    The closed selector: the window's dropdown (ns.CreateRestockDropdown in
     Restocker-Window-Widgets.lua), showing the active list as its text.
 ]]
 local function CreateListSelector(bar)
@@ -183,12 +167,11 @@ local function CreateListSelector(bar)
 	label:SetText(L["RESTOCKER_PROFILE_LABEL"])
 	bar.label = label
 
-	local selector = ns.CreateRestockMenuField(bar, SELECTOR_ARROW_SIZE, ToggleListPullout)
-	selector:SetPoint("LEFT", label, "RIGHT", BAR_ITEM_GAP, 0)
-	selector:SetWidth(LIST_SELECTOR_WIDTH)
-	selector:SetHeight(ns.RESTOCK_BAR_FIELD_HEIGHT)
-
-	ns.SetupRestockerTooltip(selector, L["RESTOCKER_PROFILE_LABEL"], L["RESTOCKER_PROFILE_TOOLTIP"])
+	local selector = ns.CreateRestockDropdown(bar, LIST_SELECTOR_WIDTH, ToggleListPullout)
+	selector:SetPoint("LEFT", label, "RIGHT", LABEL_GAP, 0)
+	selector:SetTooltip(function(owner)
+		ns.ShowRestockerTooltip(owner, L["RESTOCKER_PROFILE_LABEL"], L["RESTOCKER_PROFILE_TOOLTIP"])
+	end)
 	bar.selector = selector
 end
 
@@ -213,7 +196,6 @@ function ns.RefreshRestockListBar()
 	local listName = ns.restockSettings.currentList or ""
 	ns.EndRestockListRename()
 	bar.selector:SetText(listName)
-	bar.selector:SetCursorPosition(0)
 	bar.users:SetText(UsedByText(listName))
 end
 
@@ -231,8 +213,9 @@ end
     anchored to the window lands at its middle and disappears behind the list.
 ]]
 function ns.CreateRestockListBar(addonFrame)
-	-- On the footer row, the status at its right (Restocker-Window-Footer.lua).
-	local bottom = 8
+	-- On the footer row, centered in it, the status at its right (Restocker-Window-Footer.lua).
+	local bands = ns.RESTOCK_WINDOW_BANDS
+	local bottom = bands.FRAME_BORDER + (bands.FOOTER_HEIGHT - BAR_HEIGHT) / 2
 	local bar = CreateFrame("Frame", nil, addonFrame)
 	bar:SetPoint("BOTTOMLEFT", addonFrame, "BOTTOMLEFT", FOOTER_X, bottom)
 	bar:SetPoint("BOTTOMRIGHT", addonFrame, "BOTTOMRIGHT", -BAR_INSET_RIGHT, bottom)
@@ -248,7 +231,6 @@ function ns.CreateRestockListBar(addonFrame)
 	]]
 	local listName = ns.restockSettings.currentList or ""
 	bar.selector:SetText(listName)
-	bar.selector:SetCursorPosition(0)
 	bar.users:SetText(UsedByText(listName))
 
 	addonFrame.listBar = bar

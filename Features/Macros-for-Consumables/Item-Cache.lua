@@ -185,6 +185,7 @@ function ns.CacheItemData(itemID)
 		arenaOnly = false,
 		arenaUsable = false,
 		isConjured = false,
+		hasSideEffects = false,
 	}
 
 	if rawFoodAndWater then
@@ -254,6 +255,8 @@ function ns.CacheItemData(itemID)
 		data.manaValue = rawPotion[2]
 		data.zones = BuildZoneSet(rawPotion[3])
 		data.requiredAlchemy = rawPotion[4] or 0
+		-- A potion with a drawback, which the potion macros leave out unless their Include Potions with Side Effects is on.
+		data.hasSideEffects = ns.POTION_SIDE_EFFECTS[itemID] == true
 	elseif rawHealthstone then
 		data.itemType = "healthstone"
 		data.healthValue = rawHealthstone[1]

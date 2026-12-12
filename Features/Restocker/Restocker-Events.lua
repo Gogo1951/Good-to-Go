@@ -17,14 +17,16 @@ ns.restockerEventHandlers = {}
     The open window's yellow Keep marks and the orders counted under its list are
     read from the bags, so they follow the bags: a merchant or bank visit fills
     them with the window up, and the marks should clear as it does. A repaint of
-    those two things only (ns.RefreshRestockShortfall), and none while the window
-    is shut -- it redraws itself on the way back in. A merchant run waiting on
+    those two things (ns.RefreshRestockShortfall) and of whether Add Item from
+    Bags has anything left to add (ns.RefreshRestockBagMenu), and none while the
+    window is shut -- it redraws itself on the way back in. A merchant run waiting on
     its buys is checked first, window or not (ns.SettleMerchantBuys).
 ]]
 function ns.OnRestockerBagUpdateDelayed()
 	ns.SettleMerchantBuys()
 	if ns.restockWindow and ns.restockWindow:IsShown() then
 		ns.RefreshRestockShortfall()
+		ns.RefreshRestockBagMenu()
 	end
 end
 
@@ -116,6 +118,10 @@ function ns.InitializeRestockerEvents()
 		PLAYER_LEVEL_UP = WhileEnabled(ns.OnRestockerLevelUp),
 		PLAYER_ENTERING_WORLD = WhileEnabled(ns.OnRestockerEnteringWorld),
 	}
+	if ns.HAS_GUILD_BANK then
+		ns.restockerEventHandlers.PLAYER_INTERACTION_MANAGER_FRAME_SHOW = WhileEnabled(ns.OnRestockerInteractionShow)
+		ns.restockerEventHandlers.PLAYER_INTERACTION_MANAGER_FRAME_HIDE = WhileEnabled(ns.OnRestockerInteractionHide)
+	end
 	ns.SyncRestockItemInfoSubscription()
 end
 
@@ -145,6 +151,11 @@ local EVENTS = {
 	"PLAYER_REGEN_ENABLED",
 	"PLAYER_UPDATE_RESTING",
 }
+-- Only where the client has a guild bank: registering an event a client lacks throws.
+if ns.HAS_GUILD_BANK then
+	table.insert(EVENTS, "PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
+	table.insert(EVENTS, "PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
+end
 
 --[[
     The Restocker's dispatcher. Features/Core.lua hands it every event it

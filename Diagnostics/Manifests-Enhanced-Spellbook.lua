@@ -1,4 +1,4 @@
-local ADDON_NAME, ns = ...
+local _, ns = ...
 
 local CountKeys = ns.CountDiagnosticKeys
 
@@ -41,7 +41,7 @@ end
 	or the spell tab globals) picks ns.ForEachClassSpell; the tooltip reads (C_TooltipInfo's getters, or the
 	hidden scan tooltip's Set methods) pick ns.ReadTooltipLines and ns.GetTrainerServiceSpellId; the macro
 	slot limits come from Constants.MacroConsts or the MAX_*_MACROS globals; the spellbook itself is
-	Blizzard_PlayerSpells with Features/Enhanced-Spellbook/Spellbook-Tabs.lua on the Retail engine, SpellBookFrame on the Classic engine;
+	Blizzard_PlayerSpells with Features/Enhanced-Spellbook/Spellbook-Host-Modern.lua on the Retail engine, SpellBookFrame on the Classic engine;
 	the page's header, settings cog and paging arrows each fall back without their template.
 ]]
 ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
@@ -187,21 +187,11 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 	-- A trainer visit's new ranks placed over their lower ranks on the action bars.
 	Method("C_Spell", "PickupSpell"),
 
-	-- The Retail-engine spellbook and Features/Enhanced-Spellbook/Spellbook-Tabs.lua, whose tab hides under the gamepad UI.
+	-- The Retail-engine spellbook and Features/Enhanced-Spellbook/Spellbook-Host-Modern.lua, whose tab hides under the gamepad UI.
 	Global("PlayerSpellsFrame"),
 	Method("EventRegistry", "RegisterCallback"),
-	Global("RunNextFrame"),
 	Method("InputUtil", "IsGamepadUIEnabled", "InputUtil.IsGamepadUIEnabled (guarded)"),
 	Global("HideUIPanel"),
-	-- The tab art Spellbook-Tabs.lua draws (its SKIN atlases).
-	{
-		"Atlases spellbook-Tab-Frame (tab, active, glow)",
-		function()
-			return type(C_Texture) == "table"
-				and type(C_Texture.GetAtlasInfo) == "function"
-				and C_Texture.GetAtlasInfo("spellbook-Tab-Frame-glow-gradient-C60") ~= nil
-		end,
-	},
 	-- The page's controls (Spellbook-Controls.lua), each modern template guarded with a fallback.
 	Template("WowStyle1DropdownTemplate"),
 	Template("SearchBoxTemplate"),
@@ -616,78 +606,43 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	The Retail-engine tab hides whenever the book isn't visible, the gamepad UI is on or the Spellbook is off
-	(SpellbookTabs:Sync in Features/Enhanced-Spellbook/Spellbook-Tabs.lua), and steps around other add-ons' launchers,
-	each watched for showing.
+	The side tab (ns.SyncSpellbookTab, Features/Enhanced-Spellbook/Spellbook-Window.lua) is Menu-Kit's: it hangs
+	off the book's right edge, steps under other add-ons' tabs there, and hides when its host
+	(Spellbook-Host-Classic.lua or Spellbook-Host-Modern.lua) names no book.
 ]]
-local function RetailBookLine(lines, spellbookTabs, tab)
-	local book = spellbookTabs.book
-	if not book then
-		return
-	end
-	lines[#lines + 1] = string.format(
-		"  book visible %s; gamepad UI %s; tab button shown %s; other add-ons' launchers watched %d",
-		YesNo(book:IsVisible()),
-		YesNo(InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()),
-		YesNo(tab and tab.button and tab.button:IsShown()),
-		CountKeys(spellbookTabs.hookedForeign)
-	)
-	-- placed right of the native tabs, or down the book's right edge once the row reaches the search box
-	local left, bottom
-	if tab and tab.button then
-		left, bottom = tab.button:GetRect()
-	end
-	lines[#lines + 1] = string.format(
-		"  tab button at left %s, bottom %s, scale %s",
-		left and string.format("%.0f", left) or "not placed",
-		bottom and string.format("%.0f", bottom) or "not placed",
-		tab and tab.button and string.format("%.2f", tab.button:GetScale()) or "none"
-	)
-end
-
---[[
-	The Classic-engine tab lines up under the class's last skill line tab, falling back to the last one shown,
-	and hides over the pet book or another of the book's tabs (Features/Enhanced-Spellbook/Spellbook-Host-Classic.lua).
-]]
--- The Classic-engine tab has no name and no ns handle: it is the UIParent button whose click opens the window.
-local function FindClassicTab()
-	local toggle = ns.ToggleSpellbookWindow
-	if not toggle then
-		return nil
-	end
-	for _, child in ipairs({ UIParent:GetChildren() }) do
-		local ok, found = pcall(function()
-			return not child:IsForbidden()
-				and child:GetObjectType() == "Button"
-				and child:GetScript("OnClick") == toggle
-		end)
-		if ok and found then
-			return child
-		end
-	end
-	return nil
-end
-
-local function ClassicBookLine(lines)
-	local count = GetNumSpellTabs and GetNumSpellTabs() or 0
-	local anchor = _G["SpellBookSkillLineTab" .. count]
-	lines[#lines + 1] = string.format(
-		"  the tab lines up under skill line tab %d, which is shown %s (else under the last shown tab)",
-		count,
-		YesNo(anchor and anchor:IsShown())
-	)
-	local tab = FindClassicTab()
+local function TabLine(lines)
+	local tab = _G.GoodToGoSpellbookTab
 	local left, bottom
 	if tab then
 		left, bottom = tab:GetRect()
 	end
 	lines[#lines + 1] = string.format(
-		"  tab button made %s, shown %s, at left %s, bottom %s",
+		"  tab made %s, shown %s, lit %s, at left %s, bottom %s",
 		YesNo(tab ~= nil),
 		YesNo(tab and tab:IsShown()),
+		YesNo(tab and tab:GetChecked()),
 		left and string.format("%.0f", left) or "not placed",
 		bottom and string.format("%.0f", bottom) or "not placed"
 	)
+end
+
+-- The Retail-engine tab hides whenever the book isn't visible, the gamepad UI is on or the Spellbook is off.
+local function RetailBookLine(lines)
+	local book = ns.SpellbookRetailBook()
+	if not book then
+		return
+	end
+	lines[#lines + 1] = string.format(
+		"  book visible %s; gamepad UI %s",
+		YesNo(book:IsVisible()),
+		YesNo(InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled())
+	)
+	TabLine(lines)
+end
+
+-- The Classic-engine tab hides over the pet book or another of the book's tabs.
+local function ClassicBookLine(lines)
+	TabLine(lines)
 end
 
 -- The window's tabs, made only with a tab template to hang them from, and its scale, shrunk to fit the screen.
@@ -706,18 +661,15 @@ local function WindowLine(lines)
 end
 
 local function HostLines(lines)
-	local spellbookTabs = ns.SpellbookTabs
-	if spellbookTabs then
-		local tab = spellbookTabs.byId[ADDON_NAME]
+	if ns.SPELLBOOK_RETAIL_HOST then
 		lines[#lines + 1] = string.format(
-			"Spellbook: Retail-engine; Blizzard_PlayerSpells loaded %s, attached %s, tab registered %s; page window built %s, shown %s",
+			"Spellbook: Retail-engine; Blizzard_PlayerSpells loaded %s, attached %s; page window built %s, shown %s",
 			YesNo(C_AddOns.IsAddOnLoaded("Blizzard_PlayerSpells")),
-			YesNo(spellbookTabs.book ~= nil),
-			YesNo(tab ~= nil),
+			YesNo(ns.SpellbookRetailBook() ~= nil),
 			YesNo(_G.GoodToGoSpellbookFrame ~= nil),
 			YesNo(_G.GoodToGoSpellbookFrame and _G.GoodToGoSpellbookFrame:IsShown())
 		)
-		RetailBookLine(lines, spellbookTabs, tab)
+		RetailBookLine(lines)
 	else
 		lines[#lines + 1] = string.format(
 			"Spellbook: Classic-engine; SpellBookFrame present %s, shown %s, book type %s (the tab shows for %s or none); page window built %s, shown %s",
@@ -950,7 +902,7 @@ end
 ]]
 
 local function CallPetFlyoutLines(lines)
-	if ns.SpellbookTabs or type(GetFlyoutInfo) ~= "function" then
+	if ns.SPELLBOOK_RETAIL_HOST or type(GetFlyoutInfo) ~= "function" then
 		return
 	end
 	local found = false

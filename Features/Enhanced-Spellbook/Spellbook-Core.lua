@@ -81,7 +81,7 @@ end
 
 -- Trainer-Recording.lua's events subscribe only once login shows its handlers loaded.
 local LOGIN_REGISTERED_EVENTS = { TRAINER_SHOW = true, TRAINER_UPDATE = true, TRAINER_CLOSED = true }
--- Spellbook-Tabs.lua subscribes ADDON_LOADED itself, only where it loads.
+-- Spellbook-Host-Modern.lua subscribes ADDON_LOADED itself, only where it loads.
 local OWNER_REGISTERED_EVENTS = { ADDON_LOADED = true }
 
 -- Heard with the Spellbook off: the spellbook tab attaches whenever the game's book loads, so switching on later finds it there.

@@ -329,8 +329,9 @@ function ns.ConditionalSummaries(macro)
 end
 
 --[[
-	The rows as /cast clauses for the macro text, { condition, nil, spell }, in order: "spec:2,mod:alt" and the
-	row's spell. Each casts on a plain target, never the macro's Target priority, since every clause would
+	The rows as /cast clauses for the macro text, { condition, nil, spell, row = true }, in order: "spec:2,mod:alt"
+	and the row's spell. row marks them for ns.MacroBody, which casts a row on every press even when the macro
+	casts once per combat or target. Each casts on a plain target, never the macro's Target priority, since every clause would
 	repeat the row's whole condition and fill the 255 bytes fast. A ranged row writes one clause per ranged
 	attack known, each with its weapon worn ("mod:shift,worn:Bows" Shoot Bow), like the Shoot macro's own line,
 	so a weapon swapped mid-fight needs no rewrite. A row with no spell, no condition this client knows, or a
@@ -348,12 +349,12 @@ function ns.ConditionalClauses(macro)
 			local condition = table.concat(parts, ",")
 			if row.ranged then
 				for _, attack in ipairs(ns.KnownRangedAttacks()) do
-					clauses[#clauses + 1] = { condition .. ",worn:" .. attack.wornName, nil, attack.name }
+					clauses[#clauses + 1] = { condition .. ",worn:" .. attack.wornName, nil, attack.name, row = true }
 				end
 			else
 				local text = ns.ConditionalSpellText(row)
 				if text then
-					clauses[#clauses + 1] = { condition, nil, text }
+					clauses[#clauses + 1] = { condition, nil, text, row = true }
 				end
 			end
 		end

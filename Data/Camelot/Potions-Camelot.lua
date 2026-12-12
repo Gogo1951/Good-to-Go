@@ -46,11 +46,20 @@ ns.POTIONS = {
 	-- Major Discolored Healing Potion (241650) is deliberately absent; it is a Season of Discovery item the Forever client still knows.
 }
 
+-- [itemId] = true, -- Name: what else it does
+ns.POTION_SIDE_EFFECTS = {
+	[4596] = true, -- Minor Discolored Healing Potion: heals, then hurts you for 75% of that over time as a poison or disease
+	[247239] = true, -- Lesser Discolored Healing Potion: heals, then hurts you for 75% of that over time as a poison or disease
+	[247240] = true, -- Discolored Healing Potion: heals, then hurts you for 75% of that over time as a poison or disease
+	[247241] = true, -- Greater Discolored Healing Potion: heals, then hurts you for 75% of that over time as a poison or disease
+	[247242] = true, -- Superior Discolored Healing Potion: heals, then hurts you for 75% of that over time as a poison or disease
+}
+
 --[[
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
+	2026-12-12, wago.tools, WoW Forever 1.60.1.71346
 
 Notes
 	- Every potion this client knows that restores health or mana instantly on the potion cooldown, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Health Potion and Mana Potion macros. Healing Amount and Mana Amount are each effect's low end (SpellEffect's EffectBasePointsF times 1 minus half its Variance, to the nearest whole point); requiredAlchemy is the Alchemy rank the tooltip requires.
@@ -61,6 +70,7 @@ Notes
 	- Superior Healing Potion (288896) and Superior Mana Potion (288897) are WoW Forever level-1 copies like the ones above, but no spell on this client creates them and QuestieDB's Forever item base lists no drop, vendor or quest for them, so they are left out as likely unobtainable. (It lists none for the copies above either; those rows predate this test.)
 	- Season of Discovery items are left out even though this client knows many of their IDs (any ID of 200000 or more that the Classic Era tables also hold): they live only in Data/Discovery/. Where a table would otherwise pick one up, a deliberately-absent line in the table says so.
 	- 17350, a nameless item that restores mana on the potion cooldown, is left out as likely unobtainable: it has no ItemSparse row on this build, no spell makes it, and QuestieDB lists no source.
+	- POTION_SIDE_EFFECTS lists the potions in POTIONS whose use spell's text says it also harms you or has side effects. Features/Macros-for-Consumables/Item-Cache.lua reads it (hasSideEffects), and the Health Potion and Mana Potion macros leave these out unless Include Potions with Side Effects is on in that macro's section. The Discolored Healing Potions' use spells say they heal, then hurt you over time as a poison or disease; SpellEffect's second effect puts that at 75% of the heal.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -115,6 +125,8 @@ wago.tools
 	https://wago.tools/db2/ItemXItemEffect?build=1.60.1.71346
 	https://wago.tools/db2/ItemEffect?build=1.60.1.71346
 	https://wago.tools/db2/SpellEffect?build=1.60.1.71346
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71346
+	https://wago.tools/db2/Spell?build=1.60.1.71346
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Forever/foreverItemDB.lua

@@ -227,9 +227,10 @@ L["TIP_EMPTY_CREATE"] = "가방에 %s이(가) 없습니다. %s을(를) 우클릭
 --[[
     The heading over the food the Food macro eats, at the top of the mini-map
     menu, with the item on the row beneath; with nothing to show,
-    MESSAGE_NO_ITEM takes the item's row.
+    MINIMAP_NO_FOOD takes the item's row.
 ]]
 L["MINIMAP_BEST_FOOD"] = "현재 음식"
+L["MINIMAP_NO_FOOD"] = "가방에 음식 매크로가 사용할 수 있는 음식이 없습니다."
 
 --[[
     The Ignore List block: its heading, the row that ignores the current food,
@@ -259,7 +260,8 @@ L["IGNORE_LIST_CLICK_HINT"] = "클릭하면 차단 목록에서 제거합니다.
 ]]
 L["MINIMAP_RESTOCKER_ITEM_COUNT"] = "%d / %d"
 L["MINIMAP_RESTOCKER_STOCKED"] = "축하합니다, 필요한 물품을 모두 갖췄습니다!"
-L["MINIMAP_RESTOCKER_EMPTY"] = "목록이 비어 있습니다."
+L["MINIMAP_RESTOCKER_EMPTY"] =
+	"목록이 비어 있습니다. 목록을 열어 기본 물품을 고르거나 아이템을 추가하세요."
 L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "부족하거나 다 떨어진 것이 없습니다."
 
 --[[
@@ -358,7 +360,7 @@ L["NOTE_POISONS_REPLACED"] = "기존 독을 자동으로 교체합니다."
 
 --[[
     One label per macro type, dropped as-is into MESSAGE_NO_ITEM ("No suitable
-    %s found...") from GtGNoItem and the mini-map menu. LABEL_WATER
+    %s found...") from GtGNoItem. LABEL_WATER
     is also the staples pop-up's Water checkbox.
 ]]
 
@@ -404,10 +406,12 @@ L["MENU_FEATURE_COUNT_OFF"] = "%d개 꺼짐"
 
 --[[
     The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
-    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
+    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK and MENU_CLOSE_SPELLBOOK are the Open or Close row of
+    the spellbook tab's hover menu.
 ]]
 L["MENU_SPELLBOOK_DESCRIPTION"] = "모든 주문의 원클릭 매크로를 항상 최신 상태로 유지합니다."
 L["MENU_OPEN_SPELLBOOK"] = "향상된 마법책 열기"
+L["MENU_CLOSE_SPELLBOOK"] = "향상된 마법책 닫기"
 
 -- A gray note under Hunter Macros in the mini-map menu when no pet food is in the bags.
 L["MENU_NO_PET_FOOD"] = "가방에 소환수 먹이가 없습니다."
@@ -488,12 +492,13 @@ L["INVENTORY_REPORT_TOTAL"] = "합계"
 L["OPTIONS_DESCRIPTION"] =
 	"최고의 음식, 물, 물약, 생명석으로 자동 갱신되는 매크로, 재료와 탄약을 자동으로 구매하고 은행에 보관하는 보충 목록, 클릭 한 번으로 시전하는 빠진 버프, 낮은 주문 레벨 알림, 그리고 모든 주문의 마우스오버 매크로."
 
--- Enhanced Spellbook: its tree label, its panel's description, and the print when it's off.
+-- Enhanced Spellbook: its tree label, its panel's description, and the prints when it's off or in combat.
 L["TAB_ENHANCED_SPELLBOOK"] = "향상된 마법책"
 L["OPTIONS_SPELLBOOK_DESCRIPTION"] =
 	"모든 직업 주문에 대한 마우스오버, 커서, 자신 시전 매크로를 새 마법책 탭에서 클릭 한 번으로 만들며, 매크로 문법은 몰라도 됩니다. 레벨업하거나 주문을 배우거나 특성을 바꾸면 자동으로 갱신됩니다. 우클릭하면 주시 대상, 시전 중지, 자동 공격, 소환수 공격, 장신구를 추가할 수 있습니다."
 L["SPELLBOOK_IS_OFF"] =
 	"향상된 마법책이 꺼져 있습니다. 설정 > 애드온 > Good to Go > 향상된 마법책에서 켜세요."
+L["SPELLBOOK_IN_COMBAT"] = "향상된 마법책은 전투가 끝나면 열립니다."
 
 -- Welcome Message
 L["OPTIONS_WELCOME_MESSAGE"] = "환영 메시지 활성화"
@@ -691,7 +696,7 @@ L["OPTIONS_RESTOCK_LAST_DESCRIPTION"] =
 ]]
 L["TAB_POTIONS_MANA_GEMS"] = "물약 및 마나 보석"
 L["OPTIONS_POTIONS_MANA_GEMS_DESCRIPTION"] =
-	"치유 물약, 마나 물약, 마나 보석 매크로는 가진 것 중 가장 좋은 것을 사용하며, 다 떨어질 때를 위한 대체 아이템도 넣어 둡니다."
+	"치유 물약, 마나 물약, 마나 보석 매크로는 가진 것 중 가장 좋은 것을 사용하며, 다 떨어질 때를 위한 예비 아이템 2개도 넣어 둡니다. 긴 전투에서는 아이콘이 잘못된 아이템을 표시할 수 있지만, 클릭하면 항상 가방에 있는 가장 좋은 아이템을 사용합니다."
 L["TAB_BANDAGES"] = "붕대"
 L["OPTIONS_BANDAGES_DESCRIPTION"] =
 	"붕대 매크로는 응급치료 숙련도로 쓸 수 있는 붕대 중 가장 많이 치유하는 붕대를 사용합니다."
@@ -700,27 +705,34 @@ L["OPTIONS_BANDAGES_SUMMARY"] =
 	"붕대를 매크로에서 빼려면 차단 목록에 추가하세요. 트롤의 빠른 재생 설정은 음식 및 음료 페이지에 있습니다."
 L["TAB_HEALTHSTONE"] = "생명석"
 L["OPTIONS_HEALTHSTONE_DESCRIPTION"] =
-	"생명석 매크로는 가장 좋은 생명석을 사용하며, 대체 아이템도 넣어 둡니다. 흑마법사는 우클릭으로 생명석을 만들고, 휠클릭으로 영혼의 샘을 만듭니다(배운 경우)."
+	"생명석 매크로는 가장 좋은 생명석을 사용하며, 예비 생명석도 넣어 둡니다. 흑마법사는 우클릭으로 생명석을 만들고, 휠클릭으로 영혼의 샘을 만듭니다(배운 경우). 레벨이 낮은 플레이어를 대상으로 지정하면 그 레벨에 맞는 생명석을 만듭니다."
 
--- Potions & Healthstones, the first section on Potions & Mana Gems.
-L["OPTIONS_POTIONS_HEADER"] = "물약 및 생명석"
-L["OPTIONS_POTIONS_DESCRIPTION"] =
-	"물약 및 생명석 매크로는 전투 중에 바뀔 수 없으므로, 각각 가장 좋은 아이템과 예비 아이템 2개를 담고 있습니다. 긴 전투에서는 아이콘이 잘못된 아이템을 표시할 수 있지만, 클릭하면 항상 가방에 있는 가장 좋은 아이템을 사용합니다."
-L["OPTIONS_POTIONS_USE_FOOD_AND_WATER"] = "비전투 시 물약 매크로에서 음식 및 물 사용"
-L["OPTIONS_POTIONS_USE_FOOD_AND_WATER_DESCRIPTION"] =
-	"전투 중이 아닐 때 치유 물약 매크로는 가장 좋은 음식을 먹고, 마나 물약 매크로는 가장 좋은 물을 마십니다. 전투 중에는 평소처럼 물약을 사용합니다. 소환수 음식과 창조 주문은 계속 음식 및 물 매크로가 담당합니다."
-L["OPTIONS_COMBINE_HEALTHSTONES"] = "생명석을 치유 물약 매크로에 결합"
-L["OPTIONS_COMBINE_HEALTHSTONES_DESCRIPTION"] =
-	"가장 좋은 생명석을 치유 물약 매크로의 하단에 추가하여, 한 번 누르면 물약과 생명석을 모두 사용합니다."
+-- Health Potions, the first section on Potions & Mana Gems.
+L["OPTIONS_HEALING_POTIONS_HEADER"] = "치유 물약"
+L["OPTIONS_POTIONS_USE_FOOD"] = "비전투 시 치유 물약 매크로에서 음식 사용"
+L["OPTIONS_POTIONS_USE_FOOD_DESCRIPTION"] =
+	"전투 중이 아닐 때 치유 물약 매크로는 가장 좋은 음식을 먹습니다. 전투 중에는 평소처럼 물약을 사용합니다. 소환수 음식과 창조 주문은 계속 음식 매크로가 담당합니다."
+-- Include Potions with Side Effects: the checkbox in both sections, each with its own description.
+L["OPTIONS_POTIONS_SIDE_EFFECTS"] = "부작용이 있는 물약 포함"
+L["OPTIONS_HEALTH_POTIONS_SIDE_EFFECTS_DESCRIPTION"] =
+	"치유 물약 매크로가 단점이 있는 물약도 사용하게 합니다. 예를 들어 회복 후 시간이 지나며 다시 피해를 주는 치유 물약입니다. 끄면 이런 물약은 제외합니다."
 
--- Mana Gems & Runes
-L["OPTIONS_MANA_GEMS_HEADER"] = "마나 보석 및 룬"
--- In both Mana Gem texts the two %s are the client's names for Demonic Rune and Dark Rune, in that order, each with its icon.
-L["OPTIONS_MANA_GEMS_DESCRIPTION_FORMAT"] =
-	"%s, %s, 그리고 몇몇 다른 마나 회복 아이템은 마나 보석과 재사용 대기시간을 공유합니다. 룬은 사용할 때 생명력이 소모되므로, 직접 추가하지 않으면 마나 보석 매크로는 이들을 모두 제외합니다."
+-- Mana Potions, the second section on Potions & Mana Gems.
+L["OPTIONS_MANA_POTIONS_HEADER"] = "마나 물약"
+-- The two %s are the client's names for Demonic Rune and Dark Rune, in that order, each with its icon.
 L["OPTIONS_INCLUDE_MANA_RUNES"] = "룬 및 기타 마나 회복 아이템을 마나 보석 매크로에 추가"
 L["OPTIONS_INCLUDE_MANA_RUNES_DESCRIPTION_FORMAT"] =
 	"%s, %s, 그리고 마나 보석과 재사용 대기시간을 공유하는 다른 마나 회복 아이템도 마나 보석과 함께 우선순위를 매겨, 그중 하나가 가장 좋은 선택이거나 보석이 다 떨어졌을 때 마나 보석 매크로가 이를 사용합니다."
+L["OPTIONS_POTIONS_USE_WATER"] = "비전투 시 마나 물약 매크로에서 물 사용"
+L["OPTIONS_POTIONS_USE_WATER_DESCRIPTION"] =
+	"전투 중이 아닐 때 마나 물약 매크로는 가장 좋은 물을 마십니다. 전투 중에는 평소처럼 물약을 사용합니다. 창조 주문은 계속 물 매크로가 담당합니다."
+L["OPTIONS_MANA_POTIONS_SIDE_EFFECTS_DESCRIPTION"] =
+	"마나 물약 매크로가 단점이 있는 물약도 사용하게 합니다. 예를 들어 무작위 부작용이 있는 물약입니다. 끄면 이런 물약은 제외합니다."
+
+-- Combine Healthstones, on the Healthstone page.
+L["OPTIONS_COMBINE_HEALTHSTONES"] = "생명석을 치유 물약 매크로에 결합"
+L["OPTIONS_COMBINE_HEALTHSTONES_DESCRIPTION"] =
+	"가장 좋은 생명석을 치유 물약 매크로의 하단에 추가하여, 한 번 누르면 물약과 생명석을 모두 사용합니다."
 
 -- Refresh Food Buffs Under, after the buff food rows on Food & Drinks: "Refresh Under", as Buff Duty names its timing.
 L["OPTIONS_REAPPLY"] = "음식 버프 갱신 기준 시간"
@@ -1598,14 +1610,14 @@ L["RESTOCKER_ADD_DUPLICATE"] = "이미 이 목록에 있습니다."
 --[[
     The bag menu on the control row, between the filter and the add box. The
     caption is all the closed menu shows and is its tooltip's title; it has
-    room for about 24 characters, and a longer one is cut off. NONE is the one
-    line the open menu holds when the bags have nothing the list lacks. Title
-    case and no terminal punctuation for both, like every menu entry.
+    room for about 24 characters, and a longer one is cut off. Title case and
+    no terminal punctuation, like every menu entry. ALL_LISTED is the tooltip's
+    body while the field is gray because the bags hold nothing the list lacks.
 ]]
 L["RESTOCKER_ADD_FROM_BAGS"] = "가방에서 아이템 추가"
 L["RESTOCKER_ADD_FROM_BAGS_TOOLTIP"] =
 	"가방에 있지만 아직 이 목록에 없는 모든 아이템으로, 바로 추가할 수 있습니다."
-L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "가방에 추가할 아이템이 없습니다."
+L["RESTOCKER_ADD_FROM_BAGS_ALL_LISTED"] = "가방에 있는 모든 아이템이 이미 이 목록에 있습니다."
 
 --[[
     The list bar across the top of the window: the selector, the characters on
@@ -1615,17 +1627,13 @@ L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "가방에 추가할 아이템이 없습니�
     LIST_SEPARATOR, which also joins them in the delete confirmation. Each
     name is colored by its class at the call site. Keep USED_BY short: the
     line shares its row with the selector and the Manage Lists button, and
-    truncates when it outgrows the space. LIST_USED_BY_NOTE is the gray note
-    under each list on the selector's menu, a sentence: its %s is the same
-    names joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("Katz and Aiek"),
-    or one name alone. MANAGE is that button's caption and the title of its
-    tooltip.
+    truncates when it outgrows the space. MANAGE is that button's caption and
+    the title of its tooltip.
 ]]
 L["RESTOCKER_PROFILE_LABEL"] = "목록"
 L["RESTOCKER_PROFILE_TOOLTIP"] =
 	"이 캐릭터가 사용할 보충 목록을 다른 목록으로 바꾸거나 새 목록을 시작합니다."
 L["RESTOCKER_USED_BY"] = "사용 중: %s"
-L["RESTOCKER_LIST_USED_BY_NOTE"] = "%s 님이 사용 중입니다."
 L["RESTOCKER_MANAGE"] = "목록 관리"
 L["RESTOCKER_MANAGE_TOOLTIP"] =
 	"새 목록을 시작하거나, 이 목록을 복사하거나 이름을 바꾸거나 삭제할 수 있습니다."
@@ -1806,6 +1814,11 @@ L["RESTOCKER_DEPOSIT_TOOLTIP_BODY"] =
 	"은행이 열려 있을 때 초과분을 은행에 보관하며, 유지 열이 0이면 전부 보관합니다."
 L["RESTOCKER_WITHDRAW_TOOLTIP_TITLE"] = "은행에서 꺼내기"
 L["RESTOCKER_WITHDRAW_TOOLTIP_BODY"] = "은행이 열려 있을 때 필요한 아이템을 은행에서 꺼냅니다."
+-- In its place on a client with a guild bank.
+L["RESTOCKER_WITHDRAW_TOOLTIP_BODY_GUILD"] =
+	"은행이나 길드 은행이 열려 있을 때 필요한 아이템을 그곳에서 꺼냅니다."
+-- One line per item a guild bank visit took; %s is the item and count, as RESTOCKER_STUCK_ITEM_FORMAT writes them.
+L["RESTOCKER_GUILD_BANK_TOOK"] = "길드 은행에서 %s을(를) 꺼냈습니다."
 
 -- Required-reputation control (per-item vendor gate).
 --[[
@@ -2494,9 +2507,6 @@ L["CHAT_CATEGORY_OPTIONS_RESET"] = "%s의 모든 매크로가 기본 옵션으�
 -- TRANSLATORS: %s is a spell's name, the gold title of its macro's part of a tile's tooltip, "GtG" on its right ("Immolate Macro").
 L["TOOLTIP_MACRO_HEADING"] = "%s 매크로"
 
--- Spellbook Tab Tooltip
-L["SPELLBOOK_TAB_DESCRIPTION"] = "직업 주문을 원클릭 매크로로 제공합니다."
--- The click line beneath it reuses MENU_OPEN_SPELLBOOK.
 L["TOOLTIP_KEY_CLICK"] = "클릭"
 -- What's Next rows' click lines: a spell row turns the Enhanced Spellbook to its tile, a pet ability row opens the Pet Spellbook tab.
 L["WHATS_NEXT_CLICK_SPELL"] = "향상된 마법책에서 보기"
@@ -2733,11 +2743,12 @@ L["CHAT_CONSUMABLE_MACRO_TOO_LONG"] =
 
 --[[
     Currency Replenish: the coins tab on the mailbox and its window
-    (Features/Currency-Replenish/). The tab's menu opens the window; the
+    (Features/Currency-Replenish/). The tab's menu opens or closes the window; the
     window's title is CURRENCY_REPLENISH // ADDON_SHORT_NAME.
 ]]
 L["CURRENCY_REPLENISH"] = "골드 보충"
 L["CURRENCY_REPLENISH_OPEN"] = "골드 보충 열기"
+L["CURRENCY_REPLENISH_CLOSE"] = "골드 보충 닫기"
 L["CURRENCY_REPLENISH_OPTIONS"] = "설정"
 L["CURRENCY_REPLENISH_ALL_SETTINGS"] = "골드 보충 전체 설정"
 
@@ -2766,7 +2777,7 @@ L["CURRENCY_REPLENISH_SEND_EXCESS"] = "초과분을 은행으로 보내기"
 L["CURRENCY_REPLENISH_REASON_SENDING"] = "보내는 중입니다."
 L["CURRENCY_REPLENISH_REASON_NO_BANK"] = "먼저 은행을 고르세요."
 L["CURRENCY_REPLENISH_REASON_NO_KEEPS"] = "먼저 목표 금액을 정하세요."
-L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "%s 이하."
+L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "목표 금액 %s 이하."
 L["CURRENCY_REPLENISH_REASON_FULL"] = "모두 충분합니다."
 -- In place of "Everyone is full." while this character is the only one recorded.
 L["CURRENCY_REPLENISH_REASON_ALONE"] = "다른 캐릭터로 접속하면 여기에 추가됩니다."

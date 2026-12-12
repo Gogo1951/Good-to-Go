@@ -35,8 +35,9 @@ local buffs = {} -- the entries this character can cast right now, built by Buil
 local selfEntries, selfLookup, selfBuffs = {}, {}, {}
 --[[
     One per ns.BUFF_DUTY_SELF_ITEMS row, the consumables any class keeps up
-    on itself (Winterfall Firewater), ids being its auras. selfItemBuffs holds
-    the ones turned on.
+    on itself (Winterfall Firewater), ids being its auras, plus the Well Fed,
+    Scrolls, Mage Scrolls and Elixirs category entries (BuffDuty.BuildLookup).
+    selfItemBuffs holds the ones turned on.
 ]]
 local selfItemEntries, selfItemBuffs = {}, {}
 --[[

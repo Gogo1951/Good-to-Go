@@ -77,13 +77,6 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 
 local COPPER_PER_GOLD = 10000
 
---[[
-    MIGRATION (remove after 2026-12-10)
-    The test builds' mail subject, which the inbox read still counts as the
-    bank's gold (Currency-Replenish-Records.lua).
-]]
-local OLD_MAIL_SUBJECT = "GtG: Gold"
-
 local function MoneyText(copper)
 	if type(copper) ~= "number" then
 		return tostring(copper)
@@ -156,7 +149,7 @@ local function AppendInbox(lines, CR)
 	local waiting, count = 0, 0
 	for index = 1, shown or 0 do
 		local _, _, _, subject, money = GetInboxHeaderInfo(index)
-		if (subject == CR.MAIL_SUBJECT or subject == OLD_MAIL_SUBJECT) and money and money > 0 then
+		if subject == CR.MAIL_SUBJECT and money and money > 0 then
 			waiting = waiting + money
 			count = count + 1
 		end

@@ -23,7 +23,8 @@ end
 	against a Conditionals row's or a right-click's. Neighboring clauses that cast the same spell share it
 	("[@mouseover,help,nodead][] Name"), and a lone clause with nothing to check drops its brackets, so a plain
 	cast stays "/cast Name". With reset ("combat", "target" or both as "combat/target") the line is a
-	/castsequence of each clause's spell then nothing, so it casts once until that reset. With a sequence
+	/castsequence of each clause's spell then nothing, so it casts once until that reset, except a Conditionals
+	row's clause (row = true), which stays a plain spell and casts on every press. With a sequence
 	({ reset, tail }, see ns.CastSequenceTail) it is a /castsequence whose own clauses go on through the tail
 	from their spell, starting over on the sequence's reset, and whose other clauses each cast their one spell,
 	as a /cast would.
@@ -34,17 +35,20 @@ local function CastLine(clauses, spellFor, reset, sequence)
 		local condition = Condition(clause[1])
 		local spell = clause[3] or spellFor(clause[2])
 		local own = clause.own == true
+		local row = clause.row == true
 		local last = groups[#groups]
-		if last and last.spell == spell and last.own == own then
+		if last and last.spell == spell and last.own == own and last.row == row then
 			last.condition = last.condition .. (condition ~= "" and condition or "[]")
 		else
-			groups[#groups + 1] = { condition = condition, spell = spell, own = own }
+			groups[#groups + 1] = { condition = condition, spell = spell, own = own, row = row }
 		end
 	end
 	local parts = {}
 	for i, group in ipairs(groups) do
 		local resetText, tail = reset, reset and ", NULL" or ""
-		if sequence then
+		if group.row and not sequence then
+			resetText, tail = nil, ""
+		elseif sequence then
 			resetText, tail = group.own and sequence.reset or nil, group.own and sequence.tail or ""
 		end
 		parts[i] = (group.condition ~= "" and group.condition .. " " or "")

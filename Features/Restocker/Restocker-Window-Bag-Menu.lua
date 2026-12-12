@@ -18,13 +18,14 @@ local L = ns.L
     on the pick, as a menu does, and the item is not in it the next time.
 
     Built on every open rather than kept, from the bags as they are then and
-    the list in use, so nothing has to be kept in step with either.
+    the list in use, so nothing has to be kept in step with either. With
+    nothing left to add, the field is gray and opens nothing; hovering it says
+    why (ns.RefreshRestockBagMenu).
 
-    The field is the window's own (ns.CreateRestockMenuField in
-    Restocker-Window-Widgets.lua). Restocker-Window-Header.lua places the field
-    on the row and sizes it.
+    The field is the window's dropdown (ns.CreateRestockDropdown in
+    Restocker-Window-Widgets.lua). Restocker-Window-Header.lua says how wide it
+    is and places it on the row.
 ]]
-local ARROW_SIZE = 16 -- the height of the row's fields
 
 --------------------------------------------------------------------------------
 -- Items
@@ -71,6 +72,7 @@ end
 
 ns.CloseRestockBagMenu = CloseBagMenu
 
+-- Only ever opened with something to add: with nothing, the field is gray and opens nothing (ns.RefreshRestockBagMenu).
 local function BagEntries()
 	local entries = {}
 	for _, item in ipairs(ItemsToAdd()) do
@@ -85,17 +87,13 @@ local function BagEntries()
 			end,
 		}
 	end
-	-- Still opens, on a line that can't be picked, so the click doesn't look broken.
-	if not entries[1] then
-		entries[1] = { kind = "note", left = L["RESTOCKER_ADD_FROM_BAGS_NONE"] }
-	end
 	return entries
 end
 
 --[[
     The field and its arrow open the menu, and close it again when it is already
     open. With an item in hand a click there is a drop instead, which the field
-    itself takes (ns.CreateRestockMenuField).
+    itself takes (ns.CreateRestockDropdown).
 ]]
 local function ToggleBagMenu(anchor)
 	if ns.RestockMenu:IsOpenFor(anchor) then
@@ -114,29 +112,52 @@ end
 -- Widget
 --------------------------------------------------------------------------------
 
-function ns.CreateRestockBagMenu(addonFrame, parent)
-	local field = ns.CreateRestockMenuField(parent, ARROW_SIZE, ToggleBagMenu)
+function ns.CreateRestockBagMenu(addonFrame, parent, width)
+	local field = ns.CreateRestockDropdown(parent, width, ToggleBagMenu)
 
 	--[[
 	    The caption is all the field ever shows: a pick is carried out, never
-	    held, so there is no chosen value for it to give way to. It is drawn in
-	    white, as the filter's hint is (the maintainer's ruling): a menu reads
-	    as something to open, where the add box's gray reads as somewhere to
-	    type. Anchored on both sides with no wrap, as the placeholders are, so a
-	    longer caption in another locale truncates inside the field instead of
-	    running under the arrow.
+	    held, so there is no chosen value for it to give way to. It is the
+	    dropdown's own text, white as the options panel's are (the maintainer's
+	    ruling: a menu reads as something to open, where the add box's gray
+	    reads as somewhere to type).
 	]]
-	local caption = field:CreateFontString(nil, "OVERLAY")
-	caption:SetFontObject("GameFontHighlight")
-	caption:SetPoint("LEFT", field, "LEFT", 4, 0)
-	caption:SetPoint("RIGHT", field.arrow, "LEFT", -2, 0)
-	caption:SetJustifyH("LEFT")
-	caption:SetWordWrap(false)
-	caption:SetText(L["RESTOCKER_ADD_FROM_BAGS"])
-	field.caption = caption
-
-	ns.SetupRestockerTooltip(field, L["RESTOCKER_ADD_FROM_BAGS"], L["RESTOCKER_ADD_FROM_BAGS_TOOLTIP"])
+	field:SetText(L["RESTOCKER_ADD_FROM_BAGS"])
+	field:SetTooltip(function(owner)
+		local body = field.nothingToAdd and L["RESTOCKER_ADD_FROM_BAGS_ALL_LISTED"]
+			or L["RESTOCKER_ADD_FROM_BAGS_TOOLTIP"]
+		ns.ShowRestockerTooltip(owner, L["RESTOCKER_ADD_FROM_BAGS"], body)
+	end)
+	--[[
+	    A disabled button runs no hover scripts unless told to, and the gray
+	    field still has to say why it's gray.
+	]]
+	for _, control in ipairs({ field.widget.button, field.widget.button_cover }) do
+		if control.SetMotionScriptsWhileDisabled then
+			control:SetMotionScriptsWhileDisabled(true)
+		end
+	end
 
 	addonFrame.bagMenu = field
 	return field
+end
+
+--[[
+    Gray while everything in the bags is already on the list, so the field
+    never opens onto an empty menu (Style Guide → MENUS: a control you can't
+    use right now is gray). Rechecked on every list redraw and every bag
+    change while the window is open, so it lights again as soon as something
+    new lands in the bags.
+]]
+function ns.RefreshRestockBagMenu()
+	local field = ns.restockWindow and ns.restockWindow.bagMenu
+	if not field then
+		return
+	end
+	local nothingToAdd = ItemsToAdd()[1] == nil
+	field.nothingToAdd = nothingToAdd
+	field.widget:SetDisabled(nothingToAdd)
+	if nothingToAdd then
+		CloseBagMenu()
+	end
 end

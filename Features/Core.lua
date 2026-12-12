@@ -96,6 +96,29 @@ if ns.FLAVOR ~= "Vanilla" then
 	table.insert(ns.EVENT_NAMES, "PLAYER_FOCUS_CHANGED")
 end
 
+--[[
+    A client with a guild bank: the Restocker's Take reaches it
+    (Features/Restocker/Restocker-Guild-Bank.lua). Classic Era and Season of
+    Discovery have none, so the Vanilla TOC leaves that file out and the flavor
+    rules them out here; every other client is read off the API. Its open and
+    close are heard through the interaction manager.
+]]
+ns.HAS_GUILD_BANK = ns.FLAVOR ~= "Vanilla"
+	and type(AutoStoreGuildBankItem) == "function"
+	and type(SplitGuildBankItem) == "function"
+	and type(GetGuildBankItemInfo) == "function"
+	and type(GetGuildBankItemLink) == "function"
+	and type(GetGuildBankTabInfo) == "function"
+	and type(GetNumGuildBankTabs) == "function"
+	and type(QueryGuildBankTab) == "function"
+	and type(Enum) == "table"
+	and type(Enum.PlayerInteractionType) == "table"
+	and Enum.PlayerInteractionType.GuildBanker ~= nil
+if ns.HAS_GUILD_BANK then
+	table.insert(ns.EVENT_NAMES, "PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
+	table.insert(ns.EVENT_NAMES, "PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
+end
+
 local KNOWN_EVENTS = {}
 for _, event in ipairs(ns.EVENT_NAMES) do
 	KNOWN_EVENTS[event] = true
@@ -414,6 +437,31 @@ local function KeepPoisonsMacro()
 	end
 end
 
+--[[
+    MIGRATION (remove after 2027-01-11)
+    Use Food & Water in Potion Macros Out of Combat became two checkboxes,
+    Use Food in the Health Potion macro and Use Water in the Mana Potion
+    macro. Every profile that had it on gets both on, and the old key goes.
+    Reads the raw saved table before AceDB fills in defaults, so every
+    character's profile moves at once. Nothing to stamp: with the old key
+    gone, a second run finds nothing.
+]]
+local function SplitPotionFoodAndWater()
+	local sv = _G[ns.SAVED_VARIABLES_NAME]
+	if type(sv) ~= "table" or type(sv.profiles) ~= "table" then
+		return
+	end
+	for _, profile in pairs(sv.profiles) do
+		if type(profile) == "table" and profile.potionsUseFoodAndWater ~= nil then
+			if profile.potionsUseFoodAndWater == true then
+				profile.potionsUseFood = true
+				profile.potionsUseWater = true
+			end
+			profile.potionsUseFoodAndWater = nil
+		end
+	end
+end
+
 --------------------------------------------------------------------------------
 -- Connoisseur & Restocker Handover
 --------------------------------------------------------------------------------
@@ -427,9 +475,9 @@ end
 
     Settings Good to Go has reshaped since land in today's shape, done here
     because the migrations that reshape them expire: the When to Use
-    dropdowns onto their checkboxes and level filter (Group-Context-Migration.lua),
-    the profile's Restock List onto the character's list choice, and every restock reminder onto Simple
-    (Restock-Reminders-Migration.lua). Profile keys Good to Go no longer has
+    dropdowns onto their checkboxes and level filter,
+    the profile's Restock List onto the character's list choice, every restock reminder onto Simple
+    (Restock-Reminders-Migration.lua), and Use Food & Water in Potion Macros onto its two checkboxes. Profile keys Good to Go no longer has
     (Prioritize Buff Food, Scroll Buffs and their modes, the item cache) stay
     behind.
 ]]
@@ -544,7 +592,7 @@ local CONNOISSEUR_IMPORTED = { [2] = true, declined = true }
 -- The account keys Good to Go keeps its own of; restocker is merged instead.
 local CONNOISSEUR_ACCOUNT_SKIPPED = { restocker = true, legacyImported = true, handover = true }
 
--- Each When to Use dropdown (<prefix>Mode) and the boxes its old mode leaves unticked, as Group-Context-Migration.lua.
+-- Each When to Use dropdown (<prefix>Mode) and the boxes its old mode leaves unticked.
 local CONNOISSEUR_USE_WHEN_PREFIXES = { "conjuredFirst", "petBuffFood" }
 local CONNOISSEUR_UNTICKED_BY_MODE = {
 	solo = { "party", "raid", "battleground" },
@@ -647,6 +695,11 @@ local function ApplyConnoisseurProfile(data, oldProfileName)
 			profile[prefix .. "Level"] = (mode == "leveling" or mode == "maxlevel") and mode or "any"
 		end
 	end
+	-- Use Food & Water in Potion Macros is one checkbox per potion macro now.
+	if old.potionsUseFoodAndWater ~= nil then
+		profile.potionsUseFood = old.potionsUseFoodAndWater == true
+		profile.potionsUseWater = old.potionsUseFoodAndWater == true
+	end
 	-- The Restock List this profile used becomes this character's choice, once the account step has brought it.
 	local restocker = ns.db.global.restocker
 	local lists = type(restocker) == "table" and restocker.lists
@@ -689,6 +742,9 @@ local function InitializeDatabase()
 	-- MIGRATION (remove after 2026-12-19): an account that had Good to Go keeps its Poisons macro.
 	KeepPoisonsMacro()
 
+	-- MIGRATION (remove after 2027-01-11): Use Food & Water in Potion Macros onto its two checkboxes.
+	SplitPotionFoodAndWater()
+
 	ns.db = LibStub("AceDB-3.0"):New(ns.SAVED_VARIABLES_NAME, ns.DATABASE_DEFAULTS)
 	PruneOtherClientCharacters()
 	UseOwnProfileWhenUnnamed()
@@ -699,9 +755,6 @@ local function InitializeDatabase()
 	ns.db.global.messageLanguageMigrated = true
 	-- MIGRATION (remove after 2026-12-19): stamps the account so KeepPoisonsMacro runs once, fresh installs included.
 	ns.db.global.poisonsDefaultMigrated = true
-
-	-- MIGRATION (remove after 2026-12-11): group settings onto the Solo / Party / Raid / Battleground checkboxes.
-	ns.MoveGroupSettingsOntoCheckboxes()
 
 	--[[
 	    MIGRATION (remove after 2026-12-13): every restock reminder back onto Simple, once. Tested for: a /reload
@@ -772,7 +825,7 @@ end
 ]]
 eventFrame:SetScript("OnEvent", function(_, event, ...)
 	-- Diagnostics event-log tap; the boolean is read first so logging-off is free.
-	if ns.diagnostics and ns.diagnostics.logging then
+	if ns.diagnostics.logging then
 		ns:LogEvent(event, ...)
 	end
 

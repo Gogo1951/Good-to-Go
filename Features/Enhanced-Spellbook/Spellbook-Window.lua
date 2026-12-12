@@ -265,6 +265,11 @@ function ns.ToggleSpellbookWindow()
 		ns:PrintMessage(L["SPELLBOOK_IS_OFF"])
 		return
 	end
+	-- Its tiles make and edit macros, which combat locks, so it opens only out of combat; closing always works.
+	if not (window and window:IsShown()) and InCombatLockdown() then
+		ns:PrintMessage(L["SPELLBOOK_IN_COMBAT"])
+		return
+	end
 	if not window then
 		CreateWindow()
 	end
@@ -280,7 +285,71 @@ function ns.OnSpellbookWindowToggled(fn)
 	listeners[#listeners + 1] = fn
 end
 
--- Closes the window, for the Spellbook's switch turning off (ns.SetSpellbookEnabled).
+--------------------------------------------------------------------------------
+-- Side Tab
+--------------------------------------------------------------------------------
+
+--[[
+	The tab off the game's spellbook, Menu-Kit's side tab (Style Guide → WINDOWS → Side Tabs): the kit builds,
+	places, stacks and lights it. Each host file names the book frame it hangs off now, or nil while it should
+	hide (ns.SetSpellbookTabHost), and calls ns.SyncSpellbookTab on the book's own events. A click toggles the
+	window; resting on it opens a menu to open or close the window or reach the Enhanced Spellbook's options.
+	Built the first time there's a book to hang it off.
+]]
+local sideTab, sideTabHost
+
+local function SideTabMenu()
+	local Kit = ns.MenuKit
+	local shown = ns.IsSpellbookWindowShown()
+	return {
+		Kit.MenuHeader(L["TAB_ENHANCED_SPELLBOOK"]),
+		Kit.Spacer(),
+		{
+			kind = "action",
+			left = shown and L["MENU_CLOSE_SPELLBOOK"] or L["MENU_OPEN_SPELLBOOK"],
+			closes = true,
+			onClick = ns.ToggleSpellbookWindow,
+		},
+		{ kind = "spacer" },
+		{ kind = "separator" },
+		{
+			kind = "action",
+			left = L["MENU_OPTIONS"],
+			closes = true,
+			onClick = function()
+				ns:OpenOptionsPanel("Spellbook")
+			end,
+		},
+	}
+end
+
+function ns.SetSpellbookTabHost(host)
+	sideTabHost = host
+end
+
+function ns.SyncSpellbookTab()
+	if not sideTab then
+		if not (sideTabHost and sideTabHost()) then
+			return
+		end
+		sideTab = ns.MenuKit.CreateSideTab({
+			name = "GoodToGoSpellbookTab",
+			icon = ICON_ADDON,
+			host = sideTabHost,
+			onClick = function()
+				ns.ToggleSpellbookWindow()
+				sideTab:SetLit(ns.IsSpellbookWindowShown())
+			end,
+			menu = SideTabMenu,
+		})
+	end
+	sideTab:SetLit(ns.IsSpellbookWindowShown())
+	sideTab:Sync()
+end
+
+ns.OnSpellbookWindowToggled(ns.SyncSpellbookTab)
+
+-- Closes the window, for the Spellbook's switch turning off (ns.SetSpellbookEnabled) and for combat starting.
 function ns.HideSpellbookWindow()
 	if window then
 		window:Hide()

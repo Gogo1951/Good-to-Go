@@ -34,13 +34,14 @@ local L = ns.L
     a long consumable name rather than at the edge of truncation. MAX_* is a
     sanity ceiling for a corrupt saved value, not a real limit.
 
-    Both height numbers include the title and the header above the list.
+    Both height numbers include the title, the header above the list and the
+    footer below it, each band of controls ns.RESTOCK_CONTROL.BAND_HEIGHT tall.
 ]]
 local DEFAULT_WIDTH = 976
-local DEFAULT_HEIGHT = 448
+local DEFAULT_HEIGHT = 468
 local BANDS = ns.RESTOCK_WINDOW_BANDS
 local MIN_WIDTH = 176 + 16 + 710 + BANDS.INSET_LEFT + BANDS.INSET_RIGHT + 8 + 26
-local MIN_HEIGHT = 304
+local MIN_HEIGHT = 324
 local MAX_WIDTH = 1600
 local MAX_HEIGHT = 1200
 
@@ -448,11 +449,10 @@ function ns.CreateRestockWindow()
 	]]
 	ns.CreateRestockWindowFooter(addonFrame)
 	CreateResizeGrip(addonFrame)
+	-- The two dropdowns are AceGUI's, which a skin dresses as it dresses the options panel's.
 	ns.ApplyRestockerElvUISkin({
 		addonFrame.filterBox,
-		bar.selector,
 		bar.renameBox,
-		addonFrame.bagMenu,
 		addonFrame.editBox,
 	}, {
 		bar.manageButton,

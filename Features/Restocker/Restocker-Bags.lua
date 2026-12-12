@@ -15,8 +15,8 @@ ns.restockCountedBags = {}
 local BagDefinition = {}
 BagDefinition.__index = BagDefinition
 
-local bankBags = {}
-local bankBagsReversed = {}
+local bankBags = {} -- filled by ns.LoadRestockBankBags
+local bankBagsReversed = {} -- filled by ns.LoadRestockBankBags
 
 -- Defined near the end of this file; forward-declared for the slot scans that call it first.
 local GetRestockContainerItemInfo

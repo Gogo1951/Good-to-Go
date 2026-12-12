@@ -353,10 +353,11 @@ function BuffDuty.BuildLookup()
 	    Mage Scrolls, for a Mage wherever the flavor has them (WoW Forever):
 	    one entry for every Mage scroll, offered as an icon per scroll in your
 	    bags (Buff-Duty-Scrolls.lua). Named on the panel as Mage Scrolls, with
-	    Scroll of Comprehension's buff for its icon. Shows When Missing by
-	    default.
+	    Scroll of Comprehension's buff for its icon, read off the data's first
+	    row. Shows When Missing by default.
 	]]
-	local mageScrollIds = LiveIds({ 435563 })
+	local comprehension = ns.MAGE_SCROLL_DATA and ns.MAGE_SCROLL_DATA[1]
+	local mageScrollIds = LiveIds({ comprehension and comprehension[5] })
 	if ns.MAGE_SCROLL_DATA and select(2, UnitClass("player")) == "MAGE" and mageScrollIds[1] then
 		selfItemEntries[#selfItemEntries + 1] = {
 			key = "mageScrolls",

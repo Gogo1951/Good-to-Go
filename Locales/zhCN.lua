@@ -227,9 +227,10 @@ L["TIP_EMPTY_CREATE"] = "你的背包里没有%s了。右键点击 %s 制造一�
 --[[
     The heading over the food the Food macro eats, at the top of the mini-map
     menu, with the item on the row beneath; with nothing to show,
-    MESSAGE_NO_ITEM takes the item's row.
+    MINIMAP_NO_FOOD takes the item's row.
 ]]
 L["MINIMAP_BEST_FOOD"] = "当前食物"
+L["MINIMAP_NO_FOOD"] = "背包中没有食物宏可以使用的食物。"
 
 --[[
     The Ignore List block: its heading, the row that ignores the current food,
@@ -259,7 +260,7 @@ L["IGNORE_LIST_CLICK_HINT"] = "点击将其移出你的忽略列表。"
 ]]
 L["MINIMAP_RESTOCKER_ITEM_COUNT"] = "%d / %d"
 L["MINIMAP_RESTOCKER_STOCKED"] = "恭喜，你的补给已全部备齐！"
-L["MINIMAP_RESTOCKER_EMPTY"] = "你的清单是空的。"
+L["MINIMAP_RESTOCKER_EMPTY"] = "你的清单是空的。打开它来挑选基础物资或添加物品。"
 L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "没有快用完或已用完的物品。"
 
 --[[
@@ -355,7 +356,7 @@ L["NOTE_POISONS_REPLACED"] = "自动替换旧毒药。"
 
 --[[
     One label per macro type, dropped as-is into MESSAGE_NO_ITEM ("No suitable
-    %s found...") from GtGNoItem and the mini-map menu. LABEL_WATER
+    %s found...") from GtGNoItem. LABEL_WATER
     is also the staples pop-up's Water checkbox.
 ]]
 
@@ -401,10 +402,12 @@ L["MENU_FEATURE_COUNT_OFF"] = "%d 项关闭"
 
 --[[
     The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
-    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
+    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK and MENU_CLOSE_SPELLBOOK are the Open or Close row of
+    the spellbook tab's hover menu.
 ]]
 L["MENU_SPELLBOOK_DESCRIPTION"] = "为每个法术提供一键宏，并始终保持最新。"
 L["MENU_OPEN_SPELLBOOK"] = "打开增强法术书"
+L["MENU_CLOSE_SPELLBOOK"] = "关闭增强法术书"
 
 -- A gray note under Hunter Macros in the mini-map menu when no pet food is in the bags.
 L["MENU_NO_PET_FOOD"] = "背包中没有宠物食物。"
@@ -484,11 +487,12 @@ L["INVENTORY_REPORT_TOTAL"] = "总计"
 L["OPTIONS_DESCRIPTION"] =
 	"自动更新的宏，总是使用你最好的食物、水、药水和治疗石；自动购买材料和弹药并存入银行的补货清单；一键施放缺失的增益；低等级法术提醒；以及为每个法术生成的鼠标悬停宏。"
 
--- Enhanced Spellbook: its tree label, its panel's description, and the print when it's off.
+-- Enhanced Spellbook: its tree label, its panel's description, and the prints when it's off or in combat.
 L["TAB_ENHANCED_SPELLBOOK"] = "增强法术书"
 L["OPTIONS_SPELLBOOK_DESCRIPTION"] =
 	"在法术书的新标签页中一键为每个职业法术生成鼠标悬停、光标和自我施法宏，无需任何宏语法。它们会随着你升级、训练和切换天赋自动更新。右键点击可添加焦点、停止施法、自动攻击、宠物攻击或饰品。"
 L["SPELLBOOK_IS_OFF"] = "增强法术书已关闭。请在 选项 > 插件 > Good to Go > 增强法术书 中开启。"
+L["SPELLBOOK_IN_COMBAT"] = "增强法术书将在战斗结束后打开。"
 
 -- Welcome Message
 L["OPTIONS_WELCOME_MESSAGE"] = "启用欢迎消息"
@@ -682,7 +686,7 @@ L["OPTIONS_RESTOCK_LAST_DESCRIPTION"] =
 ]]
 L["TAB_POTIONS_MANA_GEMS"] = "药水与法力宝石"
 L["OPTIONS_POTIONS_MANA_GEMS_DESCRIPTION"] =
-	"你的治疗药水、法力药水和法力宝石宏会使用你身上最好的物品，并备有用完时的替补。"
+	"你的治疗药水、法力药水和法力宝石宏会使用你身上最好的物品，并备有两个用完时的备用物品。在长时间的战斗中，图标可能显示错误的物品，但点击总会使用你背包中最好的那个。"
 L["TAB_BANDAGES"] = "绷带"
 L["OPTIONS_BANDAGES_DESCRIPTION"] =
 	"你的绷带宏会在你的急救技能允许的绷带中，使用治疗量最高的那种。"
@@ -691,27 +695,34 @@ L["OPTIONS_BANDAGES_SUMMARY"] =
 	"要让某种绷带不进入宏，请将其加入忽略列表。巨魔的快速再生选项位于食物与饮料页面。"
 L["TAB_HEALTHSTONE"] = "治疗石"
 L["OPTIONS_HEALTHSTONE_DESCRIPTION"] =
-	"你的治疗石宏会使用你最好的治疗石，并备有替补。术士右键点击可制造一块，中键点击可制造灵魂之井（如果你已学会）。"
+	"你的治疗石宏会使用你最好的治疗石，并备有备用的治疗石。术士右键点击可制造一块，中键点击可制造灵魂之井（如果你已学会）。以等级较低的玩家为目标，可制造适合其等级的治疗石。"
 
--- Potions & Healthstones, the first section on Potions & Mana Gems.
-L["OPTIONS_POTIONS_HEADER"] = "药水与治疗石"
-L["OPTIONS_POTIONS_DESCRIPTION"] =
-	"你的药水和治疗石宏在战斗中无法更改，所以每个宏都带着你最好的物品和两个备用物品。在长时间的战斗中，图标可能显示错误的物品，但点击总会使用你背包中最好的那个。"
-L["OPTIONS_POTIONS_USE_FOOD_AND_WATER"] = "非战斗时在药水宏中使用食物与水"
-L["OPTIONS_POTIONS_USE_FOOD_AND_WATER_DESCRIPTION"] =
-	"非战斗时，你的治疗药水宏会食用你最好的食物，法力药水宏会饮用你最好的水。战斗中则照旧使用你的药水。宠物食物和魔法制造仍保留在食物和水宏中。"
-L["OPTIONS_COMBINE_HEALTHSTONES"] = "将治疗石合并到治疗药水宏中"
-L["OPTIONS_COMBINE_HEALTHSTONES_DESCRIPTION"] =
-	"将你最好的治疗石添加到治疗药水宏的底部，这样按一次即可同时使用药水和治疗石。"
+-- Health Potions, the first section on Potions & Mana Gems.
+L["OPTIONS_HEALING_POTIONS_HEADER"] = "治疗药水"
+L["OPTIONS_POTIONS_USE_FOOD"] = "非战斗时在治疗药水宏中使用食物"
+L["OPTIONS_POTIONS_USE_FOOD_DESCRIPTION"] =
+	"非战斗时，你的治疗药水宏会食用你最好的食物。战斗中则照旧使用你的药水。宠物食物和魔法制造仍保留在食物宏中。"
+-- Include Potions with Side Effects: the checkbox in both sections, each with its own description.
+L["OPTIONS_POTIONS_SIDE_EFFECTS"] = "包含有副作用的药水"
+L["OPTIONS_HEALTH_POTIONS_SIDE_EFFECTS_DESCRIPTION"] =
+	"让你的治疗药水宏也使用有缺点的药水，例如治疗后会在一段时间内反过来伤害你的治疗药水。关闭时则不使用它们。"
 
--- Mana Gems & Runes
-L["OPTIONS_MANA_GEMS_HEADER"] = "法力宝石与符文"
--- In both Mana Gem texts the two %s are the client's names for Demonic Rune and Dark Rune, in that order, each with its icon.
-L["OPTIONS_MANA_GEMS_DESCRIPTION_FORMAT"] =
-	"%s、%s以及另外几种法力物品，都与法力宝石共享冷却时间。符文使用时会消耗生命值，因此除非你选择加入，否则法力宝石宏不会包含其中任何一种。"
+-- Mana Potions, the second section on Potions & Mana Gems.
+L["OPTIONS_MANA_POTIONS_HEADER"] = "法力药水"
+-- The two %s are the client's names for Demonic Rune and Dark Rune, in that order, each with its icon.
 L["OPTIONS_INCLUDE_MANA_RUNES"] = "将符文与其他法力物品加入法力宝石宏"
 L["OPTIONS_INCLUDE_MANA_RUNES_DESCRIPTION_FORMAT"] =
 	"将你的%s、%s，以及任何其他与法力宝石共享冷却时间的法力物品，和你的法力宝石一同排序，这样当其中某件物品是你的最佳选择，或你的法力宝石用完时，法力宝石宏就会使用该物品。"
+L["OPTIONS_POTIONS_USE_WATER"] = "非战斗时在法力药水宏中使用水"
+L["OPTIONS_POTIONS_USE_WATER_DESCRIPTION"] =
+	"非战斗时，你的法力药水宏会饮用你最好的水。战斗中则照旧使用你的药水。魔法制造仍保留在水宏中。"
+L["OPTIONS_MANA_POTIONS_SIDE_EFFECTS_DESCRIPTION"] =
+	"让你的法力药水宏也使用有缺点的药水，例如带有随机副作用的药水。关闭时则不使用它们。"
+
+-- Combine Healthstones, on the Healthstone page.
+L["OPTIONS_COMBINE_HEALTHSTONES"] = "将治疗石合并到治疗药水宏中"
+L["OPTIONS_COMBINE_HEALTHSTONES_DESCRIPTION"] =
+	"将你最好的治疗石添加到治疗药水宏的底部，这样按一次即可同时使用药水和治疗石。"
 
 -- Refresh Food Buffs Under, after the buff food rows on Food & Drinks: "Refresh Under", as Buff Duty names its timing.
 L["OPTIONS_REAPPLY"] = "食物增益剩余低于此值时补充"
@@ -1554,13 +1565,13 @@ L["RESTOCKER_ADD_DUPLICATE"] = "已在此清单中。"
 --[[
     The bag menu on the control row, between the filter and the add box. The
     caption is all the closed menu shows and is its tooltip's title; it has
-    room for about 24 characters, and a longer one is cut off. NONE is the one
-    line the open menu holds when the bags have nothing the list lacks. Title
-    case and no terminal punctuation for both, like every menu entry.
+    room for about 24 characters, and a longer one is cut off. Title case and
+    no terminal punctuation, like every menu entry. ALL_LISTED is the tooltip's
+    body while the field is gray because the bags hold nothing the list lacks.
 ]]
 L["RESTOCKER_ADD_FROM_BAGS"] = "从背包添加物品"
 L["RESTOCKER_ADD_FROM_BAGS_TOOLTIP"] = "你背包中尚未加入此清单的所有物品，随时可以添加。"
-L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "背包中没有可添加的物品。"
+L["RESTOCKER_ADD_FROM_BAGS_ALL_LISTED"] = "背包中的所有物品都已在此清单中。"
 
 --[[
     The list bar across the top of the window: the selector, the characters on
@@ -1570,16 +1581,12 @@ L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "背包中没有可添加的物品。"
     LIST_SEPARATOR, which also joins them in the delete confirmation. Each
     name is colored by its class at the call site. Keep USED_BY short: the
     line shares its row with the selector and the Manage Lists button, and
-    truncates when it outgrows the space. LIST_USED_BY_NOTE is the gray note
-    under each list on the selector's menu, a sentence: its %s is the same
-    names joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("Katz and Aiek"),
-    or one name alone. MANAGE is that button's caption and the title of its
-    tooltip.
+    truncates when it outgrows the space. MANAGE is that button's caption and
+    the title of its tooltip.
 ]]
 L["RESTOCKER_PROFILE_LABEL"] = "清单"
 L["RESTOCKER_PROFILE_TOOLTIP"] = "为此角色切换到其他补货清单，或新建一个清单。"
 L["RESTOCKER_USED_BY"] = "使用者：%s"
-L["RESTOCKER_LIST_USED_BY_NOTE"] = "%s 正在使用。"
 L["RESTOCKER_MANAGE"] = "管理清单"
 L["RESTOCKER_MANAGE_TOOLTIP"] = "新建一个清单，或复制、重命名、删除此清单。"
 --[[
@@ -1756,6 +1763,10 @@ L["RESTOCKER_DEPOSIT_TOOLTIP_BODY"] =
 	"银行打开时，将多余的物品存入银行；若保留栏填写 0，则全部存入。"
 L["RESTOCKER_WITHDRAW_TOOLTIP_TITLE"] = "从银行取出"
 L["RESTOCKER_WITHDRAW_TOOLTIP_BODY"] = "银行打开时，从银行取出所需物品。"
+-- In its place on a client with a guild bank.
+L["RESTOCKER_WITHDRAW_TOOLTIP_BODY_GUILD"] = "你的银行或公会银行打开时，从中取出所需物品。"
+-- One line per item a guild bank visit took; %s is the item and count, as RESTOCKER_STUCK_ITEM_FORMAT writes them.
+L["RESTOCKER_GUILD_BANK_TOOK"] = "已从公会银行取出%s。"
 
 -- Required-reputation control (per-item vendor gate).
 --[[
@@ -2417,9 +2428,6 @@ L["CHAT_CATEGORY_OPTIONS_RESET"] = "%s中的所有宏都已恢复为默认选项
 -- TRANSLATORS: %s is a spell's name, the gold title of its macro's part of a tile's tooltip, "GtG" on its right ("Immolate Macro").
 L["TOOLTIP_MACRO_HEADING"] = "%s宏"
 
--- Spellbook Tab Tooltip
-L["SPELLBOOK_TAB_DESCRIPTION"] = "把你的职业法术做成一键宏。"
--- The click line beneath it reuses MENU_OPEN_SPELLBOOK.
 L["TOOLTIP_KEY_CLICK"] = "点击"
 -- What's Next rows' click lines: a spell row turns the Enhanced Spellbook to its tile, a pet ability row opens the Pet Spellbook tab.
 L["WHATS_NEXT_CLICK_SPELL"] = "在增强法术书中显示"
@@ -2646,11 +2654,12 @@ L["CHAT_CONSUMABLE_MACRO_TOO_LONG"] =
 
 --[[
     Currency Replenish: the coins tab on the mailbox and its window
-    (Features/Currency-Replenish/). The tab's menu opens the window; the
+    (Features/Currency-Replenish/). The tab's menu opens or closes the window; the
     window's title is CURRENCY_REPLENISH // ADDON_SHORT_NAME.
 ]]
 L["CURRENCY_REPLENISH"] = "货币补充"
 L["CURRENCY_REPLENISH_OPEN"] = "打开货币补充"
+L["CURRENCY_REPLENISH_CLOSE"] = "关闭货币补充"
 L["CURRENCY_REPLENISH_OPTIONS"] = "选项"
 L["CURRENCY_REPLENISH_ALL_SETTINGS"] = "货币补充全部设置"
 
@@ -2679,7 +2688,7 @@ L["CURRENCY_REPLENISH_SEND_EXCESS"] = "将多余部分寄给银行"
 L["CURRENCY_REPLENISH_REASON_SENDING"] = "正在发送。"
 L["CURRENCY_REPLENISH_REASON_NO_BANK"] = "请先选择银行。"
 L["CURRENCY_REPLENISH_REASON_NO_KEEPS"] = "请先设置你的目标金额。"
-L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "不超过%s。"
+L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "不超过你的目标金额%s。"
 L["CURRENCY_REPLENISH_REASON_FULL"] = "大家都已满。"
 -- In place of "Everyone is full." while this character is the only one recorded.
 L["CURRENCY_REPLENISH_REASON_ALONE"] = "登录你的其他角色即可将其添加到这里。"

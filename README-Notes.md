@@ -112,6 +112,12 @@
 - **Instead:** The Currency Replenish window opens docked beside the mailbox every time and doesn't move.
 - **Why:** It belongs to the mailbox, so the maintainer keeps it beside it.
 
+### Restock List Keep box fits three digits, takes five
+
+- **Departs from:** WINDOWS → Tables, a number column is as wide as the widest value it can hold, with its head right-aligned over the values.
+- **Instead:** The Keep box is wide enough to show three digits ("100") and still takes up to five, so a Staples ammo pick past 999 scrolls inside it. The Keep heading is left-aligned with the box's front edge.
+- **Why:** The maintainer gives the room to the item name; a list's amounts are almost always three digits or fewer.
+
 ## Tabled
 
 - Move the Restock List, Staples and Enhanced Spellbook windows off the game's framed window onto the menu plate, drawn on the wireframe before any code.
@@ -126,3 +132,4 @@
 - **Spell rank lines say "Learn Now" or "At Trainer Now" in place of "Trainer":** declined in the UX Review of 2026-12-10. A rank isn't always learned at a trainer; it can come from a quest or a book.
 - **The Restock List shows what a restock will cost:** declined in the UX Review of 2026-12-10.
 - **A Bag Space check in the Readiness Report:** declined in the UX Review of 2026-12-10.
+- **Group Readiness at a ready check, listing who in the group is missing food or flasks:** declined in the UX Review of 2026-12-12. The Readiness Report checks only you.

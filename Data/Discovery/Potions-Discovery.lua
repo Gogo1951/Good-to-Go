@@ -38,11 +38,16 @@ ns.POTIONS = {
 	[9144] = { 1, 1, nil, nil, 35, 250, 5, 0 }, -- Wildvine Potion
 }
 
+-- [itemId] = true, -- Name: what else it does
+ns.POTION_SIDE_EFFECTS = {
+	[241650] = true, -- Major Discolored Healing Potion: heals, then hurts you for a share of that over time as a poison or disease
+}
+
 --[[
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, Season of Discovery 1.15.9.71313
+	2026-12-12, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- Every potion this client knows that restores health or mana instantly on the potion cooldown, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Health Potion and Mana Potion macros. Healing Amount and Mana Amount are each effect's low end; requiredAlchemy is the Alchemy rank the tooltip requires.
@@ -51,6 +56,7 @@ Notes
 	- The family is every item whose use spell is on the potion cooldown (category 4) and heals or restores mana. Beyond these rows that finds Holy Spring Water, the rage potions, Deprecated Potion of Lesser Invulnerability (Fix) (2462), and 17350, a mana potion with no ItemSparse row (no name) and no source in QuestieDB's Classic items or Season of Discovery item base, so likely unobtainable; none is added.
 	- Eye of the Storm (1956) is not a zone here: this client has none, and the draughts' text says only PvP battlegrounds.
 	- Wildvine Potion (9144) is a Classic Era item the Classic Era report confirms, copied in; its 0 to 1,500 health and mana is entered as 1 and 1 so it ranks below every other potion. Season of Discovery's Greater and Major Healing Potions (223914, 223913) and Major Discolored Healing Potion (241650) came from the Classic Era tables on wago.tools (build 1.15.9.70003), and the Season of Discovery report's tooltips confirm their amounts.
+	- POTION_SIDE_EFFECTS lists the potions in POTIONS whose use spell's text says it also harms you or has side effects. Features/Macros-for-Consumables/Item-Cache.lua reads it (hasSideEffects), and the Health Potion and Mana Potion macros leave these out unless Include Potions with Side Effects is on in that macro's section. Major Discolored Healing Potion's use spell says it heals, then hurts you for a share of that over time as a poison or disease. This build's SpellEffect holds 0 for both amounts, so the share isn't given here.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -78,6 +84,10 @@ wago.tools
 	https://wago.tools/db2/SpellDuration?build=1.15.9.70576
 	https://wago.tools/db2/Item?build=1.15.9.71313
 	https://wago.tools/db2/SpellName?build=1.15.9.71313
+	https://wago.tools/db2/ItemSparse?build=1.15.9.71313
+	https://wago.tools/db2/ItemEffect?build=1.15.9.71313
+	https://wago.tools/db2/Spell?build=1.15.9.71313
+	https://wago.tools/db2/SpellEffect?build=1.15.9.71313
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicItemDB.lua

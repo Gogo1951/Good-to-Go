@@ -484,13 +484,6 @@ ns.BUFF_DUTY_WEAPON_HANDS = {
 	WARLOCK = { MAIN },
 }
 
---[[
-    Every other temporary weapon enchant, for any class: oils, sharpening
-    stones, weightstones, fishing lures. weapon types is the item spell's
-    weapon-subclass mask (0 for any weapon but a fishing pole); kind is the
-    Weapon Buffs panel group it's listed under, and item level ranks it there
-    and in the window, strongest first.
-]]
 local OIL, STONE, LURE = "OIL", "STONE", "LURE"
 local IN_BLACKFATHOM_DEEPS = { instances = { 48 } } -- Blackfathom Deeps
 
@@ -536,12 +529,6 @@ ns.BUFF_DUTY_WEAPON_ITEMS = {
 	{ 20750, 40, 2627, 0, OIL, 50 }, -- Wizard Oil
 }
 
---[[
-    A weapon here carries two temporary enchants at once: an imbue (a poison,
-    a shaman imbue, or one of the items below) and an oil or stone. Each hand
-    is asked about the two separately. Unset on every other client, where a
-    weapon holds one.
-]]
 ns.WEAPON_ENCHANTS_STACK = true
 
 -- The weapon items whose enchant goes in the imbue layer, beside a poison's, a shaman imbue's or a warlock stone's.
@@ -629,6 +616,8 @@ Notes
 	- Left out from that check: the other twelve Scrolls of Imbue, which neither QuestieDB nor any spell here gives a source for, so likely unobtainable for now; Creeping Anguish and Creeping Torment, poisons whose creating spells nobody can learn; Season of Discovery's poisons (Sebacious, Numbing, Atrophic, Occult) and its other weapon items, whose IDs this client's tables carry just as the Classic Era client's do; and the Wide-Brimmed Fishing Hat, whose lure only works while the hat is worn, and which using from the bags would put on instead.
 	- Camper's Lure (291005) is new in build 1.60.1.71037: its spell (1331725) enchants a fishing pole (enchant 8773, Fishing +60 for 5 minutes), and QuestieDB has it dropping from two objects (612090, 612092). Like Nightcrawlers it needs Fishing 50, which no lure row records. It binds when picked up.
 	- WEAPON_ENCHANTS_STACK and BUFF_DUTY_WEAPON_IMBUE_ITEMS: on this client a weapon carries an imbue and an oil or stone at once. Blizzard's Rogue and Warlock class deep dive says poisons "can now be applied to weapons at the same time as temporary enchantments like Weightstones and Sharpening Stones", and that Firestone and Spellstone now apply weapon imbues that stack with Wizard Oil. Shaman guides (Conquest Capped, LFCarry, 2026-11-07) say the four imbues stack with sharpening stones, weightstones and wizard oils. This client's C_Item.GetWeaponEnchantInfo(weaponSlot) returns a list per hand, each entry with an enchantType (Temporary or Imbue). The window files each enchant by the row that puts it on (imbue for the poisons, shaman imbues, warlock stones and the items listed, temporary for every other weapon item), and by enchantType for an enchant no row names. The Scrolls of Imbue are filed with the imbues as ForeverAuras files them; not yet checked in game.
+	- BUFF_DUTY_WEAPON_ITEMS holds the temporary weapon enchants that come from items, for any class: oils, sharpening stones, weightstones, fishing lures. weapon types is the item spell's weapon-subclass mask (0 for any weapon but a fishing pole); kind is the Weapon Buffs panel group it's listed under, and item level ranks it there and in the window, strongest first.
+	- WEAPON_ENCHANTS_STACK: a weapon here carries two temporary enchants at once: an imbue (a poison, a shaman imbue, or one of the BUFF_DUTY_WEAPON_IMBUE_ITEMS) and an oil or stone. Each hand is asked about the two separately. Unset on every other client, where a weapon holds one.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query

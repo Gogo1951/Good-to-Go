@@ -1,7 +1,6 @@
 local ADDON_NAME, ns = ...
 
 local GetClientHeader = ns.GetDiagnosticClientHeader
-local CountKeys = ns.CountDiagnosticKeys
 
 --------------------------------------------------------------------------------
 -- Display Context
@@ -13,6 +12,7 @@ local CountKeys = ns.CountDiagnosticKeys
     Buff Duty window's, the Restock List window's and the Staples window's,
     where the Currency Replenish tab and window sit beside the mail window,
     and where the spellbook, the Spellbook's tab and its page sit. Read-only.
+    Its row on the Settings tab is in Diagnostics/Manifests.lua.
 ]]
 
 -- True when Escape's list of frames to close holds the menu (Features/Minimap-Menu.lua).
@@ -210,29 +210,14 @@ local function FrameLine(label, frame)
 	)
 end
 
-local function FindClassicFrames()
-	local page, tab
+local function FindPage()
 	local window = _G.GoodToGoSpellbookFrame
 	for _, child in ipairs(window and { window:GetChildren() } or {}) do
 		if child.geometry and child.buttons and child.headers then
-			page = child
+			return child
 		end
 	end
-	for _, child in ipairs({ UIParent:GetChildren() }) do
-		if not child:IsForbidden() then
-			if child.checked and child:IsObjectType("Button") and child:GetNumPoints() > 0 then
-				local _, relativeTo = child:GetPoint(1)
-				if
-					relativeTo
-					and relativeTo.GetName
-					and tostring(relativeTo:GetName()):find("^SpellBookSkillLineTab")
-				then
-					tab = child
-				end
-			end
-		end
-	end
-	return page, tab
+	return nil
 end
 
 local function PageLines(lines, page)
@@ -260,13 +245,12 @@ end
 
 -- The spellbook, the Spellbook's tab, its window, the page and its docked panels.
 local function AppendSpellbookLines(lines)
-	local spellbookTabs = ns.SpellbookTabs
-	if spellbookTabs then
-		local tab = spellbookTabs.byId[ADDON_NAME]
+	local tab = _G.GoodToGoSpellbookTab
+	if ns.SPELLBOOK_RETAIL_HOST then
 		lines[#lines + 1] = FrameLine("PlayerSpellsFrame", PlayerSpellsFrame)
-		lines[#lines + 1] = FrameLine("Spellbook", spellbookTabs.book)
-		lines[#lines + 1] = FrameLine("Tab", tab and tab.button)
-		local page = FindClassicFrames()
+		lines[#lines + 1] = FrameLine("Spellbook", ns.SpellbookRetailBook())
+		lines[#lines + 1] = FrameLine("Tab", tab)
+		local page = FindPage()
 		lines[#lines + 1] = FrameLine("Window", _G.GoodToGoSpellbookFrame)
 		lines[#lines + 1] = FrameLine("Page", page)
 		PageLines(lines, page)
@@ -275,7 +259,7 @@ local function AppendSpellbookLines(lines)
 			tostring(InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled() or false)
 		)
 	else
-		local page, tab = FindClassicFrames()
+		local page = FindPage()
 		lines[#lines + 1] = FrameLine("SpellBookFrame", SpellBookFrame)
 		local shownTabs, index = 0, 1
 		while _G["SpellBookSkillLineTab" .. index] do
@@ -352,81 +336,5 @@ function ns:BuildDisplayContextReport()
 	lines[#lines + 1] = ""
 	AppendSpellbookLines(lines)
 
-	return table.concat(lines, "\n")
-end
-
---------------------------------------------------------------------------------
--- Other Add-ons
---------------------------------------------------------------------------------
-
-function ns:BuildAddOnReport()
-	local lines = { GetClientHeader(), "" }
-	local count = C_AddOns.GetNumAddOns()
-	for index = 1, count do
-		local name, _, _, loadable = C_AddOns.GetAddOnInfo(index)
-		local version = C_AddOns.GetAddOnMetadata(index, "Version") or "?"
-		lines[#lines + 1] = string.format("%s v%s [%s]", name, version, loadable and "loadable" or "disabled")
-	end
-	return table.concat(lines, "\n")
-end
-
---------------------------------------------------------------------------------
--- Saved Variables
---------------------------------------------------------------------------------
-
---[[
-    What the add-on fills in itself, counted rather than printed, matched by
-    key at any depth since AceDB moves it with the active profile: inventory,
-    the Inventory Report's record of every character's bags and bank; the Spellbook's
-    ownedMacros and macroTags, the WoW macros it created and tagged, and
-    trainerSpells, what it recorded at trainers (listed on Macro Context); and
-    Rank Watch's announced, every low rank already reported, by this client or
-    another in the group (counted on Rank Watch Context too).
-]]
-local SUMMARIZED_BY_KEY = {
-	inventory = "recorded characters",
-	ownedMacros = "macros created",
-	macroTags = "tagged macros",
-	trainerSpells = "recorded classes",
-	announced = "reported casts",
-}
-
-local function DumpTable(value, indent, depth, lines)
-	if depth > 8 then
-		lines[#lines + 1] = indent .. "<max depth>"
-		return
-	end
-	local keys = {}
-	for key in pairs(value) do
-		keys[#keys + 1] = key
-	end
-	table.sort(keys, function(a, b)
-		return tostring(a) < tostring(b)
-	end)
-	for _, key in ipairs(keys) do
-		local entry = value[key]
-		local noun = type(entry) == "table" and SUMMARIZED_BY_KEY[key]
-		if noun then
-			lines[#lines + 1] = indent .. tostring(key) .. string.format(" = <%d %s>", CountKeys(entry), noun)
-		elseif type(entry) == "table" then
-			lines[#lines + 1] = indent .. tostring(key) .. " = {"
-			DumpTable(entry, indent .. "    ", depth + 1, lines)
-			lines[#lines + 1] = indent .. "}"
-		else
-			lines[#lines + 1] = indent .. tostring(key) .. " = " .. tostring(entry)
-		end
-	end
-end
-
---[[
-    Dumps the single AceDB-managed table (profiles, profileKeys, char, global)
-    so a player can paste their exact configuration: every setting in each
-    profile and every Restock List row, with only the add-on's own caches
-    counted.
-]]
-function ns:BuildSavedVariablesReport()
-	local lines = { GetClientHeader(), "", ns.SAVED_VARIABLES_NAME .. " = {" }
-	DumpTable(_G[ns.SAVED_VARIABLES_NAME] or {}, "    ", 1, lines)
-	lines[#lines + 1] = "}"
 	return table.concat(lines, "\n")
 end

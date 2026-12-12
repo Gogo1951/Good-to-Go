@@ -1,6 +1,30 @@
 local _, ns = ...
 
 --------------------------------------------------------------------------------
+-- Control Sizes
+--------------------------------------------------------------------------------
+
+--[[
+    The sizes every control in the Restock List and Staples windows takes,
+    which are the options panel's: AceGUI's text field, dropdown, button and
+    checkbox. A window's control looks and sits like the same control in the
+    options panel, with ElvUI or without.
+
+    A band or row holding controls is the tallest of them with NEAR above and
+    below, so nothing in it touches the band's edge or the row beside it.
+]]
+local CONTROL = {
+	FIELD_HEIGHT = 20, -- AceGUI's text field: InputBoxTemplate's own art
+	DROPDOWN_HEIGHT = 26, -- AceGUI's dropdown with no label
+	BUTTON_HEIGHT = 24, -- AceGUI's button
+	CHECK_SIZE = 24, -- AceGUI's checkbox
+	NEAR = 8, -- a control to its own label, or to the button bolted to it
+	APART = 16, -- between two controls that do different jobs
+}
+CONTROL.BAND_HEIGHT = CONTROL.DROPDOWN_HEIGHT + 2 * CONTROL.NEAR
+ns.RESTOCK_CONTROL = CONTROL
+
+--------------------------------------------------------------------------------
 -- Window Frame
 --------------------------------------------------------------------------------
 
@@ -19,12 +43,14 @@ local _, ns = ...
       body      an inset from under the header to the footer
       footer    FOOTER_HEIGHT along the bottom, inside FRAME_BORDER; the
                 Restock List's List row, its status at the right
+
+    The header and footer are each a band of controls (CONTROL.BAND_HEIGHT).
 ]]
 ns.RESTOCK_WINDOW_BANDS = {
 	TITLE_HEIGHT = 24,
-	CONTROLS_HEIGHT = 32,
+	CONTROLS_HEIGHT = CONTROL.BAND_HEIGHT,
 	CONTROLS_LEFT = 64,
-	FOOTER_HEIGHT = 32,
+	FOOTER_HEIGHT = CONTROL.BAND_HEIGHT,
 	FRAME_BORDER = 4,
 	INSET_LEFT = 4, -- the portrait frame's border, as ButtonFrameTemplate places its own inset
 	INSET_RIGHT = 4,
@@ -71,9 +97,9 @@ end
 --[[
     A panel button for a header or footer, sized to its caption the way the
     Spell Book's Mark All Spells As Placed button is: its text plus room for the
-    art's ends, at the controls row's height.
+    art's ends, at the options panel's button height.
 ]]
-local HEADER_BUTTON_HEIGHT = 22
+local HEADER_BUTTON_HEIGHT = CONTROL.BUTTON_HEIGHT
 local HEADER_BUTTON_PADDING = 32
 
 function ns.CreateRestockerHeaderButton(parent, text)

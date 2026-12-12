@@ -59,7 +59,7 @@ function ns.FindBestScroll(scrollType, bagItemCounts, currentSnapshot)
 end
 
 --[[
-    The scrolls you could read now: for each type Buff Duty's Self-Buffs page
+    The scrolls you could read now: for each type Buff Duty's Scrolls page
     ticks (scrollTypes), the best one in the bags whose buff you still lack, in
     ns.SCROLL_CHECK_ORDER. nil when there are none. currentSnapshot is a
     player snapshot the caller already took, when it has one. The Readiness

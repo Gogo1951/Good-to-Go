@@ -132,8 +132,8 @@ end
     label with its count at the tooltip's right edge; one with only a left is a
     plain line.
 
-    This character always leads, holding any or not, so the list reads top to
-    bottom against the total; the others follow, only those holding some, and
+    This character leads when it holds some, or when nobody does, so the block
+    still names someone; the others follow, only those holding some, and
     "Total … 37" is the last row.
 
     Published for the tooltip hooks below, and for the panel's Example, which

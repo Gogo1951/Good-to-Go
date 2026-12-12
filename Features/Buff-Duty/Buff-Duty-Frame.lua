@@ -46,7 +46,7 @@ local IconsUnder = Layout.IconsUnder
 local ICON_SIZE = Data.BUFF_DUTY_ICON_SIZE
 local ICON_GAP = Layout.ICON_GAP
 local ICON_STEP = ICON_SIZE + ICON_GAP
--- The max keeps a long title-and-realm name from pushing the icons across the screen.
+-- The max keeps a long NPC name or "Pet (Owner)" label from pushing the icons across the screen.
 local MAX_NAME_WIDTH = 256
 local NAME_GAP = Layout.NAME_GAP
 local MAIN_GRID = Layout.MAIN_GRID

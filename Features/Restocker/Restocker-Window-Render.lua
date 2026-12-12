@@ -123,6 +123,8 @@ function ns.UpdateRestockList()
 	ns.CloseReputationMenu()
 	ns.CloseRestockColumnMenu()
 	ns.CloseRestockBagMenu()
+	-- The list may now hold everything the bags carry, or no longer does.
+	ns.RefreshRestockBagMenu()
 
 	local settings = ns.restockSettings
 	local currentList = settings.lists[settings.currentList]
