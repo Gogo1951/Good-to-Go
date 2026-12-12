@@ -86,7 +86,7 @@ function ns.BuildWhatsNextControls(page, model, Layout, SourceLabel)
 	if model.toggles then
 		options = ns.CreateSpellbookGearButton(page, 16)
 		page.options = options
-		options:SetPoint("RIGHT", page, "TOPRIGHT", -8, rowY)
+		options:SetPoint("RIGHT", page, "TOPRIGHT", -ns.MenuKit.WINDOW_EDGE, rowY)
 		local menu = ns.MacroMenuGear(options, function(_, rootDescription)
 			rootDescription:CreateHeader(SETTINGS, L["ADDON_SHORT_NAME"])
 			local toggles = type(model.toggles) == "function" and model.toggles() or model.toggles
@@ -200,7 +200,7 @@ function ns.BuildWhatsNextControls(page, model, Layout, SourceLabel)
 		if options then
 			sortButton:SetPoint("RIGHT", options, "LEFT", -8, 0)
 		else
-			sortButton:SetPoint("RIGHT", page, "TOPRIGHT", -8, rowY)
+			sortButton:SetPoint("RIGHT", page, "TOPRIGHT", -ns.MenuKit.WINDOW_EDGE, rowY)
 		end
 		page.sortButton = sortButton
 	else

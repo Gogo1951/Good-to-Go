@@ -12,7 +12,7 @@ local _, ns = ...
     work, so a run with logging off pays one comparison per call.
 
     Developer-facing, so the text stays plain English and out of Locales/: each
-    message is a TRACE_* format in ns.DiagnosticsStrings (Diagnostics/Diagnostics-Core.lua),
+    message is a TRACE_* format that Diagnostics/Manifests.lua adds to ns.DiagnosticsStrings,
     passed here by key and looked up only once the gate is open.
 
     Called from Restocker-Bags.lua, Restocker-Bank-Moves.lua, Restocker-Bank-State.lua,

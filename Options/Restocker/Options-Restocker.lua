@@ -221,7 +221,8 @@ function ns.BuildRestockerOptions()
 			    The Gold Reserve: the floor the merchant restock never spends
 			    below. Built like a reminder row, the toggle with its dropdown on
 			    the same line, and like theirs the dropdown hides while the
-			    toggle is off.
+			    toggle is off. With no caption of its own, the dropdown takes the
+			    section's heading as its hover title.
 			]]
 			spaceGold0 = Spacer(2),
 			headerGold = Header(L["OPTIONS_RESTOCKER_GOLD_RESERVE_HEADER"], 2.1),
@@ -253,6 +254,7 @@ function ns.BuildRestockerOptions()
 							ns.RefreshSettings()
 						end,
 					},
+					title = L["OPTIONS_RESTOCKER_GOLD_RESERVE_HEADER"],
 				}
 			),
 			exampleGoldReserve = Kit.Example(6.5, GoldReserveOff, GoldReserveExampleLine),

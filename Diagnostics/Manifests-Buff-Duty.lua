@@ -1186,7 +1186,7 @@ function ns:BuildBuffDutyContextReport()
 	-- The row needs this client's Mage scrolls, a Mage, and Scroll of Comprehension's buff for its icon (Buff-Duty-Lookups.lua).
 	if not hasMageScrolls then
 		lines[#lines + 1] = "  Mage Scrolls: no row ("
-			.. (not ns.MAGE_SCROLL_DATA and "no Mage scrolls on this client" or class ~= "MAGE" and "not a Mage" or "Scroll of Comprehension's buff not on this client")
+			.. (not next(ns.MAGE_SCROLL_DATA or {}) and "no Mage scrolls on this client" or class ~= "MAGE" and "not a Mage" or "Scroll of Comprehension's buff not on this client")
 			.. ")"
 	end
 	for _, row in ipairs(ns.Data.BUFF_DUTY_ROWS) do
@@ -2343,11 +2343,11 @@ if ns.WEAPON_ENCHANTS_STACK then
 end
 
 --[[
-    Only WoW Forever ships the Mage scrolls: elsewhere the table is rightly absent, not missing. Each row's
+    Only WoW Forever has Mage scrolls: elsewhere the table is rightly empty, not missing. Each row's
     scroll is an item; a "buff" or "familiar" row's fifth column is the buff it leaves, while an "imbue" row's
     is a weapon enchant, which no lookup reads.
 ]]
-if ns.MAGE_SCROLL_DATA then
+if next(ns.MAGE_SCROLL_DATA or {}) then
 	local MAGE_SCROLL_KIND = {
 		"DATA_KIND",
 		function(_, row)

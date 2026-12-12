@@ -158,17 +158,6 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(Settings) == "table" and type(Settings.OpenToCategory) == "function"
 		end,
 	},
-	--[[
-	    A frame method, read off UIParent because every frame shares one
-	    metatable. The Restocker window calls SetResizeBounds unconditionally as
-	    it is built, so a FAIL here means that window errors when it opens.
-	]]
-	{
-		"Frame:SetResizeBounds",
-		function()
-			return type(UIParent.SetResizeBounds) == "function"
-		end,
-	},
 	{
 		"IsInInstance",
 		function()
@@ -2863,6 +2852,7 @@ ns.DIAGNOSTIC_SPELL_ID_CONSTANTS = {
 
 ns.DIAGNOSTIC_ITEM_ID_CONSTANTS = {
 	"BIG_BEAR_MEAT_ITEM_ID",
+	"COMPREHENSION_SCROLL_ITEM_ID",
 	"DARK_RUNE_ITEM_ID",
 	"DEMONIC_RUNE_ITEM_ID",
 	"HEARTHSTONE_ITEM_ID",

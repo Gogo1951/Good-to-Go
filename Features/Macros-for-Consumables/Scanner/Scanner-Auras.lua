@@ -506,7 +506,7 @@ function ns.OnUnitAura(unit)
 	    diagnostics capture tap can only count it -- it runs before this handler
 	    and cannot yet know. This is the end that does know, so the signal
 	    firings are logged from here (see ns:LogEventNow in
-	    Diagnostics/Event-Log.lua), which keeps the event log from disagreeing
+	    Diagnostics/Diagnostics-Kit.lua), which keeps the event log from disagreeing
 	    with what the add-on actually reacted to.
 	]]
 	local reason

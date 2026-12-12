@@ -118,10 +118,6 @@
 - **Instead:** The Keep box is wide enough to show three digits ("100") and still takes up to five, so a Staples ammo pick past 999 scrolls inside it. The Keep heading is left-aligned with the box's front edge.
 - **Why:** The maintainer gives the room to the item name; a list's amounts are almost always three digits or fewer.
 
-## Tabled
-
-- Move the Restock List, Staples and Enhanced Spellbook windows off the game's framed window onto the menu plate, drawn on the wireframe before any code.
-
 ## Rejected Ideas
 
 - **Lowercase "Hey mate" in the default target ask:** declined. "Hey Mate" stays, because "Mate" is a name there, as in "Hey Joe".

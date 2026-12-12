@@ -192,7 +192,7 @@ Notes
 	- weaponSubclassMask is the weapon an Imbue scroll's spell needs, from SpellEquippedItems EquippedItemSubclass, one bit per weapon subclass; Buff Duty offers the scroll only while the main hand holds that weapon. A staff (1024) for Lesser Flame, Baleflame, Frost, Striking, Accuracy, Balefrost, Flame, Quickening, Greater Flame, Greater Frost and Precision; a dagger (32768) for Chillknife, Iceknife and Manablade; a one-handed sword (128) for Spark.
 	- Unchecked in game: that a weapon holds one Mage imbue at a time, and that one familiar replaces another. Either way a scroll whose kind is already up stays hidden, which never builds a line that fails.
 	- WoW Forever raised Power Word: Fortitude and Prayer of Fortitude (4/10/26/42/56/70 by rank); the conflict amounts follow.
-	- MAGE_SCROLL_DATA's kind says what to look for: "imbue" an enchant on a weapon (any of these covers every imbue scroll), "familiar" a familiar's buff (any familiar covers every familiar scroll), "buff" the scroll's own buff. Scroll of Comprehension stays the first row: Buff Duty's Mage Scrolls row takes its buff for the panel icon.
+	- MAGE_SCROLL_DATA's kind says what to look for: "imbue" an enchant on a weapon (any of these covers every imbue scroll), "familiar" a familiar's buff (any familiar covers every familiar scroll), "buff" the scroll's own buff. Buff Duty's Mage Scrolls row takes Scroll of Comprehension's buff for the panel icon, finding its row by ns.COMPREHENSION_SCROLL_ITEM_ID (Data/Camelot/Game-IDs-Camelot.lua).
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query

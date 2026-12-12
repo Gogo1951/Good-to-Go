@@ -15,9 +15,14 @@ local SpellbookPageCategories = ns.SpellbookPageCategories
 	and Features/Enhanced-Spellbook/Spellbook-Page-Order.lua puts the macros in page order.
 ]]
 
--- The window's bands, in UI units from its edges, inside the portrait frame's border.
-local TITLE_HEIGHT, CONTROLS_HEIGHT = 24, 32
-local FOOTER_HEIGHT, FRAME_BORDER = 32, 4
+--[[
+	The window's bands, in UI units from its edges, on the menu plate (Style Guide → WINDOWS → Large Windows): the
+	title's line, WINDOW_EDGE down, ends TITLE_HEIGHT down, where the controls row starts, so with 8 above them
+	the controls start at the plate's body top; FRAME_BORDER is the plate's text edge less the 8 the footer's
+	controls keep below them.
+]]
+local TITLE_HEIGHT, CONTROLS_HEIGHT = ns.MenuKit.WINDOW_BODY_TOP - 8, 32
+local FOOTER_HEIGHT, FRAME_BORDER = 32, ns.MenuKit.WINDOW_EDGE - 8
 local PARCHMENT_SIDE = 8
 local PAGER_HEIGHT = 32
 --[[

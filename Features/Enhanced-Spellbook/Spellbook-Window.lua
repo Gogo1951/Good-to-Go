@@ -3,10 +3,11 @@ local L = ns.L
 local HasTemplate = ns.HasTemplate
 
 --[[
-	The page's window, GoodToGoSpellbookFrame, which every host opens from its tab on the game's spellbook: the
-	Blizzard portrait frame (the gold book in its portrait, the title, the close button) holding the page
-	Features/Enhanced-Spellbook/Spellbook-Page.lua builds. It stays clear of the book, so UI skins that restyle the book leave it
-	alone, and it is parented to UIParent, so nothing Blizzard owns is written to.
+	The page's window, GoodToGoSpellbookFrame, which every host opens from its tab on the game's spellbook: on
+	the menu plate (Style Guide → WINDOWS → Large Windows), the title at the left and the close button at the
+	right on its line (Menu-Kit's Kit.AddWindowHeader), holding the page Features/Enhanced-Spellbook/Spellbook-Page.lua
+	builds. No portrait, inset borders or resize grip. It stays clear of the book, so UI skins that restyle the
+	book leave it alone, and it is parented to UIParent, so nothing Blizzard owns is written to.
 ]]
 
 local ICON_ADDON = ns.ICON_ADDON
@@ -72,12 +73,7 @@ local function Notify()
 end
 
 local function SetTitle(titleKey)
-	local title = ns.MenuKit.WindowTitle(L[titleKey])
-	if window.SetTitle then
-		window:SetTitle(title)
-	else
-		window.TitleText:SetText(title)
-	end
+	window.titleText:SetText(ns.MenuKit.WindowTitle(L[titleKey]))
 end
 
 --[[
@@ -203,9 +199,12 @@ function ns.ResetSpellbookWindowPosition()
 end
 
 local function CreateWindow()
-	local template = HasTemplate("PortraitFrameTemplate") and "PortraitFrameTemplate" or "BasicFrameTemplate"
-	window = CreateFrame("Frame", "GoodToGoSpellbookFrame", UIParent, template)
+	window = CreateFrame("Frame", "GoodToGoSpellbookFrame", UIParent)
 	window:Hide()
+	ns.MenuKit.AddPlate(window)
+	window.titleText, window.closeButton = ns.MenuKit.AddWindowHeader(window, L[TABS[1][1]], function()
+		window:Hide()
+	end)
 	window:SetSize(WINDOW_WIDTH, WINDOW_HEIGHT)
 	PlaceWindow()
 	window:SetFrameStrata("HIGH")
@@ -219,9 +218,6 @@ local function CreateWindow()
 		self:StopMovingOrSizing()
 		SavePosition()
 	end)
-	if window.SetPortraitToAsset then
-		window:SetPortraitToAsset(ICON_ADDON)
-	end
 	-- Escape closes it, like the book
 	table.insert(UISpecialFrames, window:GetName())
 	window:HookScript("OnShow", function()
@@ -239,8 +235,8 @@ local function CreateWindow()
 	end)
 
 	--[[
-		each tab's page covers the whole window; it draws its controls, parchment and footer inside the frame's
-		border, and refreshes as it shows
+		each tab's page covers the whole window; it draws its controls, parchment and footer inside the plate's
+		margins, under the title's line, and refreshes as it shows
 	]]
 	for i, tab in ipairs(TABS) do
 		local build, refresh, shown = tab[2], tab[3], tab[4]
@@ -255,6 +251,8 @@ local function CreateWindow()
 			tabPages[i] = page
 		end
 	end
+	-- The pages cover the whole window and were made after it, so the close button is lifted back over them.
+	window.closeButton:SetFrameLevel(window:GetFrameLevel() + 10)
 	CreateTabs()
 	SetClampInsets()
 	SelectTab(selectedTab)

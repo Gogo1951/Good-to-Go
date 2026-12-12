@@ -179,23 +179,11 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 		end,
 	},
 	--[[
-	    The Restock and staples windows' title and portrait, each guarded
-	    (ns.CreateRestockerPortraitFrame). The window is built the first time
-	    it opens, so until then the check asks for the template that brings
-	    both; it creates nothing.
+	    The window's templates; a missing unguarded one stops the window from
+	    being built. The close button on its plate's title line is the game's
+	    (ns.CreateRestockerPlateFrame, through Menu-Kit's Kit.AddWindowHeader).
 	]]
-	{
-		"Restock window SetTitle and SetPortraitToAsset (guarded)",
-		function()
-			local frame = _G.GoodToGoRestockFrame
-			if type(frame) ~= "table" then
-				return ns.HasTemplate("PortraitFrameTemplate")
-			end
-			return type(frame.SetTitle) == "function" and type(frame.SetPortraitToAsset) == "function"
-		end,
-	},
-	-- The window's templates; a missing unguarded one stops the window from being built.
-	{ "InsetFrameTemplate3", HasTemplate("InsetFrameTemplate3") },
+	{ "UIPanelCloseButton", HasTemplate("UIPanelCloseButton") },
 	{ "UIPanelScrollFrameTemplate", HasTemplate("UIPanelScrollFrameTemplate") },
 	{ "InputBoxTemplate", HasTemplate("InputBoxTemplate") },
 	{ "UICheckButtonTemplate", HasTemplate("UICheckButtonTemplate") },

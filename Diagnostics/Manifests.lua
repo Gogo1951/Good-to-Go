@@ -24,6 +24,21 @@ ns.DIAGNOSTIC_SPELLS = {}
 ns.DIAGNOSTIC_NAME_LOOKUPS = {}
 ns.DIAGNOSTIC_DATA_SOURCES = {}
 
+--[[
+    What the add-on fills in itself, counted on Saved Variables rather than
+    printed: inventory, the Inventory Report's record of every character's bags
+    and bank; the Spellbook's ownedMacros and macroTags, the WoW macros it
+    created and tagged, and trainerSpells, what it recorded at trainers; and
+    Rank Watch's announced, every low rank already reported.
+]]
+ns.DIAGNOSTIC_SAVED_SUMMARIES = {
+	inventory = "recorded characters",
+	ownedMacros = "macros created",
+	macroTags = "tagged macros",
+	trainerSpells = "recorded classes",
+	announced = "reported casts",
+}
+
 -- An API check already added under the same label is skipped, so a function two features call prints once.
 local function IsRepeatedApiCheck(target, row)
 	if type(row) ~= "table" or type(row[1]) ~= "string" or type(row[2]) ~= "function" then

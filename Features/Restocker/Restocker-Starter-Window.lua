@@ -22,9 +22,9 @@ local OfferedSections = ns.StarterOfferedSections
     file draws them, and clears the Restock List's New flags when it closes.
     Which sections and stack counts it offers is Restocker-Starter-Sections.lua.
 
-    It wears the Restock List's frame (Restocker-Window-Frame.lua): the bag
-    portrait and the title (the title bar's X closes it), the staples in the
-    inset straight under it, with no controls row, and in the footer a Done
+    It wears the Restock List's frame (Restocker-Window-Frame.lua), on the
+    menu plate: the title with its close button, the staples straight under
+    it, with no controls row, and in the footer a Done
     button and, on the login route, the way back to the list. There is no don't-show-again: the window only adds what is
     ticked, and a player who wants none of it turns the Restocker off.
     Nothing here is protected.
@@ -46,7 +46,7 @@ local WINDOW_WIDTH = 800
 local WINDOW_MAX_HEIGHT = 640
 local WINDOW_MIN_HEIGHT = 256
 
-local CONTENT_PADDING = 16 -- inside the inset, around everything it holds
+local CONTENT_PADDING = 8 -- inside the body, around everything it holds: with the body's own 8, the plate's 16
 local SCROLL_BAR_SPACE = 32
 local PARAGRAPH_GAP = 8
 local SECTION_GAP = 16
@@ -424,7 +424,7 @@ local function Layout(frame)
 	content:SetHeight(y)
 
 	-- Fitted to its rows, with no filler.
-	local chrome = BANDS.TITLE_HEIGHT + BANDS.FOOTER_HEIGHT + BANDS.FRAME_BORDER + 8
+	local chrome = BANDS.TITLE_HEIGHT + BANDS.FOOTER_HEIGHT + BANDS.FRAME_BORDER
 	local height = y + chrome
 	frame:SetHeight(math.max(WINDOW_MIN_HEIGHT, math.min(WINDOW_MAX_HEIGHT, height)))
 end
@@ -499,7 +499,7 @@ function ns.ResetStaplesPosition()
 end
 
 local function CreateWindow()
-	local frame = ns.CreateRestockerPortraitFrame("GoodToGoStaplesFrame", L["STARTER_POPUP_TITLE"])
+	local frame = ns.CreateRestockerPlateFrame("GoodToGoStaplesFrame", L["STARTER_POPUP_TITLE"])
 	frame:SetSize(WINDOW_WIDTH, WINDOW_MAX_HEIGHT)
 	PlaceWindow(frame)
 	-- Over the Restock List, when it is open behind it.
@@ -519,8 +519,8 @@ local function CreateWindow()
 
 	local inset = ns.CreateRestockerBodyInset(frame, true)
 	local scrollFrame = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
-	scrollFrame:SetPoint("TOPLEFT", inset, "TOPLEFT", 4, -4)
-	scrollFrame:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -SCROLL_BAR_SPACE, 4)
+	scrollFrame:SetPoint("TOPLEFT", inset, "TOPLEFT", 0, 0)
+	scrollFrame:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -SCROLL_BAR_SPACE, 0)
 	local content = CreateFrame("Frame", nil, scrollFrame)
 	content:SetSize(1, 1)
 	scrollFrame:SetScrollChild(content)

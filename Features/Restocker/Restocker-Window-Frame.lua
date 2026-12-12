@@ -29,64 +29,67 @@ ns.RESTOCK_CONTROL = CONTROL
 --------------------------------------------------------------------------------
 
 --[[
-    The frame the Restock List and the Staples window share, matching the
-    Spellbook's window (Features/Enhanced-Spellbook/Spellbook-Window.lua
-    and Spellbook-Page.lua): the Blizzard portrait frame, the title in the
-    add-ons' shared colors, then the bands below.
-    Parented to UIParent and anchored by the caller, so nothing Blizzard owns is
-    written to.
+    The frame the Restock List and the Staples window share, on the menu
+    plate as Buff Duty and Currency Replenish are (Style Guide → WINDOWS →
+    Large Windows): the title at the left and the close button at the right
+    on its line (Menu-Kit's Kit.AddWindowHeader), then the bands below. No
+    portrait, inset borders or resize grip. Parented to UIParent and anchored
+    by the caller, so nothing Blizzard owns is written to.
 
-      title     TITLE_HEIGHT across the top, the frame's own title bar
-      header    CONTROLS_HEIGHT under it, on the dark frame, from clear of the
-                portrait (CONTROLS_LEFT) to the frame's right: the window's
-                buttons and its filter, as the Spell Book's controls row
-      body      an inset from under the header to the footer
-      footer    FOOTER_HEIGHT along the bottom, inside FRAME_BORDER; the
-                Restock List's List row, its status at the right
+      title     TITLE_HEIGHT across the top: the title's line, WINDOW_EDGE
+                down, ending where the header's band starts, so the header's
+                controls start at the plate's body top (Kit.WINDOW_BODY_TOP)
+      header    CONTROLS_HEIGHT under it, from CONTROLS_LEFT to the frame's
+                right: the window's buttons and its filter
+      body      a plain frame from under the header to the footer, INSET_LEFT
+                and INSET_RIGHT in from the plate's sides
+      footer    FOOTER_HEIGHT along the bottom, FRAME_BORDER up from the
+                plate's edge; the Restock List's List row, its status at the right
 
     The header and footer are each a band of controls (CONTROL.BAND_HEIGHT).
+    A band's own NEAR above and below brings its controls WINDOW_EDGE from the
+    plate's edge, as a menu's text sits, so FRAME_BORDER is WINDOW_EDGE less
+    NEAR; the header's controls start WINDOW_EDGE in (CONTROLS_LEFT), and the
+    body sits WINDOW_EDGE less NEAR in, its own content padding taking it the
+    rest of the way.
 ]]
+local Kit = ns.MenuKit
+
 ns.RESTOCK_WINDOW_BANDS = {
-	TITLE_HEIGHT = 24,
+	TITLE_HEIGHT = Kit.WINDOW_BODY_TOP - CONTROL.NEAR,
 	CONTROLS_HEIGHT = CONTROL.BAND_HEIGHT,
-	CONTROLS_LEFT = 64,
+	CONTROLS_LEFT = Kit.WINDOW_EDGE,
 	FOOTER_HEIGHT = CONTROL.BAND_HEIGHT,
-	FRAME_BORDER = 4,
-	INSET_LEFT = 4, -- the portrait frame's border, as ButtonFrameTemplate places its own inset
-	INSET_RIGHT = 4,
+	FRAME_BORDER = Kit.WINDOW_EDGE - CONTROL.NEAR,
+	INSET_LEFT = Kit.WINDOW_EDGE - CONTROL.NEAR,
+	INSET_RIGHT = Kit.WINDOW_EDGE - CONTROL.NEAR,
 }
 
 local BANDS = ns.RESTOCK_WINDOW_BANDS
 
--- The list bar's left edge, and the Staples window's footer's.
-ns.RESTOCK_FOOTER_X = 16
+-- The list bar's left edge, and the Staples window's footer's: the plate's text edge.
+ns.RESTOCK_FOOTER_X = Kit.WINDOW_EDGE
 
 ns.RESTOCK_HEADER_CENTER_Y = -(BANDS.TITLE_HEIGHT + BANDS.CONTROLS_HEIGHT / 2)
 
 --[[
-    A portrait frame named name, titled "<title> // GtG" by the Menu-Kit's
-    window title, read as the frame is made: the window's own name white, the
-    slashes gray, the Short Name blue, as the Spell Book's title is. A client
-    without the portrait template gets the plain frame and no portrait.
+    A window named name on the menu plate, titled "<title> // GtG" by the
+    Menu-Kit's window header: the window's own name white, the slashes gray,
+    the Short Name blue. Its close button hides it, so Escape and the button
+    close it alike (UISpecialFrames, set by the caller).
 ]]
-function ns.CreateRestockerPortraitFrame(name, title)
-	local template = ns.HasTemplate("PortraitFrameTemplate") and "PortraitFrameTemplate" or "BasicFrameTemplate"
-	local frame = CreateFrame("Frame", name, UIParent, template)
-	local text = ns.MenuKit.WindowTitle(title)
-	if frame.SetTitle then
-		frame:SetTitle(text)
-	elseif frame.TitleText then
-		frame.TitleText:SetText(text)
-	end
-	if frame.SetPortraitToAsset then
-		frame:SetPortraitToAsset(ns.ICON_RESTOCKER)
-	end
+function ns.CreateRestockerPlateFrame(name, title)
+	local frame = CreateFrame("Frame", name, UIParent)
+	Kit.AddPlate(frame)
+	frame.titleText, frame.closeButton = Kit.AddWindowHeader(frame, title, function()
+		frame:Hide()
+	end)
 	return frame
 end
 
--- noControls (Staples) puts the inset straight under the title bar.
+-- noControls (Staples) puts the body straight under the title's band.
 function ns.CreateRestockerBodyInset(frame, noControls)
-	local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate3")
+	local inset = CreateFrame("Frame", nil, frame)
 	local top = BANDS.TITLE_HEIGHT + (noControls and 0 or BANDS.CONTROLS_HEIGHT)
 	local bottom = BANDS.FRAME_BORDER + BANDS.FOOTER_HEIGHT
 	inset:SetPoint("TOPLEFT", frame, "TOPLEFT", BANDS.INSET_LEFT, -top)
