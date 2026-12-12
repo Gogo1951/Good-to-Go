@@ -94,9 +94,11 @@ ns.IMP_CREATURE_FAMILY_ID = 23 -- Imp
 ns.HEARTHSTONE_ITEM_ID = 6948 -- Hearthstone
 
 -- Buff Duty
--- [constant] = spell id, -- Spell Name
--- No PHASE_SHIFT_SPELL_ID: this client's imp has no Phase Shift.
-ns.GAME_IDS = {}
+-- [constant] = spell or creature id, -- Name
+ns.GAME_IDS = {
+	SHADOWFORM_SPELL_ID = 15473, -- Shadowform
+	IMP_NPC_ID = 416, -- Imp (creature id)
+}
 
 -- Buff Duty: the generic eating and drinking auras
 ns.FOOD_SPELL_ID = 433
@@ -109,7 +111,7 @@ ns.RANK_WATCH_WORN_DAMAGE_SPELL_IDS = {}
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-12, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Single spell, item, race and skill-line IDs the feature code reads by name, grouped by use. The client supplies every name the player sees from these IDs.
@@ -127,6 +129,7 @@ Notes
 	- RANK_SWAP_SAMPLE_SPELL_ID is left out: Renew (Rank 6, 6078) isn't in this client's spell tables (SpellName, build 5.5.4.71317), and this client has no spell ranks, so the Spellbook's Swap New Ranks option and its Example are hidden here. Big Bear Meat (3730) and Oily Blackmouth (6358), the pet foods the Avoid Crafting Reagents tooltip names, are both still on this client.
 	- Buff Duty: PHASE_SHIFT_SPELL_ID is left out: the imp's abilities on this client (skill line 188) have no Phase Shift, and the Buff Window reads a missing ID as never shifted.
 	- Buff Duty: BLOODRAGE_SPELL_ID is left out: Bloodrage (2687) isn't in this client's spell tables (SpellName, build 5.5.4.71060), and Buff Duty reads a missing ID as never known, so a warrior's Battle Shout never casts it first.
+	- Buff Duty: SHADOWFORM_SPELL_ID is Shadowform's aura, which Features/Buff-Duty/Buff-Duty.lua (InShadowform) looks for on the player, so the Holy buffs marked noShadowform are left out while it's up. IMP_NPC_ID is the warlock Imp's creature ID, the one inside a pet's GUID, which Features/Buff-Duty/Buff-Duty-Pets.lua (ImpOut) matches to tell whether an Imp is out in the group. It is a creature ID, a kind the client's tables don't hold, so wago.tools can't check it.
 
 SQL (CMaNGOS)
 	None.
@@ -168,6 +171,7 @@ wago.tools
 	https://wago.tools/db2/SpellEffect?build=5.5.4.71089
 	https://wago.tools/db2/Item?build=5.5.4.71317
 	https://wago.tools/db2/SpellName?build=5.5.4.71317
+
 
 QuestieDB
 	None.

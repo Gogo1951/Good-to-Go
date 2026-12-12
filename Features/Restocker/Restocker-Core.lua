@@ -117,6 +117,9 @@ function ns.SetRestockerEnabled(value)
 	end
 	ns.CloseStarterListPopup()
 	ns.EndRestockBankVisit()
+	if ns.EndRestockGuildBankVisit then
+		ns.EndRestockGuildBankVisit()
+	end
 	ns.EndRestockMerchantVisit()
 	ns.HideRestockWindow()
 end

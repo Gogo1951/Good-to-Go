@@ -33,23 +33,25 @@ ns.RESTOCK_COLUMN_HEADER_GAP = HEADER_GAP
 --------------------------------------------------------------------------------
 
 --[[
-    A band's label is gold like the other headings, and its captions are white,
-    so the label reads as their parent. Never INFO or ON (they mean interactive
-    and on) or an item-quality color: these are chrome.
+    Each band is tinted so its columns read as one group: Bank blue, Merchant
+    green, a bright label over softer captions so the label reads as their
+    parent. Never INFO or ON (they mean interactive and on) or an item-quality
+    color: these are chrome. Columns outside a band stay gold.
 ]]
 local HEADER_CAPTION_UNGROUPED = ns.COLORS_RGB.TITLE -- Item, Keep, Upgrade
+local WINDOW_COLORS = ns.RESTOCKER_WINDOW_COLORS
 
 -- Each band's label is the client's own word for the window it belongs to (GAME NAMES).
 local GROUP_TONE = {
 	BANK = {
 		text = BANK,
-		label = ns.COLORS_RGB.TITLE,
-		caption = ns.COLORS_RGB.TEXT,
+		label = ns.HexToRGB(WINDOW_COLORS.BANK_LABEL),
+		caption = ns.HexToRGB(WINDOW_COLORS.BANK_CAPTION),
 	},
 	MERCHANT = {
 		text = MERCHANT,
-		label = ns.COLORS_RGB.TITLE,
-		caption = ns.COLORS_RGB.TEXT,
+		label = ns.HexToRGB(WINDOW_COLORS.MERCHANT_LABEL),
+		caption = ns.HexToRGB(WINDOW_COLORS.MERCHANT_CAPTION),
 	},
 }
 
@@ -181,13 +183,15 @@ function ns.CreateRestockColumnHeader(parent, scrollFrame)
 	end)
 
 	--[[
-	    The Keep heading, over the box that leads the strip. A button for the same
-	    reason the column headings are: it carries the box's own tooltip.
+	    The Keep heading, over the box that leads the strip, starting where the
+	    box does: same width, same anchor, so its LEFT is the box's front edge.
+	    A button for the same reason the column headings are: it carries the
+	    box's own tooltip.
 	]]
 	local amount = CreateFrame("Button", nil, captionRow)
 	amount:SetSize(ns.restockAmountWidth, CAPTION_HEIGHT)
 	amount:SetPoint("RIGHT", firstCell, "LEFT", -KEEP_GAP, 0)
-	Caption(amount, L["RESTOCKER_COLUMN_AMOUNT"], HEADER_CAPTION_UNGROUPED):SetPoint("RIGHT")
+	Caption(amount, L["RESTOCKER_COLUMN_AMOUNT"], HEADER_CAPTION_UNGROUPED):SetPoint("LEFT")
 	ns.SetupRestockerTooltip(amount, L["RESTOCKER_AMOUNT_TOOLTIP_TITLE"], L["RESTOCKER_AMOUNT_TOOLTIP_KEEP"])
 	ns.SetRestockControlClick(amount)
 	header.amountCaption = amount

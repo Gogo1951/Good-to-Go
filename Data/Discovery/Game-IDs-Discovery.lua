@@ -101,9 +101,11 @@ ns.IMP_CREATURE_FAMILY_ID = 23 -- Imp
 ns.HEARTHSTONE_ITEM_ID = 6948 -- Hearthstone
 
 -- Buff Duty
--- [constant] = spell id, -- Spell Name
+-- [constant] = spell or creature id, -- Name
 ns.GAME_IDS = {
 	PHASE_SHIFT_SPELL_ID = 4511, -- Phase Shift
+	SHADOWFORM_SPELL_ID = 15473, -- Shadowform
+	IMP_NPC_ID = 416, -- Imp (creature id)
 }
 
 -- Buff Duty: the generic eating and drinking auras, and Bloodrage
@@ -118,7 +120,7 @@ ns.RANK_WATCH_WORN_DAMAGE_SPELL_IDS = {}
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, Season of Discovery 1.15.9.71313
+	2026-12-12, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- Single spell, item, race and skill-line IDs the feature code reads by name, grouped by use. The client supplies every name the player sees from these IDs.
@@ -131,6 +133,7 @@ Notes
 	- ns.PET_BUFF_FOODS holds the Hunter and Warlock pet buff foods: the pet-buff override offers the highest rank the bags hold, settingKey names each food's petBuffTypes toggle, and requiredLevel is the level a player needs before the food is offered. This client has none.
 	- The profession skill lines are the ones the usability gates read ranks from; each is found in the skill list by the name the client gives its ID. The Goblin Engineer specialization is what Diagnostics checks the player for.
 	- RANK_WATCH_WORN_DAMAGE_SPELL_IDS is empty here: only WoW Forever's Rank Watch reads the damage meter (Features/Rank-Watch/Rank-Watch-Detection-Forever.lua), the one place a worn buff's damage is booked to the wrong player.
+	- Buff Duty: SHADOWFORM_SPELL_ID is Shadowform's aura, which Features/Buff-Duty/Buff-Duty.lua (InShadowform) looks for on the player, so the Holy buffs marked noShadowform are left out while it's up. IMP_NPC_ID is the warlock Imp's creature ID, the one inside a pet's GUID, which Features/Buff-Duty/Buff-Duty-Pets.lua (ImpOut) matches to tell whether an Imp is out in the group. It is a creature ID, a kind the client's tables don't hold, so wago.tools can't check it.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -151,6 +154,7 @@ wago.tools
 	https://wago.tools/db2/CreatureType?build=1.15.9.70576
 	https://wago.tools/db2/Item?build=1.15.9.71313
 	https://wago.tools/db2/SpellName?build=1.15.9.71313
+
 
 QuestieDB
 	None.

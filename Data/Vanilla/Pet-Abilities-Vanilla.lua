@@ -4,11 +4,7 @@ if ns.IS_DISCOVERY then
 	return
 end
 
---[[
-	level is the pet's level, id the pet's spell, teach the hunter's Beast Training spell that teaches it, source
-	TRAINER (a pet trainer) or TAMING, tp the training points, families the creature families that learn it
-	(none: every family).
-]]
+-- { level, id, teach, source, tp, families }, -- Name (Rank)
 ns.PET_ABILITIES = {
 	{
 		level = 1,
@@ -561,10 +557,7 @@ ns.TAMEABLE_BEASTS = {
 	[20797] = { "Deviate Coiler Hatchling", 11, 11, 17 },
 }
 
---[[
-	The warlock's demon abilities, one row per rank: level is the warlock level its grimoire needs, id the demon's
-	spell, item the grimoire that teaches it, families the demons that learn it.
-]]
+-- { level, id, item, families }, -- Name (Rank)
 ns.DEMON_ABILITIES = {
 	{ level = 4, id = 6307, item = 16321, families = { 23 } }, -- Blood Pact (Rank 1)
 	{ level = 8, id = 7799, item = 16302, families = { 23 } }, -- Firebolt (Rank 2)
@@ -645,6 +638,8 @@ Notes
 	- ns.DEMON_ABILITIES is the warlock's side, for the same tab: each demon spell a grimoire teaches (a spell whose Learn Spell effect targets the pet, SpellEffect effect 36 target 5, off the Beast Training skill line), the grimoire (ItemEffect), the grimoire's RequiredLevel (ItemSparse) and the demons whose skill line has the spell (CreatureFamily; Succubus and Incubus share one). All 59 grimoires are on the demon trainers' lists (CMaNGOS classic-db npc_vendor of the creatures titled Demon Trainer). The rank 1 of each demon's first spells comes with the demon, so it has no grimoire and no row.
 	- Tamed (https://github.com/moody/Tamed) is MIT licensed; its notice is in Data/LICENSE-Pet-Data. The rows came from Tamed 2.0.1, src/data/TameableAbilities-Vanilla.lua and src/data/TameableNPCs-Vanilla.lua.
 	- Made by script from the tables below; the rows are regenerated, not edited by hand.
+	- PET_ABILITIES: level is the pet's level, id the pet's spell, teach the hunter's Beast Training spell that teaches it, source TRAINER (a pet trainer) or TAMING, tp the training points, families the creature families that learn it (none: every family).
+	- DEMON_ABILITIES: the warlock's demon abilities, one row per rank: level is the warlock level its grimoire needs, id the demon's spell, item the grimoire that teaches it, families the demons that learn it.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query

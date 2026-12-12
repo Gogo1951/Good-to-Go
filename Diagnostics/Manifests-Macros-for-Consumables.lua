@@ -843,13 +843,6 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 -- Consumable Macros Context
 --------------------------------------------------------------------------------
 
--- The add-on's own example reports, appended to the shared Event Log intro.
-ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES = "The best tool for 'my macro didn't update' reports."
-	.. " "
-	.. "Best for 'a Buff Key keeps casting the same buff' reports: it records every cast of a spell Buff Duty offers."
-	.. " "
-	.. "Best for 'the page never fills in', 'a macro doesn't update' or 'the glow is wrong' reports."
-
 --[[
     The spells the add-on gates on, for Consumable Macros Context's spell knowledge
     lines. A spell this client's data folder doesn't carry has a nil id and
@@ -1310,10 +1303,16 @@ local function AppendChoices(lines)
 		tostring(profile.earlyReapplyThreshold)
 	)
 	lines[#lines + 1] = string.format(
-		"Healthstones in Health Potion: %s // Mana runes with Mana Gem: %s // Food and water in potion macros: %s",
+		"Healthstones in Health Potion: %s // Mana runes with Mana Gem: %s // Food in Health Potion: %s // Water in Mana Potion: %s",
 		OnOff(profile.combineHealthstones),
 		OnOff(profile.includeManaRunes),
-		OnOff(profile.potionsUseFoodAndWater)
+		OnOff(profile.potionsUseFood),
+		OnOff(profile.potionsUseWater)
+	)
+	lines[#lines + 1] = string.format(
+		"Side-effect potions in Health Potion: %s // in Mana Potion: %s",
+		OnOff(profile.healthPotionsSideEffects),
+		OnOff(profile.manaPotionsSideEffects)
 	)
 	lines[#lines + 1] = string.format("Explosive clicks: %s", tostring(profile.explosivesClickMode))
 	lines[#lines + 1] = string.format(
@@ -2056,6 +2055,10 @@ local function AppendBagGates(lines)
 					#took > 0 and table.concat(took, ", ") or "(none)",
 					#refused > 0 and (" // turned away by " .. table.concat(refused, ", ")) or ""
 				)
+				-- A potion with side effects competes only while its macro's Include Potions with Side Effects is on.
+				if data.hasSideEffects then
+					verdict = verdict .. " // has side effects (POTION_SIDE_EFFECTS)"
+				end
 			end
 		end
 		lines[#lines + 1] = string.format(
@@ -2722,7 +2725,7 @@ ns.DiagnosticSortedKeys = SortedKeys
 
 --[[
     One entry per data file, and one report row per entry on the Data tab
-    (Diagnostics/Options-Diagnostics.lua). Each entry's label is the
+    (Diagnostics/Diagnostics-Kit.lua). Each entry's label is the
     table-name part of its file name, so ns.DataSourceFileName can name the
     file this client's folder built. Each source names the static table on ns
     and its kind: "spell" or "item" for ids the client can look up, "other"
@@ -3005,7 +3008,10 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_DATA_SOURCES, {
 	},
 	{
 		label = "Potions",
-		sources = { { table = "POTIONS", kind = "item", rowId = KeyIsId } },
+		sources = {
+			{ table = "POTIONS", kind = "item", rowId = KeyIsId },
+			{ table = "POTION_SIDE_EFFECTS", kind = "item", rowId = KeyIsId },
+		},
 	},
 	{
 		label = "Questionable-Equipment",

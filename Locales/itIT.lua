@@ -228,9 +228,10 @@ L["TIP_EMPTY_CREATE"] = "Non ne hai più nelle borse (%s). Fai clic destro su %s
 --[[
     The heading over the food the Food macro eats, at the top of the mini-map
     menu, with the item on the row beneath; with nothing to show,
-    MESSAGE_NO_ITEM takes the item's row.
+    MINIMAP_NO_FOOD takes the item's row.
 ]]
 L["MINIMAP_BEST_FOOD"] = "Cibo attuale"
+L["MINIMAP_NO_FOOD"] = "Nessun cibo nelle tue borse che la macro Cibo possa usare."
 
 --[[
     The Ignore List block: its heading, the row that ignores the current food,
@@ -260,7 +261,7 @@ L["IGNORE_LIST_CLICK_HINT"] = "Clicca per toglierlo dalla tua lista ignorati."
 ]]
 L["MINIMAP_RESTOCKER_ITEM_COUNT"] = "%d / %d"
 L["MINIMAP_RESTOCKER_STOCKED"] = "Complimenti, hai le scorte al completo!"
-L["MINIMAP_RESTOCKER_EMPTY"] = "La tua lista è vuota."
+L["MINIMAP_RESTOCKER_EMPTY"] = "La tua lista è vuota. Aprila per scegliere i beni essenziali o aggiungere oggetti."
 L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "Non sei a corto di nulla e non hai finito niente."
 
 --[[
@@ -357,7 +358,7 @@ L["NOTE_POISONS_REPLACED"] = "Sostituisce automaticamente i vecchi veleni."
 
 --[[
     One label per macro type, dropped as-is into MESSAGE_NO_ITEM ("No suitable
-    %s found...") from GtGNoItem and the mini-map menu. LABEL_WATER
+    %s found...") from GtGNoItem. LABEL_WATER
     is also the staples pop-up's Water checkbox.
 ]]
 
@@ -403,10 +404,12 @@ L["MENU_FEATURE_COUNT_OFF"] = "%d disattive"
 
 --[[
     The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
-    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
+    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK and MENU_CLOSE_SPELLBOOK are the Open or Close row of
+    the spellbook tab's hover menu.
 ]]
 L["MENU_SPELLBOOK_DESCRIPTION"] = "Macro con un clic per ogni incantesimo, sempre aggiornate."
 L["MENU_OPEN_SPELLBOOK"] = "Apri il Libro degli incantesimi avanzato"
+L["MENU_CLOSE_SPELLBOOK"] = "Chiudi il Libro degli incantesimi avanzato"
 
 -- A gray note under Hunter Macros in the mini-map menu when no pet food is in the bags.
 L["MENU_NO_PET_FOOD"] = "Nessun cibo per famigli nelle tue borse."
@@ -489,12 +492,13 @@ L["INVENTORY_REPORT_TOTAL"] = "Totale"
 L["OPTIONS_DESCRIPTION"] =
 	"Macro che si aggiornano da sole con il tuo cibo, acqua, pozioni e Pietre della Salute migliori, una lista di rifornimento che compra e deposita in banca reagenti e munizioni, potenziamenti mancanti con un clic, avvisi sui gradi bassi degli incantesimi e macro mouseover per ogni incantesimo."
 
--- Enhanced Spellbook: its tree label, its panel's description, and the print when it's off.
+-- Enhanced Spellbook: its tree label, its panel's description, and the prints when it's off or in combat.
 L["TAB_ENHANCED_SPELLBOOK"] = "Libro degli incantesimi avanzato"
 L["OPTIONS_SPELLBOOK_DESCRIPTION"] =
 	"Macro al passaggio del mouse, sul cursore e su te stesso per ogni incantesimo di classe, create con un clic da una nuova scheda del libro degli incantesimi, senza sintassi delle macro. Si aggiornano quando sali di livello, ti addestri o cambi specializzazione. Fai clic destro per aggiungere focus, interruzione del lancio, attacco automatico, attacco del famiglio o monili."
 L["SPELLBOOK_IS_OFF"] =
 	"Il Libro degli incantesimi avanzato è disattivato. Attivalo in Opzioni > AddOn > Good to Go > Libro degli incantesimi avanzato."
+L["SPELLBOOK_IN_COMBAT"] = "Il Libro degli incantesimi avanzato si apre quando finisce il combattimento."
 
 -- Welcome Message
 L["OPTIONS_WELCOME_MESSAGE"] = "Attiva il messaggio di benvenuto"
@@ -689,7 +693,7 @@ L["OPTIONS_RESTOCK_LAST_DESCRIPTION"] =
 ]]
 L["TAB_POTIONS_MANA_GEMS"] = "Pozioni e gemme di mana"
 L["OPTIONS_POTIONS_MANA_GEMS_DESCRIPTION"] =
-	"Le tue macro Pozione di Salute, Pozione di Mana e Gemma di Mana usano il meglio che hai con te, con alternative per quando finisce."
+	"Le tue macro Pozione di Salute, Pozione di Mana e Gemma di Mana usano il meglio che hai con te, con due di riserva per quando finisce. In un combattimento lungo l'icona può mostrare l'oggetto sbagliato, ma un clic usa sempre il migliore nelle tue borse."
 L["TAB_BANDAGES"] = "Bende"
 L["OPTIONS_BANDAGES_DESCRIPTION"] =
 	"La tua macro Benda usa la benda che cura di più tra quelle consentite dalla tua abilità di Primo Soccorso."
@@ -698,27 +702,34 @@ L["OPTIONS_BANDAGES_SUMMARY"] =
 	"Per tenere una benda fuori dalla macro, aggiungila alla lista ignorati. La scelta per la Rigenerazione rapida dei troll è nella pagina Cibo e bevande."
 L["TAB_HEALTHSTONE"] = "Pietra della Salute"
 L["OPTIONS_HEALTHSTONE_DESCRIPTION"] =
-	"La tua macro Pietra della Salute usa la tua miglior pietra della salute, con alternative. Con uno stregone, il clic destro ne crea una e il clic centrale crea un Pozzo delle Anime, se lo conosci."
+	"La tua macro Pietra della Salute usa la tua miglior pietra della salute, con pietre di riserva. Con uno stregone, il clic destro ne crea una e il clic centrale crea un Pozzo delle Anime, se lo conosci. Prendi di mira un giocatore di livello inferiore per crearne una del suo livello."
 
--- Potions & Healthstones, the first section on Potions & Mana Gems.
-L["OPTIONS_POTIONS_HEADER"] = "Pozioni e Pietre della Salute"
-L["OPTIONS_POTIONS_DESCRIPTION"] =
-	"Le tue macro per Pozioni e Pietre della Salute non possono cambiare durante un combattimento, quindi ognuna contiene il tuo miglior oggetto e due di riserva. In un combattimento lungo l'icona può mostrare l'oggetto sbagliato, ma un clic usa sempre il migliore nelle tue borse."
-L["OPTIONS_POTIONS_USE_FOOD_AND_WATER"] = "Usa cibo e acqua nelle macro delle pozioni fuori dal combattimento"
-L["OPTIONS_POTIONS_USE_FOOD_AND_WATER_DESCRIPTION"] =
-	"Fuori dal combattimento, la tua macro Pozione di Salute mangia il tuo miglior cibo e la tua macro Pozione di Mana beve la tua miglior acqua. In combattimento, usano le tue pozioni come prima. Il cibo per famigli e l'evocazione restano nelle macro Cibo e Acqua."
-L["OPTIONS_COMBINE_HEALTHSTONES"] = "Combina le Pietre della Salute nella macro Pozione di Salute"
-L["OPTIONS_COMBINE_HEALTHSTONES_DESCRIPTION"] =
-	"Aggiunge la tua migliore Pietra della Salute in fondo alla macro Pozione di Salute, così una singola pressione usa una pozione e una Pietra della Salute."
+-- Health Potions, the first section on Potions & Mana Gems.
+L["OPTIONS_HEALING_POTIONS_HEADER"] = "Pozioni di Salute"
+L["OPTIONS_POTIONS_USE_FOOD"] = "Usa il cibo nella macro Pozione di Salute fuori dal combattimento"
+L["OPTIONS_POTIONS_USE_FOOD_DESCRIPTION"] =
+	"Fuori dal combattimento, la tua macro Pozione di Salute mangia il tuo miglior cibo. In combattimento, usa le tue pozioni come prima. Il cibo per famigli e l'evocazione restano nella macro Cibo."
+-- Include Potions with Side Effects: the checkbox in both sections, each with its own description.
+L["OPTIONS_POTIONS_SIDE_EFFECTS"] = "Includi pozioni con effetti collaterali"
+L["OPTIONS_HEALTH_POTIONS_SIDE_EFFECTS_DESCRIPTION"] =
+	"Permette alla tua macro Pozione di Salute di usare pozioni con un difetto, come pozioni di salute che poi ti danneggiano nel tempo. Disattivata, le lascia fuori."
 
--- Mana Gems & Runes
-L["OPTIONS_MANA_GEMS_HEADER"] = "Gemme di Mana e rune"
--- In both Mana Gem texts the two %s are the client's names for Demonic Rune and Dark Rune, in that order, each with its icon.
-L["OPTIONS_MANA_GEMS_DESCRIPTION_FORMAT"] =
-	"%s, %s e alcuni altri oggetti per il mana condividono il tempo di recupero con le Gemme di Mana. Usare le rune costa salute, quindi la macro Gemma di Mana esclude tutti questi oggetti, a meno che tu non li aggiunga."
+-- Mana Potions, the second section on Potions & Mana Gems.
+L["OPTIONS_MANA_POTIONS_HEADER"] = "Pozioni di Mana"
+-- The two %s are the client's names for Demonic Rune and Dark Rune, in that order, each with its icon.
 L["OPTIONS_INCLUDE_MANA_RUNES"] = "Aggiungi le rune e gli altri oggetti per il mana alla macro Gemma di Mana"
 L["OPTIONS_INCLUDE_MANA_RUNES_DESCRIPTION_FORMAT"] =
 	"Inserisce nella stessa classifica delle tue Gemme di Mana %s, %s e ogni altro oggetto per il mana che ne condivide il tempo di recupero, così la macro Gemma di Mana ne usa uno quando è la tua opzione migliore o quando hai finito le gemme."
+L["OPTIONS_POTIONS_USE_WATER"] = "Usa l'acqua nella macro Pozione di Mana fuori dal combattimento"
+L["OPTIONS_POTIONS_USE_WATER_DESCRIPTION"] =
+	"Fuori dal combattimento, la tua macro Pozione di Mana beve la tua miglior acqua. In combattimento, usa le tue pozioni come prima. L'evocazione resta nella macro Acqua."
+L["OPTIONS_MANA_POTIONS_SIDE_EFFECTS_DESCRIPTION"] =
+	"Permette alla tua macro Pozione di Mana di usare pozioni con un difetto, come quelle con effetti collaterali casuali. Disattivata, le lascia fuori."
+
+-- Combine Healthstones, on the Healthstone page.
+L["OPTIONS_COMBINE_HEALTHSTONES"] = "Combina le Pietre della Salute nella macro Pozione di Salute"
+L["OPTIONS_COMBINE_HEALTHSTONES_DESCRIPTION"] =
+	"Aggiunge la tua migliore Pietra della Salute in fondo alla macro Pozione di Salute, così una singola pressione usa una pozione e una Pietra della Salute."
 
 -- Refresh Food Buffs Under, after the buff food rows on Food & Drinks: "Refresh Under", as Buff Duty names its timing.
 L["OPTIONS_REAPPLY"] = "Rinnova i potenziamenti del cibo sotto"
@@ -1587,14 +1598,14 @@ L["RESTOCKER_ADD_DUPLICATE"] = "Già in questa lista."
 --[[
     The bag menu on the control row, between the filter and the add box. The
     caption is all the closed menu shows and is its tooltip's title; it has
-    room for about 24 characters, and a longer one is cut off. NONE is the one
-    line the open menu holds when the bags have nothing the list lacks. Title
-    case and no terminal punctuation for both, like every menu entry.
+    room for about 24 characters, and a longer one is cut off. Title case and
+    no terminal punctuation, like every menu entry. ALL_LISTED is the tooltip's
+    body while the field is gray because the bags hold nothing the list lacks.
 ]]
 L["RESTOCKER_ADD_FROM_BAGS"] = "Aggiungi oggetto dalle borse"
 L["RESTOCKER_ADD_FROM_BAGS_TOOLTIP"] =
 	"Ogni oggetto nelle tue borse che non è ancora in questa lista, pronto da aggiungere."
-L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "Nulla da aggiungere dalle tue borse."
+L["RESTOCKER_ADD_FROM_BAGS_ALL_LISTED"] = "Tutto ciò che hai nelle borse è già in questa lista."
 
 --[[
     The list bar across the top of the window: the selector, the characters on
@@ -1604,16 +1615,12 @@ L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "Nulla da aggiungere dalle tue borse."
     LIST_SEPARATOR, which also joins them in the delete confirmation. Each
     name is colored by its class at the call site. Keep USED_BY short: the
     line shares its row with the selector and the Manage Lists button, and
-    truncates when it outgrows the space. LIST_USED_BY_NOTE is the gray note
-    under each list on the selector's menu, a sentence: its %s is the same
-    names joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("Katz and Aiek"),
-    or one name alone. MANAGE is that button's caption and the title of its
-    tooltip.
+    truncates when it outgrows the space. MANAGE is that button's caption and
+    the title of its tooltip.
 ]]
 L["RESTOCKER_PROFILE_LABEL"] = "Lista"
 L["RESTOCKER_PROFILE_TOOLTIP"] = "Assegna a questo personaggio un'altra lista di rifornimento, o ne inizia una nuova."
 L["RESTOCKER_USED_BY"] = "Usata da %s"
-L["RESTOCKER_LIST_USED_BY_NOTE"] = "Usata da %s."
 L["RESTOCKER_MANAGE"] = "Gestisci liste"
 L["RESTOCKER_MANAGE_TOOLTIP"] = "Inizia una nuova lista, oppure copia, rinomina o elimina questa."
 --[[
@@ -1791,6 +1798,11 @@ L["RESTOCKER_DEPOSIT_TOOLTIP_BODY"] =
 	"Deposita in banca gli oggetti in eccesso quando la banca è aperta, oppure tutti se nella colonna Tieni imposti 0."
 L["RESTOCKER_WITHDRAW_TOOLTIP_TITLE"] = "Preleva dalla banca"
 L["RESTOCKER_WITHDRAW_TOOLTIP_BODY"] = "Preleva dalla banca gli oggetti necessari quando la banca è aperta."
+-- In its place on a client with a guild bank.
+L["RESTOCKER_WITHDRAW_TOOLTIP_BODY_GUILD"] =
+	"Preleva gli oggetti necessari dalla tua banca o dalla banca della gilda quando una delle due è aperta."
+-- One line per item a guild bank visit took; %s is the item and count, as RESTOCKER_STUCK_ITEM_FORMAT writes them.
+L["RESTOCKER_GUILD_BANK_TOOK"] = "Hai prelevato %s dalla banca della gilda."
 
 -- Required-reputation control (per-item vendor gate).
 --[[
@@ -2468,9 +2480,6 @@ L["CHAT_CATEGORY_OPTIONS_RESET"] = "Ogni macro in %s è tornata alle opzioni pre
 -- TRANSLATORS: %s is a spell's name, the gold title of its macro's part of a tile's tooltip, "GtG" on its right ("Immolate Macro").
 L["TOOLTIP_MACRO_HEADING"] = "Macro %s"
 
--- Spellbook Tab Tooltip
-L["SPELLBOOK_TAB_DESCRIPTION"] = "Gli incantesimi della tua classe come macro a un clic."
--- The click line beneath it reuses MENU_OPEN_SPELLBOOK.
 L["TOOLTIP_KEY_CLICK"] = "Clic"
 -- What's Next rows' click lines: a spell row turns the Enhanced Spellbook to its tile, a pet ability row opens the Pet Spellbook tab.
 L["WHATS_NEXT_CLICK_SPELL"] = "Mostra nel Libro degli incantesimi avanzato"
@@ -2704,11 +2713,12 @@ L["CHAT_CONSUMABLE_MACRO_TOO_LONG"] =
 
 --[[
     Currency Replenish: the coins tab on the mailbox and its window
-    (Features/Currency-Replenish/). The tab's menu opens the window; the
+    (Features/Currency-Replenish/). The tab's menu opens or closes the window; the
     window's title is CURRENCY_REPLENISH // ADDON_SHORT_NAME.
 ]]
 L["CURRENCY_REPLENISH"] = "Rifornimento valuta"
 L["CURRENCY_REPLENISH_OPEN"] = "Apri Rifornimento valuta"
+L["CURRENCY_REPLENISH_CLOSE"] = "Chiudi Rifornimento valuta"
 L["CURRENCY_REPLENISH_OPTIONS"] = "Opzioni"
 L["CURRENCY_REPLENISH_ALL_SETTINGS"] = "Tutte le impostazioni di Rifornimento valuta"
 
@@ -2737,7 +2747,7 @@ L["CURRENCY_REPLENISH_SEND_EXCESS"] = "Invia l'eccedenza alla banca"
 L["CURRENCY_REPLENISH_REASON_SENDING"] = "Invio in corso."
 L["CURRENCY_REPLENISH_REASON_NO_BANK"] = "Scegli prima una banca."
 L["CURRENCY_REPLENISH_REASON_NO_KEEPS"] = "Imposta prima il tuo Importo obiettivo."
-L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "A %s o meno."
+L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "Pari o inferiore al tuo importo obiettivo di %s."
 L["CURRENCY_REPLENISH_REASON_FULL"] = "Sono tutti pieni."
 -- In place of "Everyone is full." while this character is the only one recorded.
 L["CURRENCY_REPLENISH_REASON_ALONE"] = "Accedi con gli altri tuoi personaggi per aggiungerli qui."

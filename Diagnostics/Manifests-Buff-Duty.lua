@@ -1708,7 +1708,7 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 
 --[[
     The event log's per-id filter asks this whether a firing of an id-filtered
-    event (ns.MESSAGE_ID_FILTERED_EVENTS) is one Buff Duty acts on. For
+    event (ns.DIAGNOSTIC_MESSAGE_EVENTS) is one Buff Duty acts on. For
     UNIT_SPELLCAST_SUCCEEDED that is any rank of a spell the window can cast,
     which is what a Buff Key press waits to hear go off (the set built from
     this client's Buff-Duty-Spells data, on the first firing while logging).
@@ -1958,7 +1958,7 @@ end
 
 --[[
     One entry per data file, and one report row per entry on the Data tab
-    (Diagnostics/Options-Diagnostics.lua). Each entry's label is the table-name
+    (Diagnostics/Diagnostics-Kit.lua). Each entry's label is the table-name
     part of its file name, so ns.DataSourceFileName can name the file this
     client's folder built. Each source names the static table on ns and its kind,
     and reaches its ids through collect(tbl), which returns { id, key, row }

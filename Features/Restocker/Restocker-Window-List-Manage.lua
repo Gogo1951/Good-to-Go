@@ -11,9 +11,10 @@ local JoinUsers = ns.JoinRestockListUsers
     place while a rename is under way. Restocker-Window-List-Bar.lua builds
     the rest of the footer's list controls and places these among them.
 ]]
+local CONTROL = ns.RESTOCK_CONTROL
 local LIST_SELECTOR_WIDTH = ns.RESTOCK_LIST_SELECTOR_WIDTH
 local BAR_ITEM_GAP = ns.RESTOCK_LIST_BAR_ITEM_GAP
-local BUTTON_GAP = 4
+local BUTTON_GAP = CONTROL.NEAR
 
 -- Opens the window's kit menu, as the list menu does (Restocker-Window-List-Bar.lua).
 local manageAnchor
@@ -305,16 +306,17 @@ end
 local function CreateRenameControls(bar)
 	local box = CreateFrame("EditBox", nil, bar, "InputBoxTemplate")
 	box:SetFontObject("GameFontHighlight") -- the rows' font, not the template's larger chat font
-	box:SetPoint("LEFT", bar.label, "RIGHT", BAR_ITEM_GAP, 0)
+	-- In the selector's place: the same gap off the label, the same width.
+	box:SetPoint("LEFT", bar.label, "RIGHT", CONTROL.NEAR, 0)
 	box:SetWidth(LIST_SELECTOR_WIDTH)
-	box:SetHeight(ns.RESTOCK_BAR_FIELD_HEIGHT)
+	box:SetHeight(CONTROL.FIELD_HEIGHT)
 	box:SetAutoFocus(false)
 	box:SetScript("OnEnterPressed", CommitRename)
 	box:SetScript("OnEscapePressed", CancelRename)
 	box:SetScript("OnEditFocusLost", EndRename)
 
 	local renameButton = ns.CreateRestockerHeaderButton(bar, L["RESTOCKER_RENAME_LABEL"])
-	renameButton:SetPoint("LEFT", box, "RIGHT", BUTTON_GAP + 4, 0)
+	renameButton:SetPoint("LEFT", box, "RIGHT", BUTTON_GAP, 0)
 	ns.SetRestockControlClick(renameButton, CommitRename)
 	ns.SetupRestockerTooltip(renameButton, L["RESTOCKER_RENAME_LABEL"], L["RESTOCKER_RENAME_TOOLTIP"])
 

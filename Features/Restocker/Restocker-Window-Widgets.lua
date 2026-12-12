@@ -49,59 +49,75 @@ function ns.SetRestockControlClick(control, onClick, script)
 end
 
 --------------------------------------------------------------------------------
--- Menu Fields
+-- Dropdowns
 --------------------------------------------------------------------------------
 
 --[[
-    A closed menu, as the list selector and the bag menu both draw one: an
-    InputBoxTemplate field with a menu arrow inside its right edge, calling
-    onToggle with the field when either is clicked with nothing in hand; with
-    an item in hand the click is a drop. The caller places it, sizes it, and
-    says what it shows.
+    A closed dropdown, as the list selector, the bag menu and each staple's
+    count draw one: AceGUI's own Dropdown, the one the options panel draws, so
+    it is the same box, arrow and font there and here, and a skin (ElvUI) that
+    dresses the options panel's dresses this one the same way.
 
-    Read-only -- keyboard is off and focus bounces straight back out, so it
-    renders as a field but behaves as a button. Why a field and not an AceGUI
-    Dropdown is in Restocker-Window-List-Bar.lua.
+    Only its closed box is AceGUI's. A click opens the window's kit menu
+    (ns.RestockMenu) instead of AceGUI's own list, as every menu the add-on
+    opens is the kit's (Style Guide → MENUS); onToggle gets the dropdown's
+    frame, which is the menu's anchor. With an item in hand the click is a
+    drop instead, unless noItemDrop (Staples, which has no list to drop onto).
 
-    The arrow is the same three textures Blizzard's own UIDropDownMenuTemplate
-    puts on its button, so the control opens with the chevron players already
-    read as "this is a menu" rather than a generic arrow painted into a text
-    field. A real Button rather than a texture, so it presses and highlights
-    like one.
+    The widget is taken from AceGUI's pool once and never handed back: its
+    click is rewired here, so it must never return to the pool for the
+    options panel to draw with.
 
-    noItemDrop (Staples) opens the menu on every click instead of taking an
-    item off the cursor, since that window has no list to drop onto.
+    Returns the widget's frame, carrying SetText to show a value and
+    SetTooltip(show) to call show(frame) on hover.
 ]]
-function ns.CreateRestockMenuField(parent, arrowSize, onToggle, noItemDrop)
-	local field = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-	field:SetFontObject("GameFontHighlight") -- the rows' font, not the template's larger chat font
-	field:SetAutoFocus(false)
-	field:EnableKeyboard(false)
-	field:SetScript("OnEditFocusGained", function(self)
-		self:ClearFocus()
-	end)
-	if noItemDrop then
-		field:SetScript("OnMouseDown", onToggle)
-	else
-		ns.SetRestockControlClick(field, onToggle, "OnMouseDown")
+local AceGUI = LibStub("AceGUI-3.0")
+
+-- Each child a level over its parent, as AceGUI levels its own: the widget was made on UIParent, not here.
+local function RaiseChildren(frame)
+	for _, child in ipairs({ frame:GetChildren() }) do
+		child:SetFrameLevel(frame:GetFrameLevel() + 1)
+		RaiseChildren(child)
+	end
+end
+
+function ns.CreateRestockDropdown(parent, width, onToggle, noItemDrop)
+	local widget = AceGUI:Create("Dropdown")
+	widget:SetLabel()
+	widget:SetWidth(width)
+	local frame = widget.frame
+	frame:SetParent(parent)
+	frame:SetFrameLevel(parent:GetFrameLevel() + 2)
+	RaiseChildren(frame)
+	frame:ClearAllPoints()
+	frame:Show()
+
+	local function Toggle()
+		onToggle(frame)
+	end
+	for _, control in ipairs({ widget.button, widget.button_cover }) do
+		if noItemDrop then
+			control:SetScript("OnClick", Toggle)
+		else
+			ns.SetRestockControlClick(control, Toggle)
+		end
 	end
 
-	local arrow = CreateFrame("Button", nil, field)
-	arrow:SetSize(arrowSize, arrowSize)
-	arrow:SetPoint("RIGHT", field, "RIGHT", -4, 0)
-	arrow:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
-	arrow:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Down")
-	arrow:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
-	local function ToggleFromArrow()
-		onToggle(field)
+	function frame:SetText(text)
+		widget:SetText(text)
 	end
-	if noItemDrop then
-		arrow:SetScript("OnClick", ToggleFromArrow)
-	else
-		ns.SetRestockControlClick(arrow, ToggleFromArrow)
+
+	function frame:SetTooltip(show)
+		widget:SetCallback("OnEnter", function()
+			show(frame)
+		end)
+		widget:SetCallback("OnLeave", function()
+			GameTooltip:Hide()
+		end)
 	end
-	field.arrow = arrow
-	return field
+
+	frame.widget = widget
+	return frame
 end
 
 --------------------------------------------------------------------------------

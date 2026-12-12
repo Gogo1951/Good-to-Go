@@ -15,7 +15,8 @@ local L = ns.L
     inset, so both are set here and Restocker-Window-List-Bar.lua reads them
     off ns.
 ]]
-local BAR_HEIGHT = 22
+local CONTROL = ns.RESTOCK_CONTROL
+local BAR_HEIGHT = CONTROL.DROPDOWN_HEIGHT -- the tallest control on it
 local BAR_INSET_LEFT = 16 -- past the portrait's clearance
 local BAR_INSET_RIGHT = 16
 ns.RESTOCK_BAR_HEIGHT = BAR_HEIGHT
@@ -41,7 +42,7 @@ local function SetBoxTakesDrops(box)
 	box:SetScript("OnReceiveDrag", TakeDroppedItem)
 end
 
-local EDIT_BOX_HEIGHT = 16 -- all three fields, shorter than the header's buttons so they center beside them
+local EDIT_BOX_HEIGHT = CONTROL.FIELD_HEIGHT -- the options panel's text field, centered on the bar
 --[[
     Each field is only as wide as its job takes, since all of them share the
     header with its buttons and must fit at the window's narrowest. The filter
@@ -59,17 +60,17 @@ local EDIT_BOX_HEIGHT = 16 -- all three fields, shorter than the header's button
     button. Each is anchored on both sides, so a hint that outgrows its field
     truncates inside it instead of over its neighbor.
 ]]
-local FILTER_BOX_WIDTH = 160
-local BAG_MENU_WIDTH = 160
-local ADD_BOX_WIDTH = 160
+local FILTER_BOX_WIDTH = 176
+local BAG_MENU_WIDTH = 192 -- its caption, plus the dropdown's arrow and the room either side of its text
+local ADD_BOX_WIDTH = 176
 --[[
-    Between the bag menu and the add box, on the Spacing Scale. An
-    InputBoxTemplate field draws its border some 4px left of its own edge
-    (measured in the Forever client), which eats into the gap it draws as.
+    Between controls that do different jobs. An InputBoxTemplate field draws
+    its border some 4px left of its own edge (measured in the Forever client),
+    which eats into the gap it draws as.
 ]]
-local CONTROL_ITEM_GAP = 16
+local CONTROL_ITEM_GAP = CONTROL.APART
 local ADD_BUTTON_WIDTH = 64
-local STAPLES_GAP = 8 -- between the header's buttons, and between the add box and Add
+local ADD_GAP = CONTROL.NEAR -- the add box to its Add button, one control in two parts
 
 --[[
     Where SearchBoxTemplate is missing, the filter is a plain field with the
@@ -242,7 +243,7 @@ end
 
 local function CreateAddButton(addonFrame, header)
 	local addButton = ns.CreateRestockerHeaderButton(header, L["RESTOCKER_ADD_BUTTON"])
-	addButton:SetPoint("RIGHT", header.staplesButton, "LEFT", -STAPLES_GAP, 0)
+	addButton:SetPoint("RIGHT", header.staplesButton, "LEFT", -CONTROL_ITEM_GAP, 0)
 	addButton:SetWidth(math.max(ADD_BUTTON_WIDTH, addButton:GetWidth()))
 	--[[
 	    The add box is captured, never resolved through GetParent: this button is
@@ -278,7 +279,7 @@ local function CreateEditBox(addonFrame, header)
 	local editBox = CreateFrame("EditBox", nil, header, "InputBoxTemplate")
 	editBox:SetFontObject("GameFontHighlight")
 	-- Spaced, not flush: the border arts would clash.
-	editBox:SetPoint("RIGHT", addonFrame.addButton, "LEFT", -STAPLES_GAP, 0)
+	editBox:SetPoint("RIGHT", addonFrame.addButton, "LEFT", -ADD_GAP, 0)
 	editBox:SetWidth(ADD_BOX_WIDTH)
 	editBox:SetAutoFocus(false)
 	editBox:SetHeight(EDIT_BOX_HEIGHT)
@@ -335,9 +336,8 @@ ns.CreateRestockAddBox = CreateEditBox
 
 -- The Add Item From Bags menu (Restocker-Window-Bag-Menu.lua builds it), the chain's left end.
 local function PlaceBagMenu(addonFrame, header)
-	local bagMenu = ns.CreateRestockBagMenu(addonFrame, header)
+	local bagMenu = ns.CreateRestockBagMenu(addonFrame, header, BAG_MENU_WIDTH)
 	bagMenu:SetPoint("RIGHT", addonFrame.editBox, "LEFT", -CONTROL_ITEM_GAP, 0)
-	bagMenu:SetSize(BAG_MENU_WIDTH, EDIT_BOX_HEIGHT)
 	addonFrame.bagMenu = bagMenu
 	return bagMenu
 end

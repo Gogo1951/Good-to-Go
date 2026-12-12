@@ -104,8 +104,9 @@ function CR.KeepsEntries(menu)
 		entries[#entries + 1] = Row(L["CURRENCY_REPLENISH_OTHER_AMOUNT"], false, nil, function()
 			AskOtherAmount(key)
 		end, true)
+		-- Not for the bank, which is never topped up: there it would be a picker with one choice.
+		entries[#entries + 1] = Row(L["MENU_OFF"], keeps == nil, "MUTED", Pick(nil))
 	end
-	entries[#entries + 1] = Row(L["MENU_OFF"], keeps == nil, "MUTED", Pick(nil))
 	-- Not on the character being played: it would be recorded again the next time its gold changed.
 	if key ~= CR.OwnKey() then
 		entries[#entries + 1] = { kind = "spacer" }

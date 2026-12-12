@@ -56,15 +56,17 @@ local BACKSTOP_INTERVAL = 3
     below can leave out anything marked noShadowform (Fortitude, Divine
     Spirit, Fear Ward, Inner Fire, Resurrection) while you are in it.
 ]]
-local SHADOWFORM_SPELL_ID = 15473
-
 local function InShadowform()
+	local shadowformId = ns.GAME_IDS.SHADOWFORM_SPELL_ID
+	if not shadowformId then
+		return false
+	end
 	for i = 1, 40 do
 		local data = C_UnitAuras.GetBuffDataByIndex("player", i, "HELPFUL")
 		if not data then
 			return false
 		end
-		if ns.IsPlain(data.spellId) and data.spellId == SHADOWFORM_SPELL_ID then
+		if ns.IsPlain(data.spellId) and data.spellId == shadowformId then
 			return true
 		end
 	end
@@ -172,20 +174,20 @@ local function Refresh()
 	    The error still reaches the error handler (BugSack and the like).
 	]]
 	local sections, otherBuffs
-	-- One read of the roster serves every section (BuffDuty.HoldGroupMembers).
+	-- One read of the roster serves every section and the render that draws them (BuffDuty.HoldGroupMembers).
 	BuffDuty.HoldGroupMembers(true)
 	local built = xpcall(function()
 		sections = BuffDuty.BuildSections()
 		-- The raid buffs the group is missing ride along as Party-Buffs (Buff-Duty-Other-Classes.lua).
 		otherBuffs = BuffDuty.BuildOtherClassBuffs()
 	end, geterrorhandler())
-	BuffDuty.HoldGroupMembers(false)
 	-- Either one keeps the window up: Party-Buffs alone still shows it.
 	if not built or (#sections == 0 and #otherBuffs == 0) then
 		ns.HideBuffDuty()
 	elseif not xpcall(ns.RenderBuffDuty, geterrorhandler(), sections, otherBuffs) then
 		ns.HideBuffDuty()
 	end
+	BuffDuty.HoldGroupMembers(false)
 end
 
 -- Every trigger funnels through here, so a burst of them costs one Refresh.

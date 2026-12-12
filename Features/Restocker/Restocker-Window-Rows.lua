@@ -17,6 +17,7 @@ local COLUMNS = ns.RESTOCK_COLUMNS
 local REMOVE_ICON_SIZE = ns.RESTOCK_REMOVE_ICON_SIZE
 local ROW_INSET = ns.RESTOCK_ROW_INSET
 local ICON_SIZE = ns.RESTOCK_ICON_SIZE
+local ICON_INSET = ns.RESTOCK_ICON_INSET
 local ICON_TEXT_GAP = ns.RESTOCK_ICON_TEXT_GAP
 local NAME_COLUMN_GAP = ns.RESTOCK_NAME_COLUMN_GAP
 local KEEP_GAP = ns.RESTOCK_KEEP_GAP
@@ -38,7 +39,8 @@ local CreateReputationCell = ns.CreateRestockReputationCell
 ]]
 local ROW_STRIPE_ALPHA = 0.045
 local UNDO_HEIGHT = 16
-local KEEP_BOX_HEIGHT = 16 -- on the Spacing Scale, shorter than the row so it centers in it
+local KEEP_BOX_HEIGHT = ns.RESTOCK_CONTROL.FIELD_HEIGHT -- the options panel's text field, centered in the row
+local KEEP_TEXT_INSET = ns.RESTOCK_CONTROL.NEAR
 local MUTED = ns.COLORS_RGB.MUTED
 
 --[[
@@ -77,7 +79,9 @@ ns.PaintRestockKeep = PaintKeep
 local function CreateAmountEditBox(frame)
 	local editBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
 	editBox:SetFontObject("GameFontHighlight") -- the rows' font, not the template's larger chat font
-	editBox:SetJustifyH("RIGHT") -- numbers, under the heading's right edge
+	editBox:SetJustifyH("RIGHT") -- numbers, so ones line up under ones
+	-- The digits sit NEAR in from the box's border on both sides, never against it.
+	editBox:SetTextInsets(KEEP_TEXT_INSET, KEEP_TEXT_INSET, 0, 0)
 
 	editBox:SetHeight(KEEP_BOX_HEIGHT)
 	editBox:SetAutoFocus(false)
@@ -260,7 +264,7 @@ function ns.CreateRestockListRow(item)
 
 	local icon = frame:CreateTexture(nil, "ARTWORK")
 	icon:SetSize(ICON_SIZE, ICON_SIZE)
-	icon:SetPoint("LEFT", frame, "LEFT", ROW_INSET, 0)
+	icon:SetPoint("LEFT", frame, "LEFT", ICON_INSET, 0)
 	icon:SetTexCoord(0.07, 0.93, 0.07, 0.93) -- trim the default icon border
 	frame.icon = icon
 

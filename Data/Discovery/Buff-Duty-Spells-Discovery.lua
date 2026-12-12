@@ -517,13 +517,6 @@ ns.BUFF_DUTY_WEAPON_HANDS = {
 	SHAMAN = { MAIN, OFF_HAND },
 }
 
---[[
-    Every other temporary weapon enchant, for any class: oils, sharpening
-    stones, weightstones, fishing lures. weapon types is the item spell's
-    weapon-subclass mask (0 for any weapon but a fishing pole); kind is the
-    Weapon Buffs panel group it's listed under, and item level ranks it there
-    and in the window, strongest first.
-]]
 local OIL, STONE, LURE = "OIL", "STONE", "LURE"
 local IN_BLACKFATHOM_DEEPS = { instances = { 48 } } -- Blackfathom Deeps
 
@@ -640,6 +633,7 @@ Notes
 	- Commanding Shout is left out: it has no single-target version, and the window builds every row from one.
 	- BUFF_DUTY_WEAPON_ITEMS is every other temporary weapon enchant, offered to any class: each item with the level it requires, the enchant id it puts on (SpellEffect's ENCHANT_ITEM_TEMPORARY misc value, through ItemEffect), and the weapon types its spell takes (SpellEquippedItems' EquippedItemSubclass mask, 0 for any weapon). kind files it under Oils, Stones or Lures on the Weapon Buffs panel: LURE for a fishing pole's, STONE for a sharpening stone or weightstone, OIL for the rest (oils, coatings, Bloodboil Poison, Scourgebane, the Weapon Cleaning Cloth). item level (ItemSparse) ranks them, strongest first: it orders a line Rough to Dense where the required level can't (every lure needs level 0). Fishing lures take only a fishing pole, a sharpening stone only a bladed weapon, a weightstone only a blunt one. Picked from the IDs supplied on 2026-10-19, keeping only items whose spell enchants a hand weapon or fishing pole. Left out: rogue-only poisons (the rogue rows above), armor runes and other enchants that go on armor, shield coatings, and test or placeholder items. zones, on an item whose tooltip says it only works in certain places, names those places: instances by the map ID GetInstanceInfo reports and outdoor zones by the UiMap ID C_Map.GetBestMapForUnit reports, both from this client's Map and UiMap tables. The window offers such an item only there (Features/Buff-Duty/Buff-Duty-Self.lua); an item without zones, anywhere. Here the Blackfathom Mana Oil and Blackfathom Sharpening Stone carry one: Blackfathom Deeps (Map 48).
 	- Rechecked against every item whose use spell puts a temporary enchant on (ItemEffect to SpellEffect's ENCHANT_ITEM_TEMPORARY): beyond the rows here, only the rogue poisons above, test items (Test Sharpening Stone, Runecarving Test - Crippling Poison), the shield coatings (Conductive Shield Coating, Magnificent Trollshine) and the shoulder Soul imbues remain, all left out.
+	- BUFF_DUTY_WEAPON_ITEMS holds the temporary weapon enchants that come from items, for any class: oils, sharpening stones, weightstones, fishing lures. weapon types is the item spell's weapon-subclass mask (0 for any weapon but a fishing pole); kind is the Weapon Buffs panel group it's listed under, and item level ranks it there and in the window, strongest first.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query

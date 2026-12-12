@@ -25,7 +25,7 @@ Sample Messages
 
 <img width="800" src="https://github.com/user-attachments/assets/fa63db86-8638-4483-9f18-f47765ba8a8f" />
 
-* **Pick Your Staples Once** // Every merchant and bank visit tops up your food, water, ammo, and reagents, and never spends your last gold.
+* **Pick Your Staples Once** // Every merchant, bank, and guild bank visit tops up your food, water, ammo, and reagents, and never spends your last gold.
 * **Your List Levels with You** // Food, water, ammo, poisons, and reagents climb to the next tier as you level.
 * **Rogues Get a Bonus** // List the poison you want, and the ingredients buy themselves.
 * **Never Run Dry** // Get a heads-up in town, or as you leave a merchant or the bank, whenever something on your list is low or out.
@@ -99,7 +99,7 @@ Sample Messages
 
 | Action | Effect |
 | --- | --- |
-| Hover or Left-Click | Opens the mini-map menu |
+| Left-Click, or rest your cursor on it | Opens the mini-map menu |
 | Right-Click | Ignores your current food |
 
 The menu shows the food your Food macro will eat, what your Restock List is still short, and a switch for every feature.

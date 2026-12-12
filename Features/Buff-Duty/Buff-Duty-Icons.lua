@@ -111,8 +111,11 @@ local function TooltipName(spec)
 		return name
 	end
 	local unit = spec.unit
-	if unit and UnitExists(unit) and not UnitIsPlayer(unit) then
-		return name
+	if unit and UnitExists(unit) then
+		local isPlayer = UnitIsPlayer(unit)
+		if ns.IsPlain(isPlayer) and not isPlayer then
+			return name
+		end
 	end
 	return ns.BuffDuty.FirstName(name)
 end

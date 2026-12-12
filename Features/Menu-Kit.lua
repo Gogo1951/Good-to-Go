@@ -2,8 +2,9 @@ local ADDON_NAME, ns = ...
 
 -- luacheck: read globals C_Item C_Timer CreateFrame GetCursorPosition GetItemInfo GetItemQualityColor
 -- luacheck: read globals GetTime IsShiftKeyDown MenuUtil NO PlaySound SOUNDKIT StaticPopup_Show UIParent
--- luacheck: read globals UISpecialFrames YES
--- luacheck: globals StaticPopupDialogs GogoMenuKitOwner
+-- luacheck: read globals UISpecialFrames YES BackdropTemplateMixin MailFrame TSM_API issecretvalue
+-- luacheck: read globals LibStub GameTooltip
+-- luacheck: globals StaticPopupDialogs GogoMenuKitOwner GogoMenuKitSideTabs
 
 --[[
     Menu-Kit v2: every Gogo add-on's menus, drawn on Pretty Wide Quest Log's
@@ -1253,6 +1254,87 @@ function Kit.CreateDropdownField(parent, width, entries)
 	return field
 end
 
+--[[
+    A window's dropdown (Style Guide → WINDOWS → Controls): the options panel's
+    own closed box, AceGUI's Dropdown with no label, 26 tall and width wide,
+    opening the kit's list (Kit.CreateDropdownMenu) under it in place of
+    AceGUI's pullout. A click calls onToggle(dropdown), which returns the
+    entries to show (or nil to show none); a click on the open box closes it.
+    Picks run their own onClick, which sets the box's text.
+    The widget is raised above parent and never released: its button is
+    rewired, so it never goes back to AceGUI's pool for another add-on.
+    dropdown:SetText(text) and dropdown:GetText() set and read what it shows;
+    dropdown:SetTooltip(fill) shows fill(GameTooltip) on hover (Kit.OptionTooltip
+    makes one), or nothing when fill is nil. dropdown.frame is its frame to place,
+    dropdown.widget the AceGUI widget.
+]]
+local windowDropdownList
+function Kit.CreateWindowDropdown(parent, width, onToggle)
+	local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
+	if not AceGUI then
+		return nil
+	end
+	local widget = AceGUI:Create("Dropdown")
+	widget:SetLabel(nil)
+	widget:SetWidth(width)
+	local frame = widget.frame
+	frame:SetParent(parent)
+	frame:SetFrameStrata(parent:GetFrameStrata())
+	frame:SetFrameLevel(parent:GetFrameLevel() + SPACE.NEAR)
+	frame:Show()
+
+	local dropdown = { widget = widget, frame = frame }
+
+	function dropdown:SetText(text)
+		self.value = text
+		widget:SetText(text or "")
+	end
+
+	function dropdown:GetText()
+		return self.value
+	end
+
+	function dropdown:SetTooltip(fill)
+		self.tooltip = fill
+	end
+
+	local function Toggle()
+		windowDropdownList = windowDropdownList or Kit.CreateDropdownMenu(ADDON_NAME .. "MenuKitWindowDropdown")
+		PlayClick()
+		if windowDropdownList:IsOpenFor(frame) then
+			windowDropdownList:Close()
+			return
+		end
+		local entries = onToggle and onToggle(dropdown)
+		if entries then
+			windowDropdownList:Open(frame, entries)
+		end
+	end
+	for _, button in ipairs({ widget.button, widget.button_cover }) do
+		if button then
+			button:SetScript("OnClick", Toggle)
+		end
+	end
+
+	widget:SetCallback("OnEnter", function()
+		if not dropdown.tooltip or not GameTooltip then
+			return
+		end
+		-- On the side away from the screen's edge, as a menu opens.
+		local center = frame:GetCenter()
+		local right = not center or center < UIParent:GetWidth() / 2
+		GameTooltip:SetOwner(frame, right and "ANCHOR_RIGHT" or "ANCHOR_LEFT")
+		dropdown.tooltip(GameTooltip)
+		GameTooltip:Show()
+	end)
+	widget:SetCallback("OnLeave", function()
+		if GameTooltip and GameTooltip:GetOwner() == frame then
+			GameTooltip:Hide()
+		end
+	end)
+	return dropdown
+end
+
 -- Every open menu redraws in place; the rest wait until they open.
 function Kit.RefreshAll()
 	for _, menu in ipairs(menus) do
@@ -2267,6 +2349,327 @@ end
 function Kit.WindowWidth(inner)
 	local width = math.max(inner + 2 * EDGE, WINDOW_MIN_WIDTH)
 	return math.ceil(width / WINDOW_STEP) * WINDOW_STEP
+end
+
+--------------------------------------------------------------------------------
+-- Side Tabs
+--------------------------------------------------------------------------------
+
+--[[
+    A button hanging off a Blizzard window's right edge (Style Guide → WINDOWS
+    → Side Tabs): Play It Forward's gift and Good to Go's Currency Replenish on
+    the mail window, Good to Go's Enhanced Spellbook on the spellbook.
+
+      local tab = Kit.CreateSideTab({
+          name = "GoodToGoCurrencyReplenishTab", -- the frame's name; its menu is name .. "Menu"
+          icon = "Interface\\AddOns\\...",       -- the 32-point icon
+          host = function() ... end,             -- the window it hangs off now, or nil to hide
+          onClick = function() ... end,          -- toggles its window; then tab:SetLit(shown)
+          menu = function() ... end,             -- the hover menu's entries: header, Open or Close, Options
+      })
+      tab:Sync()        -- on the add-on's events: shows, places and lights it, or hides it
+      tab:SetCount(n)   -- the count at its corner, hidden at 0 or nil
+      tab:SetLit(lit)   -- true while its window is open
+
+    Parented to UIParent and anchored beside the host, never parented to it
+    and never writing to it: a frame parented to a Blizzard panel stays
+    protected for good, and anything written to the panel taints it. While
+    shown it asks host again every SIDE_TAB_RECHECK seconds, since a mail
+    add-on can put its window up late or swap it for Blizzard's, and another
+    add-on's tab can arrive, without an event saying so.
+]]
+Kit.SIDE_TAB_SIZE = 40 -- The maintainer's numbers (Style Guide → WINDOWS → Side Tabs)
+Kit.SIDE_TAB_TOP = 48
+local SIDE_TAB_ICON = 32
+local SIDE_TAB_EDGE = 16
+local SIDE_TAB_INSET = 4
+local SIDE_TAB_BACKDROP = 0.9
+local SIDE_TAB_REST_DIM = 0.55 -- The border at rest: the title gold, dimmed, so the lit tab stands out
+local SIDE_TAB_COUNT_INSET = 2
+local SIDE_TAB_GAP = SPACE.LINE -- Between a tab and the one above it
+local SIDE_TAB_RECHECK = 0.5
+local SIDE_TAB_EDGE_SLOP = 2 -- In screen pixels: a frame this far inside the host's right edge still hangs off it
+local SIDE_TAB_MAX = 64 -- Wider or taller than this, a frame beside the host is a window, not a tab
+local SIDE_TAB_NUDGE = 0.5
+
+--[[
+    Every add-on's kit tabs, shared through one global as GogoMenuKitOwner is,
+    so two add-ons' tabs stack the same way round every time: in the order
+    they were made, which is load order. A tab steps under the kit tabs made
+    before it and ignores those made after.
+]]
+GogoMenuKitSideTabs = GogoMenuKitSideTabs or { seq = 0, ranks = setmetatable({}, { __mode = "k" }) }
+local sideTabs = GogoMenuKitSideTabs
+
+local function RankedAbove(other, frame)
+	local a, b = sideTabs.ranks[other], sideTabs.ranks[frame]
+	if not (a and b) then
+		return true -- Not a kit tab: always stepped under
+	end
+	return a < b
+end
+
+-- Nil for a frame anchored to a restricted region (the ping system's PingPin): measuring one is an error.
+local function ScreenBox(frame)
+	if frame.IsAnchoringRestricted and frame:IsAnchoringRestricted() then
+		return nil
+	end
+	local ok, left, bottom, width, height = pcall(frame.GetRect, frame)
+	if not (ok and left and bottom and width and height) then
+		return nil
+	end
+	if
+		issecretvalue
+		and (issecretvalue(left) or issecretvalue(bottom) or issecretvalue(width) or issecretvalue(height))
+	then
+		return nil
+	end
+	local scale = frame:GetEffectiveScale()
+	return left * scale, (bottom + height) * scale, width * scale, height * scale
+end
+
+-- Shown tab-sized frames in the column off host's right edge, flush or floating, whichever add-on made them.
+local function TabsInColumn(frame, host, edge, scale)
+	local found = {}
+	local columnRight = edge + Kit.SIDE_TAB_SIZE * frame:GetEffectiveScale()
+	for _, parent in ipairs({ UIParent, host }) do
+		for _, child in ipairs({ parent:GetChildren() }) do
+			-- IsForbidden first: any other call on a frame the game locks away is an error.
+			if child ~= frame and not child:IsForbidden() and child:IsShown() and RankedAbove(child, frame) then
+				local left, top, width, height = ScreenBox(child)
+				if
+					left
+					and left >= edge - SIDE_TAB_EDGE_SLOP
+					and left < columnRight
+					and width <= SIDE_TAB_MAX * scale
+					and height <= SIDE_TAB_MAX * scale
+				then
+					found[#found + 1] = { top = top, bottom = top - height }
+				end
+			end
+		end
+	end
+	return found
+end
+
+-- Down from host's top: SIDE_TAB_TOP, or just under the last tab already in the way.
+local function StackTop(frame, host)
+	local hostLeft, hostTop, hostWidth = ScreenBox(host)
+	if not hostLeft then
+		return Kit.SIDE_TAB_TOP
+	end
+	local scale = host:GetEffectiveScale()
+	local others = TabsInColumn(frame, host, hostLeft + hostWidth, scale)
+	local height = Kit.SIDE_TAB_SIZE * frame:GetEffectiveScale()
+	local gap = SIDE_TAB_GAP * scale
+	local top = hostTop - Kit.SIDE_TAB_TOP * scale
+	local moved = true
+	while moved do
+		moved = false
+		for _, other in ipairs(others) do
+			if other.top + gap > top - height + SIDE_TAB_NUDGE and other.bottom - gap < top - SIDE_TAB_NUDGE then
+				top = other.bottom - gap
+				moved = true
+			end
+		end
+	end
+	return (hostTop - top) / scale
+end
+
+local SideTab = {}
+SideTab.__index = SideTab
+
+function Kit.CreateSideTab(spec)
+	local tab = setmetatable({ spec = spec, lit = false }, SideTab)
+	local frame = CreateFrame("CheckButton", spec.name, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+	tab.frame = frame
+	sideTabs.seq = sideTabs.seq + 1
+	sideTabs.ranks[frame] = sideTabs.seq
+
+	frame:SetSize(Kit.SIDE_TAB_SIZE, Kit.SIDE_TAB_SIZE)
+	if frame.SetBackdrop then
+		frame:SetBackdrop({
+			bgFile = "Interface\\Buttons\\WHITE8X8",
+			edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+			edgeSize = SIDE_TAB_EDGE,
+			insets = { left = SIDE_TAB_INSET, right = SIDE_TAB_INSET, top = SIDE_TAB_INSET, bottom = SIDE_TAB_INSET },
+		})
+		frame:SetBackdropColor(0, 0, 0, SIDE_TAB_BACKDROP)
+	end
+
+	local icon = frame:CreateTexture(nil, "ARTWORK")
+	icon:SetSize(SIDE_TAB_ICON, SIDE_TAB_ICON)
+	icon:SetPoint("CENTER")
+	icon:SetTexture(spec.icon)
+	tab.icon = icon
+
+	-- The hover light and the lit state, additive over the icon only.
+	local highlight = frame:CreateTexture(nil, "HIGHLIGHT")
+	highlight:SetAllPoints(icon)
+	highlight:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+	highlight:SetBlendMode("ADD")
+	local checked = frame:CreateTexture(nil, "OVERLAY")
+	checked:SetAllPoints(icon)
+	checked:SetTexture("Interface\\Buttons\\CheckButtonHilight")
+	checked:SetBlendMode("ADD")
+	frame:SetCheckedTexture(checked)
+
+	local count = frame:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+	count:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", -SIDE_TAB_COUNT_INSET, SIDE_TAB_COUNT_INSET)
+	count:SetTextColor(RGB("TEXT"))
+	count:Hide()
+	tab.count = count
+
+	frame:RegisterForClicks("LeftButtonUp")
+	frame:SetScript("OnClick", function()
+		if tab.menu then
+			tab.menu:Hide()
+		end
+		if spec.onClick then
+			spec.onClick()
+		end
+		-- A check button flips itself on every click; this puts it back to what SetLit last said.
+		tab:Light()
+	end)
+	frame:SetScript("OnEnter", function()
+		if not spec.menu then
+			return
+		end
+		if not tab.menu then
+			tab.menu = Kit.CreateMenu({ name = spec.name and spec.name .. "Menu", publish = false, build = spec.menu })
+		end
+		tab.menu:Show(frame, "hover")
+	end)
+	local waited = 0
+	frame:SetScript("OnUpdate", function(_, elapsed)
+		waited = waited + elapsed
+		if waited >= SIDE_TAB_RECHECK then
+			waited = 0
+			tab:Sync()
+		end
+	end)
+	frame:Hide()
+	tab:Light()
+	return tab
+end
+
+function SideTab:Light()
+	local frame = self.frame
+	frame:SetChecked(self.lit)
+	if frame.SetBackdropBorderColor then
+		local dim = self.lit and 1 or SIDE_TAB_REST_DIM
+		local red, green, blue = RGB("TITLE")
+		frame:SetBackdropBorderColor(red * dim, green * dim, blue * dim, 1)
+	end
+end
+
+function SideTab:SetLit(lit)
+	self.lit = lit and true or false
+	self:Light()
+end
+
+function SideTab:SetCount(n)
+	if n and n > 0 then
+		self.count:SetText(n)
+		self.count:Show()
+	else
+		self.count:Hide()
+	end
+end
+
+function SideTab:Sync()
+	local frame = self.frame
+	local host = self.spec.host and self.spec.host()
+	if not host then
+		frame:Hide()
+		self.anchoredTo = nil
+		if self.menu then
+			self.menu:Hide()
+		end
+		return
+	end
+	local appearing = not frame:IsShown()
+	local top = StackTop(frame, host)
+	if self.anchoredTo ~= host or self.anchoredTop ~= top then
+		frame:ClearAllPoints()
+		frame:SetPoint("TOPLEFT", host, "TOPRIGHT", 0, -top)
+		self.anchoredTo, self.anchoredTop = host, top
+	end
+	frame:Show()
+	self:Light()
+	-- Next frame too: another add-on's tab shown on the same opening is up by then, so this one doesn't jump later.
+	if appearing and C_Timer then
+		C_Timer.After(0, function()
+			self:Sync()
+		end)
+	end
+end
+
+--[[
+    The mailbox window a mail tab hangs off: TSM's when it's up, since TSM's
+    mailbox leaves Blizzard's mail window shown, moved far off screen; else
+    the game's MailFrame while shown; else nil. TSM's window has no name and
+    its API says only whether it's up, so it's found by the file that made it;
+    without GetSourceLocation it isn't found and the tab stays off it. TSM's
+    window showing or hiding syncs every mail tab given as onChange.
+]]
+local TSM_SOURCE = "TradeSkillMaster"
+local tsmFrame
+local tsmHooked = setmetatable({}, { __mode = "k" })
+
+local function TSMMailUp()
+	if not (TSM_API and TSM_API.IsUIVisible) then
+		return false
+	end
+	local ok, visible = pcall(TSM_API.IsUIVisible, "MAILING")
+	return ok and visible == true
+end
+
+local function MadeByTSM(frame)
+	if not frame.GetSourceLocation then
+		return false
+	end
+	local ok, source = pcall(frame.GetSourceLocation, frame)
+	return ok and type(source) == "string" and source:find(TSM_SOURCE, 1, true) ~= nil
+end
+
+local function FindTSMFrame(onChange)
+	if not (tsmFrame and tsmFrame:IsShown()) then
+		tsmFrame = nil
+		local bestArea = 0
+		for _, child in ipairs({ UIParent:GetChildren() }) do
+			-- IsForbidden first: any other call on a frame the game locks away is an error.
+			if not child:IsForbidden() and MadeByTSM(child) and child:IsShown() then
+				local area = (child:GetWidth() or 0) * (child:GetHeight() or 0)
+				if tsmFrame == nil or area > bestArea then
+					tsmFrame, bestArea = child, area
+				end
+			end
+		end
+	end
+	if tsmFrame and onChange then
+		tsmHooked[tsmFrame] = tsmHooked[tsmFrame] or {}
+		local hooks = tsmHooked[tsmFrame]
+		if not hooks[onChange] then
+			hooks[onChange] = true
+			tsmFrame:HookScript("OnShow", onChange)
+			tsmFrame:HookScript("OnHide", onChange)
+		end
+	end
+	return tsmFrame
+end
+
+function Kit.MailboxHost(onChange)
+	if TSMMailUp() then
+		local frame = FindTSMFrame(onChange)
+		if frame then
+			return frame
+		end
+	end
+	if MailFrame and MailFrame:IsShown() then
+		return MailFrame
+	end
+	return nil
 end
 
 --------------------------------------------------------------------------------

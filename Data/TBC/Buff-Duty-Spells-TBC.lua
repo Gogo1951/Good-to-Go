@@ -594,13 +594,6 @@ ns.BUFF_DUTY_WEAPON_HANDS = {
 	SHAMAN = { MAIN, OFF_HAND },
 }
 
---[[
-    Every other temporary weapon enchant, for any class: oils, sharpening
-    stones, weightstones, fishing lures. weapon types is the item spell's
-    weapon-subclass mask (0 for any weapon but a fishing pole); kind is the
-    Weapon Buffs panel group it's listed under, and item level ranks it there
-    and in the window, strongest first.
-]]
 local OIL, STONE, LURE = "OIL", "STONE", "LURE"
 local ON_QUEL_DANAS = { instances = { 585, 580 }, uiMaps = { 1957 } } -- Magisters' Terrace, Sunwell Plateau; Isle of Quel'Danas
 
@@ -720,6 +713,7 @@ Notes
 	- BUFF_DUTY_RESURRECTIONS is what the Buff Key casts first, on a dead target: every rank of each class's resurrection, cast by its bare name, which resolves to the highest known. Paladins, priests and shamans are listed. Rebirth stays out: it's a combat resurrection on a 20-minute cooldown. Mass Resurrection (32841) stays out too: this client's tables carry it with a priest skill row, but it isn't a rank of Resurrection, and no Validate Data run has shown a priest can learn it here.
 	- BUFF_DUTY_WEAPON_ITEMS is every other temporary weapon enchant, offered to any class: each item with the level it requires, the enchant id it puts on (SpellEffect's ENCHANT_ITEM_TEMPORARY misc value, through ItemEffect), and the weapon types its spell takes (SpellEquippedItems' EquippedItemSubclass mask, 0 for any weapon). kind files it under Oils, Stones or Lures on the Weapon Buffs panel: LURE for a fishing pole's, STONE for a sharpening stone or weightstone, OIL for the rest (oils, coatings, Bloodboil Poison, Scourgebane). item level (ItemSparse) ranks them, strongest first: it orders a line Rough to Dense where the required level can't (every lure needs level 0). Fishing lures take only a fishing pole, a sharpening stone only a bladed weapon, a weightstone only a blunt one. Picked from the IDs supplied on 2026-10-19, plus every item this client's tables say puts a temporary enchant on a hand weapon, keeping only items whose spell enchants a hand weapon or fishing pole. Left out: rogue-only poisons (the rogue rows above), armor runes and other enchants that go on armor, shield coatings, and test or placeholder items. zones, on an item whose tooltip says it only works in certain places, names those places: instances by the map ID GetInstanceInfo reports and outdoor zones by the UiMap ID C_Map.GetBestMapForUnit reports, both from this client's Map and UiMap tables. The window offers such an item only there (Features/Buff-Duty/Buff-Duty-Self.lua); an item without zones, anywhere. Here the Blessed and Righteous Weapon Coatings carry one: Magisters' Terrace (Map 585), Sunwell Plateau (Map 580, "The Sunwell") and the Isle of Quel'Danas (UiMap 1957).
 	- Also left out of the weapon items: the Weather-Beaten Fishing Hat, whose lure only works while the hat is worn, and which using from the bags would put on instead; and Instant Toxin (5654), a poison that neither QuestieDB nor any spell on this client gives a source for, so likely unobtainable here.
+	- BUFF_DUTY_WEAPON_ITEMS holds the temporary weapon enchants that come from items, for any class: oils, sharpening stones, weightstones, fishing lures. weapon types is the item spell's weapon-subclass mask (0 for any weapon but a fishing pole); kind is the Weapon Buffs panel group it's listed under, and item level ranks it there and in the window, strongest first.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query

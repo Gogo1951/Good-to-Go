@@ -142,7 +142,7 @@ function ns.CastSequenceResetText(macro)
 	return #parts > 0 and table.concat(parts, "/") or nil
 end
 
--- The resets by their labels, for the panel's dropdown: "Target Changes, 5 Seconds".
+-- The resets by their labels, for the panel's dropdown: "Target Changes, 5 Seconds Idle".
 function ns.CastSequenceResetLabels(macro)
 	local labels = {}
 	for _, reset in ipairs(ns.CAST_SEQUENCE_RESETS) do

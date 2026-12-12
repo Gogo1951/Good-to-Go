@@ -28,7 +28,7 @@ end
 
 --[[
     Food or water out of combat (the potion macros' outOfCombatTypeName, behind
-    potionsUseFoodAndWater): the body eats or drinks and stops there while the
+    potionsUseFood or potionsUseWater): the body eats or drinks and stops there while the
     player is out of combat, and only a press in combat reaches the lines
     below. A /stopmacro costs fewer bytes than a [combat] guard on each of up
     to six /use lines, and leaves those lines, and the trim that sheds them,
@@ -219,7 +219,7 @@ end
       /use [nocombat] item:<id>  after its macro's Cannibalize and before its
       /cast [nocombat,nostealth] <spell>  stealth when those are on, then its
       /stopmacro [nocombat]      stop, above the action (the potion macros'
-                                 food or water, behind potionsUseFoodAndWater);
+                                 food or water, behind potionsUseFood or potionsUseWater);
                                  the tooltip line then shows it out of combat
                                  and GtGFire takes it as a second id
       /use item:<id>          -- the action: definition.buildUseLine's custom line(s)

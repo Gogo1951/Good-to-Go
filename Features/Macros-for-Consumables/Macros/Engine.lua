@@ -176,7 +176,7 @@ local function WriteStandardMacro(definition, best, forced)
 	    macro is enabled; none in bags leaves the body as it was.
 	]]
 	local outOfCombatID, outOfCombatStealth, outOfCombatCorpse, outOfCombatMoving
-	if definition.outOfCombatTypeName and ns.db.profile.potionsUseFoodAndWater then
+	if definition.outOfCombatTypeName and ns.db.profile[definition.outOfCombatSetting] then
 		local outOfCombatEntry = best[definition.outOfCombatTypeName]
 		outOfCombatID = outOfCombatEntry and outOfCombatEntry.id
 

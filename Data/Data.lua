@@ -224,9 +224,17 @@ ns.ICON_RESTOCKER = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Images\\
     Red is kept for errors. A Keep amount the bags are short of is not one,
     so it is yellow: the brand gold's hex, held as a role of its own so the
     mark can change without the headings following it.
+
+    Bank and Merchant each tint their band: a bright label over soft captions,
+    so the columns read as two groups at a glance. Neither is INFO's blue or
+    ON's green, which mean interactive and on.
 ]]
 ns.RESTOCKER_WINDOW_COLORS = {
 	KEEP_SHORT = "FFD100", -- Yellow: A Keep Amount the Bags Are Short Of
+	BANK_LABEL = "39D5FF", -- Sky Blue: The Bank Band's Name
+	BANK_CAPTION = "8BC7D8", -- Soft Blue: Column Headings Under Bank
+	MERCHANT_LABEL = "7EE06A", -- Spring Green: The Merchant Band's Name
+	MERCHANT_CAPTION = "A9D39E", -- Soft Green: Column Headings Under Merchant
 }
 
 --------------------------------------------------------------------------------

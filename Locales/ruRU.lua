@@ -126,7 +126,7 @@ L["MESSAGE_IGNORE_REMOVED"] =
 L["MESSAGE_IGNORE_CLEARED_ONE"] =
 	"Из списка игнорирования этого персонажа убран 1 предмет."
 L["MESSAGE_IGNORE_CLEARED_MANY"] =
-	"Из списка игнорирования этого персонажа убрано предметов: %d."
+	"Из списка игнорирования этого персонажа убрано %d шт."
 
 L["CHAT_OPTIONS_IN_COMBAT"] =
 	"В целях безопасности интерфейс настроек нельзя открыть в бою."
@@ -235,9 +235,11 @@ L["TIP_EMPTY_CREATE"] =
 --[[
     The heading over the food the Food macro eats, at the top of the mini-map
     menu, with the item on the row beneath; with nothing to show,
-    MESSAGE_NO_ITEM takes the item's row.
+    MINIMAP_NO_FOOD takes the item's row.
 ]]
 L["MINIMAP_BEST_FOOD"] = "Текущая еда"
+L["MINIMAP_NO_FOOD"] =
+	"В сумках нет еды, которую может использовать макрос Еды."
 
 --[[
     The Ignore List block: its heading, the row that ignores the current food,
@@ -268,7 +270,8 @@ L["IGNORE_LIST_CLICK_HINT"] = "Щёлкните, чтобы убрать из с
 ]]
 L["MINIMAP_RESTOCKER_ITEM_COUNT"] = "%d / %d"
 L["MINIMAP_RESTOCKER_STOCKED"] = "Поздравляем, запасы полностью пополнены!"
-L["MINIMAP_RESTOCKER_EMPTY"] = "Ваш список пуст."
+L["MINIMAP_RESTOCKER_EMPTY"] =
+	"Ваш список пуст. Откройте его, чтобы выбрать припасы или добавить предметы."
 L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "Ничего не на исходе и не закончилось."
 
 --[[
@@ -368,7 +371,7 @@ L["NOTE_POISONS_REPLACED"] = "Автоматически заменяет ста
 
 --[[
     One label per macro type, dropped as-is into MESSAGE_NO_ITEM ("No suitable
-    %s found...") from GtGNoItem and the mini-map menu. LABEL_WATER
+    %s found...") from GtGNoItem. LABEL_WATER
     is also the staples pop-up's Water checkbox.
 ]]
 
@@ -414,11 +417,13 @@ L["MENU_FEATURE_COUNT_OFF"] = "Выкл.: %d"
 
 --[[
     The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
-    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK is the click line on the spellbook tab's tooltip.
+    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK and MENU_CLOSE_SPELLBOOK are the Open or Close row of
+    the spellbook tab's hover menu.
 ]]
 L["MENU_SPELLBOOK_DESCRIPTION"] =
 	"Макросы в один клик для каждого заклинания, всегда актуальные."
 L["MENU_OPEN_SPELLBOOK"] = "Открыть улучшенную книгу заклинаний"
+L["MENU_CLOSE_SPELLBOOK"] = "Закрыть улучшенную книгу заклинаний"
 
 -- A gray note under Hunter Macros in the mini-map menu when no pet food is in the bags.
 L["MENU_NO_PET_FOOD"] = "В сумках нет корма для питомца."
@@ -502,12 +507,14 @@ L["INVENTORY_REPORT_TOTAL"] = "Всего"
 L["OPTIONS_DESCRIPTION"] =
 	"Самообновляемые макросы для лучшей еды, воды, зелий и камней здоровья, список пополнения, который сам покупает и убирает в банк реагенты и боеприпасы, недостающие баффы в один клик, оповещения о низких рангах заклинаний и макросы по наведению для каждого заклинания."
 
--- Enhanced Spellbook: its tree label, its panel's description, and the print when it's off.
+-- Enhanced Spellbook: its tree label, its panel's description, and the prints when it's off or in combat.
 L["TAB_ENHANCED_SPELLBOOK"] = "Улучшенная книга заклинаний"
 L["OPTIONS_SPELLBOOK_DESCRIPTION"] =
 	"Макросы при наведении, у курсора и на себя для каждого заклинания класса создаются в один клик на новой вкладке книги заклинаний, без синтаксиса макросов. Они обновляются, когда вы повышаете уровень, обучаетесь и меняете специализацию. ПКМ, чтобы добавить фокус, прерывание заклинания, автоатаку, атаку питомца или аксессуары."
 L["SPELLBOOK_IS_OFF"] =
 	"Улучшенная книга заклинаний выключена. Включите её в меню Настройки > Модификации > Good to Go > Улучшенная книга заклинаний."
+L["SPELLBOOK_IN_COMBAT"] =
+	"Улучшенная книга заклинаний откроется, когда закончится бой."
 
 -- Welcome Message
 L["OPTIONS_WELCOME_MESSAGE"] = "Включить приветственное сообщение"
@@ -712,7 +719,7 @@ L["OPTIONS_RESTOCK_LAST_DESCRIPTION"] =
 ]]
 L["TAB_POTIONS_MANA_GEMS"] = "Зелья и мана-камни"
 L["OPTIONS_POTIONS_MANA_GEMS_DESCRIPTION"] =
-	"Ваши макросы Лечебного зелья, Зелья маны и Мана-камня используют лучшее, что у вас есть, с запасными вариантами на случай, если оно закончится."
+	"Ваши макросы Лечебного зелья, Зелья маны и Мана-камня используют лучшее, что у вас есть, с двумя запасными на случай, если оно закончится. В долгом бою иконка может показывать не тот предмет, но клик всегда использует лучший из ваших сумок."
 L["TAB_BANDAGES"] = "Бинты"
 L["OPTIONS_BANDAGES_DESCRIPTION"] =
 	'Ваш макрос Бинтов использует бинты, которые лечат больше всего, из тех, что позволяет ваш навык "Первая помощь".'
@@ -721,30 +728,37 @@ L["OPTIONS_BANDAGES_SUMMARY"] =
 	'Чтобы исключить бинты из макроса, добавьте их в список игнорирования. Выбор для Быстрой регенерации троллей находится на странице "Еда и питьё".'
 L["TAB_HEALTHSTONE"] = "Камень здоровья"
 L["OPTIONS_HEALTHSTONE_DESCRIPTION"] =
-	"Ваш макрос Камня здоровья использует ваш лучший камень здоровья, с запасными вариантами. У чернокнижника ПКМ создаёт камень, а СКМ создаёт Источник душ, если вы его знаете."
+	"Ваш макрос Камня здоровья использует ваш лучший камень здоровья, с запасными. У чернокнижника ПКМ создаёт камень, а СКМ создаёт Источник душ, если вы его знаете. Возьмите в цель игрока ниже уровнем, чтобы создать камень для его уровня."
 
--- Potions & Healthstones, the first section on Potions & Mana Gems.
-L["OPTIONS_POTIONS_HEADER"] = "Зелья и камни здоровья"
-L["OPTIONS_POTIONS_DESCRIPTION"] =
-	"Ваши макросы Зелий и Камней здоровья не могут меняться посреди боя, поэтому в каждом ваш лучший предмет и два запасных. В долгом бою иконка может показывать не тот предмет, но клик всегда использует лучший из ваших сумок."
-L["OPTIONS_POTIONS_USE_FOOD_AND_WATER"] =
-	"Использовать еду и воду в макросах зелий вне боя"
-L["OPTIONS_POTIONS_USE_FOOD_AND_WATER_DESCRIPTION"] =
-	"Вне боя ваш макрос Лечебного зелья использует вашу лучшую еду, а макрос Зелья маны лучшую воду. В бою они, как и раньше, используют ваши зелья. Еда для питомца и сотворение остаются в макросах Еды и Воды."
-L["OPTIONS_COMBINE_HEALTHSTONES"] =
-	"Объединить Камни здоровья в макрос Лечебного зелья"
-L["OPTIONS_COMBINE_HEALTHSTONES_DESCRIPTION"] =
-	"Добавляет ваш лучший Камень здоровья в конец макроса Лечебного зелья, поэтому одно нажатие использует и зелье, и Камень здоровья."
+-- Health Potions, the first section on Potions & Mana Gems.
+L["OPTIONS_HEALING_POTIONS_HEADER"] = "Лечебные зелья"
+L["OPTIONS_POTIONS_USE_FOOD"] =
+	"Использовать еду в макросе Лечебного зелья вне боя"
+L["OPTIONS_POTIONS_USE_FOOD_DESCRIPTION"] =
+	"Вне боя ваш макрос Лечебного зелья использует вашу лучшую еду. В бою он, как и раньше, использует ваши зелья. Еда для питомца и сотворение остаются в макросе Еды."
+-- Include Potions with Side Effects: the checkbox in both sections, each with its own description.
+L["OPTIONS_POTIONS_SIDE_EFFECTS"] = "Включать зелья с побочными эффектами"
+L["OPTIONS_HEALTH_POTIONS_SIDE_EFFECTS_DESCRIPTION"] =
+	"Позволяет макросу Лечебного зелья использовать зелья с недостатком, например лечебные зелья, которые потом со временем наносят вам урон. Если выключено, макрос их пропускает."
 
--- Mana Gems & Runes
-L["OPTIONS_MANA_GEMS_HEADER"] = "Мана-камни и руны"
--- In both Mana Gem texts the two %s are the client's names for Demonic Rune and Dark Rune, in that order, each with its icon.
-L["OPTIONS_MANA_GEMS_DESCRIPTION_FORMAT"] =
-	"%s, %s и ещё несколько предметов для восполнения маны имеют общее время восстановления с мана-камнями. Использование рун отнимает здоровье, поэтому макрос Мана-камня не включает ни один из этих предметов, пока вы сами их не добавите."
+-- Mana Potions, the second section on Potions & Mana Gems.
+L["OPTIONS_MANA_POTIONS_HEADER"] = "Зелья маны"
+-- The two %s are the client's names for Demonic Rune and Dark Rune, in that order, each with its icon.
 L["OPTIONS_INCLUDE_MANA_RUNES"] =
 	"Добавить руны и другие предметы для восполнения маны в макрос Мана-камня"
 L["OPTIONS_INCLUDE_MANA_RUNES_DESCRIPTION_FORMAT"] =
 	"Учитывает наравне с мана-камнями такие предметы, как %s и %s, а также любые другие предметы для восполнения маны с общим с ними временем восстановления, так что макрос Мана-камня использует такой предмет, когда это лучший вариант или когда у вас закончились камни."
+L["OPTIONS_POTIONS_USE_WATER"] = "Использовать воду в макросе Зелья маны вне боя"
+L["OPTIONS_POTIONS_USE_WATER_DESCRIPTION"] =
+	"Вне боя ваш макрос Зелья маны использует вашу лучшую воду. В бою он, как и раньше, использует ваши зелья. Сотворение остаётся в макросе Воды."
+L["OPTIONS_MANA_POTIONS_SIDE_EFFECTS_DESCRIPTION"] =
+	"Позволяет макросу Зелья маны использовать зелья с недостатком, например зелья со случайными побочными эффектами. Если выключено, макрос их пропускает."
+
+-- Combine Healthstones, on the Healthstone page.
+L["OPTIONS_COMBINE_HEALTHSTONES"] =
+	"Объединить Камни здоровья в макрос Лечебного зелья"
+L["OPTIONS_COMBINE_HEALTHSTONES_DESCRIPTION"] =
+	"Добавляет ваш лучший Камень здоровья в конец макроса Лечебного зелья, поэтому одно нажатие использует и зелье, и Камень здоровья."
 
 -- Refresh Food Buffs Under, after the buff food rows on Food & Drinks: "Refresh Under", as Buff Duty names its timing.
 L["OPTIONS_REAPPLY"] = "Обновлять баффы от еды, если осталось меньше"
@@ -1392,9 +1406,9 @@ L["RESTOCKER_TOWN_REMINDER"] =
     every short item with SHORT_ITEMS_COUNT, { have, keep }, then MENU_MORE
     when the list is longer than it shows.
 ]]
-L["RESTOCKER_SHORT_BUY"] = "Не хватает предметов: %d, купить: %d."
-L["RESTOCKER_SHORT_ONE_BUY"] = "Не хватает 1 предмета, купить: 1."
-L["RESTOCKER_SHORT_NONE_TO_BUY"] = "Не хватает предметов: %d. Возьмите их из банка."
+L["RESTOCKER_SHORT_BUY"] = "Не хватает %d шт., купить нужно %d шт."
+L["RESTOCKER_SHORT_ONE_BUY"] = "Не хватает 1 предмета, купить нужно 1."
+L["RESTOCKER_SHORT_NONE_TO_BUY"] = "Не хватает %d шт. Возьмите их из банка."
 L["RESTOCKER_SHORT_ONE_NONE_TO_BUY"] =
 	"Не хватает 1 предмета. Возьмите его из банка."
 L["RESTOCKER_SHORT_ITEMS_TITLE"] = "Недостающие предметы"
@@ -1414,17 +1428,17 @@ L["RESTOCKER_SHORT_ITEMS_COUNT"] = "%d/%d"
     a locale whose grammar wants a noun on both can add one in its own words.
 ]]
 L["RESTOCKER_LOW_ONE"] = "На исходе 1 предмет."
-L["RESTOCKER_LOW_MANY"] = "На исходе предметов: %d."
+L["RESTOCKER_LOW_MANY"] = "На исходе %d шт."
 L["RESTOCKER_OUT_ONE"] = "Закончился 1 предмет."
-L["RESTOCKER_OUT_MANY"] = "Закончилось предметов: %d."
-L["RESTOCKER_OUT_AND_LOW_ONE"] = "Закончился 1 предмет, на исходе: %d."
-L["RESTOCKER_OUT_AND_LOW_MANY"] = "Закончилось предметов: %d, на исходе: %d."
+L["RESTOCKER_OUT_MANY"] = "Закончилось %d шт."
+L["RESTOCKER_OUT_AND_LOW_ONE"] = "Закончился 1 предмет, ещё %d шт. на исходе."
+L["RESTOCKER_OUT_AND_LOW_MANY"] = "Закончилось %d шт., ещё %d шт. на исходе."
 L["RESTOCKER_STILL_LOW_ONE"] = "Всё ещё на исходе 1 предмет."
-L["RESTOCKER_STILL_LOW_MANY"] = "Всё ещё на исходе предметов: %d."
+L["RESTOCKER_STILL_LOW_MANY"] = "Всё ещё на исходе %d шт."
 L["RESTOCKER_STILL_OUT_ONE"] = "Всё ещё нет 1 предмета."
-L["RESTOCKER_STILL_OUT_MANY"] = "Всё ещё нет предметов: %d."
-L["RESTOCKER_STILL_OUT_AND_LOW_ONE"] = "Всё ещё нет 1 предмета, на исходе: %d."
-L["RESTOCKER_STILL_OUT_AND_LOW_MANY"] = "Всё ещё нет предметов: %d, на исходе: %d."
+L["RESTOCKER_STILL_OUT_MANY"] = "Всё ещё нет %d шт."
+L["RESTOCKER_STILL_OUT_AND_LOW_ONE"] = "Всё ещё нет 1 предмета, ещё %d шт. на исходе."
+L["RESTOCKER_STILL_OUT_AND_LOW_MANY"] = "Всё ещё нет %d шт., ещё %d шт. на исходе."
 
 --[[
     Level-up upgrades. The headline makes the Restock List the subject, so
@@ -1463,7 +1477,7 @@ L["RESTOCKER_REMINDER_ITEM"] = "%d/%d %s"
     outstanding state, this line owns the event, and neither repeats the other.
 ]]
 L["RESTOCKER_RESTOCKED_ONE"] = "1 заказ на пополнение выполнен."
-L["RESTOCKER_RESTOCKED_MANY"] = "Выполнено заказов на пополнение: %d."
+L["RESTOCKER_RESTOCKED_MANY"] = "Выполнены заказы на пополнение (%d)."
 
 --[[
     The vendor had some of what an order asked for but not all of it. Its own
@@ -1476,7 +1490,7 @@ L["RESTOCKER_RESTOCKED_MANY"] = "Выполнено заказов на попо
 ]]
 L["RESTOCKER_RESTOCKED_PARTIAL_ONE"] = "1 заказ на пополнение выполнен частично."
 L["RESTOCKER_RESTOCKED_PARTIAL_MANY"] =
-	"Частично выполнено заказов на пополнение: %d."
+	"Частично выполнены заказы на пополнение (%d)."
 --[[
     Follows the counts above on the same line: %s is what arrived, each item as
     RESTOCKER_PURCHASED_ITEM and joined with LIST_PAIR_FORMAT or
@@ -1657,14 +1671,14 @@ L["RESTOCKER_ADD_DUPLICATE"] = "Уже в этом списке."
 --[[
     The bag menu on the control row, between the filter and the add box. The
     caption is all the closed menu shows and is its tooltip's title; it has
-    room for about 24 characters, and a longer one is cut off. NONE is the one
-    line the open menu holds when the bags have nothing the list lacks. Title
-    case and no terminal punctuation for both, like every menu entry.
+    room for about 24 characters, and a longer one is cut off. Title case and
+    no terminal punctuation, like every menu entry. ALL_LISTED is the tooltip's
+    body while the field is gray because the bags hold nothing the list lacks.
 ]]
 L["RESTOCKER_ADD_FROM_BAGS"] = "Добавить предмет из сумок"
 L["RESTOCKER_ADD_FROM_BAGS_TOOLTIP"] =
 	"Все предметы из ваших сумок, которых ещё нет в этом списке, готовые к добавлению."
-L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "В сумках нечего добавить."
+L["RESTOCKER_ADD_FROM_BAGS_ALL_LISTED"] = "Всё из ваших сумок уже есть в этом списке."
 
 --[[
     The list bar across the top of the window: the selector, the characters on
@@ -1674,17 +1688,13 @@ L["RESTOCKER_ADD_FROM_BAGS_NONE"] = "В сумках нечего добавит
     LIST_SEPARATOR, which also joins them in the delete confirmation. Each
     name is colored by its class at the call site. Keep USED_BY short: the
     line shares its row with the selector and the Manage Lists button, and
-    truncates when it outgrows the space. LIST_USED_BY_NOTE is the gray note
-    under each list on the selector's menu, a sentence: its %s is the same
-    names joined with LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("Katz and Aiek"),
-    or one name alone. MANAGE is that button's caption and the title of its
-    tooltip.
+    truncates when it outgrows the space. MANAGE is that button's caption and
+    the title of its tooltip.
 ]]
 L["RESTOCKER_PROFILE_LABEL"] = "Список"
 L["RESTOCKER_PROFILE_TOOLTIP"] =
 	"Переключает этого персонажа на другой список пополнения или создаёт новый."
 L["RESTOCKER_USED_BY"] = "Используют: %s"
-L["RESTOCKER_LIST_USED_BY_NOTE"] = "Этот список использует %s."
 L["RESTOCKER_MANAGE"] = "Управлять списками"
 L["RESTOCKER_MANAGE_TOOLTIP"] =
 	"Создайте новый список либо скопируйте, переименуйте или удалите этот."
@@ -1826,7 +1836,7 @@ L["RESTOCKER_NO_MATCH_GROUP"] = "В этой категории ничего н�
     its remove button was, which puts the item back; UNDO_TOOLTIP renders in
     the title slot.
 ]]
-L["RESTOCKER_REMOVED_ITEM"] = "Убрано: %s."
+L["RESTOCKER_REMOVED_ITEM"] = "Предмет %s убран."
 L["RESTOCKER_UNDO"] = "Отменить"
 L["RESTOCKER_UNDO_TOOLTIP"] = "Вернуть этот предмет в список"
 
@@ -1869,6 +1879,11 @@ L["RESTOCKER_DEPOSIT_TOOLTIP_BODY"] =
 L["RESTOCKER_WITHDRAW_TOOLTIP_TITLE"] = "Брать из банка"
 L["RESTOCKER_WITHDRAW_TOOLTIP_BODY"] =
 	"Берёт нужные предметы из банка, когда он открыт."
+-- In its place on a client with a guild bank.
+L["RESTOCKER_WITHDRAW_TOOLTIP_BODY_GUILD"] =
+	"Берёт нужные предметы из вашего банка или банка гильдии, когда открыт любой из них."
+-- One line per item a guild bank visit took; %s is the item and count, as RESTOCKER_STUCK_ITEM_FORMAT writes them.
+L["RESTOCKER_GUILD_BANK_TOOK"] = "Из банка гильдии взято %s."
 
 -- Required-reputation control (per-item vendor gate).
 --[[
@@ -2370,7 +2385,7 @@ L["CONDITIONALS_ADD"] = "+ Добавить условие"
 L["CONDITIONALS_ADD_DESCRIPTION"] =
 	"Добавляет строку внизу. Выберите для неё условие, а затем заклинание."
 L["CONDITIONALS_ADD_LIMIT"] =
-	"Максимум строк: %d. Каждая удлиняет текст макроса, а он вмещает 255 байт."
+	"Не более %d строк. Каждая удлиняет текст макроса, а он вмещает 255 байт."
 L["CONDITIONALS_PICK_SPELL"] = "Выбрать заклинание"
 L["CONDITIONALS_PICKING"] = "Нажмите на заклинание на странице"
 L["CONDITIONALS_SLOT_DESCRIPTION"] =
@@ -2445,7 +2460,7 @@ L["CAST_SEQUENCE_ADD"] = "+ Добавить шаг"
 L["CAST_SEQUENCE_ADD_DESCRIPTION"] =
 	"Добавляет шаг в конец. Затем выберите для него заклинание."
 L["CAST_SEQUENCE_ADD_LIMIT"] =
-	"Максимум шагов после собственного заклинания макроса: %d. Каждый удлиняет текст макроса, а он вмещает 255 байт."
+	"Не более %d шагов после собственного заклинания макроса. Каждый удлиняет текст макроса, а он вмещает 255 байт."
 L["CAST_SEQUENCE_CANNOT_PICK"] =
 	'Шагом последовательности может быть только изученное заклинание, кроме "Выстрела".'
 L["CAST_SEQUENCE_ACTION_DROP"] = "Применять на этом шаге"
@@ -2577,10 +2592,6 @@ L["CHAT_CATEGORY_OPTIONS_RESET"] =
 -- TRANSLATORS: %s is a spell's name, the gold title of its macro's part of a tile's tooltip, "GtG" on its right ("Immolate Macro").
 L["TOOLTIP_MACRO_HEADING"] = "Макрос: %s"
 
--- Spellbook Tab Tooltip
-L["SPELLBOOK_TAB_DESCRIPTION"] =
-	"Заклинания вашего класса в виде макросов в один клик."
--- The click line beneath it reuses MENU_OPEN_SPELLBOOK.
 L["TOOLTIP_KEY_CLICK"] = "Клик"
 -- What's Next rows' click lines: a spell row turns the Enhanced Spellbook to its tile, a pet ability row opens the Pet Spellbook tab.
 L["WHATS_NEXT_CLICK_SPELL"] = "Показать в улучшенной книге заклинаний"
@@ -2821,7 +2832,7 @@ L["ERROR_MACRO_SLOTS_FULL"] =
 L["ERROR_MACRO_WINDOW_OPEN"] = "Сначала закройте окно макросов."
 L["ERROR_MACRO_COMBAT"] =
 	"Макросы нельзя изменить во время боя. Попробуйте снова, когда бой закончится."
-L["CHAT_MACROS_DELETED"] = "Удалено макросов: %d."
+L["CHAT_MACROS_DELETED"] = "Макросы удалены (%d)."
 L["CHAT_MACROS_DELETED_ONE"] = "Удалён 1 макрос."
 L["CHAT_MACRO_TOO_LONG"] =
 	'Макрос "%s" с включенными параметрами занимает %d байт, больше %d, которые вмещает макрос. Отключите параметр, чтобы сократить его.'
@@ -2830,11 +2841,12 @@ L["CHAT_CONSUMABLE_MACRO_TOO_LONG"] =
 
 --[[
     Currency Replenish: the coins tab on the mailbox and its window
-    (Features/Currency-Replenish/). The tab's menu opens the window; the
+    (Features/Currency-Replenish/). The tab's menu opens or closes the window; the
     window's title is CURRENCY_REPLENISH // ADDON_SHORT_NAME.
 ]]
 L["CURRENCY_REPLENISH"] = "Пополнение золота"
 L["CURRENCY_REPLENISH_OPEN"] = "Открыть пополнение золота"
+L["CURRENCY_REPLENISH_CLOSE"] = "Закрыть пополнение золота"
 L["CURRENCY_REPLENISH_OPTIONS"] = "Параметры"
 L["CURRENCY_REPLENISH_ALL_SETTINGS"] = "Все параметры пополнения золота"
 
@@ -2864,7 +2876,7 @@ L["CURRENCY_REPLENISH_SEND_EXCESS"] = "Отправить излишек в ба
 L["CURRENCY_REPLENISH_REASON_SENDING"] = "Отправка."
 L["CURRENCY_REPLENISH_REASON_NO_BANK"] = "Сначала выберите банк."
 L["CURRENCY_REPLENISH_REASON_NO_KEEPS"] = "Сначала задайте целевую сумму."
-L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "%s или меньше."
+L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "На уровне целевой суммы %s или ниже."
 L["CURRENCY_REPLENISH_REASON_FULL"] = "Всем хватает."
 -- In place of "Everyone is full." while this character is the only one recorded.
 L["CURRENCY_REPLENISH_REASON_ALONE"] =
@@ -2873,8 +2885,9 @@ L["CURRENCY_REPLENISH_REASON_NO_GOLD"] = "Не хватает золота."
 
 -- Chat after a send. %s is gold and %s a character, except where %d counts characters. OUT_OF_GOLD's %s is a list of SHORT_BY lines.
 L["CURRENCY_REPLENISH_SENT"] = "Отправлено %s персонажу %s."
-L["CURRENCY_REPLENISH_REPLENISHED"] = "Пополнено персонажей: %d, на %s."
-L["CURRENCY_REPLENISH_REPLENISHED_ONE"] = "Пополнено персонажей: %d, на %s."
+L["CURRENCY_REPLENISH_REPLENISHED"] =
+	"Пополнение получили персонажи (%d) на сумму %s."
+L["CURRENCY_REPLENISH_REPLENISHED_ONE"] = "Пополнение получил %d персонаж на сумму %s."
 L["CURRENCY_REPLENISH_SHORT_BY"] = "%s не хватает %s"
 L["CURRENCY_REPLENISH_OUT_OF_GOLD"] = "Золото закончилось. %s."
 L["CURRENCY_REPLENISH_STOPPED_FAILED"] = "Остановлено на %s. Письмо не ушло."

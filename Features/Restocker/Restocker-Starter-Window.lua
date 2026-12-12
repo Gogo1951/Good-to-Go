@@ -31,16 +31,18 @@ local OfferedSections = ns.StarterOfferedSections
 ]]
 
 local BANDS = ns.RESTOCK_WINDOW_BANDS
+local CONTROL = ns.RESTOCK_CONTROL
 
 --[[
-    The width holds two staples side by side with the scroll bar showing. The
+    The width holds two staples side by side with the scroll bar showing, each
+    with room for its name between its icon and its count. The
     height is drawn in to what this character is offered, up to the cap: the
     sections are decided by class and level the moment the window opens, and
     how tall the intro comes out depends on the locale's wording. Only a build
     taller than the cap keeps it and scrolls -- a level-60 rogue's, with
     poisons, ammo and reagents under the food.
 ]]
-local WINDOW_WIDTH = 688
+local WINDOW_WIDTH = 800
 local WINDOW_MAX_HEIGHT = 640
 local WINDOW_MIN_HEIGHT = 256
 
@@ -49,19 +51,17 @@ local SCROLL_BAR_SPACE = 32
 local PARAGRAPH_GAP = 8
 local SECTION_GAP = 16
 local HEADER_HEIGHT = 16
-local HEADER_GAP = 8 -- a section's name to its first row
-local ROW_HEIGHT = 28
+local HEADER_GAP = 8 -- a section's name to its first row, whose own NEAR adds to it
+-- A row of controls: the dropdown, the tallest, with NEAR above and below, as the options panel spaces its own.
+local ROW_HEIGHT = CONTROL.BAND_HEIGHT
 local COLUMN_GAP = 32
 
--- 24 in a 28-point row: at 16 the box was hard to see under ElvUI's skin.
-local CHECKBOX_SIZE = 24
+local CHECKBOX_SIZE = CONTROL.CHECK_SIZE -- the options panel's checkbox
 local ICON_SIZE = 20
-local ICON_GAP = 4
-local NAME_GAP = 8
-local DROPDOWN_WIDTH = 128
-local DROPDOWN_HEIGHT = 16 -- a field's height, as the Restock List's own pickers
-local DROPDOWN_ARROW_SIZE = 16
-local DROPDOWN_GAP = 8
+local ICON_GAP = CONTROL.NEAR
+local NAME_GAP = CONTROL.NEAR
+local DROPDOWN_WIDTH = 144
+local DROPDOWN_GAP = CONTROL.APART -- the name's end to the count
 
 -- The key the window's cold items wait under (ns.WarmItemCache).
 local WARM_KEY = "StaplesWindow"
@@ -185,10 +185,10 @@ local function ShowStacksTooltip(owner, category)
 	ns.ShowRestockerTooltip(owner, title, text)
 end
 
--- A read-only field with an arrow, so it reads as a picker, not an action.
+-- The window's dropdown (ns.CreateRestockDropdown), the options panel's own, so it reads as a picker.
 local function CreateStacksDropdown(parent)
 	local dropdown
-	dropdown = ns.CreateRestockMenuField(parent, DROPDOWN_ARROW_SIZE, function()
+	dropdown = ns.CreateRestockDropdown(parent, DROPDOWN_WIDTH, function()
 		if not dropdown.category then
 			return
 		end
@@ -200,24 +200,15 @@ local function CreateStacksDropdown(parent)
 		GameTooltip:Hide()
 		ns.RestockMenu:Open(dropdown, StacksEntries(dropdown.category))
 	end, true)
-	dropdown:SetSize(DROPDOWN_WIDTH, DROPDOWN_HEIGHT)
-	local function OnEnter()
-		ShowStacksTooltip(dropdown, dropdown.category)
-	end
-	local function OnLeave()
-		GameTooltip:Hide()
-	end
-	dropdown:SetScript("OnEnter", OnEnter)
-	dropdown:SetScript("OnLeave", OnLeave)
-	dropdown.arrow:SetScript("OnEnter", OnEnter)
-	dropdown.arrow:SetScript("OnLeave", OnLeave)
+	dropdown:SetTooltip(function(owner)
+		ShowStacksTooltip(owner, dropdown.category)
+	end)
 	return dropdown
 end
 
 local function RefreshStacksDropdown(dropdown, category)
 	dropdown.category = category
 	dropdown:SetText(StackLabel(category, ns.GetStarterCategoryStacks(category)))
-	dropdown:SetCursorPosition(0)
 end
 
 --------------------------------------------------------------------------------
@@ -303,7 +294,8 @@ local function CreateStapleCell(content)
 		GameTooltip:Hide()
 	end)
 
-	ns.ApplyRestockerElvUISkin({ dropdown }, nil, { checkbox })
+	-- The dropdown is AceGUI's, which a skin dresses as it dresses the options panel's.
+	ns.ApplyRestockerElvUISkin(nil, nil, { checkbox })
 	-- After the skin, so a skin that resizes the box can't shrink it.
 	checkbox:SetSize(CHECKBOX_SIZE, CHECKBOX_SIZE)
 	return cell
@@ -391,7 +383,7 @@ local function Layout(frame)
 		paragraph:SetPoint("TOPLEFT", content, "TOPLEFT", CONTENT_PADDING, -y)
 		paragraph:SetWidth(inner)
 		paragraph:SetText(text)
-		y = y + paragraph:GetStringHeight() + PARAGRAPH_GAP
+		y = y + math.ceil(paragraph:GetStringHeight()) + PARAGRAPH_GAP
 	end
 
 	Paragraph(IntroText())

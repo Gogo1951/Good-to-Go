@@ -71,7 +71,10 @@ ns.DATABASE_DEFAULTS = {
 		conjuredFirstIn = { solo = true, party = true, raid = true, battleground = true },
 		conjuredFirstLevel = "leveling",
 		useRestockLast = false,
-		potionsUseFoodAndWater = false,
+		potionsUseFood = false,
+		potionsUseWater = false,
+		healthPotionsSideEffects = false,
+		manaPotionsSideEffects = false,
 		combineHealthstones = false,
 		includeManaRunes = false,
 		--[[

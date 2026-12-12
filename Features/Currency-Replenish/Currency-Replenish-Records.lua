@@ -19,13 +19,6 @@ local MODULE = "CurrencyReplenish"
 ]]
 CR.MAIL_SUBJECT = "Currency Replenish // " .. ns.L["ADDON_SHORT_NAME"]
 
---[[
-    MIGRATION (remove after 2026-12-10)
-    The test builds' subject, so gold the bank mailed under it still counts
-    as on its way until it's taken.
-]]
-local OLD_MAIL_SUBJECT = "GtG: Gold"
-
 --------------------------------------------------------------------------------
 -- Events
 --------------------------------------------------------------------------------
@@ -265,7 +258,7 @@ local function ReadInbox()
 	local waiting = 0
 	for index = 1, shown or 0 do
 		local _, _, _, subject, money = GetInboxHeaderInfo(index)
-		if (subject == CR.MAIL_SUBJECT or subject == OLD_MAIL_SUBJECT) and money and money > 0 then
+		if subject == CR.MAIL_SUBJECT and money and money > 0 then
 			waiting = waiting + money
 		end
 	end

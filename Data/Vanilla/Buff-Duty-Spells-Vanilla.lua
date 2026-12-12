@@ -450,13 +450,6 @@ ns.BUFF_DUTY_WEAPON_HANDS = {
 	SHAMAN = { MAIN },
 }
 
---[[
-    Every other temporary weapon enchant, for any class: oils, sharpening
-    stones, weightstones, fishing lures. weapon types is the item spell's
-    weapon-subclass mask (0 for any weapon but a fishing pole); kind is the
-    Weapon Buffs panel group it's listed under, and item level ranks it there
-    and in the window, strongest first.
-]]
 local OIL, STONE, LURE = "OIL", "STONE", "LURE"
 
 -- { item id, level required, enchant id, weapon types, kind, item level, zones }, -- Name
@@ -560,6 +553,7 @@ Notes
 	- BUFF_DUTY_RESURRECTIONS is what the Buff Key casts first, on a dead target: every rank of each class's resurrection, cast by its bare name, which resolves to the highest known. Paladins, priests and shamans are listed.
 	- This client's tables also carry Season of Discovery's rune buffs (Beacon of Light, Earth Shield, Spirit of the Alpha, Water Shield, Fel Armor, Aspect of the Viper, Aspect of the Falcon, Heart of the Lion, the second Righteous Fury) and Commanding Shout, and its weapon items: the Blackfathom Sharpening Stone and Mana Oil, the Weapon Cleaning Cloth, Enchanted Repellent, the Weighted Consecrated Sharpening Stone, the reissued Blessed Wizard Oil and Consecrated Sharpening Stone (238234, 238241), and the Sebacious, Numbing, Atrophic and Occult poisons. They belong to Data/Discovery/, so they're left out here.
 	- BUFF_DUTY_WEAPON_ITEMS is every other temporary weapon enchant, offered to any class: each item with the level it requires, the enchant id it puts on (SpellEffect's ENCHANT_ITEM_TEMPORARY misc value, through ItemEffect), and the weapon types its spell takes (SpellEquippedItems' EquippedItemSubclass mask, 0 for any weapon). kind files it under Oils, Stones or Lures on the Weapon Buffs panel: LURE for a fishing pole's, STONE for a sharpening stone or weightstone, OIL for the rest (oils, coatings, Bloodboil Poison, Scourgebane, the Weapon Cleaning Cloth). item level (ItemSparse) ranks them, strongest first: it orders a line Rough to Dense where the required level can't (every lure needs level 0). Fishing lures take only a fishing pole, a sharpening stone only a bladed weapon, a weightstone only a blunt one. Picked from the IDs supplied on 2026-10-19, keeping only items whose spell enchants a hand weapon or fishing pole. Left out: rogue-only poisons (the rogue rows above), armor runes and other enchants that go on armor, shield coatings, and test or placeholder items. zones, on an item whose tooltip says it only works in certain places, names those places: instances by the map ID GetInstanceInfo reports and outdoor zones by the UiMap ID C_Map.GetBestMapForUnit reports, both from this client's Map and UiMap tables. The window offers such an item only there (Features/Buff-Duty/Buff-Duty-Self.lua); an item without zones, anywhere. No item on this client carries one.
+	- BUFF_DUTY_WEAPON_ITEMS holds the temporary weapon enchants that come from items, for any class: oils, sharpening stones, weightstones, fishing lures. weapon types is the item spell's weapon-subclass mask (0 for any weapon but a fishing pole); kind is the Weapon Buffs panel group it's listed under, and item level ranks it there and in the window, strongest first.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query

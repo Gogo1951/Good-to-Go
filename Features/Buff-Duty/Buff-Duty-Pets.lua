@@ -31,12 +31,11 @@ local function PetNPCID(unit)
 	return ns.IsPlain(guid) and guid and tonumber(guid:match("^%a+%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")) or nil
 end
 
-local IMP_NPC_ID = 416
-
 -- Yours or any group member's, alive.
 function BuffDuty.ImpOut()
 	local function IsImp(unit)
-		return unit and UnitExists(unit) and not UnitIsDeadOrGhost(unit) and PetNPCID(unit) == IMP_NPC_ID
+		local impId = ns.GAME_IDS.IMP_NPC_ID
+		return impId and unit and UnitExists(unit) and not UnitIsDeadOrGhost(unit) and PetNPCID(unit) == impId
 	end
 	if IsImp("pet") then
 		return true

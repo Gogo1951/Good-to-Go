@@ -35,11 +35,14 @@ ns.POTIONS = {
 	[9144] = { 1, 1, nil, nil, 35, 250, 5, 0 }, -- Wildvine Potion
 }
 
+-- [itemId] = true, -- Name: what else it does
+ns.POTION_SIDE_EFFECTS = {}
+
 --[[
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, Classic Era 1.15.9.71313
+	2026-12-12, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- Every potion this client knows that restores health or mana instantly on the potion cooldown, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Health Potion and Mana Potion macros. Healing Amount and Mana Amount are each effect's low end; requiredAlchemy is the Alchemy rank the tooltip requires.
@@ -48,6 +51,7 @@ Notes
 	- 17350 has an Item row and a mana effect on the potion cooldown but no ItemSparse row or name, so it's left out.
 	- Wildvine Potion's 0 to 1,500 health and mana is entered as 1 and 1, so it ranks below every other potion.
 	- Season of Discovery items are left out even though this client knows their IDs: they live only in Data/Discovery/. Where a table would otherwise pick one up, a deliberately-absent line in the table says so.
+	- POTION_SIDE_EFFECTS lists the potions in POTIONS whose use spell's text says it also harms you or has side effects. Features/Macros-for-Consumables/Item-Cache.lua reads it (hasSideEffects), and the Health Potion and Mana Potion macros leave these out unless Include Potions with Side Effects is on in that macro's section. None on this client: no potion here says so.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
@@ -69,6 +73,10 @@ wago.tools
 	https://wago.tools/db2/SpellName?build=1.15.9.70576
 	https://wago.tools/db2/Item?build=1.15.9.71313
 	https://wago.tools/db2/SpellName?build=1.15.9.71313
+	https://wago.tools/db2/ItemSparse?build=1.15.9.71313
+	https://wago.tools/db2/ItemEffect?build=1.15.9.71313
+	https://wago.tools/db2/Spell?build=1.15.9.71313
+	https://wago.tools/db2/SpellEffect?build=1.15.9.71313
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicItemDB.lua

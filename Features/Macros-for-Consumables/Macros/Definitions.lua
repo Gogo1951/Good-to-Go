@@ -68,9 +68,11 @@ local _, ns = ...
                            DruidMacroHelper guards a stack-only body takes
                            (Health Potion: "Healthstone")
       outOfCombatTypeName -- the macro type whose scanned best item this body
-                           uses instead while out of combat, behind
-                           potionsUseFoodAndWater (Health Potion: "Food",
-                           Mana Potion: "Water"). The scanned item only: no
+                           uses instead while out of combat, behind the
+                           profile setting outOfCombatSetting names
+                           (Health Potion: "Food" behind potionsUseFood,
+                           Mana Potion: "Water" behind potionsUseWater).
+                           The scanned item only: no
                            scrolls, pet food or conjure clicks. Its stealth
                            and Cannibalize come along, from that type's
                            stealthSpell and corpseSpell

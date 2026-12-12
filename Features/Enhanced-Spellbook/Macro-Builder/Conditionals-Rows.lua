@@ -98,11 +98,9 @@ local function ConditionChoices(index, at, closes)
 				end,
 			}
 			entries[#entries + 1] = entry
-			-- what it waits on, as a note under it, while that keeps it from being picked
-			local reason = ns.ConditionBlockReason(macro, key)
-			if reason and not current then
+			-- gray while something else keeps it from being picked; a dropdown's list holds only its choices
+			if not current and ns.ConditionBlockReason(macro, key) then
 				entry.disabled = true
-				entries[#entries + 1] = { kind = "note", left = reason }
 			end
 		end
 	end

@@ -1,12 +1,6 @@
 local _, ns = ...
 
---[[
-	level is the level the rank needs, id the pet's spell, source HUNTER_TRAINER or TAMING, families the creature
-	families that learn it (none: every family). HUNTER_TRAINER: the hunter's own class trainer teaches it straight
-	to the pet out, by the hunter's level, and every family learns it. TAMING: a beast that knows it brings it along
-	when tamed; nothing teaches it to a pet later, so it's had by taming a new pet, by the hunter's level too. There's
-	no Beast Training spell for the hunter (so no teach) and no training points (so no tp).
-]]
+-- { level, id, source, families }, -- Name (Rank)
 ns.PET_ABILITIES = {
 	{
 		level = 1,
@@ -807,11 +801,7 @@ ns.TAMEABLE_BEASTS = {
 	[277882] = { "Foothills Duskbat", 12, 13, 130 },
 }
 
---[[
-	The warlock's demon abilities, one row per rank: level is the warlock level the demon trainer offers it at,
-	id the demon's spell, source DEMON_TRAINER, families the demons that learn it. WoW Forever has no grimoires
-	(so no item): the demon trainer teaches the rank.
-]]
+-- { level, id, source, families }, -- Name (Rank)
 ns.DEMON_ABILITIES = {
 	{ level = 4, id = 6307, source = "DEMON_TRAINER", families = { 23 } }, -- Blood Pact (Rank 1)
 	{ level = 8, id = 7799, source = "DEMON_TRAINER", families = { 23 } }, -- Firebolt (Rank 2)
@@ -891,6 +881,8 @@ Notes
 	- Left out: Growl Rank 1 and 2 (2649, 14916), which come with every pet and no trainer offers.
 	- DEMON_ABILITIES: WoW Forever has no grimoires; a demon trainer teaches each rank. The rows are Data/Vanilla/Pet-Abilities-Vanilla.lua's DEMON_ABILITIES without item, source DEMON_TRAINER. The client's demon skill lines (SkillLineAbility: Pet - Imp, Felhunter, Voidwalker, Succubus) hold the same spells, and each rank's SpellLevels matches Classic's grimoire level, which stands as the trainer's level until a demon trainer window says otherwise. Every demon ability on Wowhead's list of Forever warlock pet spells has a row but the rank 1s a demon comes with (Firebolt, Torment, Lash of Pain, Devour Magic), as on Classic Era, and two hidden passives (Tamed Pet Passive, Warlock Pet Scaling).
 	- Left out of DEMON_ABILITIES: the Felguard's spells (Anguish, Avoidance, Cleave, Intercept) on the client's Pet - Felguard line, Season of Discovery's and not on Wowhead's Forever list.
+	- PET_ABILITIES: level is the level the rank needs, id the pet's spell, source HUNTER_TRAINER or TAMING, families the creature families that learn it (none: every family). HUNTER_TRAINER: the hunter's own class trainer teaches it straight to the pet out, by the hunter's level, and every family learns it. TAMING: a beast that knows it brings it along when tamed; nothing teaches it to a pet later, so it's had by taming a new pet, by the hunter's level too. There's no Beast Training spell for the hunter (so no teach) and no training points (so no tp).
+	- DEMON_ABILITIES: the warlock's demon abilities, one row per rank: level is the warlock level the demon trainer offers it at, id the demon's spell, source DEMON_TRAINER, families the demons that learn it. WoW Forever has no grimoires (so no item): the demon trainer teaches the rank.
 
 SQL (CMaNGOS)
 	None.

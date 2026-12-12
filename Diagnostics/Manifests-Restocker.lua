@@ -107,6 +107,61 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(GetMerchantItemMaxStack) == "function"
 		end,
 	},
+	--[[
+	    Take at the guild bank (Restocker-Guild-Bank.lua): every one of these
+	    must be there, or ns.HAS_GUILD_BANK (Features/Core.lua) leaves the guild
+	    bank alone on this client. Classic Era and Season of Discovery have none.
+	]]
+	{
+		"Enum.PlayerInteractionType.GuildBanker (guarded)",
+		function()
+			return type(Enum) == "table"
+				and type(Enum.PlayerInteractionType) == "table"
+				and Enum.PlayerInteractionType.GuildBanker ~= nil
+		end,
+	},
+	{
+		"AutoStoreGuildBankItem (guarded)",
+		function()
+			return type(AutoStoreGuildBankItem) == "function"
+		end,
+	},
+	{
+		"SplitGuildBankItem (guarded)",
+		function()
+			return type(SplitGuildBankItem) == "function"
+		end,
+	},
+	{
+		"GetGuildBankItemInfo (guarded)",
+		function()
+			return type(GetGuildBankItemInfo) == "function"
+		end,
+	},
+	{
+		"GetGuildBankItemLink (guarded)",
+		function()
+			return type(GetGuildBankItemLink) == "function"
+		end,
+	},
+	{
+		"GetGuildBankTabInfo (guarded)",
+		function()
+			return type(GetGuildBankTabInfo) == "function"
+		end,
+	},
+	{
+		"GetNumGuildBankTabs (guarded)",
+		function()
+			return type(GetNumGuildBankTabs) == "function"
+		end,
+	},
+	{
+		"QueryGuildBankTab (guarded)",
+		function()
+			return type(QueryGuildBankTab) == "function"
+		end,
+	},
 	-- The Delete List confirm (Restocker-Window-List-Manage.lua).
 	{
 		"StaticPopup_Show",
@@ -557,6 +612,71 @@ function ns:BuildRestockerContextReport()
 			CursorHasItem() and string.format("%s %s", tostring(cursorType), tostring(cursorID)) or "(nothing)"
 		)
 	end
+	--[[
+	    Take at the guild bank (Restocker-Guild-Bank.lua), on a client that has
+	    one: Shift held as it opens skips the visit, a run stops once
+	    RESTOCK_MAX_STUCK_STEPS steps pass with the shortfall unchanged, and
+	    only a tab this character can see and still withdraw from today is read.
+	]]
+	local guildRun = ns.RestockGuildBankRun and ns.RestockGuildBankRun()
+	lines[#lines + 1] = string.format(
+		"Guild bank on this client: %s // open: %s (game's window shown: %s) // run going: %s",
+		YesNo(ns.HAS_GUILD_BANK),
+		YesNo(ns.guildBankIsOpen),
+		YesNo(FrameShown("GuildBankFrame")),
+		guildRun
+				and string.format(
+					"yes, %.1fs, stuck steps %d of %s, shortfall %s",
+					GetTime() - guildRun.startedAt,
+					guildRun.stuckSteps,
+					tostring(ns.RESTOCK_MAX_STUCK_STEPS),
+					tostring(guildRun.lastShortfall)
+				)
+			or "no"
+	)
+	if ns.HAS_GUILD_BANK and ns.guildBankIsOpen then
+		local tabs, withdrawable = {}, {}
+		for tab = 1, GetNumGuildBankTabs() do
+			local _, _, isViewable, _, numWithdrawals, remainingWithdrawals = GetGuildBankTabInfo(tab)
+			tabs[#tabs + 1] = string.format(
+				"%d: viewable %s, withdrawals %s, left %s",
+				tab,
+				YesNo(isViewable),
+				tostring(numWithdrawals),
+				tostring(remainingWithdrawals)
+			)
+			if isViewable and numWithdrawals ~= 0 and (remainingWithdrawals == nil or remainingWithdrawals ~= 0) then
+				withdrawable[#withdrawable + 1] = tab
+			end
+		end
+		lines[#lines + 1] = "Guild bank tabs: " .. (#tabs > 0 and table.concat(tabs, " // ") or "(none)")
+		local inGuildBank = {}
+		for _, tab in ipairs(withdrawable) do
+			for slot = 1, MAX_GUILDBANK_SLOTS_PER_TAB or 98 do
+				local link = GetGuildBankItemLink(tab, slot)
+				local itemID = link and C_Item.GetItemInfoInstant(link)
+				if itemID then
+					local _, count = GetGuildBankItemInfo(tab, slot)
+					inGuildBank[itemID] = (inGuildBank[itemID] or 0) + (count or 0)
+				end
+			end
+		end
+		local canTake = {}
+		for itemID, row in pairs(list or {}) do
+			if type(row) == "table" and row.restockFromBank then
+				local short = (row.amount or 0) - (C_Item.GetItemCount(itemID, false, false) or 0)
+				if short > 0 and (inGuildBank[itemID] or 0) > 0 then
+					canTake[#canTake + 1] =
+						string.format("%s short %d, guild bank %d", ItemText(itemID), short, inGuildBank[itemID])
+				end
+			end
+		end
+		table.sort(canTake)
+		lines[#lines + 1] = string.format(
+			"Take rows the guild bank can fill now: %s",
+			#canTake > 0 and table.concat(canTake, ", ") or "(none)"
+		)
+	end
 	-- A bank run makes one move per step, every three round trips of the slower connection and never under 0.14s (Restocker-Bank-Visit.lua).
 	local _, _, latencyHome, latencyWorld = GetNetStats()
 	lines[#lines + 1] = string.format(
@@ -762,6 +882,7 @@ function ns:BuildRestockerContextReport()
 		YesNo(ns.GetInventoryRecord and ns.GetInventoryRecord()),
 		CountKeys(ns.GetInventoryBankCounts and ns.GetInventoryBankCounts() or nil)
 	)
+	-- The block the hook would add for the first item in the bags, through its own builder: nil adds nothing.
 	local sampleID
 	for bag = BACKPACK_CONTAINER, NUM_BAG_SLOTS do
 		for slot = 1, C_Container.GetContainerNumSlots(bag) do
