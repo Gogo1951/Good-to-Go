@@ -1872,6 +1872,8 @@ L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
 L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] = "이 줄은 항상 내 레벨을 따라갑니다."
 L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"음식 또는 물을 입력하면 내 레벨의 모든 종류를 판매하는 상인에게서 구매해 유지합니다."
+L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "모든 종류가 이미 있습니다."
+L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "이미 %s에 포함됩니다."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =

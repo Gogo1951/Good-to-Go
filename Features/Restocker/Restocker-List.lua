@@ -202,8 +202,9 @@ local function AddAnyKindRow(currentList, kind)
 			break
 		end
 	end
+	-- Every kind's item for the level is a row of its own already (on Forever, water's one ladder can do this alone).
 	if not itemID then
-		ns.ShowRestockAddNotice(L["RESTOCKER_ADD_DUPLICATE"])
+		ns.ShowRestockAddNotice(L["RESTOCKER_ANY_KIND_ALL_LISTED"])
 		return
 	end
 
@@ -277,8 +278,19 @@ function ns.AddRestockItem(text)
 	local itemID = itemInfo.itemID
 
 	-- Lists are keyed by itemID, so a duplicate is a simple lookup. Said, since the dropped item has already left the cursor.
-	if currentList[itemID] ~= nil then
-		ns.ShowRestockAddNotice(L["RESTOCKER_ADD_DUPLICATE"])
+	local existing = currentList[itemID]
+	if existing ~= nil then
+		--[[
+		    The item a "Food" or "Water" row is keyed by can't be a row of its own
+		    too; the notice names that row, since "already on this list" would
+		    send the player looking for a row by the item's name.
+		]]
+		local anyKindLabel = type(existing) == "table" and ns.RestockAnyKindLabel(existing)
+		if anyKindLabel then
+			ns.ShowRestockAddNotice(string.format(L["RESTOCKER_ANY_KIND_KEEPS_IT"], anyKindLabel))
+		else
+			ns.ShowRestockAddNotice(L["RESTOCKER_ADD_DUPLICATE"])
+		end
 		return
 	end
 

@@ -63,7 +63,44 @@ end
     records with buyFromMerchant off before calling this, so an Extra row with Buy
     switched off never reaches here.
 ]]
-local function BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReaction, vendorItems)
+--[[
+    Which item an anyKind row buys at this vendor, of those it stands for that the
+    vendor sells (vendorItems, SellableItems below), chosen to take the fewest bag
+    slots: a kind already in the bags with a part stack first (the buy tops that
+    stack up), then any kind already in the bags, then the row's own item, then
+    the vendor's slot order. An unlimited slot beats any limited one, which holds
+    only a few and would leave the row short. One kind per visit, so a run adds
+    at most one new stack's worth of slots. Nil when the vendor sells none of them.
+]]
+local ANY_KIND_PART_STACK, ANY_KIND_CARRIED, ANY_KIND_OWN, ANY_KIND_OTHER, ANY_KIND_LIMITED = 1, 2, 3, 4, 10
+
+local function AnyKindPurchaseID(record, vendorItems)
+	local standsFor = ns.RestockAnyKindItemIDs(record)
+	local bestID, bestRank
+	for _, soldID in ipairs(vendorItems.order) do
+		if standsFor[soldID] then
+			local rank = ANY_KIND_OTHER
+			local have = C_Item.GetItemCount(soldID, false, false) or 0
+			if have > 0 then
+				local info = ns.GetItemData(soldID)
+				local stack = info and info.itemStackCount or 0
+				rank = (stack > 1 and have % stack ~= 0) and ANY_KIND_PART_STACK or ANY_KIND_CARRIED
+			elseif soldID == record.itemID then
+				rank = ANY_KIND_OWN
+			end
+			if vendorItems.sells[soldID] ~= true then
+				rank = rank + ANY_KIND_LIMITED
+			end
+			-- Strictly better only, so a tie keeps the vendor's slot order.
+			if not bestRank or rank < bestRank then
+				bestID, bestRank = soldID, rank
+			end
+		end
+	end
+	return bestID
+end
+
+local function BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReaction, vendorItems, restockList)
 	-- Keyed by itemID, which the merchant slot's link carries too; a row with none cannot be matched.
 	local itemID = eachRestockRecord.itemID
 	if not itemID then
@@ -71,22 +108,13 @@ local function BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReact
 	end
 
 	--[[
-	    An anyKind row ("Food", "Water") orders whichever item it stands for this
-	    vendor sells: its own first, else the first in the vendor's slot order. A
-	    vendor selling none of them is passed over in silence, like a vendor that
-	    doesn't stock a plain row's item.
+	    An anyKind row ("Food", "Water") orders one of the items it stands for that
+	    this vendor sells (AnyKindPurchaseID). A vendor selling none of them is
+	    passed over in silence, like a vendor that doesn't stock a plain row's item.
 	]]
-	if eachRestockRecord.anyKind and ns.RestockAnyKindOf(itemID) then
-		local standsFor = ns.RestockAnyKindItemIDs(eachRestockRecord)
-		if not vendorItems.sells[itemID] then
-			itemID = nil
-			for _, soldID in ipairs(vendorItems.order) do
-				if standsFor[soldID] then
-					itemID = soldID
-					break
-				end
-			end
-		end
+	local isAnyKind = eachRestockRecord.anyKind and ns.RestockAnyKindOf(itemID) ~= nil
+	if isAnyKind then
+		itemID = AnyKindPurchaseID(eachRestockRecord, vendorItems)
 		if not itemID then
 			return
 		end
@@ -94,9 +122,10 @@ local function BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReact
 
 	--[[
 	    Counted the way BuildGroceryList counts (ns.CountRestockRowInBags: by itemID,
-	    or every item an anyKind row stands for), so the two agree on what the bags hold.
+	    or for an anyKind row every item it stands for, after the other rows' Keeps),
+	    so the two agree on what the bags hold.
 	]]
-	local haveInBag = ns.CountRestockRowInBags(eachRestockRecord)
+	local haveInBag = ns.CountRestockRowInBags(eachRestockRecord, nil, restockList)
 	local amount = eachRestockRecord.amount or 0
 	local requiredReaction = eachRestockRecord.reaction or 0
 	local buyExtra = eachRestockRecord.buyExtra == true
@@ -164,9 +193,18 @@ local function SellableItems()
 	for i = 1, GetMerchantNumItems() do
 		local _, _, _, _, numAvailable, isPurchasable, _, hasExtendedCost = ns.GetMerchantItemInfo(i)
 		local itemID = MerchantSlotItemID(i)
-		if itemID and isPurchasable and not hasExtendedCost and numAvailable ~= 0 and not sellable.sells[itemID] then
-			sellable.sells[itemID] = true
-			sellable.order[#sellable.order + 1] = itemID
+		if itemID and isPurchasable and not hasExtendedCost and numAvailable ~= 0 then
+			--[[
+			    sells[itemID] is true for an unlimited slot (-1) and "limited" for a few-at-a-time one;
+			    an item in both kinds of slot counts as unlimited.
+			]]
+			local stock = (numAvailable == -1) or "limited"
+			if not sellable.sells[itemID] then
+				sellable.order[#sellable.order + 1] = itemID
+			end
+			if sellable.sells[itemID] ~= true then
+				sellable.sells[itemID] = stock
+			end
 		end
 	end
 	return sellable
@@ -423,7 +461,7 @@ function ns.RestockFromMerchant()
 
 	for _, eachRestockRecord in pairs(restockList) do
 		if eachRestockRecord.buyFromMerchant or eachRestockRecord.buyFromMerchant == nil then -- nil defaults to true
-			BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReaction, vendorItems)
+			BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReaction, vendorItems, restockList)
 		end
 	end
 

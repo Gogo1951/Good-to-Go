@@ -147,14 +147,31 @@ end
     How many of a row the bags hold: its item alone, or for an anyKind row every
     item it stands for. Bags only (C_Item.GetItemCount(id, false, false)), as every
     Restocker count is, so the merchant, the shortfall and the Keep mark agree.
+
+    An anyKind row counts what is left of each item after another row of that
+    item has its Keep: with "Soft Banana Bread x20" and "Food x40" on the list,
+    30 bread is 20 for the bread row and 10 toward Food, so the list asks for 60
+    in all. The same rule the reagent order uses for a reagent the list also
+    keeps (Keep plus crafts, Restocker-Crafting-Reagents.lua).
+
+    list is the Restock List the row is on, the current one when nil.
 ]]
-function ns.CountRestockRowInBags(item, level)
+function ns.CountRestockRowInBags(item, level, list)
 	if not (item.anyKind and ns.RestockAnyKindOf(item.itemID)) then
 		return C_Item.GetItemCount(item.itemID, false, false) or 0
 	end
+	if not list then
+		local settings = ns.restockSettings
+		list = settings and settings.lists and settings.lists[settings.currentList]
+	end
 	local count = 0
 	for itemID in pairs(ns.RestockAnyKindItemIDs(item, level)) do
-		count = count + (C_Item.GetItemCount(itemID, false, false) or 0)
+		local have = C_Item.GetItemCount(itemID, false, false) or 0
+		local other = list and list[itemID]
+		if type(other) == "table" and other ~= item and not other.anyKind then
+			have = math.max(0, have - (other.amount or 0))
+		end
+		count = count + have
 	end
 	return count
 end
@@ -293,15 +310,25 @@ function ns.UpgradeRestockList(newLevel)
 	for _, move in ipairs(planned) do
 		local from = list[move.from]
 		local fromAmount = (from and from.amount) or 0
+		--[[
+		    A "Food" or "Water" row moves without a line: it already counts and
+		    buys the level's tier, so to the player nothing changed, and a line
+		    naming the item it is keyed by would read as a row they never made.
+		]]
+		local silent = from and from.anyKind
 		local swap = { fromLink = ns.GetItemHyperlink(move.from), fromAmount = fromAmount }
 		MoveToTier(list, move.from, move.to)
 		local moved = list[move.to]
 		swap.toLink = ns.GetItemHyperlink(move.to)
 		swap.toAmount = (moved and moved.amount) or fromAmount
-		swaps[#swaps + 1] = swap
+		if not silent then
+			swaps[#swaps + 1] = swap
+		end
 	end
-	for _, line in ipairs(BuildRestockUpgradeLines(swaps)) do
-		ns:PrintMessage(line)
+	if #swaps > 0 then
+		for _, line in ipairs(BuildRestockUpgradeLines(swaps)) do
+			ns:PrintMessage(line)
+		end
 	end
 
 	ns.UpdateRestockList()

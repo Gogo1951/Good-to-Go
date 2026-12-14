@@ -397,7 +397,7 @@ function ns:BuildRestockerContextReport()
 					"%s (%s, %d in bags, stands for %s)",
 					ItemText(itemID),
 					tostring(ns.RestockAnyKindOf and ns.RestockAnyKindOf(itemID)),
-					ns.CountRestockRowInBags and ns.CountRestockRowInBags(row) or 0,
+					ns.CountRestockRowInBags and ns.CountRestockRowInBags(row, nil, list) or 0,
 					#ids > 0 and table.concat(ids, " ") or "nothing"
 				)
 			end

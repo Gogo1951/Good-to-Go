@@ -1816,6 +1816,8 @@ L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
 L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] = "This row always follows your level."
 L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"Type Food or Water to keep any kind at your level, bought from whichever merchant sells it."
+L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "All kinds already listed."
+L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "Kept by %s."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] = "Good to Go turned off %s, which it replaces. Reload now so the old copy stops running?"

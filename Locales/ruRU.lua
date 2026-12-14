@@ -1939,6 +1939,8 @@ L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] =
 	"Эта строка всегда следует вашему уровню."
 L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"Введите Еда или Вода, чтобы держать любой вид вашего уровня, купленный у торговца, который его продаёт."
+L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "Все виды уже в списке."
+L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "Уже в строке «%s»."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =

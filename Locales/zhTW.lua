@@ -1819,6 +1819,8 @@ L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
 L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] = "此行始終跟隨你的等級。"
 L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"輸入食物或水，即可保持適合你等級的任意種類，向販售它的商人購買。"
+L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "所有種類都已在清單中。"
+L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "已包含在「%s」中。"
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =

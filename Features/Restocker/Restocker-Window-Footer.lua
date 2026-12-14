@@ -27,9 +27,10 @@ local TITLE = ns.COLORS_RGB.TITLE
 ]]
 local UNKNOWN_ICON = ns.QUESTION_MARK_ICON
 
-local function ItemWithIcon(itemID)
+local function ItemWithIcon(itemID, anyKindLabel)
 	local icon = itemID and C_Item.GetItemIconByID(itemID) or UNKNOWN_ICON
-	return string.format("|T%s:16:16|t %s", icon, ns.GetItemLabel(itemID))
+	-- A "Food" or "Water" row goes by its kind, not by the item it is keyed by (ns.RestockAnyKindLabel).
+	return string.format("|T%s:16:16|t %s", icon, anyKindLabel or ns.GetItemLabel(itemID))
 end
 
 --[[
@@ -51,7 +52,7 @@ local function ShowOrdersTooltip(owner)
 	for index = 1, math.min(#groceries, ORDERS_TOOLTIP_MAX_ROWS) do
 		local entry = groceries[index]
 		GameTooltip:AddDoubleLine(
-			ItemWithIcon(entry.itemID),
+			ItemWithIcon(entry.itemID, entry.anyKind and entry.itemName),
 			GetColor("BODY") .. string.format(L["RESTOCKER_SHORT_ITEMS_COUNT"], entry.have, entry.wanted) .. "|r"
 		)
 	end

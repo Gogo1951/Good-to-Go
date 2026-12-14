@@ -311,8 +311,19 @@ local function AddRestockOrders(entries)
 	local rows, isLoading = {}, false
 	for _, list in ipairs({ out, low }) do
 		for _, entry in ipairs(list) do
-			isLoading = isLoading or not C_Item.GetItemInfo(entry.itemID)
-			rows[#rows + 1] = ItemRow(entry.itemID, format(L["MINIMAP_RESTOCKER_ITEM_COUNT"], entry.have, entry.wanted))
+			local count = format(L["MINIMAP_RESTOCKER_ITEM_COUNT"], entry.have, entry.wanted)
+			if entry.anyKind then
+				--[[
+				    A "Food" or "Water" row goes by its kind, not by the item it is keyed by.
+				    Menu-Kit's item row names the item, so this is a value row in its shape.
+				]]
+				local icon = C_Item.GetItemIconByID(entry.itemID)
+				local left = (icon and format("|T%s:0|t ", icon) or "") .. entry.itemName
+				rows[#rows + 1] = { kind = "value", left = left, right = count, leftColor = "TEXT" }
+			else
+				isLoading = isLoading or not C_Item.GetItemInfo(entry.itemID)
+				rows[#rows + 1] = ItemRow(entry.itemID, count)
+			end
 		end
 	end
 

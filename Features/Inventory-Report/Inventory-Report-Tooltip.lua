@@ -70,7 +70,8 @@ local function KeepAmount(itemID)
 	local settings = ns.restockSettings
 	local list = settings and settings.lists and settings.lists[settings.currentList]
 	local row = list and list[itemID]
-	if type(row) == "table" and (row.amount or 0) > 0 then
+	-- A "Food" or "Water" row's Keep is for its whole kind, not for the item it is keyed by.
+	if type(row) == "table" and not row.anyKind and (row.amount or 0) > 0 then
 		return row.amount
 	end
 end

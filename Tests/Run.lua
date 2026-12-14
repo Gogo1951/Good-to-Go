@@ -843,12 +843,13 @@ end
     A merchant run against a stubbed vendor: what BuyMerchantItem is asked for.
     Every slot sells for gold, unlimited, in stacks of 20.
 ]]
-local function RunMerchant(list, vendorItemIDs)
+local function RunMerchant(list, vendorItemIDs, limitedSlots)
 	local ns, env = LoadAnyKind()
 	local bought = {}
 	ns.restockSettings = { currentList = "Paladin", lists = { Paladin = list } }
-	ns.GetMerchantItemInfo = function()
-		return nil, nil, 100, 1, -1, true, nil, false
+	ns.GetMerchantItemInfo = function(index)
+		local available = (limitedSlots and limitedSlots[index]) or -1
+		return nil, nil, 100, 1, available, true, nil, false
 	end
 	ns.GetMerchantItemID = function(index)
 		return vendorItemIDs[index]
@@ -914,6 +915,67 @@ do
 	bags = { [4599] = 25, [4602] = 15 }
 	bought = RunMerchant({ [4601] = { itemID = 4601, amount = 40, anyKind = true } }, { 4601, 3927 })
 	Check("a Food row with its Keep met across kinds buys nothing", next(bought) == nil)
+
+	-- A bread row beside a Food row: the bread row's Keep comes off the bread a Food row counts.
+	local function BreadAndFood()
+		return {
+			[4599] = { itemID = 4599, amount = 40, anyKind = true }, -- Food, keyed by Cured Ham Steak
+			[4601] = { itemID = 4601, amount = 20 }, -- Soft Banana Bread
+		}
+	end
+	bags = { [4601] = 30 }
+	local ns = LoadAnyKind()
+	local list = BreadAndFood()
+	Check(
+		"a Food row counts what's left after a bread row's Keep",
+		ns.CountRestockRowInBags(list[4599], 36, list) == 10
+	)
+	bags = {}
+	bought = RunMerchant(BreadAndFood(), { 4601 })
+	Check("a bread row and a Food row at a bread vendor buy both Keeps", bought[4601] == 60)
+
+	-- Fewest slots: a kind already carried, a part stack first, before the row's own item.
+	bags = { [3927] = 12 } -- a part stack of cheese
+	bought = RunMerchant({ [4601] = { itemID = 4601, amount = 40, anyKind = true } }, { 4601, 3927 })
+	Check("a Food row tops up a kind already carried", bought[3927] == 28 and bought[4601] == nil)
+	bags = { [4602] = 20, [3927] = 5 } -- a full stack of pumpkins and a part stack of cheese
+	bought = RunMerchant({ [4601] = { itemID = 4601, amount = 60, anyKind = true } }, { 4602, 3927 })
+	Check("a Food row tops up a part stack before a full one", bought[3927] == 35 and bought[4602] == nil)
+
+	-- Its own bread sits in a slot of 5 at a time; the unlimited cheese fills the row instead.
+	bags = {}
+	bought = RunMerchant({ [4601] = { itemID = 4601, amount = 40, anyKind = true } }, { 4601, 3927 }, { 5 })
+	Check("a Food row passes over a limited slot for an unlimited one", bought[3927] == 40 and bought[4601] == nil)
+end
+
+do
+	-- A level-up moves a Food row along its ladder without a chat line; a plain row still gets one.
+	local ns, env = LoadAnyKind()
+	local printed = {}
+	env.C_Item.DoesItemExistByID = function()
+		return true
+	end
+	ns.GetItemData = function(itemID)
+		return { itemID = itemID, itemName = "Item " .. itemID, itemStackCount = 20 }
+	end
+	ns.GetItemHyperlink = function(itemID)
+		return "[" .. itemID .. "]"
+	end
+	ns.PrintMessage = function(_, line)
+		printed[#printed + 1] = line
+	end
+	ns.UpdateRestockList = function() end
+	ns.SyncRestockItemInfoSubscription = function() end
+	local list = { [4599] = { itemID = 4599, amount = 40, anyKind = true } } -- Food, at Cured Ham Steak
+	ns.restockSettings = { currentList = "Paladin", lists = { Paladin = list } }
+	ns.UpgradeRestockList(45)
+	Check(
+		"a Food row moves to the level's tier without a line",
+		list[8952] ~= nil and list[8952].anyKind == true and list[4599] == nil and #printed == 0
+	)
+	list[4601] = { itemID = 4601, amount = 20 } -- Soft Banana Bread, plain
+	ns.UpgradeRestockList(45)
+	Check("a plain row's upgrade still says so", list[8950] ~= nil and #printed > 0)
 end
 
 --------------------------------------------------------------------------------

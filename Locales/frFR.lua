@@ -1863,6 +1863,8 @@ L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
 L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] = "Cette ligne suit toujours votre niveau."
 L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"Tapez Nourriture ou Eau pour garder n'importe quel type de votre niveau, acheté chez le marchand qui en vend."
+L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "Tous les types sont listés."
+L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "Déjà dans %s."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =
