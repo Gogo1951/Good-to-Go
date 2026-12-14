@@ -1802,23 +1802,19 @@ L["RESTOCKER_REPUTATION_NOT_APPLICABLE"] = '此物品的"購買"已關閉，因�
 L["RESTOCKER_UPGRADE_NOT_APPLICABLE"] = "此物品沒有可升級的更好版本。"
 
 --[[
-    Any Kind rows (Restocker-Upgrade.lua): a "Food" or "Water" row that keeps
-    whatever kind is best for the level. The two KEYWORD strings are what the
-    add box takes to add one, and RESTOCKER_ADD_TOOLTIP_ANY_KIND names them.
+    Any Kind rows (Restocker-Upgrade.lua): a "Food" row that keeps whatever
+    kind of food is best for the level. The KEYWORD string is what the add
+    box takes to add one, and RESTOCKER_ADD_TOOLTIP_ANY_KIND names it.
 ]]
 L["RESTOCKER_ANY_FOOD"] = "食物（任意種類）"
-L["RESTOCKER_ANY_WATER"] = "水（任意種類）"
 L["RESTOCKER_ANY_FOOD_KEYWORD"] = "食物"
-L["RESTOCKER_ANY_WATER_KEYWORD"] = "水"
 L["RESTOCKER_ANY_FOOD_TOOLTIP"] =
 	"保持這麼多適合你等級的食物，不限種類：每種食物中最適合你等級的都會計入，商人會賣給你他有的那種。"
-L["RESTOCKER_ANY_WATER_TOOLTIP"] =
-	"保持這麼多適合你等級的飲料：最適合你等級的飲料都會計入，商人會賣給你他有的那種。"
 L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
 	"此行代表任意種類，而銀行只移動特定物品，因此它只向商人購買。"
 L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] = "此行始終跟隨你的等級。"
 L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
-	"輸入食物或水，即可保持適合你等級的任意種類，向販售它的商人購買。"
+	"輸入食物，即可保持適合你等級的任意種類食物，向販售它的商人購買。"
 L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "所有種類都已在清單中。"
 L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "已包含在「%s」中。"
 

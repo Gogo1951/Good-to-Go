@@ -29,7 +29,7 @@ local UNKNOWN_ICON = ns.QUESTION_MARK_ICON
 
 local function ItemWithIcon(itemID, anyKindLabel)
 	local icon = itemID and C_Item.GetItemIconByID(itemID) or UNKNOWN_ICON
-	-- A "Food" or "Water" row goes by its kind, not by the item it is keyed by (ns.RestockAnyKindLabel).
+	-- A "Food" row goes by its kind, not by the item it is keyed by (ns.RestockAnyKindLabel).
 	return string.format("|T%s:16:16|t %s", icon, anyKindLabel or ns.GetItemLabel(itemID))
 end
 

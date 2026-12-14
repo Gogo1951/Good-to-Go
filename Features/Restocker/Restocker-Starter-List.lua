@@ -104,7 +104,7 @@ function ns.IsRestockListEmpty()
 end
 
 --[[
-    A "Food" or "Water" row (Restocker-Upgrade.lua, Any Kind Rows) is keyed by
+    A "Food" row (Restocker-Upgrade.lua, Any Kind Rows) is keyed by
     one ladder's item but isn't that staple: Staples neither ticks it, nor
     removes it, nor writes over it.
 ]]
@@ -177,7 +177,7 @@ function ns.AddStarterCategory(category)
 	end
 
 	local itemID = ns.BestChainItemID(category.chain, UnitLevel("player") or 1)
-	-- Taken by a "Food" or "Water" row, which already keeps this kind.
+	-- Taken by a "Food" row, which already keeps this kind.
 	if not itemID or list[itemID] ~= nil then
 		return
 	end

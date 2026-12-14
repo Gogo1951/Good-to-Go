@@ -46,7 +46,7 @@ local function ItemToString(item)
 	parts[#parts + 1] = (item.upgrade == false) and 0 or 1
 	-- buyExtra defaults to false (nil), so only true is "on"
 	parts[#parts + 1] = item.buyExtra and 1 or 0
-	-- anyKind defaults to false (nil): a "Food" or "Water" row (Restocker-Upgrade.lua, Any Kind Rows)
+	-- anyKind defaults to false (nil): a "Food" row (Restocker-Upgrade.lua, Any Kind Rows)
 	parts[#parts + 1] = item.anyKind and 1 or 0
 	return table.concat(parts, ", ")
 end

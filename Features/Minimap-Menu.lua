@@ -314,7 +314,7 @@ local function AddRestockOrders(entries)
 			local count = format(L["MINIMAP_RESTOCKER_ITEM_COUNT"], entry.have, entry.wanted)
 			if entry.anyKind then
 				--[[
-				    A "Food" or "Water" row goes by its kind, not by the item it is keyed by.
+				    A "Food" row goes by its kind, not by the item it is keyed by.
 				    Menu-Kit's item row names the item, so this is a value row in its shape.
 				]]
 				local icon = C_Item.GetItemIconByID(entry.itemID)

@@ -368,7 +368,7 @@ function ns:BuildRestockerContextReport()
 	]]
 	local buyOff, noID, takeOn, storeOn, upgradeOff, onLadder, unnamed, keepNone = 0, 0, 0, 0, 0, 0, 0, 0
 	local extraOn, notCached = 0, 0
-	-- "Food" and "Water" rows, counted and bought across a kind (Restocker-Upgrade.lua, Any Kind Rows).
+	-- "Food" rows, counted and bought across a kind (Restocker-Upgrade.lua, Any Kind Rows).
 	local anyKindRows = {}
 	-- A row whose item is not cached has no stack size or bag family to go on (Restocker-Merchant.lua, Restocker-Bags.lua).
 	local IsCached = type(C_Item.IsItemDataCachedByID) == "function" and C_Item.IsItemDataCachedByID

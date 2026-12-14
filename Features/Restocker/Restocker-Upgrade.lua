@@ -76,8 +76,8 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    A row with anyKind set is "Food" or "Water" rather than one item: it keeps
-    its Keep of whatever kind of food (or drink) is best for the level, and buys
+    A row with anyKind set is "Food" rather than one item: it keeps its Keep of
+    whatever kind of food is best for the level, and buys
     whichever of those the merchant in front of you sells. Vendors carry
     different kinds -- bread at one, cheese or meat at the next -- and the Food
     macro already eats whichever kind is in the bags, so the kind is not the
@@ -90,11 +90,13 @@ end
     the row's name read the flag.
 
     The kinds are the ladders' own: every chain whose kind is "food" counts for
-    a Food row, and every "water" chain for a Water row.
+    a Food row. Drink has no such row: every flavor has one water ladder, and
+    innkeepers sell all of it, so a plain water row with Upgrade already buys
+    at any of them.
 ]]
-local ANY_KINDS = { food = true, water = true }
+local ANY_KINDS = { food = true }
 
--- The ladder kind ("food" or "water") an item can stand for, or nil when it can't stand for a kind.
+-- The ladder kind ("food") an item can stand for, or nil when it can't stand for a kind.
 function ns.RestockAnyKindOf(itemID)
 	local entry = itemID ~= nil and UPGRADE_INDEX[itemID]
 	local kind = entry and entry.chain.kind
@@ -128,8 +130,8 @@ function ns.RestockAnyKindItemIDs(item, level)
 	return ids
 end
 
-local ANY_KIND_LABEL = { food = "RESTOCKER_ANY_FOOD", water = "RESTOCKER_ANY_WATER" }
-local ANY_KIND_TOOLTIP = { food = "RESTOCKER_ANY_FOOD_TOOLTIP", water = "RESTOCKER_ANY_WATER_TOOLTIP" }
+local ANY_KIND_LABEL = { food = "RESTOCKER_ANY_FOOD" }
+local ANY_KIND_TOOLTIP = { food = "RESTOCKER_ANY_FOOD_TOOLTIP" }
 
 -- The name an anyKind row goes by in the window, the filter and the reminders, or nil for any other row.
 function ns.RestockAnyKindLabel(item)
@@ -311,7 +313,7 @@ function ns.UpgradeRestockList(newLevel)
 		local from = list[move.from]
 		local fromAmount = (from and from.amount) or 0
 		--[[
-		    A "Food" or "Water" row moves without a line: it already counts and
+		    A "Food" row moves without a line: it already counts and
 		    buys the level's tier, so to the player nothing changed, and a line
 		    naming the item it is keyed by would read as a row they never made.
 		]]

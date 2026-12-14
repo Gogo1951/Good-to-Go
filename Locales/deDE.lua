@@ -1846,23 +1846,19 @@ L["RESTOCKER_REPUTATION_NOT_APPLICABLE"] =
 L["RESTOCKER_UPGRADE_NOT_APPLICABLE"] = "Für diesen Gegenstand gibt es keine bessere Version zum Aufwerten."
 
 --[[
-    Any Kind rows (Restocker-Upgrade.lua): a "Food" or "Water" row that keeps
-    whatever kind is best for the level. The two KEYWORD strings are what the
-    add box takes to add one, and RESTOCKER_ADD_TOOLTIP_ANY_KIND names them.
+    Any Kind rows (Restocker-Upgrade.lua): a "Food" row that keeps whatever
+    kind of food is best for the level. The KEYWORD string is what the add
+    box takes to add one, and RESTOCKER_ADD_TOOLTIP_ANY_KIND names it.
 ]]
 L["RESTOCKER_ANY_FOOD"] = "Essen (beliebige Sorte)"
-L["RESTOCKER_ANY_WATER"] = "Wasser (beliebige Sorte)"
 L["RESTOCKER_ANY_FOOD_KEYWORD"] = "Essen"
-L["RESTOCKER_ANY_WATER_KEYWORD"] = "Wasser"
 L["RESTOCKER_ANY_FOOD_TOOLTIP"] =
 	"Hält so viel Essen deiner Stufe vorrätig, egal welcher Sorte: Jedes Essen, das das beste seiner Sorte für deine Stufe ist, zählt, und ein Händler verkauft dir davon, was er führt."
-L["RESTOCKER_ANY_WATER_TOOLTIP"] =
-	"Hält so viele Getränke deiner Stufe vorrätig: Jedes Getränk, das für deine Stufe das beste ist, zählt, und ein Händler verkauft dir davon, was er führt."
 L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
 	"Diese Zeile steht für jede Sorte, die Bank bewegt aber nur einen bestimmten Gegenstand, daher kauft sie nur bei Händlern."
 L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] = "Diese Zeile folgt immer deiner Stufe."
 L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
-	"Gib Essen oder Wasser ein, um jede Sorte deiner Stufe vorrätig zu halten, gekauft bei dem Händler, der sie führt."
+	"Gib Essen ein, um Essen jeder Sorte deiner Stufe vorrätig zu halten, gekauft bei dem Händler, der es führt."
 L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "Alle Sorten schon gelistet."
 L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "Schon in %s."
 

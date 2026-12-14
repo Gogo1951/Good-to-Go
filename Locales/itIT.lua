@@ -1839,23 +1839,19 @@ L["RESTOCKER_REPUTATION_NOT_APPLICABLE"] =
 L["RESTOCKER_UPGRADE_NOT_APPLICABLE"] = "Questo oggetto non ha una versione migliore a cui passare."
 
 --[[
-    Any Kind rows (Restocker-Upgrade.lua): a "Food" or "Water" row that keeps
-    whatever kind is best for the level. The two KEYWORD strings are what the
-    add box takes to add one, and RESTOCKER_ADD_TOOLTIP_ANY_KIND names them.
+    Any Kind rows (Restocker-Upgrade.lua): a "Food" row that keeps whatever
+    kind of food is best for the level. The KEYWORD string is what the add
+    box takes to add one, and RESTOCKER_ADD_TOOLTIP_ANY_KIND names it.
 ]]
 L["RESTOCKER_ANY_FOOD"] = "Cibo (qualsiasi tipo)"
-L["RESTOCKER_ANY_WATER"] = "Acqua (qualsiasi tipo)"
 L["RESTOCKER_ANY_FOOD_KEYWORD"] = "Cibo"
-L["RESTOCKER_ANY_WATER_KEYWORD"] = "Acqua"
 L["RESTOCKER_ANY_FOOD_TOOLTIP"] =
 	"Mantiene questa quantità di cibo del tuo livello, di qualsiasi tipo: conta ogni cibo che sia il migliore del suo tipo per il tuo livello, e un mercante ti vende quello che ha."
-L["RESTOCKER_ANY_WATER_TOOLTIP"] =
-	"Mantiene questa quantità di bevande del tuo livello: conta ogni bevanda che sia la migliore per il tuo livello, e un mercante ti vende quella che ha."
 L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
 	"Questa riga vale per qualsiasi tipo e la banca sposta un oggetto preciso, quindi compra solo dai mercanti."
 L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] = "Questa riga segue sempre il tuo livello."
 L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
-	"Scrivi Cibo o Acqua per tenere qualsiasi tipo del tuo livello, comprato dal mercante che lo vende."
+	"Scrivi Cibo per tenere cibo di qualsiasi tipo del tuo livello, comprato dal mercante che lo vende."
 L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "Tutti i tipi già in lista."
 L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "Già in %s."
 

@@ -38,7 +38,7 @@ local DASH_HEIGHT = 2
     first two would read nil as false and switch them on, which is backward.
 ]]
 --[[
-    An anyKind row ("Food", "Water") stands for several items, and the bank run and
+    An anyKind row ("Food") stands for several items, and the bank run and
     the guild bank move one exact item, so Take and Store don't apply to it; nor
     does Upgrade, which it always follows (Restocker-Upgrade.lua, Any Kind Rows).
 ]]

@@ -108,7 +108,7 @@ local function BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReact
 	end
 
 	--[[
-	    An anyKind row ("Food", "Water") orders one of the items it stands for that
+	    An anyKind row ("Food") orders one of the items it stands for that
 	    this vendor sells (AnyKindPurchaseID). A vendor selling none of them is
 	    passed over in silence, like a vendor that doesn't stock a plain row's item.
 	]]

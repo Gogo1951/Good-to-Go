@@ -721,7 +721,7 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    A "Food" or "Water" row (Restocker-Upgrade.lua, Any Kind Rows): its saved
+    A "Food" row (Restocker-Upgrade.lua, Any Kind Rows): its saved
     field, its count across a kind, and what a merchant run buys for it. Each
     file loads into a sandbox of its own, with the client calls it makes
     stubbed and the Forever ladders as the data.
@@ -797,7 +797,7 @@ do
 		lists = {
 			Paladin = {
 				[4601] = "Soft Banana Bread, 20, 1, 1, 1, 0, 1, 0",
-				[1645] = { itemID = 1645, amount = 40, buyFromMerchant = true, anyKind = true },
+				[4599] = { itemID = 4599, amount = 40, buyFromMerchant = true, anyKind = true },
 			},
 		},
 	}
@@ -807,10 +807,10 @@ do
 	ns.DeflateRestockItemsForSave()
 	Check(
 		"an Any Kind row saves its flag as the trailing field",
-		settings.lists.Paladin[1645]:match(", 1$") ~= nil and settings.lists.Paladin[4601]:match(", 0, 0$") ~= nil
+		settings.lists.Paladin[4599]:match(", 1$") ~= nil and settings.lists.Paladin[4601]:match(", 0, 0$") ~= nil
 	)
 	ns.InflateSavedRestockItems(settings)
-	Check("an Any Kind row reads back as one", settings.lists.Paladin[1645].anyKind == true)
+	Check("an Any Kind row reads back as one", settings.lists.Paladin[4599].anyKind == true)
 end
 
 do
@@ -831,10 +831,7 @@ do
 	bags = { [4599] = 10, [4601] = 5, [4544] = 30 } -- ham and bread of the level, and older bread
 	Check("a Food row counts every kind of the level", ns.CountRestockRowInBags(food, 36) == 15)
 	Check("a plain row counts its own item alone", ns.CountRestockRowInBags({ itemID = 4601, amount = 40 }, 36) == 5)
-	Check(
-		"a Water row stands for the level's drink",
-		ns.RestockAnyKindItemIDs({ itemID = 1645, anyKind = true }, 36)[1645] == true
-	)
+	Check("water has no Any Kind row", ns.RestockAnyKindOf(1645) == nil)
 	Check("a Food row is named by its kind", ns.RestockAnyKindLabel(food) == "RESTOCKER_ANY_FOOD")
 	Check("a plain row has no kind name", ns.RestockAnyKindLabel({ itemID = 4601 }) == nil)
 end

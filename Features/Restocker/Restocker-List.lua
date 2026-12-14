@@ -161,8 +161,8 @@ local function ShowAddedRow(itemID)
 end
 
 --[[
-    The words that add a "Food" or "Water" row (Restocker-Upgrade.lua, Any Kind
-    Rows) in place of an item, typed into the add box in any case.
+    The word that adds a "Food" row (Restocker-Upgrade.lua, Any Kind Rows) in
+    place of an item, typed into the add box in any case.
 ]]
 local function AnyKindTyped(text)
 	if type(text) ~= "string" then
@@ -170,16 +170,15 @@ local function AnyKindTyped(text)
 	end
 	-- Exact first: string.lower only folds ASCII, so a Cyrillic or Hangul word matches as written.
 	local typed = strtrim(text)
-	for kind, key in pairs({ food = "RESTOCKER_ANY_FOOD_KEYWORD", water = "RESTOCKER_ANY_WATER_KEYWORD" }) do
-		if typed == L[key] or typed:lower() == L[key]:lower() then
-			return kind
-		end
+	local keyword = L["RESTOCKER_ANY_FOOD_KEYWORD"]
+	if typed == keyword or typed:lower() == keyword:lower() then
+		return "food"
 	end
 	return nil
 end
 
 --[[
-    Add a "Food" or "Water" row. It is keyed by a real item, as every row is:
+    Add a "Food" row. It is keyed by a real item, as every row is:
     the best tier for the level of the first ladder of that kind not already on
     the list, so a plain row of the same item keeps its own place. Merchant
     only: Take and Store move one exact item, so both start off and stay off
@@ -202,7 +201,7 @@ local function AddAnyKindRow(currentList, kind)
 			break
 		end
 	end
-	-- Every kind's item for the level is a row of its own already (on Forever, water's one ladder can do this alone).
+	-- Every kind's food for the level is a row of its own already.
 	if not itemID then
 		ns.ShowRestockAddNotice(L["RESTOCKER_ANY_KIND_ALL_LISTED"])
 		return
@@ -281,7 +280,7 @@ function ns.AddRestockItem(text)
 	local existing = currentList[itemID]
 	if existing ~= nil then
 		--[[
-		    The item a "Food" or "Water" row is keyed by can't be a row of its own
+		    The item a "Food" row is keyed by can't be a row of its own
 		    too; the notice names that row, since "already on this list" would
 		    send the player looking for a row by the item's name.
 		]]
