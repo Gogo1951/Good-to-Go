@@ -14,7 +14,7 @@ end
     so the SavedVariables file has exactly one physical line per item (a real Lua
     table would be expanded across many lines by WoW's serializer).
     Field order: itemName, amount, stashToBank, restockFromBank, buyFromMerchant,
-                 reaction, upgrade, buyExtra.  Booleans are 1 / 0.
+                 reaction, upgrade, buyExtra, anyKind.  Booleans are 1 / 0.
     Every trailing field is always written. A new one can be appended without a
     version bump because the parser treats a missing trailing field as absent, and
     absent reads as each flag's own default: a line written before buyExtra
@@ -46,6 +46,8 @@ local function ItemToString(item)
 	parts[#parts + 1] = (item.upgrade == false) and 0 or 1
 	-- buyExtra defaults to false (nil), so only true is "on"
 	parts[#parts + 1] = item.buyExtra and 1 or 0
+	-- anyKind defaults to false (nil): a "Food" or "Water" row (Restocker-Upgrade.lua, Any Kind Rows)
+	parts[#parts + 1] = item.anyKind and 1 or 0
 	return table.concat(parts, ", ")
 end
 
@@ -76,6 +78,7 @@ local function ItemFromString(line, key)
 	local reaction = tonumber(fields[dataStart + 4]) or 0
 	local upgradeFlag = tonumber(fields[dataStart + 5])
 	local extra = tonumber(fields[dataStart + 6])
+	local anyKind = tonumber(fields[dataStart + 7])
 
 	--[[
 	    Flags that default to ON are stored as nil, so only an explicit 0 means off.
@@ -107,6 +110,8 @@ local function ItemFromString(line, key)
 		    before this field existed reads as off rather than switching itself on.
 		]]
 		buyExtra = (extra == 1) or nil,
+		-- Off unless a 1 says otherwise, like Extra: a line from before the field reads as a plain row.
+		anyKind = (anyKind == 1) or nil,
 	}
 end
 

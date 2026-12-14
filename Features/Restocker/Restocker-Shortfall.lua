@@ -31,12 +31,14 @@ local function BuildShortRows(buyOnly)
 		-- nil buyFromMerchant defaults to true, the same rule ns.RestockFromMerchant uses
 		local buys = record.buyFromMerchant == nil or record.buyFromMerchant
 		if ns.IsRestockItemShort(record) and (buys or not buyOnly) then
-			local have = C_Item.GetItemCount(record.itemID, false, false) or 0
+			local have = ns.CountRestockRowInBags(record)
 			-- sorted by the client's name, not a saved one gone stale (Restocker-Saved-Format.lua)
 			ns.RefreshRestockItemName(record)
 			list[#list + 1] = {
 				itemID = record.itemID,
 				itemName = record.itemName,
+				-- named by its kind ("Food"), not by its item's link (ns.BuildRestockShortfallLines)
+				anyKind = record.anyKind,
 				have = have,
 				wanted = record.amount,
 				needed = record.amount - have,
@@ -90,7 +92,8 @@ end
     short row, not only the ones a merchant would be asked for, so a row the
     bank is meant to fill is marked too.
 
-    Bags only and counted by itemID like the list above, so a row this calls
+    Bags only and counted like the list above (ns.CountRestockRowInBags: the
+    item, or every item an anyKind row stands for), so a row this calls
     short with Buy on is always an order there. A row with no itemID is never
     short, since nothing can buy it. A Keep of 0 asks for nothing and is
     never short; with Store on it sends the whole stock to the bank.
@@ -98,7 +101,7 @@ end
 function ns.IsRestockItemShort(record)
 	local wanted = record.amount or 0
 	local itemID = record.itemID
-	return itemID ~= nil and wanted > 0 and (C_Item.GetItemCount(itemID, false, false) or 0) < wanted
+	return itemID ~= nil and wanted > 0 and ns.CountRestockRowInBags(record) < wanted
 end
 
 --[[

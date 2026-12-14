@@ -308,6 +308,11 @@ function ns.CreateRestockListRow(item)
 		if not (rowItem and rowItem.itemID) then
 			return
 		end
+		local anyKindLabel = ns.RestockAnyKindLabel(rowItem)
+		if anyKindLabel then
+			ns.ShowRestockerTooltip(button, anyKindLabel, ns.RestockAnyKindTooltip(rowItem))
+			return
+		end
 		ns.SetTooltipOwner(button)
 		-- Prefer the cached colored link; fall back to a bare item: link (always valid)
 		local info = ns.GetItemData(rowItem.itemID)
@@ -330,7 +335,15 @@ end
 ]]
 local function RefreshItemName(item)
 	local info = ns.GetItemData(item.itemID)
-	if info and info.itemName and info.itemName ~= "" then
+	--[[
+	    An anyKind row goes by its kind ("Food (Any Kind)"), not by the item it
+	    starts from, everywhere the name is read: the row, the filter, the sort
+	    and the reminders.
+	]]
+	local anyKindLabel = ns.RestockAnyKindLabel(item)
+	if anyKindLabel then
+		item.itemName = anyKindLabel
+	elseif info and info.itemName and info.itemName ~= "" then
 		item.itemName = info.itemName
 	end
 	return info
@@ -405,7 +418,7 @@ function ns.UpdateRestockListRow(row, item)
 		row.text:SetTextColor(WHITE.r, WHITE.g, WHITE.b)
 	end
 
-	local name = info and item.itemName or string.format(L["LOADING_ITEM"], item.itemID)
+	local name = (info or item.anyKind) and item.itemName or string.format(L["LOADING_ITEM"], item.itemID)
 	if isRemoved then
 		row.text:SetTextColor(MUTED.r, MUTED.g, MUTED.b)
 		row.text:SetText(string.format(L["RESTOCKER_REMOVED_ITEM"], name))

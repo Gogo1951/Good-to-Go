@@ -368,6 +368,8 @@ function ns:BuildRestockerContextReport()
 	]]
 	local buyOff, noID, takeOn, storeOn, upgradeOff, onLadder, unnamed, keepNone = 0, 0, 0, 0, 0, 0, 0, 0
 	local extraOn, notCached = 0, 0
+	-- "Food" and "Water" rows, counted and bought across a kind (Restocker-Upgrade.lua, Any Kind Rows).
+	local anyKindRows = {}
 	-- A row whose item is not cached has no stack size or bag family to go on (Restocker-Merchant.lua, Restocker-Bags.lua).
 	local IsCached = type(C_Item.IsItemDataCachedByID) == "function" and C_Item.IsItemDataCachedByID
 	local needsStanding = {}
@@ -382,6 +384,22 @@ function ns:BuildRestockerContextReport()
 			end
 			if row.buyExtra == true then
 				extraOn = extraOn + 1
+			end
+			if row.anyKind == true then
+				local itemID = row.itemID or id
+				local standsFor = ns.RestockAnyKindItemIDs and ns.RestockAnyKindItemIDs({ itemID = itemID }) or {}
+				local ids = {}
+				for standID in pairs(standsFor) do
+					ids[#ids + 1] = standID
+				end
+				table.sort(ids)
+				anyKindRows[#anyKindRows + 1] = string.format(
+					"%s (%s, %d in bags, stands for %s)",
+					ItemText(itemID),
+					tostring(ns.RestockAnyKindOf and ns.RestockAnyKindOf(itemID)),
+					ns.CountRestockRowInBags and ns.CountRestockRowInBags(row) or 0,
+					#ids > 0 and table.concat(ids, " ") or "nothing"
+				)
 			end
 			if IsCached and row.itemID and not IsCached(row.itemID) then
 				notCached = notCached + 1
@@ -411,6 +429,7 @@ function ns:BuildRestockerContextReport()
 		end
 	end
 	table.sort(needsStanding)
+	table.sort(anyKindRows)
 	lines[#lines + 1] = string.format(
 		"Rows with Buy off: %d // Keep 0: %d // Extra on: %d // without an item ID: %d // without a name yet: %d // Take from bank on: %d // Store in bank on: %d",
 		buyOff,
@@ -421,6 +440,8 @@ function ns:BuildRestockerContextReport()
 		takeOn,
 		storeOn
 	)
+	lines[#lines + 1] =
+		string.format("Any kind rows: %s", #anyKindRows > 0 and table.concat(anyKindRows, ", ") or "(none)")
 	lines[#lines + 1] = string.format(
 		"Rows on an upgrade ladder: %d // with Upgrade off: %d // needing a standing: %s",
 		onLadder,

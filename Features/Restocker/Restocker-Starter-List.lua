@@ -104,13 +104,22 @@ function ns.IsRestockListEmpty()
 end
 
 --[[
+    A "Food" or "Water" row (Restocker-Upgrade.lua, Any Kind Rows) is keyed by
+    one ladder's item but isn't that staple: Staples neither ticks it, nor
+    removes it, nor writes over it.
+]]
+local function IsStapleRow(row)
+	return row ~= nil and not (type(row) == "table" and row.anyKind)
+end
+
+--[[
     Any tier of this ladder already on the list? The whole chain is checked
     rather than today's best tier, so the box stays ticked after a level-up
     moves the entry, and unticking removes whichever tier is actually there.
 ]]
 local function ChainItemOnList(list, chain)
 	for _, tier in ipairs(chain.tiers) do
-		if list[tier[2]] ~= nil then
+		if IsStapleRow(list[tier[2]]) then
 			return tier[2]
 		end
 	end
@@ -168,7 +177,8 @@ function ns.AddStarterCategory(category)
 	end
 
 	local itemID = ns.BestChainItemID(category.chain, UnitLevel("player") or 1)
-	if not itemID then
+	-- Taken by a "Food" or "Water" row, which already keeps this kind.
+	if not itemID or list[itemID] ~= nil then
 		return
 	end
 
@@ -222,7 +232,7 @@ function ns.RemoveStarterCategory(category)
 	local removed = false
 	for _, tier in ipairs(category.chain.tiers) do
 		local itemID = tier[2]
-		if list[itemID] ~= nil then
+		if IsStapleRow(list[itemID]) then
 			list[itemID] = nil
 			ns.restockNewItems[itemID] = nil
 			removed = true

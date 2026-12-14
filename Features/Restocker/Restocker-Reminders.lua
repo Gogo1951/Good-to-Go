@@ -95,7 +95,7 @@ function ns.BuildRestockShortfallLines(headline, mode, out, low)
 					L["RESTOCKER_REMINDER_ITEM"],
 					entry.have,
 					entry.wanted,
-					ns.GetItemHyperlink(entry.itemID)
+					entry.anyKind and entry.itemName or ns.GetItemHyperlink(entry.itemID)
 				)
 			end
 		end

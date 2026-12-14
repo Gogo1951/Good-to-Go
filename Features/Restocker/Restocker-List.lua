@@ -135,11 +135,102 @@ end
 -- Adding An Item
 --------------------------------------------------------------------------------
 
+--[[
+    Show a row just added: flag it for the "New" group and jump the list back to
+    the top, so the row you just created is on screen rather than filed away in
+    its type group somewhere down a long list. Its toggles are already visible
+    on the row, so there is nothing left to open.
+]]
+local function ShowAddedRow(itemID)
+	ns.restockNewItems[itemID] = true
+	--[[
+	    Select New, which the row above just joined. Whatever category the pane
+	    was showing, the item is not in it -- and a row that vanishes the moment
+	    it is added is the one way this pane can lie about what is on the list.
+	    Selecting the group the item IS in beats falling back to All: it puts the
+	    new row on screen alone rather than somewhere in a list of thirty-seven.
+	]]
+	ns.restockSelectedGroup = ns.RESTOCK_GROUP_NEW
+
+	ns.UpdateRestockList()
+
+	local scrollFrame = ns.restockWindow and ns.restockWindow.scrollFrame
+	if scrollFrame then
+		scrollFrame:SetVerticalScroll(0)
+	end
+end
+
+--[[
+    The words that add a "Food" or "Water" row (Restocker-Upgrade.lua, Any Kind
+    Rows) in place of an item, typed into the add box in any case.
+]]
+local function AnyKindTyped(text)
+	if type(text) ~= "string" then
+		return nil
+	end
+	-- Exact first: string.lower only folds ASCII, so a Cyrillic or Hangul word matches as written.
+	local typed = strtrim(text)
+	for kind, key in pairs({ food = "RESTOCKER_ANY_FOOD_KEYWORD", water = "RESTOCKER_ANY_WATER_KEYWORD" }) do
+		if typed == L[key] or typed:lower() == L[key]:lower() then
+			return kind
+		end
+	end
+	return nil
+end
+
+--[[
+    Add a "Food" or "Water" row. It is keyed by a real item, as every row is:
+    the best tier for the level of the first ladder of that kind not already on
+    the list, so a plain row of the same item keeps its own place. Merchant
+    only: Take and Store move one exact item, so both start off and stay off
+    (Restocker-Window-Cells.lua).
+]]
+local function AddAnyKindRow(currentList, kind)
+	for _, item in pairs(currentList) do
+		if type(item) == "table" and item.anyKind and ns.RestockAnyKindOf(item.itemID) == kind then
+			ns.ShowRestockAddNotice(L["RESTOCKER_ADD_DUPLICATE"])
+			return
+		end
+	end
+
+	local level = UnitLevel("player") or 1
+	local itemID
+	for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS) do
+		local candidate = chain.kind == kind and ns.BestChainItemID(chain, level)
+		if candidate and currentList[candidate] == nil then
+			itemID = candidate
+			break
+		end
+	end
+	if not itemID then
+		ns.ShowRestockAddNotice(L["RESTOCKER_ADD_DUPLICATE"])
+		return
+	end
+
+	-- One stack, as any new row; vendor food and drink stack to 20 while the item is still loading.
+	local info = ns.GetItemData(itemID)
+	local row = {
+		itemID = itemID,
+		amount = math.max(1, info and info.itemStackCount or 20),
+		buyFromMerchant = true,
+		anyKind = true,
+	}
+	row.itemName = ns.RestockAnyKindLabel(row)
+	currentList[itemID] = row
+	ShowAddedRow(itemID)
+end
+
 function ns.AddRestockItem(text)
 	local settings = ns.restockSettings
 	local currentList = settings.lists[settings.currentList]
 
 	if type(text) == "string" and text:match("^%s*$") then
+		return
+	end
+
+	local anyKind = AnyKindTyped(text)
+	if anyKind then
+		AddAnyKindRow(currentList, anyKind)
 		return
 	end
 
@@ -207,29 +298,7 @@ function ns.AddRestockItem(text)
 	buyItem.restockFromBank = true
 
 	currentList[itemID] = buyItem
-
-	--[[
-	    Flag it for the "New" group and jump the list back to the top, so the row
-	    you just created is on screen rather than filed away in its type group
-	    somewhere down a long list. Its toggles are already visible on the row, so
-	    there is nothing left to open.
-	]]
-	ns.restockNewItems[itemID] = true
-	--[[
-	    Select New, which the row above just joined. Whatever category the pane
-	    was showing, the item is not in it -- and a row that vanishes the moment
-	    it is added is the one way this pane can lie about what is on the list.
-	    Selecting the group the item IS in beats falling back to All: it puts the
-	    new row on screen alone rather than somewhere in a list of thirty-seven.
-	]]
-	ns.restockSelectedGroup = ns.RESTOCK_GROUP_NEW
-
-	ns.UpdateRestockList()
-
-	local scrollFrame = ns.restockWindow and ns.restockWindow.scrollFrame
-	if scrollFrame then
-		scrollFrame:SetVerticalScroll(0)
-	end
+	ShowAddedRow(itemID)
 end
 
 --------------------------------------------------------------------------------

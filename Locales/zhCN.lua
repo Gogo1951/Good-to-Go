@@ -1800,6 +1800,25 @@ L["RESTOCKER_EXTRA_NOT_APPLICABLE"] = '此物品的"购买"已关闭，因此无
 L["RESTOCKER_REPUTATION_NOT_APPLICABLE"] = '此物品的"购买"已关闭，因此声望要求不适用。'
 L["RESTOCKER_UPGRADE_NOT_APPLICABLE"] = "此物品没有可升级的更好版本。"
 
+--[[
+    Any Kind rows (Restocker-Upgrade.lua): a "Food" or "Water" row that keeps
+    whatever kind is best for the level. The two KEYWORD strings are what the
+    add box takes to add one, and RESTOCKER_ADD_TOOLTIP_ANY_KIND names them.
+]]
+L["RESTOCKER_ANY_FOOD"] = "食物（任意种类）"
+L["RESTOCKER_ANY_WATER"] = "水（任意种类）"
+L["RESTOCKER_ANY_FOOD_KEYWORD"] = "食物"
+L["RESTOCKER_ANY_WATER_KEYWORD"] = "水"
+L["RESTOCKER_ANY_FOOD_TOOLTIP"] =
+	"保持这么多适合你等级的食物，不限种类：每种食物中最适合你等级的都会计入，商人会卖给你他有的那种。"
+L["RESTOCKER_ANY_WATER_TOOLTIP"] =
+	"保持这么多适合你等级的饮料：最适合你等级的饮料都会计入，商人会卖给你他有的那种。"
+L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
+	"此行代表任意种类，而银行只移动特定物品，因此它只从商人处购买。"
+L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] = "此行始终跟随你的等级。"
+L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
+	"输入食物或水，即可保持适合你等级的任意种类，从出售它的商人处购买。"
+
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =
 	"Good to Go 已关闭被它取代的 %s。现在重载界面，让旧插件停止运行吗？"

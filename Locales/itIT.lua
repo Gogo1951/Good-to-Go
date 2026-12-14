@@ -1838,6 +1838,25 @@ L["RESTOCKER_REPUTATION_NOT_APPLICABLE"] =
 	'"Compra" è disattivato per questo oggetto, quindi la reputazione non si applica.'
 L["RESTOCKER_UPGRADE_NOT_APPLICABLE"] = "Questo oggetto non ha una versione migliore a cui passare."
 
+--[[
+    Any Kind rows (Restocker-Upgrade.lua): a "Food" or "Water" row that keeps
+    whatever kind is best for the level. The two KEYWORD strings are what the
+    add box takes to add one, and RESTOCKER_ADD_TOOLTIP_ANY_KIND names them.
+]]
+L["RESTOCKER_ANY_FOOD"] = "Cibo (qualsiasi tipo)"
+L["RESTOCKER_ANY_WATER"] = "Acqua (qualsiasi tipo)"
+L["RESTOCKER_ANY_FOOD_KEYWORD"] = "Cibo"
+L["RESTOCKER_ANY_WATER_KEYWORD"] = "Acqua"
+L["RESTOCKER_ANY_FOOD_TOOLTIP"] =
+	"Mantiene questa quantità di cibo del tuo livello, di qualsiasi tipo: conta ogni cibo che sia il migliore del suo tipo per il tuo livello, e un mercante ti vende quello che ha."
+L["RESTOCKER_ANY_WATER_TOOLTIP"] =
+	"Mantiene questa quantità di bevande del tuo livello: conta ogni bevanda che sia la migliore per il tuo livello, e un mercante ti vende quella che ha."
+L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
+	"Questa riga vale per qualsiasi tipo e la banca sposta un oggetto preciso, quindi compra solo dai mercanti."
+L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] = "Questa riga segue sempre il tuo livello."
+L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
+	"Scrivi Cibo o Acqua per tenere qualsiasi tipo del tuo livello, comprato dal mercante che lo vende."
+
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =
 	"Good to Go ha disattivato %s, che sostituisce. Vuoi ricaricare ora, così la vecchia copia smette di funzionare?"

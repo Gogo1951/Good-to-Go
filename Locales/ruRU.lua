@@ -1920,6 +1920,26 @@ L["RESTOCKER_REPUTATION_NOT_APPLICABLE"] =
 L["RESTOCKER_UPGRADE_NOT_APPLICABLE"] =
 	"Для этого предмета нет более качественной замены."
 
+--[[
+    Any Kind rows (Restocker-Upgrade.lua): a "Food" or "Water" row that keeps
+    whatever kind is best for the level. The two KEYWORD strings are what the
+    add box takes to add one, and RESTOCKER_ADD_TOOLTIP_ANY_KIND names them.
+]]
+L["RESTOCKER_ANY_FOOD"] = "Еда (любая)"
+L["RESTOCKER_ANY_WATER"] = "Вода (любая)"
+L["RESTOCKER_ANY_FOOD_KEYWORD"] = "Еда"
+L["RESTOCKER_ANY_WATER_KEYWORD"] = "Вода"
+L["RESTOCKER_ANY_FOOD_TOOLTIP"] =
+	"Держит столько еды вашего уровня, любого вида: считается любая еда, лучшая в своём виде для вашего уровня, а торговец продаёт ту, что у него есть."
+L["RESTOCKER_ANY_WATER_TOOLTIP"] =
+	"Держит столько напитков вашего уровня: считается любой напиток, лучший для вашего уровня, а торговец продаёт тот, что у него есть."
+L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
+	"Эта строка означает любой вид, а банк перемещает конкретный предмет, поэтому она только покупает у торговцев."
+L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] =
+	"Эта строка всегда следует вашему уровню."
+L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
+	"Введите Еда или Вода, чтобы держать любой вид вашего уровня, купленный у торговца, который его продаёт."
+
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =
 	"Good to Go отключил заменяемый им аддон %s. Перезагрузить интерфейс сейчас, чтобы старая версия перестала работать?"

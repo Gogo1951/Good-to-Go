@@ -37,11 +37,26 @@ local DASH_HEIGHT = 2
     upgrade default ON when unset, buyExtra defaults OFF. A plain `not` on the
     first two would read nil as false and switch them on, which is backward.
 ]]
+--[[
+    An anyKind row ("Food", "Water") stands for several items, and the bank run and
+    the guild bank move one exact item, so Take and Store don't apply to it; nor
+    does Upgrade, which it always follows (Restocker-Upgrade.lua, Any Kind Rows).
+]]
+local function IsAnyKindRow(item)
+	return item.anyKind and ns.RestockAnyKindOf(item.itemID) ~= nil
+end
+
 local COLUMN_STATE = {
 	withdraw = function(item)
+		if IsAnyKindRow(item) then
+			return CELL_NOT_APPLICABLE
+		end
 		return item.restockFromBank and CELL_ON or CELL_OFF
 	end,
 	deposit = function(item)
+		if IsAnyKindRow(item) then
+			return CELL_NOT_APPLICABLE
+		end
 		return item.stashToBank and CELL_ON or CELL_OFF
 	end,
 	buy = function(item)
@@ -62,7 +77,7 @@ local COLUMN_STATE = {
 		    Only vendor-sold staples sit on a ladder; most of a real list cannot
 		    upgrade at all, which is not the same as choosing not to.
 		]]
-		if not ns.CanUpgradeRestockItem(item.itemID) then
+		if IsAnyKindRow(item) or not ns.CanUpgradeRestockItem(item.itemID) then
 			return CELL_NOT_APPLICABLE
 		end
 		return (item.upgrade ~= false) and CELL_ON or CELL_OFF
@@ -113,9 +128,16 @@ end
     switch the row does not have.
 ]]
 local NOT_APPLICABLE_REASON = {
+	withdraw = "RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE",
+	deposit = "RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE",
 	extra = "RESTOCKER_EXTRA_NOT_APPLICABLE",
 	reputation = "RESTOCKER_REPUTATION_NOT_APPLICABLE",
 	upgrade = "RESTOCKER_UPGRADE_NOT_APPLICABLE",
+}
+
+-- The reasons an anyKind row gives where they differ from the column's own.
+local ANY_KIND_NOT_APPLICABLE_REASON = {
+	upgrade = "RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE",
 }
 
 --[[
@@ -171,9 +193,11 @@ end
 ]]
 local function SetupCellTooltip(cell, column)
 	local reason = NOT_APPLICABLE_REASON[column.key]
+	local anyKindReason = ANY_KIND_NOT_APPLICABLE_REASON[column.key] or reason
 	cell:SetScript("OnEnter", function(self)
 		if reason and not self.isActive then
-			ns.ShowRestockerTooltip(self, L[column.title], L[reason])
+			local why = (self.item and IsAnyKindRow(self.item)) and anyKindReason or reason
+			ns.ShowRestockerTooltip(self, L[column.title], L[why])
 		else
 			ns.ShowRestockerTooltip(self, L[column.title], unpack(TooltipBody(column)))
 		end

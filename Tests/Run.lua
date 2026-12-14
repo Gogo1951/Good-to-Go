@@ -717,6 +717,206 @@ do
 end
 
 --------------------------------------------------------------------------------
+-- Restocker Any Kind Rows
+--------------------------------------------------------------------------------
+
+--[[
+    A "Food" or "Water" row (Restocker-Upgrade.lua, Any Kind Rows): its saved
+    field, its count across a kind, and what a merchant run buys for it. Each
+    file loads into a sandbox of its own, with the client calls it makes
+    stubbed and the Forever ladders as the data.
+]]
+local function Sandbox(fields)
+	local env = {
+		pairs = pairs,
+		ipairs = ipairs,
+		type = type,
+		tonumber = tonumber,
+		tostring = tostring,
+		next = next,
+		math = math,
+		string = string,
+		table = table,
+		select = select,
+		unpack = unpack,
+	}
+	for key, value in pairs(fields or {}) do
+		env[key] = value
+	end
+	return env
+end
+
+local function LoadInto(path, ns, env)
+	local chunk = assert(loadstring(ReadFile(path), path))
+	setfenv(chunk, env)
+	chunk("Good-to-Go", ns)
+end
+
+local function Strsplit(separator, text)
+	local parts = {}
+	for part in (text .. separator):gmatch("(.-)" .. separator) do
+		parts[#parts + 1] = part
+	end
+	return unpack(parts)
+end
+
+local function Strtrim(text)
+	return (text:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+-- The bags, by item ID, for C_Item.GetItemCount.
+local bags = {}
+local playerLevel = 36
+local AnyKindLocale = setmetatable({}, {
+	__index = function(_, key)
+		return key
+	end,
+})
+
+local function LoadAnyKind()
+	local ns = { L = AnyKindLocale }
+	local env = Sandbox({
+		C_Item = {
+			GetItemCount = function(itemID)
+				return bags[itemID] or 0
+			end,
+		},
+		UnitLevel = function()
+			return playerLevel
+		end,
+	})
+	LoadInto("Data/Camelot/Consumable-Upgrade-Paths-Camelot.lua", ns, env)
+	LoadInto("Features/Restocker/Restocker-Upgrade.lua", ns, env)
+	return ns, env
+end
+
+do
+	local ns = {}
+	LoadInto("Features/Restocker/Restocker-Saved-Format.lua", ns, Sandbox({ strsplit = Strsplit, strtrim = Strtrim }))
+	local settings = {
+		lists = {
+			Paladin = {
+				[4601] = "Soft Banana Bread, 20, 1, 1, 1, 0, 1, 0",
+				[1645] = { itemID = 1645, amount = 40, buyFromMerchant = true, anyKind = true },
+			},
+		},
+	}
+	ns.restockSettings = settings
+	ns.InflateSavedRestockItems(settings)
+	Check("a row saved before Any Kind reads as a plain row", settings.lists.Paladin[4601].anyKind == nil)
+	ns.DeflateRestockItemsForSave()
+	Check(
+		"an Any Kind row saves its flag as the trailing field",
+		settings.lists.Paladin[1645]:match(", 1$") ~= nil and settings.lists.Paladin[4601]:match(", 0, 0$") ~= nil
+	)
+	ns.InflateSavedRestockItems(settings)
+	Check("an Any Kind row reads back as one", settings.lists.Paladin[1645].anyKind == true)
+end
+
+do
+	local ns = LoadAnyKind()
+	local food = { itemID = 4601, amount = 40, anyKind = true } -- Soft Banana Bread, the level 35 bread
+	local standsFor = ns.RestockAnyKindItemIDs(food, 36)
+	-- The level 35 tier of each of the six food ladders.
+	local tier35 = { 4599, 21552, 4601, 3927, 4602, 4608 }
+	local all = true
+	for _, itemID in ipairs(tier35) do
+		all = all and standsFor[itemID] == true
+	end
+	Check("a Food row stands for every kind's best food for the level", all)
+	Check("a Food row leaves out a tier the level has outgrown", standsFor[4544] == nil)
+	Check("a Food row leaves out water", standsFor[1645] == nil)
+	Check("arrows can't stand for a kind", ns.RestockAnyKindOf(2512) == nil)
+
+	bags = { [4599] = 10, [4601] = 5, [4544] = 30 } -- ham and bread of the level, and older bread
+	Check("a Food row counts every kind of the level", ns.CountRestockRowInBags(food, 36) == 15)
+	Check("a plain row counts its own item alone", ns.CountRestockRowInBags({ itemID = 4601, amount = 40 }, 36) == 5)
+	Check(
+		"a Water row stands for the level's drink",
+		ns.RestockAnyKindItemIDs({ itemID = 1645, anyKind = true }, 36)[1645] == true
+	)
+	Check("a Food row is named by its kind", ns.RestockAnyKindLabel(food) == "RESTOCKER_ANY_FOOD")
+	Check("a plain row has no kind name", ns.RestockAnyKindLabel({ itemID = 4601 }) == nil)
+end
+
+--[[
+    A merchant run against a stubbed vendor: what BuyMerchantItem is asked for.
+    Every slot sells for gold, unlimited, in stacks of 20.
+]]
+local function RunMerchant(list, vendorItemIDs)
+	local ns, env = LoadAnyKind()
+	local bought = {}
+	ns.restockSettings = { currentList = "Paladin", lists = { Paladin = list } }
+	ns.GetMerchantItemInfo = function()
+		return nil, nil, 100, 1, -1, true, nil, false
+	end
+	ns.GetMerchantItemID = function(index)
+		return vendorItemIDs[index]
+	end
+	ns.GetItemData = function(itemID)
+		return { itemID = itemID, itemStackCount = 20 }
+	end
+	ns.BuildCraftingPurchaseOrder = function()
+		return {}
+	end
+	ns.ReportPendingMerchantRun = function() end
+	ns.AwaitMerchantRun = function() end
+	ns.NewBagSpace = function()
+		return {}
+	end
+	ns.ClaimBagSpace = function()
+		return true
+	end
+	ns.PrintMessage = function() end
+	env.GetMerchantNumItems = function()
+		return #vendorItemIDs
+	end
+	env.GetMerchantItemLink = function()
+		return nil
+	end
+	env.GetMerchantItemMaxStack = function()
+		return 20
+	end
+	env.GetTime = function()
+		return 100
+	end
+	env.GetMoney = function()
+		return 1000000
+	end
+	env.UnitReaction = function()
+		return 4
+	end
+	env.BuyMerchantItem = function(index, quantity)
+		local itemID = vendorItemIDs[index]
+		bought[itemID] = (bought[itemID] or 0) + quantity
+	end
+	LoadInto("Features/Restocker/Restocker-Merchant.lua", ns, env)
+	ns.RestockFromMerchant()
+	return bought
+end
+
+do
+	-- A vendor with no bread: a Food row buys the cheese of the level.
+	bags = { [4599] = 10 }
+	local bought = RunMerchant({ [4601] = { itemID = 4601, amount = 40, anyKind = true } }, { 1645, 3927, 422 })
+	Check("a Food row buys another kind of the level when there's no bread", bought[3927] == 30 and bought[422] == nil)
+	Check("a Food row leaves the water alone", bought[1645] == nil)
+
+	-- A vendor with the row's own bread: that comes first.
+	bought = RunMerchant({ [4601] = { itemID = 4601, amount = 40, anyKind = true } }, { 3927, 4601 })
+	Check("a Food row buys its own item where the vendor has it", bought[4601] == 30 and bought[3927] == nil)
+
+	-- A plain bread row at the same cheese vendor buys nothing, as before.
+	bought = RunMerchant({ [4601] = { itemID = 4601, amount = 40 } }, { 3927 })
+	Check("a plain row still buys only its own item", next(bought) == nil)
+
+	-- Enough of the level's food in any mix: nothing to buy.
+	bags = { [4599] = 25, [4602] = 15 }
+	bought = RunMerchant({ [4601] = { itemID = 4601, amount = 40, anyKind = true } }, { 4601, 3927 })
+	Check("a Food row with its Keep met across kinds buys nothing", next(bought) == nil)
+end
+
+--------------------------------------------------------------------------------
 
 print(failures == 0 and "All tests passed." or string.format("%d test(s) failed.", failures))
 if failures > 0 then

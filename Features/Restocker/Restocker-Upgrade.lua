@@ -71,6 +71,94 @@ function ns.BestChainItemID(chain, level)
 	return tier and tier[2]
 end
 
+--------------------------------------------------------------------------------
+-- Any Kind Rows
+--------------------------------------------------------------------------------
+
+--[[
+    A row with anyKind set is "Food" or "Water" rather than one item: it keeps
+    its Keep of whatever kind of food (or drink) is best for the level, and buys
+    whichever of those the merchant in front of you sells. Vendors carry
+    different kinds -- bread at one, cheese or meat at the next -- and the Food
+    macro already eats whichever kind is in the bags, so the kind is not the
+    player's concern; the tier is.
+
+    The row is still keyed by a real item, the tier its own ladder is on, so
+    everything that reads a row by its item ID (the bank, the guild bank, the
+    tidy, the filter, the categories) keeps working; Upgrade moves it along its
+    ladder as it does any row. Only the count, the merchant's choice of item and
+    the row's name read the flag.
+
+    The kinds are the ladders' own: every chain whose kind is "food" counts for
+    a Food row, and every "water" chain for a Water row.
+]]
+local ANY_KINDS = { food = true, water = true }
+
+-- The ladder kind ("food" or "water") an item can stand for, or nil when it can't stand for a kind.
+function ns.RestockAnyKindOf(itemID)
+	local entry = itemID ~= nil and UPGRADE_INDEX[itemID]
+	local kind = entry and entry.chain.kind
+	return ANY_KINDS[kind] and kind or nil
+end
+
+--[[
+    The items an anyKind row counts and may buy, as a set: the best tier for the
+    level of every ladder of the row's kind, plus the row's own item, which can sit
+    a tier behind until the upgrade catch-up reaches it, or ahead when the player
+    stocked above their level on purpose. Lower tiers left over from earlier
+    levels don't count: "food of my level" is the point of the row, and the
+    Upgrade column already treats a tier behind as one to move on from.
+]]
+function ns.RestockAnyKindItemIDs(item, level)
+	local ids = {}
+	local kind = ns.RestockAnyKindOf(item.itemID)
+	if not kind then
+		return ids
+	end
+	ids[item.itemID] = true
+	level = level or UnitLevel("player") or 1
+	for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS) do
+		if chain.kind == kind then
+			local itemID = ns.BestChainItemID(chain, level)
+			if itemID then
+				ids[itemID] = true
+			end
+		end
+	end
+	return ids
+end
+
+local ANY_KIND_LABEL = { food = "RESTOCKER_ANY_FOOD", water = "RESTOCKER_ANY_WATER" }
+local ANY_KIND_TOOLTIP = { food = "RESTOCKER_ANY_FOOD_TOOLTIP", water = "RESTOCKER_ANY_WATER_TOOLTIP" }
+
+-- The name an anyKind row goes by in the window, the filter and the reminders, or nil for any other row.
+function ns.RestockAnyKindLabel(item)
+	local kind = item.anyKind and ns.RestockAnyKindOf(item.itemID)
+	return kind and L[ANY_KIND_LABEL[kind]] or nil
+end
+
+-- The row's hover text, in place of its item's tooltip: the item is only where the row starts.
+function ns.RestockAnyKindTooltip(item)
+	local kind = item.anyKind and ns.RestockAnyKindOf(item.itemID)
+	return kind and L[ANY_KIND_TOOLTIP[kind]] or nil
+end
+
+--[[
+    How many of a row the bags hold: its item alone, or for an anyKind row every
+    item it stands for. Bags only (C_Item.GetItemCount(id, false, false)), as every
+    Restocker count is, so the merchant, the shortfall and the Keep mark agree.
+]]
+function ns.CountRestockRowInBags(item, level)
+	if not (item.anyKind and ns.RestockAnyKindOf(item.itemID)) then
+		return C_Item.GetItemCount(item.itemID, false, false) or 0
+	end
+	local count = 0
+	for itemID in pairs(ns.RestockAnyKindItemIDs(item, level)) do
+		count = count + (C_Item.GetItemCount(itemID, false, false) or 0)
+	end
+	return count
+end
+
 --[[
     Move one list entry onto a later tier, keeping everything the player set on
     it -- amount, the three toggles, required reputation, and the Upgrade flag
@@ -150,16 +238,26 @@ function ns.UpgradeRestockList(newLevel)
 	]]
 	local planned = {}
 	for itemID, item in pairs(list) do
-		-- nil means on, matching how buyFromMerchant reads its default
-		if item.upgrade ~= false then
+		-- nil means on, matching how buyFromMerchant reads its default; an anyKind row always follows the level
+		if item.upgrade ~= false or item.anyKind then
 			local entry = UPGRADE_INDEX[itemID]
 			if entry then
 				local best = BestTier(entry.chain, level)
 				if best and best[3] > entry.rank then
 					local targetID = best[2]
-					if ns.GetItemData(targetID) then
+					--[[
+					    A Food row and a plain row of the same item stay two rows: the
+					    merge in MoveToTier keeps the target's flags, so it would turn
+					    one into the other. The row waits a tier behind instead, which
+					    an anyKind row's count already covers.
+					]]
+					local target = list[targetID]
+					if target and (target.anyKind == true) ~= (item.anyKind == true) then
+						targetID = nil
+					end
+					if targetID and ns.GetItemData(targetID) then
 						planned[#planned + 1] = { from = itemID, to = targetID }
-					elseif not failedTargets[targetID] and C_Item.DoesItemExistByID(targetID) then
+					elseif targetID and not failedTargets[targetID] and C_Item.DoesItemExistByID(targetID) then
 						--[[
 						    Target not cached. Skipping now and retrying on
 						    GET_ITEM_INFO_RECEIVED keeps a half-named row out of

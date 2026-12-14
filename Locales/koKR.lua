@@ -1854,6 +1854,25 @@ L["RESTOCKER_REPUTATION_NOT_APPLICABLE"] =
 	"이 아이템은 구매가 꺼져 있어 평판 단계가 적용되지 않습니다."
 L["RESTOCKER_UPGRADE_NOT_APPLICABLE"] = "이 아이템에는 업그레이드할 상위 등급이 없습니다."
 
+--[[
+    Any Kind rows (Restocker-Upgrade.lua): a "Food" or "Water" row that keeps
+    whatever kind is best for the level. The two KEYWORD strings are what the
+    add box takes to add one, and RESTOCKER_ADD_TOOLTIP_ANY_KIND names them.
+]]
+L["RESTOCKER_ANY_FOOD"] = "음식 (종류 무관)"
+L["RESTOCKER_ANY_WATER"] = "물 (종류 무관)"
+L["RESTOCKER_ANY_FOOD_KEYWORD"] = "음식"
+L["RESTOCKER_ANY_WATER_KEYWORD"] = "물"
+L["RESTOCKER_ANY_FOOD_TOOLTIP"] =
+	"내 레벨의 음식을 종류와 관계없이 이만큼 유지합니다. 각 종류에서 내 레벨에 가장 좋은 음식이 모두 집계되며, 상인은 가진 것을 판매합니다."
+L["RESTOCKER_ANY_WATER_TOOLTIP"] =
+	"내 레벨의 음료를 이만큼 유지합니다. 내 레벨에 가장 좋은 음료가 모두 집계되며, 상인은 가진 것을 판매합니다."
+L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
+	"이 줄은 모든 종류를 뜻하지만 은행은 정확한 아이템 하나만 옮기므로, 상인에게서만 구매합니다."
+L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] = "이 줄은 항상 내 레벨을 따라갑니다."
+L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
+	"음식 또는 물을 입력하면 내 레벨의 모든 종류를 판매하는 상인에게서 구매해 유지합니다."
+
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =
 	"Good to Go로 대체되는 %s을(를) Good to Go가 꺼 두었습니다. 기존 애드온이 더 이상 실행되지 않도록 지금 UI를 다시 불러올까요?"

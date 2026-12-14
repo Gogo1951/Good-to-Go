@@ -1845,6 +1845,25 @@ L["RESTOCKER_REPUTATION_NOT_APPLICABLE"] =
 	"Acheter est désactivé pour cet objet, la réputation requise ne s'applique donc pas."
 L["RESTOCKER_UPGRADE_NOT_APPLICABLE"] = "Cet objet n'a pas de meilleure version vers laquelle évoluer."
 
+--[[
+    Any Kind rows (Restocker-Upgrade.lua): a "Food" or "Water" row that keeps
+    whatever kind is best for the level. The two KEYWORD strings are what the
+    add box takes to add one, and RESTOCKER_ADD_TOOLTIP_ANY_KIND names them.
+]]
+L["RESTOCKER_ANY_FOOD"] = "Nourriture (tout type)"
+L["RESTOCKER_ANY_WATER"] = "Eau (tout type)"
+L["RESTOCKER_ANY_FOOD_KEYWORD"] = "Nourriture"
+L["RESTOCKER_ANY_WATER_KEYWORD"] = "Eau"
+L["RESTOCKER_ANY_FOOD_TOOLTIP"] =
+	"Garde cette quantité de nourriture de votre niveau, quel qu'en soit le type : toute nourriture qui est la meilleure de son type pour votre niveau compte, et un marchand vous vend celle qu'il propose."
+L["RESTOCKER_ANY_WATER_TOOLTIP"] =
+	"Garde cette quantité de boisson de votre niveau : toute boisson qui est la meilleure pour votre niveau compte, et un marchand vous vend celle qu'il propose."
+L["RESTOCKER_ANY_KIND_BANK_NOT_APPLICABLE"] =
+	"Cette ligne vaut pour tous les types, et la banque ne déplace qu'un objet précis : elle n'achète donc qu'aux marchands."
+L["RESTOCKER_ANY_KIND_UPGRADE_NOT_APPLICABLE"] = "Cette ligne suit toujours votre niveau."
+L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
+	"Tapez Nourriture ou Eau pour garder n'importe quel type de votre niveau, acheté chez le marchand qui en vend."
+
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =
 	"Good to Go a désactivé %s, qu'il remplace. Recharger maintenant pour que l'ancienne version cesse de fonctionner ?"

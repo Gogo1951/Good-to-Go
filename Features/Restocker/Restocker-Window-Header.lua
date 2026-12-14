@@ -261,7 +261,12 @@ local function CreateAddButton(addonFrame, header)
 	    The same tooltip the edit box shows: the button and the box are two
 	    halves of one control, and either is a fair place to hover.
 	]]
-	ns.SetupRestockerTooltip(addButton, L["RESTOCKER_ADD_TOOLTIP_TITLE"], L["RESTOCKER_ADD_TOOLTIP_BODY"])
+	ns.SetupRestockerTooltip(
+		addButton,
+		L["RESTOCKER_ADD_TOOLTIP_TITLE"],
+		L["RESTOCKER_ADD_TOOLTIP_BODY"],
+		L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"]
+	)
 
 	addonFrame.addButton = addButton
 	return addButton
@@ -324,7 +329,12 @@ local function CreateEditBox(addonFrame, header)
 		placeholder:SetShown(isEmpty)
 	end)
 
-	ns.SetupRestockerTooltip(editBox, L["RESTOCKER_ADD_TOOLTIP_TITLE"], L["RESTOCKER_ADD_TOOLTIP_BODY"])
+	ns.SetupRestockerTooltip(
+		editBox,
+		L["RESTOCKER_ADD_TOOLTIP_TITLE"],
+		L["RESTOCKER_ADD_TOOLTIP_BODY"],
+		L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"]
+	)
 
 	addonFrame.editBox = editBox
 	return editBox

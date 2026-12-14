@@ -63,7 +63,7 @@ end
     records with buyFromMerchant off before calling this, so an Extra row with Buy
     switched off never reaches here.
 ]]
-local function BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReaction)
+local function BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReaction, vendorItems)
 	-- Keyed by itemID, which the merchant slot's link carries too; a row with none cannot be matched.
 	local itemID = eachRestockRecord.itemID
 	if not itemID then
@@ -71,10 +71,32 @@ local function BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReact
 	end
 
 	--[[
-	    Counted by itemID, the same key BuildGroceryList and the crafting order use,
-	    so all three agree on what the bags hold.
+	    An anyKind row ("Food", "Water") orders whichever item it stands for this
+	    vendor sells: its own first, else the first in the vendor's slot order. A
+	    vendor selling none of them is passed over in silence, like a vendor that
+	    doesn't stock a plain row's item.
 	]]
-	local haveInBag = C_Item.GetItemCount(itemID, false, false) or 0
+	if eachRestockRecord.anyKind and ns.RestockAnyKindOf(itemID) then
+		local standsFor = ns.RestockAnyKindItemIDs(eachRestockRecord)
+		if not vendorItems.sells[itemID] then
+			itemID = nil
+			for _, soldID in ipairs(vendorItems.order) do
+				if standsFor[soldID] then
+					itemID = soldID
+					break
+				end
+			end
+		end
+		if not itemID then
+			return
+		end
+	end
+
+	--[[
+	    Counted the way BuildGroceryList counts (ns.CountRestockRowInBags: by itemID,
+	    or every item an anyKind row stands for), so the two agree on what the bags hold.
+	]]
+	local haveInBag = ns.CountRestockRowInBags(eachRestockRecord)
 	local amount = eachRestockRecord.amount or 0
 	local requiredReaction = eachRestockRecord.reaction or 0
 	local buyExtra = eachRestockRecord.buyExtra == true
@@ -130,6 +152,24 @@ local function MerchantSlotItemID(index)
 	local link = GetMerchantItemLink(index)
 	local itemID = ns.GetMerchantItemID(index)
 	return itemID or (link and tonumber(link:match("item:(%d+)"))), link
+end
+
+--[[
+    What this vendor sells for gold right now, for an anyKind row to choose from:
+    the slots PurchaseMerchantItem would buy from (purchasable, no extended cost,
+    not sold out), as a set and in slot order.
+]]
+local function SellableItems()
+	local sellable = { sells = {}, order = {} }
+	for i = 1, GetMerchantNumItems() do
+		local _, _, _, _, numAvailable, isPurchasable, _, hasExtendedCost = ns.GetMerchantItemInfo(i)
+		local itemID = MerchantSlotItemID(i)
+		if itemID and isPurchasable and not hasExtendedCost and numAvailable ~= 0 and not sellable.sells[itemID] then
+			sellable.sells[itemID] = true
+			sellable.order[#sellable.order + 1] = itemID
+		end
+	end
+	return sellable
 end
 
 --------------------------------------------------------------------------------
@@ -379,10 +419,11 @@ function ns.RestockFromMerchant()
 	local restockList = settings.lists[settings.currentList]
 	-- "npc" is the vendor being talked to; it is usually not targeted.
 	local vendorReaction = UnitReaction("npc", "player") or UnitReaction("target", "player") or 0
+	local vendorItems = SellableItems()
 
 	for _, eachRestockRecord in pairs(restockList) do
 		if eachRestockRecord.buyFromMerchant or eachRestockRecord.buyFromMerchant == nil then -- nil defaults to true
-			BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReaction)
+			BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReaction, vendorItems)
 		end
 	end
 

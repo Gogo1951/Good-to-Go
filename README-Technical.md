@@ -673,9 +673,9 @@ The feature is "Restocker"; its window is the Restock List; its starter popup is
 
 #### Saved Format (`Restocker-Saved-Format.lua`)
 
-- Each row packs to `"itemName, amount, stash, fromBank, buy, reaction, upgrade, buyExtra"` at logout and inflates at login. No item ID (the key is it), no item type (read live by `ns.GetRestockItemTypeName`).
+- Each row packs to `"itemName, amount, stash, fromBank, buy, reaction, upgrade, buyExtra, anyKind"` at logout and inflates at login. No item ID (the key is it), no item type (read live by `ns.GetRestockItemTypeName`).
 - Every field is always written. Data starts at the first numeric field; the leading name is a label never read back (inflate nils `itemName`), and `ns.RefreshRestockItemName` supplies the live name.
-- `buy` and `upgrade` are nil-means-on; `buyExtra`, `stash`, `fromBank` nil-means-off. A new field is a new trailing field with its own default; no version stamp.
+- `buy` and `upgrade` are nil-means-on; `buyExtra`, `stash`, `fromBank`, `anyKind` nil-means-off. A new field is a new trailing field with its own default; no version stamp.
 
 #### Adding and Removing (`Restocker-List.lua`)
 
@@ -687,7 +687,7 @@ The feature is "Restocker"; its window is the Restock List; its starter popup is
 
 - `MERCHANT_SHOW` sets `ns.merchantIsOpen`; Shift sets `ns.merchantBuyingSkipped` and skips. `ns.RestockFromMerchant` returns on an empty list or within the literal doubled-show throttle; it first reports any run still waiting (`ns.ReportPendingMerchantRun`).
 - Reagent order (`ns.BuildCraftingPurchaseOrder`): recipes from `ns.POISON_RECIPES` (`ns.SetupCraftingRecipes`), Buy rows only, bags only. A reagent the list also keeps has its Keep taken off the bag count first, so the merged order is Keep plus crafts. Gated all-or-nothing (`VendorStocksAllReagents`); `RESTOCKER_REAGENTS_SKIPPED` only when the vendor stocked some.
-- One order per Buy row, bags counted by item ID, gated by the vendor's reaction (`UnitReaction("npc")`) against the row's `reaction`. Extra rows get an order even at zero owed.
+- One order per Buy row, bags counted by `ns.CountRestockRowInBags` (by item ID; across the kind for an Any Kind row, which orders the item it stands for that this vendor sells, its own first: `SellableItems`), gated by the vendor's reaction (`UnitReaction("npc")`) against the row's `reaction`. Extra rows get an order even at zero owed.
 - Budget: `GetMoney()` less the Gold Reserve, plus a `ns.NewBagSpace` snapshot spent down by `ns.ClaimBagSpace` (partial stacks, then a matching specialty bag, then a general bag). Both are spent locally, because nothing changes until the server answers.
 - `PurchaseMerchantItem` buys in stack-sized chunks (capped by `GetMerchantItemMaxStack`, which also stands in for a cold item's stack), prices per batch quantity, skips unpurchasable and extended-cost slots, caps at a limited slot's stock and lets Extra take a limited slot's whole stock (nothing on an unlimited slot). It counts units, not calls, and never sells.
 - The report waits for delivery: `ns.AwaitMerchantRun` parks `pendingRun` until `ns.SettleMerchantBuys` (`BAG_UPDATE_DELAYED`) sees every order's units or `BUY_SETTLE_TIMEOUT`, and reports units delivered against `startCount`. Out-of-gold (`ns.BuildOutOfGoldLine`, names the reserve when the purse started at or under it) and bags-full lines follow. The close reminder waits behind it (`ns.AfterMerchantBuysLand`).
@@ -721,7 +721,7 @@ The feature is "Restocker"; its window is the Restock List; its starter popup is
 
 #### Shortfall and Reminders (`Restocker-Shortfall.lua`, `-Reminders.lua`, `-Town-Reminder.lua`)
 
-- Bags only, by item ID, everywhere. `ns.IsRestockItemShort` is the one test (Keep 0 is never short), and drives the Keep mark.
+- Bags only, by item ID, everywhere, through `ns.CountRestockRowInBags` (an Any Kind row counts every item it stands for). `ns.IsRestockItemShort` is the one test (Keep 0 is never short), and drives the Keep mark.
 - Which list feeds which surface:
   - `ns.BuildRestockShortfallList`: every short row, Buy on or off, sorted by live name. Split by `ns.BuildRestockReminderLists` into out (none in bags) and low (below `restockLowThreshold`, one of `ns.RESTOCK_LOW_THRESHOLDS`); rows at or above the line are never mentioned. Feeds every reminder and the mini-map menu, so the two never disagree. Unsplit, it feeds the footer tooltip.
   - `ns.CountRestockOrders`: the footer's (orders, short) in one pass, by the same rules.
@@ -739,6 +739,12 @@ The feature is "Restocker"; its window is the Restock List; its starter popup is
 - `ns.CONSUMABLE_UPGRADE_CHAINS` tiers are sorted by rank (third field) in place at load and indexed in `UPGRADE_INDEX`. A row moves only forward to the best tier at or below the level; merging into an existing row sums amounts. Each swap prints a line naming both tiers.
 - Runs on `PLAYER_LEVEL_UP` with the event's level, as a catch-up on `PLAYER_ENTERING_WORLD`, on switching the Restocker on, and on item answers while pending. A cold target parks as `pendingUpgrade`; a target the server refused (`failedTargets`) is never waited on.
 - `ns.CanUpgradeRestockItem` (a ladder of more than one tier) decides whether the Upgrade cell applies. `ns.BestChainItemID` is what Staples adds through, so a tick starts on the tier the upgrader would pick.
+
+#### Any Kind Rows (`Restocker-Upgrade.lua`)
+
+- A "Food" or "Water" row: `anyKind` on a row keyed by a real ladder item, so the bank, guild bank, tidy, filter and categories read it as any row. Added by typing `RESTOCKER_ANY_FOOD_KEYWORD` / `RESTOCKER_ANY_WATER_KEYWORD` in the add box (`AddAnyKindRow`, `Restocker-List.lua`): the level's best tier of the first ladder of the kind not already on the list, one per kind, Take and Store off.
+- `ns.RestockAnyKindItemIDs` is what it stands for: the row's item plus `ns.BestChainItemID` of every chain of its kind at the level. Lower tiers don't count. `ns.CountRestockRowInBags` sums them; every count goes through it.
+- Named by `ns.RestockAnyKindLabel` everywhere the name is read (`RefreshItemName`, so the row, filter, sort and reminders), with `ns.RestockAnyKindTooltip` in place of the item tooltip. Take, Store and Upgrade cells are not applicable; it always upgrades, but never merges into a plain row of the target item (or the reverse): it waits a tier behind, which its count already covers. Staples skips it (`IsStapleRow`, `Restocker-Starter-List.lua`): never ticked, removed or written over by a staple of its item.
 
 #### Staples (`Restocker-Starter-Categories.lua`, `-Starter-List.lua`, `-Starter-Sections.lua`, `-Starter-Window.lua`)
 
