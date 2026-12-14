@@ -786,6 +786,7 @@ local function LoadAnyKind()
 		end,
 	})
 	LoadInto("Data/Camelot/Consumable-Upgrade-Paths-Camelot.lua", ns, env)
+	LoadInto("Data/Camelot/Food-and-Water-Camelot.lua", ns, env)
 	LoadInto("Features/Restocker/Restocker-Upgrade.lua", ns, env)
 	return ns, env
 end
@@ -943,6 +944,21 @@ do
 	bags = {}
 	bought = RunMerchant({ [4601] = { itemID = 4601, amount = 40, anyKind = true } }, { 4601, 3927 }, { 5 })
 	Check("a Food row passes over a limited slot for an unlimited one", bought[3927] == 40 and bought[4601] == nil)
+
+	-- Most health first: Forever's fish are Well Fed food that restore less from level 15.
+	local level = playerLevel
+	playerLevel = 45
+	bags = { [8957] = 5 } -- a part stack of Spinefin Halibut (1338) beside Homemade Cherry Pie (2584)
+	bought = RunMerchant({ [8950] = { itemID = 8950, amount = 40, anyKind = true } }, { 8957, 8950 })
+	Check(
+		"a Food row buys the food that restores most over a carried weaker one",
+		bought[8950] == 35 and bought[8957] == nil
+	)
+	playerLevel = 5
+	bags = {} -- Longjaw Mud Snapper (530) beats Freshly Baked Bread (294) at level 5
+	bought = RunMerchant({ [4541] = { itemID = 4541, amount = 20, anyKind = true } }, { 4541, 4592 })
+	Check("a Food row buys fish where fish restores most", bought[4592] == 20 and bought[4541] == nil)
+	playerLevel = level
 end
 
 do

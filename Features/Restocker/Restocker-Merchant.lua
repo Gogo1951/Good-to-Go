@@ -65,20 +65,35 @@ end
 ]]
 --[[
     Which item an anyKind row buys at this vendor, of those it stands for that the
-    vendor sells (vendorItems, SellableItems below), chosen to take the fewest bag
-    slots: a kind already in the bags with a part stack first (the buy tops that
-    stack up), then any kind already in the bags, then the row's own item, then
-    the vendor's slot order. An unlimited slot beats any limited one, which holds
-    only a few and would leave the row short. One kind per visit, so a run adds
-    at most one new stack's worth of slots. Nil when the vendor sells none of them.
+    vendor sells (vendorItems, SellableItems below):
+      1. an unlimited slot before any limited one, which holds only a few and
+         would leave the row short;
+      2. then the food that restores the most (ns.FOOD_AND_WATER's food amount,
+         the figure the Food macro scores on). Well Fed is left out: it's a
+         bonus of the first bite, and a Keep is mostly eaten for health. On
+         Forever this passes over the fish ladder from level 15, whose Well
+         Fed fish restore less than the other kinds;
+      3. then the fewest bag slots: a kind already in the bags with a part
+         stack (the buy tops that stack up), then any kind already in the
+         bags, then the row's own item, then the vendor's slot order.
+    One kind per visit, so a run adds at most one new stack's worth of slots.
+    Nil when the vendor sells none of them.
 ]]
-local ANY_KIND_PART_STACK, ANY_KIND_CARRIED, ANY_KIND_OWN, ANY_KIND_OTHER, ANY_KIND_LIMITED = 1, 2, 3, 4, 10
+local ANY_KIND_PART_STACK, ANY_KIND_CARRIED, ANY_KIND_OWN, ANY_KIND_OTHER = 1, 2, 3, 4
+
+-- Health a food restores, 0 for an item the food table doesn't know.
+local function FoodRestores(itemID)
+	local row = ns.FOOD_AND_WATER and ns.FOOD_AND_WATER[itemID]
+	return row and row[3] or 0
+end
 
 local function AnyKindPurchaseID(record, vendorItems)
 	local standsFor = ns.RestockAnyKindItemIDs(record)
-	local bestID, bestRank
+	local bestID, bestLimited, bestRestores, bestRank
 	for _, soldID in ipairs(vendorItems.order) do
 		if standsFor[soldID] then
+			local limited = vendorItems.sells[soldID] ~= true
+			local restores = FoodRestores(soldID)
 			local rank = ANY_KIND_OTHER
 			local have = C_Item.GetItemCount(soldID, false, false) or 0
 			if have > 0 then
@@ -88,12 +103,19 @@ local function AnyKindPurchaseID(record, vendorItems)
 			elseif soldID == record.itemID then
 				rank = ANY_KIND_OWN
 			end
-			if vendorItems.sells[soldID] ~= true then
-				rank = rank + ANY_KIND_LIMITED
+			-- Strictly better only, so a full tie keeps the vendor's slot order.
+			local better
+			if not bestID then
+				better = true
+			elseif limited ~= bestLimited then
+				better = not limited
+			elseif restores ~= bestRestores then
+				better = restores > bestRestores
+			else
+				better = rank < bestRank
 			end
-			-- Strictly better only, so a tie keeps the vendor's slot order.
-			if not bestRank or rank < bestRank then
-				bestID, bestRank = soldID, rank
+			if better then
+				bestID, bestLimited, bestRestores, bestRank = soldID, limited, restores, rank
 			end
 		end
 	end
