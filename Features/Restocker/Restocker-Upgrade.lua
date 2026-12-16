@@ -104,12 +104,117 @@ function ns.RestockAnyKindOf(itemID)
 end
 
 --[[
+    A hunter's Food row feeds the pet as well: Feed Pet feeds whatever the pet's
+    diet allows from the same bags, which is why Staples ticks Meat for hunters.
+    So for a hunter with a pet, a Food row stands only for the kinds the pet
+    eats, counted and bought alike; otherwise it could fill up on bread a cat
+    won't touch, and count that bread toward its Keep.
+
+    The diet comes from the stable's current-pet slot, which answers while the
+    pet is dismissed. On WoW Forever that is slot 1 (Blizzard_StableUI/Camelot,
+    CURRENT_PET_SLOT; stabled pets are 2 on), checked in game with the pet out,
+    dismissed, and after taming a second pet. Elsewhere, or when the stable
+    says nothing, the summoned pet's own diet; with neither, no filter.
+    Nothing is remembered, so a pet swapped at the stable master is followed
+    at once.
+]]
+local STABLE_CURRENT_PET_SLOT = (ns.FLAVOR == "Camelot") and 1 or nil
+
+-- Diet IDs as ns.PET_DIET_MAP numbers them, in the order a diet is named, and their names.
+local DIET_ORDER = { 1, 2, 3, 4, 5, 6 }
+local DIET_LABELS = { "DIET_MEAT", "DIET_FISH", "DIET_BREAD", "DIET_CHEESE", "DIET_FRUIT", "DIET_FUNGUS" }
+
+local function PetDietNames()
+	if STABLE_CURRENT_PET_SLOT and C_StableInfo and C_StableInfo.GetStablePetFoodTypes then
+		local ok, names = pcall(C_StableInfo.GetStablePetFoodTypes, STABLE_CURRENT_PET_SLOT)
+		if ok and type(names) == "table" and #names > 0 then
+			return names
+		end
+	end
+	if ns.GetPetFoodTypes and UnitExists("pet") then
+		local ok, names = pcall(ns.GetPetFoodTypes)
+		if ok and type(names) == "table" then
+			return names
+		end
+	end
+	return nil
+end
+
+-- The diets a hunter's pet eats, [dietID] = true, or nil for any other class or a hunter with no pet.
+function ns.RestockPetDiets()
+	local _, classToken = UnitClass("player")
+	if classToken ~= "HUNTER" or not ns.PET_DIET_MAP then
+		return nil
+	end
+	local diets
+	for _, name in ipairs(PetDietNames() or {}) do
+		local dietID = type(name) == "string" and not (issecretvalue and issecretvalue(name)) and ns.PET_DIET_MAP[name]
+		if dietID then
+			diets = diets or {}
+			diets[dietID] = true
+		end
+	end
+	return diets
+end
+
+-- The pet's diet as the add-on names it ("Meat, Fish"), or nil when there is no filter.
+function ns.RestockPetDietText()
+	local diets = ns.RestockPetDiets()
+	if not diets then
+		return nil
+	end
+	local names = {}
+	for index, dietID in ipairs(DIET_ORDER) do
+		if diets[dietID] then
+			names[#names + 1] = L[DIET_LABELS[index]]
+		end
+	end
+	return table.concat(names, ", ")
+end
+
+-- Every ladder of a kind, in data order.
+local function KindChains(kind)
+	local chains = {}
+	for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS) do
+		if chain.kind == kind then
+			chains[#chains + 1] = chain
+		end
+	end
+	return chains
+end
+
+--[[
+    The ladders an anyKind row may use, and whether a pet's diet narrowed them:
+    every ladder of the kind, or for a hunter's pet the ones it eats. A diet
+    that matches no ladder (it never should) narrows nothing rather than leave
+    the row with no food at all.
+]]
+local function AnyKindChains(kind)
+	local all = KindChains(kind)
+	local diets = kind == "food" and ns.RestockPetDiets()
+	if not diets then
+		return all, false
+	end
+	local eaten = {}
+	for _, chain in ipairs(all) do
+		if diets[chain.diet] then
+			eaten[#eaten + 1] = chain
+		end
+	end
+	if #eaten == 0 then
+		return all, false
+	end
+	return eaten, true
+end
+
+--[[
     The items an anyKind row counts and may buy, as a set: the best tier for the
-    level of every ladder of the row's kind, plus the row's own item, which can sit
-    a tier behind until the upgrade catch-up reaches it, or ahead when the player
-    stocked above their level on purpose. Lower tiers left over from earlier
-    levels don't count: "food of my level" is the point of the row, and the
-    Upgrade column already treats a tier behind as one to move on from.
+    level of every ladder it may use (above), plus the row's own item, which can
+    sit a tier behind until the upgrade catch-up reaches it, or ahead when the
+    player stocked above their level on purpose -- unless a pet's diet leaves
+    the own item's ladder out. Lower tiers left over from earlier levels don't
+    count: "food of my level" is the point of the row, and the Upgrade column
+    already treats a tier behind as one to move on from.
 ]]
 function ns.RestockAnyKindItemIDs(item, level)
 	local ids = {}
@@ -117,17 +222,41 @@ function ns.RestockAnyKindItemIDs(item, level)
 	if not kind then
 		return ids
 	end
-	ids[item.itemID] = true
 	level = level or UnitLevel("player") or 1
-	for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS) do
-		if chain.kind == kind then
-			local itemID = ns.BestChainItemID(chain, level)
-			if itemID then
-				ids[itemID] = true
-			end
+	local chains, narrowed = AnyKindChains(kind)
+	local ownChain = UPGRADE_INDEX[item.itemID].chain
+	if not narrowed then
+		ids[item.itemID] = true
+	end
+	for _, chain in ipairs(chains) do
+		local itemID = ns.BestChainItemID(chain, level)
+		if itemID then
+			ids[itemID] = true
+		end
+		if chain == ownChain then
+			ids[item.itemID] = true
 		end
 	end
 	return ids
+end
+
+--[[
+    The item a new anyKind row is keyed by: the best tier for the level of the
+    first ladder it may use -- a hunter's pet's diet first, then any -- whose
+    item isn't a row already, so a plain row of the same item keeps its own
+    place. Nil when every ladder's item is a row already.
+]]
+function ns.RestockAnyKindKeyItemID(list, kind, level)
+	level = level or UnitLevel("player") or 1
+	for _, chains in ipairs({ (AnyKindChains(kind)), KindChains(kind) }) do
+		for _, chain in ipairs(chains) do
+			local itemID = ns.BestChainItemID(chain, level)
+			if itemID and list[itemID] == nil then
+				return itemID
+			end
+		end
+	end
+	return nil
 end
 
 local ANY_KIND_LABEL = { food = "RESTOCKER_ANY_FOOD" }
@@ -139,10 +268,19 @@ function ns.RestockAnyKindLabel(item)
 	return kind and L[ANY_KIND_LABEL[kind]] or nil
 end
 
--- The row's hover text, in place of its item's tooltip: the item is only where the row starts.
+--[[
+    The row's hover text, in place of its item's tooltip: the item is only where
+    the row starts. A hunter's Food row adds, as a second line, the kinds its
+    pet holds it to.
+]]
 function ns.RestockAnyKindTooltip(item)
 	local kind = item.anyKind and ns.RestockAnyKindOf(item.itemID)
-	return kind and L[ANY_KIND_TOOLTIP[kind]] or nil
+	if not kind then
+		return nil
+	end
+	local dietText = kind == "food" and ns.RestockPetDietText()
+	local petLine = dietText and string.format(L["RESTOCKER_ANY_FOOD_PET_NOTE"], UnitClass("player"), dietText)
+	return L[ANY_KIND_TOOLTIP[kind]], petLine or nil
 end
 
 --[[

@@ -177,47 +177,83 @@ local function AnyKindTyped(text)
 	return nil
 end
 
---[[
-    Add a "Food" row. It is keyed by a real item, as every row is:
-    the best tier for the level of the first ladder of that kind not already on
-    the list, so a plain row of the same item keeps its own place. Merchant
-    only: Take and Store move one exact item, so both start off and stay off
-    (Restocker-Window-Cells.lua).
-]]
-local function AddAnyKindRow(currentList, kind)
-	for _, item in pairs(currentList) do
+-- The list's anyKind row of this kind, or nil: a list holds at most one per kind.
+function ns.FindRestockAnyKindRow(list, kind)
+	for itemID, item in pairs(list) do
 		if type(item) == "table" and item.anyKind and ns.RestockAnyKindOf(item.itemID) == kind then
-			ns.ShowRestockAddNotice(L["RESTOCKER_ADD_DUPLICATE"])
-			return
+			return itemID, item
 		end
 	end
+	return nil
+end
 
-	local level = UnitLevel("player") or 1
-	local itemID
-	for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS) do
-		local candidate = chain.kind == kind and ns.BestChainItemID(chain, level)
-		if candidate and currentList[candidate] == nil then
-			itemID = candidate
-			break
-		end
+--[[
+    Put a "Food" row on a list, keeping amount, and answer its item ID, or nil
+    and why not: "listed" when the list has one, "taken" when every ladder's
+    item for the level is a row of its own already. It is keyed by a real item,
+    as every row is (ns.RestockAnyKindKeyItemID), and buys from merchants only:
+    Take and Store move one exact item, so both start off and stay off
+    (Restocker-Window-Cells.lua). The add box and the Staples window both add
+    through here.
+]]
+function ns.InsertRestockAnyKindRow(list, kind, amount)
+	if ns.FindRestockAnyKindRow(list, kind) then
+		return nil, "listed"
 	end
-	-- Every kind's food for the level is a row of its own already.
+	local itemID = ns.RestockAnyKindKeyItemID(list, kind, UnitLevel("player") or 1)
 	if not itemID then
-		ns.ShowRestockAddNotice(L["RESTOCKER_ANY_KIND_ALL_LISTED"])
-		return
+		return nil, "taken"
 	end
-
-	-- One stack, as any new row; vendor food and drink stack to 20 while the item is still loading.
-	local info = ns.GetItemData(itemID)
 	local row = {
 		itemID = itemID,
-		amount = math.max(1, info and info.itemStackCount or 20),
+		amount = amount,
 		buyFromMerchant = true,
 		anyKind = true,
 	}
 	row.itemName = ns.RestockAnyKindLabel(row)
-	currentList[itemID] = row
-	ShowAddedRow(itemID)
+	list[itemID] = row
+	return itemID
+end
+
+--[[
+    Move a "Food" row keyed by itemID onto another of its kind's items, freeing
+    itemID for a plain row of its own. True when it moved; false when it isn't
+    a Food row, or every other ladder's item is a row already. Nothing else
+    changes: the row's count and buys never depended on its key.
+]]
+function ns.RekeyRestockAnyKindRow(list, itemID)
+	local row = list[itemID]
+	local kind = type(row) == "table" and row.anyKind and ns.RestockAnyKindOf(itemID)
+	if not kind then
+		return false
+	end
+	local newID = ns.RestockAnyKindKeyItemID(list, kind, UnitLevel("player") or 1)
+	if not newID then
+		return false
+	end
+	list[itemID] = nil
+	row.itemID = newID
+	list[newID] = row
+	if ns.restockNewItems[itemID] then
+		ns.restockNewItems[itemID] = nil
+		ns.restockNewItems[newID] = true
+	end
+	return true
+end
+
+-- The add box's Food row: one stack, as any new row; vendor food stacks to 20 while the item is still loading.
+local function AddAnyKindRow(currentList, kind)
+	local keyID = ns.RestockAnyKindKeyItemID(currentList, kind, UnitLevel("player") or 1)
+	local info = keyID and ns.GetItemData(keyID)
+	local itemID, why = ns.InsertRestockAnyKindRow(currentList, kind, math.max(1, info and info.itemStackCount or 20))
+	if why == "listed" then
+		ns.ShowRestockAddNotice(L["RESTOCKER_ADD_DUPLICATE"])
+	elseif why == "taken" then
+		-- Every kind's food for the level is a row of its own already.
+		ns.ShowRestockAddNotice(L["RESTOCKER_ANY_KIND_ALL_LISTED"])
+	else
+		ShowAddedRow(itemID)
+	end
 end
 
 function ns.AddRestockItem(text)
@@ -277,12 +313,19 @@ function ns.AddRestockItem(text)
 	local itemID = itemInfo.itemID
 
 	-- Lists are keyed by itemID, so a duplicate is a simple lookup. Said, since the dropped item has already left the cursor.
+	--[[
+	    A "Food" row keyed by this item moves to another of its foods, as it
+	    does for a staple, so the item can be a row of its own.
+	]]
+	if currentList[itemID] ~= nil then
+		ns.RekeyRestockAnyKindRow(currentList, itemID)
+	end
 	local existing = currentList[itemID]
 	if existing ~= nil then
 		--[[
-		    The item a "Food" row is keyed by can't be a row of its own
-		    too; the notice names that row, since "already on this list" would
-		    send the player looking for a row by the item's name.
+		    The item a "Food" row is keyed by, when it had nowhere to move, can't
+		    be a row of its own too; the notice names that row, since "already on
+		    this list" would send the player looking for a row by the item's name.
 		]]
 		local anyKindLabel = type(existing) == "table" and ns.RestockAnyKindLabel(existing)
 		if anyKindLabel then

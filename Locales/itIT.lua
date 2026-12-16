@@ -1854,6 +1854,13 @@ L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"Scrivi Cibo per tenere cibo di qualsiasi tipo del tuo livello, comprato dal mercante che lo vende."
 L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "Tutti i tipi già in lista."
 L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "Già in %s."
+L["RESTOCKER_ANY_FOOD_PET_NOTE"] =
+	"Come %s, Cibo (qualsiasi tipo) mantiene solo il cibo che il tuo famiglio mangia: %s."
+L["RESTOCKER_ANY_FOOD_PET_NOTE_NO_PET"] =
+	"Come %s, Cibo (qualsiasi tipo) mantiene solo il cibo che il tuo famiglio mangia, non appena ne hai uno."
+L["STARTER_POPUP_ANY_KIND"] = "Qualsiasi tipo"
+L["STARTER_POPUP_ANY_KIND_DESCRIPTION"] =
+	"Aggiunge Cibo (qualsiasi tipo) alla tua lista di rifornimento, mantenendo %d del miglior cibo per il tuo livello, di qualunque tipo, da qualsiasi mercante che ne venda. Si somma a ogni singolo tipo che spunti."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =

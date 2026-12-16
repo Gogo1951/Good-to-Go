@@ -1814,6 +1814,22 @@ L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"Type Food to keep any kind of food at your level, bought from whichever merchant sells it."
 L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "All kinds already listed."
 L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "Kept by %s."
+--[[
+    A hunter's Food row keeps only food the pet eats (Restocker-Upgrade.lua).
+    PET_NOTE is the row's second tooltip line and the Staples food section's
+    note: %s the class name, then the diet as DIET_ names, comma-joined.
+    NO_PET is the note for a hunter without a pet.
+]]
+L["RESTOCKER_ANY_FOOD_PET_NOTE"] = "As a %s, Food (Any Kind) keeps only food your pet eats: %s."
+L["RESTOCKER_ANY_FOOD_PET_NOTE_NO_PET"] = "As a %s, Food (Any Kind) keeps only food your pet eats, once you have one."
+--[[
+    The Staples window's Any Kind row, first in its food section, and its
+    hover sentence (%d the count a check keeps). The label sits under the
+    Food heading, so it names only the "any kind" half.
+]]
+L["STARTER_POPUP_ANY_KIND"] = "Any Kind"
+L["STARTER_POPUP_ANY_KIND_DESCRIPTION"] =
+	"Adds Food (Any Kind) to your Restock List, keeping %d of whichever food is best for your level, from any merchant that sells one. It counts on top of any single kind you check."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] = "Good to Go turned off %s, which it replaces. Reload now so the old copy stops running?"

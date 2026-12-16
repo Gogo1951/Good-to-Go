@@ -27,7 +27,7 @@ Sample Messages
 
 * **Pick Your Staples Once** // Every merchant, bank, and guild bank visit tops up your food, water, ammo, and reagents, and never spends your last gold.
 * **Your List Levels with You** // Food, water, ammo, poisons, and reagents climb to the next tier as you level.
-* **Any Food Will Do** // Type Food in the Restock List to keep any kind of food at your level, bought from whichever merchant sells it.
+* **Any Food Will Do** // Check Any Kind in Pick Staples, or type Food in the Restock List, to keep any kind of food at your level, bought from whichever merchant sells it. A hunter's row keeps only food their pet eats.
 * **Rogues Get a Bonus** // List the poison you want, and the ingredients buy themselves.
 * **Never Run Dry** // Get a heads-up in town, or as you leave a merchant or the bank, whenever something on your list is low or out.
 * **Your Rules** // Hold Shift while opening a merchant or the bank to skip restocking that time, or switch it off entirely.

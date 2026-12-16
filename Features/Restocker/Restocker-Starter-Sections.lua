@@ -70,6 +70,11 @@ local function SectionCategories(section)
 		names[category] = ns.GetStarterCategoryName(category) or false
 	end
 	table.sort(categories, function(a, b)
+		-- Any Kind leads its section: it stands for every row after it.
+		local aAny, bAny = a.anyKind ~= nil, b.anyKind ~= nil
+		if aAny ~= bAny then
+			return aAny
+		end
 		local aFixed = a.fixedAmount ~= nil
 		local bFixed = b.fixedAmount ~= nil
 		if aFixed ~= bFixed then
@@ -85,6 +90,25 @@ local function SectionCategories(section)
 		return ns.GetStarterCategoryNameItemID(a) < ns.GetStarterCategoryNameItemID(b)
 	end)
 	return categories
+end
+
+--[[
+    A hunter's Any Kind row keeps only food the pet eats (Restocker-Upgrade.lua),
+    which nothing else in the window would tell them, so the food section says
+    so, naming the diet once there is a pet, with the class-colored class name
+    the poisons note opens with. Nil for every other class.
+]]
+local function HunterFoodNote()
+	local _, classToken = UnitClass("player")
+	if classToken ~= "HUNTER" then
+		return nil
+	end
+	local className = ns.GetClassColor("HUNTER") .. UnitClass("player") .. "|r" .. GetColor("BODY")
+	local dietText = ns.RestockPetDietText()
+	if dietText then
+		return string.format(L["RESTOCKER_ANY_FOOD_PET_NOTE"], className, dietText)
+	end
+	return string.format(L["RESTOCKER_ANY_FOOD_PET_NOTE_NO_PET"], className)
 end
 
 --[[
@@ -107,6 +131,7 @@ local function OfferedSections()
 		sections[#sections + 1] = {
 			title = (#waterCategories > 0) and L["STARTER_POPUP_FOOD_AND_WATER_HEADER"]
 				or L["STARTER_POPUP_FOOD_HEADER"],
+			note = HunterFoodNote(),
 			categories = provisions,
 		}
 	end

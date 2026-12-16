@@ -773,16 +773,39 @@ local AnyKindLocale = setmetatable({}, {
 	end,
 })
 
+--[[
+    The player's class and pet, for a hunter's Food row: the stable's
+    current-pet slot and the summoned pet's own diet, as diet names.
+]]
+local playerClass = "PALADIN"
+local stableDiet, summonedDiet = {}, nil
+local DIET_MAP = { Meat = 1, Fish = 2, Bread = 3, Cheese = 4, Fruit = 5, Fungus = 6 }
+
 local function LoadAnyKind()
-	local ns = { L = AnyKindLocale }
+	local ns = { L = AnyKindLocale, FLAVOR = "Camelot", PET_DIET_MAP = DIET_MAP }
+	ns.GetPetFoodTypes = function()
+		return summonedDiet or {}
+	end
 	local env = Sandbox({
+		pcall = pcall,
 		C_Item = {
 			GetItemCount = function(itemID)
 				return bags[itemID] or 0
 			end,
 		},
+		C_StableInfo = {
+			GetStablePetFoodTypes = function(slot)
+				return slot == 1 and stableDiet or {}
+			end,
+		},
 		UnitLevel = function()
 			return playerLevel
+		end,
+		UnitClass = function()
+			return playerClass == "HUNTER" and "Hunter" or "Paladin", playerClass
+		end,
+		UnitExists = function()
+			return summonedDiet ~= nil
 		end,
 	})
 	LoadInto("Data/Camelot/Consumable-Upgrade-Paths-Camelot.lua", ns, env)
@@ -989,6 +1012,76 @@ do
 	list[4601] = { itemID = 4601, amount = 20 } -- Soft Banana Bread, plain
 	ns.UpgradeRestockList(45)
 	Check("a plain row's upgrade still says so", list[8950] ~= nil and #printed > 0)
+end
+
+do
+	--[[
+	    A hunter's Food row keeps only food the pet eats: counted, bought and
+	    keyed. The pet eats meat and fish, and is dismissed: the stable's slot 1
+	    still answers.
+	]]
+	playerClass, stableDiet, summonedDiet = "HUNTER", { "Meat", "Fish" }, nil
+	local ns = LoadAnyKind()
+	local food = { itemID = 4601, amount = 40, anyKind = true } -- keyed by Soft Banana Bread
+	local standsFor = ns.RestockAnyKindItemIDs(food, 36)
+	Check(
+		"a hunter's Food row stands for the pet's kinds only",
+		standsFor[4599] and standsFor[21552] and not standsFor[3927] and not standsFor[4602]
+	)
+	Check("a hunter's Food row leaves out its own item when the pet won't eat it", standsFor[4601] == nil)
+	bags = { [4601] = 20, [4599] = 10 }
+	Check("a hunter's Food row counts only food the pet eats", ns.CountRestockRowInBags(food, 36) == 10)
+	Check("the pet's diet is named in order", ns.RestockPetDietText() == "DIET_MEAT, DIET_FISH")
+	local _, petLine = ns.RestockAnyKindTooltip(food)
+	Check("a hunter's Food row says which kinds in its tooltip", petLine == "RESTOCKER_ANY_FOOD_PET_NOTE")
+	Check("a hunter's new Food row is keyed by the pet's food", ns.RestockAnyKindKeyItemID({}, "food", 36) == 4599)
+	Check(
+		"with the pet's ladders taken, a new Food row takes another kind",
+		ns.RestockAnyKindKeyItemID({ [4599] = {}, [21552] = {} }, "food", 36) == 4601
+	)
+
+	-- A bread and cheese vendor sells a meat-and-fish pet nothing; a meat vendor does.
+	bags = {}
+	local bought = RunMerchant({ [4599] = { itemID = 4599, amount = 40, anyKind = true } }, { 4601, 3927 })
+	Check("a hunter's Food row buys nothing its pet won't eat", next(bought) == nil)
+	bought = RunMerchant({ [4599] = { itemID = 4599, amount = 40, anyKind = true } }, { 4601, 4599 })
+	Check("a hunter's Food row buys the pet's food where it's sold", bought[4599] == 40 and bought[4601] == nil)
+
+	-- No stable answer: the summoned pet's diet. No pet at all: every kind.
+	stableDiet, summonedDiet = {}, { "Bread" }
+	ns = LoadAnyKind()
+	standsFor = ns.RestockAnyKindItemIDs(food, 36)
+	Check("without a stable answer, the summoned pet's diet holds", standsFor[4601] and not standsFor[4599])
+	stableDiet, summonedDiet = {}, nil
+	ns = LoadAnyKind()
+	standsFor = ns.RestockAnyKindItemIDs(food, 36)
+	Check("a hunter with no pet keeps every kind", standsFor[4599] and standsFor[4601] and standsFor[3927])
+	Check("a hunter with no pet has no diet line", select(2, ns.RestockAnyKindTooltip(food)) == nil)
+
+	-- Another class ignores any pet data.
+	playerClass, stableDiet = "PALADIN", { "Meat" }
+	ns = LoadAnyKind()
+	standsFor = ns.RestockAnyKindItemIDs(food, 36)
+	Check("only a hunter's Food row follows a pet", standsFor[4601] and standsFor[3927])
+	stableDiet = {}
+end
+
+do
+	-- A staple of the item a Food row is keyed by moves the Food row to another of its foods.
+	local ns, env = LoadAnyKind()
+	env.wipe = function(t)
+		for k in pairs(t) do
+			t[k] = nil
+		end
+	end
+	LoadInto("Features/Restocker/Restocker-List.lua", ns, env)
+	local list = {}
+	local itemID = ns.InsertRestockAnyKindRow(list, "food", 40)
+	Check("a Food row goes on the list keyed by the first ladder", itemID == 4599 and list[4599].anyKind == true)
+	Check("a list holds one Food row", select(2, ns.InsertRestockAnyKindRow(list, "food", 40)) == "listed")
+	Check("a Food row moves off an item a staple wants", ns.RekeyRestockAnyKindRow(list, 4599) == true)
+	Check("the moved Food row keeps its Keep", list[4599] == nil and list[21552] and list[21552].amount == 40)
+	Check("a plain row is never moved", ns.RekeyRestockAnyKindRow({ [4601] = { itemID = 4601 } }, 4601) == false)
 end
 
 --------------------------------------------------------------------------------

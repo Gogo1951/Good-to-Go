@@ -1848,6 +1848,12 @@ L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"Digite Comida para manter comida de qualquer tipo do seu nível, comprada do mercador que a vender."
 L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "Todos os tipos já listados."
 L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "Já está em %s."
+L["RESTOCKER_ANY_FOOD_PET_NOTE"] = "Como %s, Comida (qualquer tipo) mantém só comida que o seu ajudante come: %s."
+L["RESTOCKER_ANY_FOOD_PET_NOTE_NO_PET"] =
+	"Como %s, Comida (qualquer tipo) mantém só comida que o seu ajudante come, assim que você tiver um."
+L["STARTER_POPUP_ANY_KIND"] = "Qualquer tipo"
+L["STARTER_POPUP_ANY_KIND_DESCRIPTION"] =
+	"Adiciona Comida (qualquer tipo) à sua lista de reabastecimento, mantendo %d da melhor comida para o seu nível, de qualquer tipo, de qualquer mercador que venda alguma. Conta além de cada tipo que você marcar."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =

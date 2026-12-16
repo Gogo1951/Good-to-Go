@@ -38,6 +38,7 @@ read_globals = {
 	"C_Seasons",
 	"C_Secrets",
 	"C_SkillInfo",
+	"C_StableInfo",
 	"C_SpecializationInfo",
 	"C_Spell",
 	"C_SpellBook",

@@ -440,8 +440,11 @@ function ns:BuildRestockerContextReport()
 		takeOn,
 		storeOn
 	)
-	lines[#lines + 1] =
-		string.format("Any kind rows: %s", #anyKindRows > 0 and table.concat(anyKindRows, ", ") or "(none)")
+	lines[#lines + 1] = string.format(
+		"Any kind rows: %s // pet diet a Food row keeps to: %s",
+		#anyKindRows > 0 and table.concat(anyKindRows, ", ") or "(none)",
+		tostring(ns.RestockPetDietText and ns.RestockPetDietText() or "(none)")
+	)
 	lines[#lines + 1] = string.format(
 		"Rows on an upgrade ladder: %d // with Upgrade off: %d // needing a standing: %s",
 		onLadder,

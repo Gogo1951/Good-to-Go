@@ -1870,6 +1870,13 @@ L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"음식을 입력하면 내 레벨의 음식을 종류와 관계없이, 판매하는 상인에게서 구매해 유지합니다."
 L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "모든 종류가 이미 있습니다."
 L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "이미 %s에 포함됩니다."
+L["RESTOCKER_ANY_FOOD_PET_NOTE"] =
+	"%s 직업이라면 음식 (종류 무관)은 소환수가 먹는 음식만 유지합니다: %s."
+L["RESTOCKER_ANY_FOOD_PET_NOTE_NO_PET"] =
+	"%s 직업이라면 음식 (종류 무관)은 소환수가 생기면 그 소환수가 먹는 음식만 유지합니다."
+L["STARTER_POPUP_ANY_KIND"] = "종류 무관"
+L["STARTER_POPUP_ANY_KIND_DESCRIPTION"] =
+	"음식 (종류 무관)을 보충 목록에 추가하고, 종류와 관계없이 내 레벨에 가장 좋은 음식을 %d개 유지합니다. 하나라도 파는 상인이라면 어디서든 구매합니다. 따로 체크한 종류와는 별도로 계산됩니다."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =

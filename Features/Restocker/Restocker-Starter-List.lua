@@ -127,6 +127,18 @@ local function ChainItemOnList(list, chain)
 end
 
 --[[
+    The item a category's row is on the list under, or nil: for Any Kind the
+    list's "Food" row, whatever item it is keyed by; for any other staple its
+    ladder's tier, as above.
+]]
+local function ListedItemID(list, category)
+	if category.anyKind then
+		return (ns.FindRestockAnyKindRow(list, category.anyKind))
+	end
+	return ChainItemOnList(list, category.chain)
+end
+
+--[[
     Ticked staples whose item had not resolved yet, [itemID] = category.
     C_Item.GetItemInfo asks the server on a miss, so the retry rides on
     GET_ITEM_INFO_RECEIVED (Restocker-List.lua) -- the same arrangement as
@@ -172,12 +184,26 @@ end
 
 function ns.AddStarterCategory(category)
 	local list = CurrentList()
-	if not list or ChainItemOnList(list, category.chain) then
+	if not list or ListedItemID(list, category) then
+		return
+	end
+
+	-- Any Kind adds the "Food" row, as typing Food in the add box does; until its stack size is known, 20.
+	if category.anyKind then
+		local amount = CategoryAmount(category, ns.GetStarterCategoryStackSize(category) or 20)
+		local itemID = ns.InsertRestockAnyKindRow(list, category.anyKind, amount)
+		if itemID then
+			ns.restockNewItems[itemID] = true
+			ns.UpdateRestockList()
+		end
 		return
 	end
 
 	local itemID = ns.BestChainItemID(category.chain, UnitLevel("player") or 1)
-	-- Taken by a "Food" row, which already keeps this kind.
+	-- A "Food" row keyed by this item moves to another of its foods, so the staple can have it.
+	if itemID and list[itemID] ~= nil then
+		ns.RekeyRestockAnyKindRow(list, itemID)
+	end
 	if not itemID or list[itemID] ~= nil then
 		return
 	end
@@ -229,6 +255,16 @@ function ns.RemoveStarterCategory(category)
 		return
 	end
 
+	if category.anyKind then
+		local itemID = ns.FindRestockAnyKindRow(list, category.anyKind)
+		if itemID then
+			list[itemID] = nil
+			ns.restockNewItems[itemID] = nil
+			ns.UpdateRestockList()
+		end
+		return
+	end
+
 	local removed = false
 	for _, tier in ipairs(category.chain.tiers) do
 		local itemID = tier[2]
@@ -253,7 +289,7 @@ end
 
 function ns.IsStarterCategoryChecked(category)
 	local list = CurrentList()
-	if list and ChainItemOnList(list, category.chain) then
+	if list and ListedItemID(list, category) then
 		return true
 	end
 	for _, pending in pairs(pendingStarterAdds) do
@@ -313,8 +349,19 @@ end
 ]]
 function ns.GetStarterCategoryItemID(category)
 	local list = CurrentList()
-	return (list and ChainItemOnList(list, category.chain))
-		or ns.BestChainItemID(category.chain, UnitLevel("player") or 1)
+	local level = UnitLevel("player") or 1
+	local listedID = list and ListedItemID(list, category)
+	if listedID then
+		return listedID
+	end
+	-- Any Kind: the item a tick would key its row by, a hunter's pet's food first.
+	if category.anyKind and list then
+		local keyID = ns.RestockAnyKindKeyItemID(list, category.anyKind, level)
+		if keyID then
+			return keyID
+		end
+	end
+	return ns.BestChainItemID(category.chain, level)
 end
 
 --[[
@@ -358,7 +405,7 @@ function ns.GetStarterCategoryStacks(category)
 		return 1
 	end
 	local list = CurrentList()
-	local listedID = list and ChainItemOnList(list, category.chain)
+	local listedID = list and ListedItemID(list, category)
 	local step = listedID and StepSize(category, ns.GetStarterCategoryStackSize(category))
 	if step then
 		local amount = list[listedID].amount or step
@@ -375,7 +422,7 @@ function ns.SetStarterCategoryStacks(category, stacks)
 	selectedStacks[category.key] = stacks
 
 	local list = CurrentList()
-	local listedID = list and ChainItemOnList(list, category.chain)
+	local listedID = list and ListedItemID(list, category)
 	if listedID then
 		local step = StepSize(category, ns.GetStarterCategoryStackSize(category))
 		if step then
@@ -406,6 +453,15 @@ end
     brackets, like every item the add-on's own windows name.
 ]]
 function ns.DescribeStarterCategory(category)
+	--[[
+	    Any Kind describes the row, not an item, so it answers no item ID and
+	    the window shows no item tooltip over it. Its count waits on no item:
+	    vendor food stacks to 20 until the first tier's stack size is known.
+	]]
+	if category.anyKind then
+		local amount = CategoryAmount(category, ns.GetStarterCategoryStackSize(category) or 20)
+		return string.format(L["STARTER_POPUP_ANY_KIND_DESCRIPTION"], amount), nil
+	end
 	local itemID = ns.BestChainItemID(category.chain, UnitLevel("player") or 1)
 	local amount = CategoryAmount(category, ns.GetStarterCategoryStackSize(category))
 	local name = itemID and C_Item.GetItemInfo(itemID)

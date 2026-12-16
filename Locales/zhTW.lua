@@ -1817,6 +1817,12 @@ L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"輸入食物，即可保持適合你等級的任意種類食物，向販售它的商人購買。"
 L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "所有種類都已在清單中。"
 L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "已包含在「%s」中。"
+L["RESTOCKER_ANY_FOOD_PET_NOTE"] = "身為%s，「食物（任意種類）」只保留你的寵物吃的食物：%s。"
+L["RESTOCKER_ANY_FOOD_PET_NOTE_NO_PET"] =
+	"身為%s，有了寵物後，「食物（任意種類）」只保留你的寵物吃的食物。"
+L["STARTER_POPUP_ANY_KIND"] = "任意種類"
+L["STARTER_POPUP_ANY_KIND_DESCRIPTION"] =
+	"將「食物（任意種類）」加入補貨清單，保留 %d 個最適合你等級的食物，不限種類，在任何販售其中一種的商人處購買。它與你勾選的每個單獨種類分開計算。"
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =

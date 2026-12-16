@@ -1861,6 +1861,12 @@ L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"Gib Essen ein, um Essen jeder Sorte deiner Stufe vorrätig zu halten, gekauft bei dem Händler, der es führt."
 L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "Alle Sorten schon gelistet."
 L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "Schon in %s."
+L["RESTOCKER_ANY_FOOD_PET_NOTE"] = "Als %s hält Essen (beliebige Sorte) nur Essen vorrätig, das dein Tier frisst: %s."
+L["RESTOCKER_ANY_FOOD_PET_NOTE_NO_PET"] =
+	"Als %s hält Essen (beliebige Sorte) nur Essen vorrätig, das dein Tier frisst, sobald du eines hast."
+L["STARTER_POPUP_ANY_KIND"] = "Beliebige Sorte"
+L["STARTER_POPUP_ANY_KIND_DESCRIPTION"] =
+	"Fügt Essen (beliebige Sorte) zu deiner Nachschubliste hinzu und hält %d vom besten Essen deiner Stufe bereit, egal welcher Sorte, von jedem Händler, der eines davon führt. Es zählt zusätzlich zu jeder einzelnen Sorte, die du ankreuzt."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =

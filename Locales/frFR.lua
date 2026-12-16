@@ -1861,6 +1861,13 @@ L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"Tapez Nourriture pour garder de la nourriture de votre niveau, de tout type, achetée chez le marchand qui en vend."
 L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "Tous les types sont listés."
 L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "Déjà dans %s."
+L["RESTOCKER_ANY_FOOD_PET_NOTE"] =
+	"En tant que %s, Nourriture (tout type) ne garde que la nourriture que mange votre familier : %s."
+L["RESTOCKER_ANY_FOOD_PET_NOTE_NO_PET"] =
+	"En tant que %s, Nourriture (tout type) ne garde que la nourriture que mange votre familier, dès que vous en avez un."
+L["STARTER_POPUP_ANY_KIND"] = "Tout type"
+L["STARTER_POPUP_ANY_KIND_DESCRIPTION"] =
+	"Ajoute Nourriture (tout type) à votre liste de réapprovisionnement et garde %d de la meilleure nourriture de votre niveau, quel qu'en soit le type, chez tout marchand qui en vend. Elle s'ajoute à chaque type que vous cochez."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =

@@ -274,6 +274,11 @@ local function CreateStapleCell(content)
 			ns.ShowRestockerTooltip(self, LoadingText(ns.GetStarterCategoryItemID(category)))
 			return
 		end
+		-- Any Kind is a row, not an item: its name and sentence, with no item tooltip.
+		if not itemID then
+			ns.ShowRestockerTooltip(self, ns.GetStarterCategoryName(category), body)
+			return
+		end
 		ns.SetTooltipOwner(self)
 		GameTooltip:SetItemByID(itemID)
 		GameTooltip:AddLine(" ")

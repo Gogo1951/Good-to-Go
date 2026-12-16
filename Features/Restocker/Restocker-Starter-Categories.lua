@@ -113,7 +113,20 @@ ns.STARTER_LIST_CATEGORIES = {
 	--[[
 	    Food, everyone. Bread arrives ticked for all; meat ticked for hunters
 	    (their pet eats it too).
+
+	    Any Kind is the "Food" row (Restocker-Upgrade.lua, Any Kind Rows) rather
+	    than a ladder of its own: anyKind names its kind, and the bread ladder
+	    is only where its icon and stack size come from. The Staples window
+	    draws it first in the section.
 	]]
+	{
+		key = "anyFood",
+		section = "food",
+		label = ns.L["STARTER_POPUP_ANY_KIND"],
+		chainKey = "food:" .. PET_DIET_MAP["Bread"],
+		anyKind = "food",
+		maxStacks = FOOD_MAX_STACKS,
+	},
 	{
 		key = "bread",
 		section = "food",

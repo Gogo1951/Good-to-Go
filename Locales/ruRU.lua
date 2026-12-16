@@ -1937,6 +1937,13 @@ L["RESTOCKER_ADD_TOOLTIP_ANY_KIND"] =
 	"Введите Еда, чтобы держать еду любого вида вашего уровня, купленную у торговца, который её продаёт."
 L["RESTOCKER_ANY_KIND_ALL_LISTED"] = "Все виды уже в списке."
 L["RESTOCKER_ANY_KIND_KEEPS_IT"] = "Уже в строке «%s»."
+L["RESTOCKER_ANY_FOOD_PET_NOTE"] =
+	"Если вы %s, строка «Еда (любая)» держит только еду, которую ест ваш питомец: %s."
+L["RESTOCKER_ANY_FOOD_PET_NOTE_NO_PET"] =
+	"Если вы %s, строка «Еда (любая)» будет держать только еду, которую ест ваш питомец, когда он у вас появится."
+L["STARTER_POPUP_ANY_KIND"] = "Любая"
+L["STARTER_POPUP_ANY_KIND_DESCRIPTION"] =
+	"Добавляет строку «Еда (любая)» в список пополнения и держит %d шт. лучшей еды для вашего уровня, любого вида, у любого торговца, который продаёт хоть одну. Считается сверх каждого отмеченного вами вида."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =
