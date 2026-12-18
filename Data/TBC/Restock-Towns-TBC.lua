@@ -41,6 +41,7 @@ ns.RESTOCK_TOWN_AREAS = {
 	[362] = true, -- Razor Hill (Durotar)
 	[42] = true, -- Darkshire (Duskwood)
 	[496] = true, -- Brackenwall Village (Dustwallow Marsh)
+	[4010] = true, -- Mudsprocket (Dustwallow Marsh)
 	[513] = true, -- Theramore Isle (Dustwallow Marsh)
 	[2268] = true, -- Light's Hope Chapel (Eastern Plaguelands)
 	[87] = true, -- Goldshire (Elwynn Forest)

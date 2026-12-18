@@ -115,6 +115,7 @@ ns.RESTOCK_TOWN_AREAS = {
 	[4477] = true, -- The Shadow Vault (Icecrown)
 	[4085] = true, -- Shattered Sun Staging Area (Isle of Quel'Danas)
 	[4087] = true, -- Sun's Reach Harbor (Isle of Quel'Danas)
+	[6584] = true, -- Dawnseeker Promontory (Isle of Thunder)
 	[6583] = true, -- Violet Rise (Isle of Thunder)
 	[6566] = true, -- Domination Point (Krasarang Wilds)
 	[6596] = true, -- Lion's Landing (Krasarang Wilds)
