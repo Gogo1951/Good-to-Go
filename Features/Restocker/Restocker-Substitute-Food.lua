@@ -1,0 +1,326 @@
+local _, ns = ...
+local L = ns.L
+local Kit = ns.MenuKit
+
+--------------------------------------------------------------------------------
+-- Substitute Food
+--------------------------------------------------------------------------------
+
+--[[
+    A food on the Restock List that this vendor doesn't sell, at a vendor that
+    sells another food: the player is asked once whether to buy that one
+    instead. "Food" means an item on one of the food ladders in
+    Data/{Game}/Consumable-Upgrade-Paths-{Game}.lua, so water, buff food and
+    anything else hand-added are never part of it.
+
+    Only a food the bags hold fewer of than the Offer Substitution Prompt
+    dropdown's count is substituted, so a player still carrying plenty isn't
+    asked.
+
+    The buy is one-off. The list keeps the food it holds, so the next vendor
+    that sells it goes back to the normal restock. Offer Substitution Prompt,
+    on the Restocker's options page, turns the whole thing off; Always Buy
+    Substitutions, under it, buys without asking. The popup carries both
+    switches, so either can be set from it.
+]]
+
+-- [itemID] = { minLevel = <level it opens at>, rank = <its tier's rank> }, for every food ladder's tiers.
+local FOOD_TIERS = {}
+for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS) do
+	if chain.kind == "food" then
+		for _, tier in ipairs(chain.tiers) do
+			FOOD_TIERS[tier[2]] = { minLevel = tier[1], rank = tier[3] }
+		end
+	end
+end
+
+-- Asked once a visit, whatever the answer: closing the vendor resets it (ns.EndSubstituteFoodVisit).
+local askedThisVisit = false
+
+--------------------------------------------------------------------------------
+-- The Popup
+--------------------------------------------------------------------------------
+
+--[[
+    The question on the menu plate, laid out as a window drawn on it is
+    (Menu-Kit → Kit.WINDOW_*), top to bottom:
+
+      Substitute Food                      the section's name, gold
+      the question                         wraps at the plate's text width
+      a separator                          the menu's own line
+      [x] Offer Substitution Prompt        the options page's switches, the
+          [ ] Always Buy Substitutions     child under its parent's label
+          Also under Options > Restocker   gray, where the same switches live
+      [ Buy ]  [ Not Now ]
+
+    Each box writes its setting the moment it's clicked and repaints the
+    options page (ns.RefreshSettings). Unticking Offer Substitution Prompt
+    stops the next vendor asking; this one's question stays up to answer.
+    Escape closes it as Not Now does. Built on the first offer.
+]]
+local POPUP_NAME = "GoodToGoSubstituteFoodPopup"
+local POPUP_WIDTH = 352 -- A multiple of 16 (Kit.WindowWidth), so the question wraps at 320
+local LINE_HEIGHT = 12 -- The kit's line, under the title
+local SEPARATOR_ALPHA = 0.35 -- The menu's separators
+local LABEL_GAP = 4 -- From a checkbox's art to its label
+local DISABLED_ALPHA = 0.5 -- Always Buy Substitutions while its parent is off
+local SCREEN_TOP = 135 -- Where the game's own first popup sits under the screen's top
+
+local popup
+
+local function RefreshChecks()
+	local settings = ns.restockSettings or {}
+	local offering = settings.offerSubstituteFood and true or false
+	popup.offer:SetChecked(offering)
+	popup.autoBuy:SetChecked(settings.autoBuySubstituteFood and true or false)
+	popup.autoBuy:SetEnabled(offering)
+	popup.autoBuy.label:SetAlpha(offering and 1 or DISABLED_ALPHA)
+end
+
+-- A box bound to a restocker setting, its label blue and clickable as the box is.
+local function CreateCheck(parent, label, field)
+	local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+	check:SetSize(ns.RESTOCK_CONTROL.CHECK_SIZE, ns.RESTOCK_CONTROL.CHECK_SIZE)
+	check.label = check:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	check.label:SetPoint("LEFT", check, "RIGHT", LABEL_GAP, 0)
+	check.label:SetText(ns.GetColor("INFO") .. label .. "|r")
+	check:SetScript("OnShow", function(self)
+		self:SetHitRectInsets(0, -(LABEL_GAP + self.label:GetStringWidth()), 0, 0)
+	end)
+	check:SetScript("OnClick", function(self)
+		local checked = self:GetChecked() and true or false
+		PlaySound(checked and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF)
+		if ns.restockSettings then
+			ns.restockSettings[field] = checked
+		end
+		RefreshChecks()
+		ns.RefreshSettings()
+	end)
+	return check
+end
+
+local function CreateButton(parent, text, onClick)
+	local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+	button:SetText(text)
+	button:SetHeight(Kit.WINDOW_BUTTON_HEIGHT)
+	button:SetScript("OnClick", onClick)
+	return button
+end
+
+local function BuildPopup()
+	local edge = Kit.WINDOW_EDGE
+	local inner = POPUP_WIDTH - 2 * edge
+	local checkSize = ns.RESTOCK_CONTROL.CHECK_SIZE
+
+	local frame = CreateFrame("Frame", POPUP_NAME, UIParent)
+	frame:SetFrameStrata("DIALOG")
+	frame:SetToplevel(true)
+	frame:EnableMouse(true)
+	frame:SetWidth(POPUP_WIDTH)
+	frame:SetPoint("TOP", UIParent, "TOP", 0, -SCREEN_TOP)
+	frame:Hide()
+	Kit.AddPlate(frame)
+	table.insert(UISpecialFrames, POPUP_NAME)
+
+	local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	title:SetPoint("TOPLEFT", edge, -edge)
+	title:SetHeight(LINE_HEIGHT)
+	title:SetText(ns.GetColor("TITLE") .. L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"] .. "|r")
+
+	local question = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	question:SetPoint("TOPLEFT", edge, -Kit.WINDOW_BODY_TOP)
+	question:SetWidth(inner)
+	question:SetJustifyH("LEFT")
+	question:SetWordWrap(true)
+	frame.question = question
+
+	local line = frame:CreateTexture(nil, "ARTWORK")
+	line:SetHeight(1)
+	line:SetPoint("TOPLEFT", question, "BOTTOMLEFT", 0, -Kit.WINDOW_SPACER)
+	line:SetWidth(inner)
+	local hex = ns.PALETTE.SEPARATOR
+	line:SetColorTexture(
+		tonumber(hex:sub(1, 2), 16) / 255,
+		tonumber(hex:sub(3, 4), 16) / 255,
+		tonumber(hex:sub(5, 6), 16) / 255,
+		SEPARATOR_ALPHA
+	)
+
+	frame.offer = CreateCheck(frame, L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD"], "offerSubstituteFood")
+	frame.offer:SetPoint("TOPLEFT", line, "BOTTOMLEFT", 0, -Kit.WINDOW_BUTTON_GAP)
+	frame.autoBuy = CreateCheck(frame, L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"], "autoBuySubstituteFood")
+	frame.autoBuy:SetPoint("TOPLEFT", frame.offer, "BOTTOMLEFT", checkSize, 0)
+
+	local hint = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	hint:SetPoint("TOPLEFT", frame.autoBuy, "BOTTOMLEFT", 0, -LABEL_GAP)
+	hint:SetWidth(inner - checkSize)
+	hint:SetJustifyH("LEFT")
+	hint:SetText(ns.GetColor("MUTED") .. L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] .. "|r")
+	frame.hint = hint
+
+	local buttonWidth = (inner - Kit.WINDOW_BUTTON_GAP) / 2
+	frame.buy = CreateButton(frame, L["RESTOCKER_SUBSTITUTE_FOOD_BUY"], function()
+		local pending = frame.pending
+		frame:Hide()
+		if pending then
+			ns.BuyFromMerchant(pending.itemID, pending.amount)
+		end
+	end)
+	frame.buy:SetWidth(buttonWidth)
+	frame.buy:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", -checkSize, -Kit.WINDOW_SPACER)
+	frame.notNow = CreateButton(frame, L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"], function()
+		frame:Hide()
+	end)
+	frame.notNow:SetWidth(buttonWidth)
+	frame.notNow:SetPoint("LEFT", frame.buy, "RIGHT", Kit.WINDOW_BUTTON_GAP, 0)
+
+	if ns.ApplyRestockerElvUISkin then
+		ns.ApplyRestockerElvUISkin(nil, { frame.buy, frame.notNow }, { frame.offer, frame.autoBuy })
+	end
+	return frame
+end
+
+-- The plate's height is what it holds: the question and hint set how tall it is.
+local function FitPopup()
+	local height = Kit.WINDOW_BODY_TOP
+		+ popup.question:GetStringHeight()
+		+ Kit.WINDOW_SPACER
+		+ 1
+		+ Kit.WINDOW_BUTTON_GAP
+		+ 2 * ns.RESTOCK_CONTROL.CHECK_SIZE
+		+ LABEL_GAP
+		+ popup.hint:GetStringHeight()
+		+ Kit.WINDOW_SPACER
+		+ Kit.WINDOW_BUTTON_HEIGHT
+		+ Kit.WINDOW_EDGE
+	popup:SetHeight(math.ceil(height))
+end
+
+local function ShowPopup(text, itemID, amount)
+	popup = popup or BuildPopup()
+	popup.question:SetText(text)
+	popup.pending = { itemID = itemID, amount = amount }
+	RefreshChecks()
+	FitPopup()
+	popup:Show()
+end
+
+--[[
+    The items this vendor sells right now for gold alone, the way the buy loop
+    would take them: purchasable, no extended cost, not sold out.
+]]
+local function MerchantGoldStock()
+	local stock = {}
+	for i = 1, GetMerchantNumItems() do
+		local _, _, _, _, numAvailable, isPurchasable, _, hasExtendedCost = ns.GetMerchantItemInfo(i)
+		local itemID = ns.MerchantSlotItemID(i)
+		if itemID and isPurchasable and not hasExtendedCost and numAvailable ~= 0 then
+			stock[itemID] = true
+		end
+	end
+	return stock
+end
+
+--[[
+    The vendor's best food for this character: the highest-ranked tier it can
+    eat at its level. A food already on the list wins a tie.
+]]
+local function BestSubstitute(stock, list, level)
+	local bestID, best
+	for itemID in pairs(stock) do
+		local tier = FOOD_TIERS[itemID]
+		if tier and tier.minLevel <= level then
+			local better = best == nil
+				or tier.rank > best.rank
+				or (tier.rank == best.rank and list[itemID] ~= nil and list[bestID] == nil)
+			if better then
+				bestID, best = itemID, tier
+			end
+		end
+	end
+	return bestID
+end
+
+local function CurrentList()
+	local settings = ns.restockSettings
+	return settings and settings.lists and settings.lists[settings.currentList]
+end
+
+-- An item's link with its icon in front, at the line's height.
+local function IconLink(itemID)
+	local icon = C_Item.GetItemIconByID(itemID) or ns.QUESTION_MARK_ICON
+	return "|T" .. icon .. ":0|t " .. ns.GetItemHyperlink(itemID)
+end
+
+local function ShowOffer(missing, substituteID, amount)
+	if not ns.merchantIsOpen or askedThisVisit then
+		return
+	end
+	askedThisVisit = true
+
+	if ns.restockSettings.autoBuySubstituteFood then
+		ns.BuyFromMerchant(substituteID, amount)
+		return
+	end
+
+	local names = {}
+	for _, itemID in ipairs(missing) do
+		names[#names + 1] = IconLink(itemID)
+	end
+	local text = string.format(
+		L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"],
+		ns.JoinNames(names, "LIST_OR_PAIR_FORMAT", "LIST_OR_LAST_FORMAT"),
+		string.format(L["RESTOCKER_PURCHASED_ITEM"], IconLink(substituteID), amount)
+	)
+	ShowPopup(text, substituteID, amount)
+end
+
+--[[
+    Called by ns.RestockFromMerchant once its run is sent, with that run's
+    orders. A food order still owing everything, for a food this vendor has no
+    slot for, is what gets substituted; the amounts of every such food add up
+    into one offer. The popup waits for the run's own summary.
+]]
+function ns.OfferSubstituteFood(purchaseOrders)
+	local settings = ns.restockSettings
+	if not (settings and settings.offerSubstituteFood) or askedThisVisit then
+		return
+	end
+
+	local stock = MerchantGoldStock()
+	local threshold = settings.substituteFoodThreshold or 0
+	local missing, amount = {}, 0
+	for itemID, order in pairs(purchaseOrders) do
+		local isShortFood = FOOD_TIERS[itemID] and order.bought == 0 and order.remaining > 0
+		if isShortFood and not stock[itemID] and order.startCount < threshold then
+			missing[#missing + 1] = itemID
+			amount = amount + order.remaining
+		end
+	end
+	if #missing == 0 then
+		return
+	end
+	table.sort(missing)
+
+	local substituteID = BestSubstitute(stock, CurrentList() or {}, UnitLevel("player") or 1)
+	if not substituteID then
+		return
+	end
+
+	ns.AfterMerchantBuysLand(function()
+		ShowOffer(missing, substituteID, amount)
+	end)
+end
+
+-- The vendor closed: the offer goes with it, and the next visit may ask again.
+function ns.EndSubstituteFoodVisit()
+	askedThisVisit = false
+	if popup then
+		popup:Hide()
+	end
+end
+
+-- Whether this visit already asked or bought. Diagnostics reads it.
+function ns.SubstituteFoodAskedThisVisit()
+	return askedThisVisit
+end

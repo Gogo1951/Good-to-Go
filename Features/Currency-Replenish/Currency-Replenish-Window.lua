@@ -8,9 +8,9 @@ local CR = ns.CurrencyReplenish
         Currency Replenish // GtG                       [x]
         Bank                                    Goldhoard >
         Character      Current Amount      Target Amount
-        Goldhoard      4,210g 55s 00c      1,000g 00s 00c >
-        Selwyn         20g 00s 00c         100g 00s 00c >
-        Pennyroot      3g 00s 00c          Off >
+        Goldhoard      4,210g 55s 00c      1,000g >
+        Selwyn         20g                 100g >
+        Pennyroot      3g                  Off >
           Everyone is full.                     [ Replenish ]
         Options                                           >
 ]]
@@ -257,7 +257,8 @@ function CR.RenderWindow()
 		local record = item.record
 		cells.names[index] = NameText(item)
 		cells.gold[index] = Money(item.key == ownKey and GetMoney() or record.money or 0)
-		cells.keeps[index] = record.keeps and Gold(record.keeps) or Muted(L["MENU_OFF"])
+		-- A setting's value, light yellow as in its picker; Off gray.
+		cells.keeps[index] = record.keeps and Kit.Color("VALUE", Gold(record.keeps)) or Muted(L["MENU_OFF"])
 	end
 	local nameWidth = NAME_START + Widest(cells.names, MIN_NAME_WIDTH - NAME_START)
 	local fixedAmount = Widest({ Money(WIDEST_AMOUNT) }, 0)
@@ -268,7 +269,9 @@ function CR.RenderWindow()
 	local columns = nameWidth + COLUMN_GAP + goldWidth + COLUMN_GAP + keepsWidth
 	local label, reason, reasonColor = SendState()
 	sendButton:SetText(label)
+	-- In steps of 16, so a longer language's label still lands on the spacing scale.
 	local buttonWidth = math.max(sendButton:GetFontString():GetStringWidth() + 2 * EDGE, MIN_BUTTON_WIDTH)
+	buttonWidth = math.ceil(buttonWidth / 16) * 16
 	local width = Kit.WindowWidth(math.max(columns, buttonWidth))
 	local goldRight = TEXT_INSET + nameWidth + COLUMN_GAP + goldWidth -- From a row's left edge
 	local keepsRight = EDGE + arrowWidth + KEEPS_ARROW_GAP -- From the window's right edge

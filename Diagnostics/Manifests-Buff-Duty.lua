@@ -74,19 +74,25 @@ local function ManaCost(id)
 	return "nil"
 end
 
--- usable=false with noMana=false is a missing reagent or Soul Shard; ownCooldown above zero keeps it off the key.
+--[[
+    usable=false with noMana=false is a missing reagent or Soul Shard;
+    ownCooldown above its globalCooldown keeps it off the key (HasCooldown in
+    Buff-Duty-Key-Picker.lua), both in milliseconds.
+]]
 local function SpellReadiness(id)
 	if not id then
 		return "n/a"
 	end
 	local usable, noMana = C_Spell.IsSpellUsable(id)
 	local info = C_Spell.GetSpellCooldown(id)
+	local ownCooldown, globalCooldown = GetSpellBaseCooldown(id)
 	return string.format(
-		"usable=%s noMana=%s cooldown=%s ownCooldown=%s manaCost=%s",
+		"usable=%s noMana=%s cooldown=%s ownCooldown=%s globalCooldown=%s manaCost=%s",
 		PlainText(usable),
 		PlainText(noMana),
 		CooldownLeft(info and info.startTime, info and info.duration),
-		PlainText(GetSpellBaseCooldown(id)),
+		PlainText(ownCooldown),
+		PlainText(globalCooldown),
 		ManaCost(id)
 	)
 end
@@ -499,6 +505,11 @@ local function MageScrollLines(lines, BW, buff, aurasSecret)
 			shows
 		)
 	end
+	-- With the row's Missing Inventory on, no kind up and none left to read counts it as out (Buff-Duty-Self.lua).
+	lines[#lines + 1] = string.format(
+		"    out of Mage scrolls: %s",
+		BW.MageScrollsMissing and tostring(BW.MageScrollsMissing()) or "(not loaded)"
+	)
 end
 
 local function AskBestRank(BW, entry, level)
@@ -1244,6 +1255,14 @@ function ns:BuildBuffDutyContextReport()
 				type(macrotext) == "string" and ns.DiagnosticShownText(macrotext) or "nil"
 			)
 		end
+		-- The window's Use Buff Duty Macro row, and the macro it picks up.
+		local macroName = ns.BUFF_KEY_MACRO_NAME
+		lines[#lines + 1] = string.format(
+			"  macro row: shows=%s reminder=%s macro=%s",
+			tostring(ns.ShowsBuffDutyMacroRow and ns.ShowsBuffDutyMacroRow()),
+			tostring(ns.db.global.buffWindow.macroReminder),
+			macroName and (GetMacroIndexByName(macroName) or 0) > 0 and "made" or "none"
+		)
 	else
 		lines[#lines + 1] = "  not loaded"
 	end
@@ -1575,6 +1594,11 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 	{ "GetMacroIndexByName", HasGlobalFunction("GetMacroIndexByName") },
 	{ "GetNumMacros", HasGlobalFunction("GetNumMacros") },
 	{ "GetMacroInfo", HasGlobalFunction("GetMacroInfo") },
+	-- Use Buff Duty Macro: the macro onto the cursor, and whether one that clicks the key is on a bar.
+	{ "PickupMacro", HasGlobalFunction("PickupMacro") },
+	{ "GetMacroBody", HasGlobalFunction("GetMacroBody") },
+	{ "GetActionInfo", HasGlobalFunction("GetActionInfo") },
+	{ "GetActionText", HasGlobalFunction("GetActionText") },
 	{ "PlaySoundFile", HasGlobalFunction("PlaySoundFile") },
 	-- Buff Duty's group read, role guesses and range check, and When to Show's In Instance.
 	{ "IsInInstance", HasGlobalFunction("IsInInstance") },

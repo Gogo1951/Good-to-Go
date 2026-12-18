@@ -146,7 +146,7 @@ end)
 -- Chat
 --------------------------------------------------------------------------------
 
-local Money = CR.Money
+local Money = ns.ChatMoney
 
 local function Name(record)
 	return ns.ClassColoredName(record.name or "?", record.class)

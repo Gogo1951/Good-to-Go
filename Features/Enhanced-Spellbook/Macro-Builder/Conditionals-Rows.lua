@@ -10,14 +10,15 @@ local CurrentMacro, Change, RedrawPage, Update = UI.CurrentMacro, UI.Change, UI.
 
 --[[
 	The Conditionals panel's rows (Features/Enhanced-Spellbook/Macro-Builder/Conditionals-Panel.lua): a grip to drag a row up or down,
-	one or two condition dropdowns joined by "and", the spell the row casts and its remove button.
+	one condition dropdown and a "+ And" button, or two joined by "and" with a button to remove the second, the
+	spell the row casts and its remove button.
 ]]
 
 local INNER_WIDTH = ns.DockedPanel.INNER_WIDTH
 local ROW_HEIGHT, ROW_GAP = UI.ROW_HEIGHT, UI.ROW_GAP
 local SLOT_ICON, TEXTURE_ARROW = Widgets.SLOT_ICON, UI.TEXTURE_ARROW
 local DROPDOWN_MIN_WIDTH = 64
-local SLOT_HEIGHT = 32
+local SLOT_HEIGHT = 28 -- as tall as the dropdowns beside it
 
 local COLORS = Widgets.COLORS
 local ROW_FILL, ROW_EDGE = COLORS.ROW_FILL, COLORS.ROW_EDGE
@@ -109,37 +110,17 @@ end
 
 -- Read afresh each time the list opens; a pick closes it and the row redraws.
 local function ConditionEntries(index, place)
-	local _, row = RowAt(index)
-	if not row then
-		return {}
-	end
-	local entries = ConditionChoices(index, place)
-	-- a gap before the And picker, a group of its own; a gap and a line before Remove, red at the foot
-	if place == 1 and #row.when < ns.CONDITIONALS_MAX_CONDITIONS then
-		entries[#entries + 1] = { kind = "spacer" }
-		entries[#entries + 1] = {
-			kind = "value",
-			left = L["CONDITIONALS_AND_MENU"],
-			submenu = "and",
-			flyout = function()
-				return ConditionChoices(index, 2, true)
-			end,
-		}
-	elseif place == 2 then
-		entries[#entries + 1] = { kind = "spacer" }
-		entries[#entries + 1] = { kind = "separator" }
-		entries[#entries + 1] = {
-			kind = "action",
-			left = L["CONDITIONALS_DROP_SECOND"],
-			leftColor = "OFF",
-			onClick = function()
-				Change(function(own)
-					ns.SetConditionalCondition(own, index, 2, nil)
-				end)
-			end,
-		}
-	end
-	return entries
+	return ConditionChoices(index, place)
+end
+
+--[[
+	The "+ And" button's list of choices for a second condition: Menu-Kit's dropdown list (Kit.CreateDropdownMenu),
+	as the condition dropdowns open, made the first time it opens.
+]]
+local andMenu
+local function OpenAndMenu(button, index)
+	andMenu = andMenu or Kit.CreateDropdownMenu("GoodToGoConditionalsAndMenu")
+	andMenu:Open(button, ConditionChoices(index, 2, true))
 end
 
 -- As wide as its name needs, so "Out Of Combat" reads whole and the spell slot keeps the rest of the row.
@@ -193,6 +174,20 @@ local function CreateSlot(row)
 	return slot
 end
 
+-- The "+ And" text button after a row's one condition; a click lists the choices for a second.
+local function CreateAddAnd(row)
+	local button = CreateFrame("Button", nil, row)
+	button.text = button:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	button.text:SetPoint("LEFT")
+	button.text:SetText(GetColor("INFO") .. L["CONDITIONALS_AND_ADD"] .. "|r")
+	button:SetSize(math.ceil(button.text:GetStringWidth()), Kit.ROW_HEIGHT)
+	button:SetScript("OnClick", function(self)
+		HideTooltip(self)
+		OpenAndMenu(self, row.index)
+	end)
+	return button
+end
+
 local function CreateRow(parent, index)
 	local row = CreateFrame("Frame", nil, parent)
 	row.index = index
@@ -208,12 +203,21 @@ local function CreateRow(parent, index)
 	end, Update)
 	row.first = CreateDropdown(row, 1)
 	row.first:SetPoint("LEFT", row.grip, "RIGHT", 8, 0)
+	row.addAnd = CreateAddAnd(row)
+	row.addAnd:SetPoint("LEFT", row.first, "RIGHT", 8, 0)
 	row.andText = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	row.andText:SetTextColor(unpack(ARROW_INK))
 	row.andText:SetPoint("LEFT", row.first, "RIGHT", 8, 0)
 	row.andText:SetText(L["CONDITIONALS_AND"])
 	row.second = CreateDropdown(row, 2)
 	row.second:SetPoint("LEFT", row.andText, "RIGHT", 8, 0)
+	row.dropSecond = Widgets.CreateRemove(row, "CONDITIONALS_DROP_SECOND_DESCRIPTION", function()
+		Change(function(own)
+			ns.SetConditionalCondition(own, index, 2, nil)
+		end)
+	end)
+	row.dropSecond:ClearAllPoints()
+	row.dropSecond:SetPoint("LEFT", row.second, "RIGHT", 8, 0)
 	row.arrow = row:CreateTexture(nil, "ARTWORK")
 	row.arrow:SetTexture(TEXTURE_ARROW)
 	row.arrow:SetVertexColor(unpack(ARROW_INK))
@@ -230,20 +234,22 @@ local function CreateRow(parent, index)
 end
 
 --[[
-	Draws a row: its conditions, the "and" and second dropdown only when it has two, and its spell, or the slot
-	waiting in pick mode, or the slot asking for one. A row the macro text leaves out (ns.ConditionalSkipReason)
-	is drawn faded; its tooltips say why.
+	Draws a row: its conditions, "+ And" when it has one, the "and", second dropdown and its remove button when it
+	has two, and its spell, or the slot waiting in pick mode, or the slot asking for one. A row the macro text
+	leaves out (ns.ConditionalSkipReason) is drawn faded; its tooltips say why.
 ]]
 local function UpdateRow(row, macro, conditional)
 	row:SetAlpha(ns.ConditionalSkipReason(macro, row.index) and SKIPPED_ALPHA or 1)
 	local when = conditional.when or {}
 	Widgets.SetFieldLabel(row.first, ConditionLabel(when[1]), FitDropdown)
 	local two = when[2] ~= nil
+	row.addAnd:SetShown(not two)
 	row.andText:SetShown(two)
 	row.second:SetShown(two)
+	row.dropSecond:SetShown(two)
 	Widgets.SetFieldLabel(row.second, two and ConditionLabel(when[2]) or "", FitDropdown)
 	row.arrow:ClearAllPoints()
-	row.arrow:SetPoint("LEFT", two and row.second or row.first, "RIGHT", 8, 0)
+	row.arrow:SetPoint("LEFT", two and row.dropSecond or row.addAnd, "RIGHT", 8, 0)
 	local slot = row.slot
 	if UI.IsPicking(row.index) then
 		Widgets.DrawPickingSlot(slot)

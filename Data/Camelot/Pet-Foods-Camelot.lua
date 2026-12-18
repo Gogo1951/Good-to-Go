@@ -174,7 +174,7 @@ ns.PET_FOOD_DATA = {
 	[12763] = { 55, 5, 200, nil }, -- Un'Goro Etherfruit
 	[16171] = { 55, 5, 200, nil }, -- Shinsollo
 	[22324] = { 55, 5, 200, nil }, -- Winter Kimchi
-	[249796] = { 55, 5, 150, nil, true }, -- Hyjal Berries
+	[249796] = { 55, 5, 100, nil, true }, -- Hyjal Berries
 	[260627] = { 55, 5, 200, nil }, -- Savory Shen'dralar Steak
 	[260628] = { 55, 5, 200, nil }, -- Stuffed Pumpkin
 	[278122] = { 55, 5, 200, nil }, -- Carrot Salad
@@ -195,7 +195,7 @@ ns.PET_FOOD_DATA = {
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
+	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
 
 Notes
 	- The foods a hunter's pet eats, for Feed Pet support (Features/Macros-for-Consumables/Macros/Tools-Hunters-Pet-Food.lua). Diet IDs follow ns.PET_DIET_MAP in Data/Data.lua: 1 Meat, 2 Fish, 3 Bread, 4 Cheese, 5 Fruit, 6 Fungus.
@@ -259,6 +259,9 @@ wago.tools
 	https://wago.tools/db2/Item?build=1.60.1.71309
 	https://wago.tools/db2/Item?build=1.60.1.71346
 	https://wago.tools/db2/SpellName?build=1.60.1.71346
+	https://wago.tools/db2/Item?build=1.60.1.71542
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71542
+	https://wago.tools/db2/SpellName?build=1.60.1.71542
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Forever/foreverQuestDB.lua

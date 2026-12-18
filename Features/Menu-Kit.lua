@@ -90,7 +90,7 @@ local EDGE = SPACE.GROUP -- From the plate's edge to the text, on every side
 local ROW_INSET = SPACE.NEAR -- From the plate's edge to a row's highlight
 local TEXT_INSET = EDGE - ROW_INSET -- From a row's edge to its text
 local PANEL_INSET = EDGE - SPACE.NEAR -- Above the first row and below the last: a row's own SPACE.NEAR makes up EDGE
-local OPTION_INDENT = SPACE.LINE -- Options sit a little in from the text above them, so a list reads as one
+local OPTION_INDENT = SPACE.NEAR -- Options sit 8 in from the text above them, so a list under a heading reads as one
 local RIGHT_GAP = SPACE.GROUP -- From a row's left text to its right side
 local ARROW_GAP = SPACE.LINE -- From a row's right side to the arrow's column
 local LINE_HEIGHT = 12
@@ -992,6 +992,10 @@ local function Side(px, py, ax, ay, bx, by)
 end
 
 local function InTriangle(px, py, ax, ay, bx, by, cx, cy)
+	-- A flat triangle holds no area, so nothing is inside it, not even the line it lies on.
+	if Side(cx, cy, ax, ay, bx, by) == 0 then
+		return false
+	end
 	local d1 = Side(px, py, ax, ay, bx, by)
 	local d2 = Side(px, py, bx, by, cx, cy)
 	local d3 = Side(px, py, cx, cy, ax, ay)
@@ -1057,6 +1061,8 @@ local ArmRest, CancelRest -- The rest on a button before its menu opens (Rest, F
                                         -- and loads after this file: ns.RefreshSettings here is nil
           fallback = nil,               -- optional { RightButton = fn }: when no row's click matches
           publish = nil,                -- false: don't set ns.ShowMenu and the rest
+          stayOpen = nil,               -- true: a click elsewhere, another Gogo menu opening and
+                                        -- CLOSE_DELAY off the cursor close only its sub-menus
       })
 
     A sub-menu with nothing to show doesn't open, and its row has no arrow.
@@ -1077,7 +1083,7 @@ function Kit.CreateMenu(spec)
 	menu.record = {
 		menu = true,
 		blur = function()
-			menu:Hide()
+			menu:Dismiss()
 		end,
 		isOpen = function()
 			return menu.frame:IsVisible()
@@ -1511,12 +1517,23 @@ function Menu:Open(anchor, how, flyoutKey, rested)
 	self:Render()
 end
 
+-- Also drops a rest still waiting to open it, so a click that closes it can't be followed by the rest reopening it.
 function Menu:Hide()
+	CancelRest(self)
 	self.frame:Hide()
 end
 
 function Menu:IsShown()
 	return self.frame:IsShown()
+end
+
+-- What a click elsewhere, another menu opening or the close timer does: hides the menu, or only its sub-menus with stayOpen.
+function Menu:Dismiss()
+	if self.spec.stayOpen then
+		self:CloseFrom(2)
+	else
+		self:Hide()
+	end
 end
 
 -- Redraws in place while open; a no-op otherwise.
@@ -1687,10 +1704,10 @@ function Menu:EnterRow(row, panel)
 		return
 	end
 	if self:AimingAt(depth + 1) then
-		state.pending = { row = row, depth = depth, at = GetTime() }
+		state.pending = { row = row, depth = depth, at = GetTime(), submenu = row.entry.submenu }
 		self:Quiet(row)
 	elseif row.opensFlyout then
-		state.pending = { row = row, depth = depth, at = GetTime() }
+		state.pending = { row = row, depth = depth, at = GetTime(), submenu = row.entry.submenu }
 	else
 		self:CloseFrom(depth + 1)
 	end
@@ -1712,6 +1729,11 @@ function Menu:SettleRow()
 	if self:AimingAt(depth + 1) then
 		pending.at = GetTime()
 		return
+	end
+	-- A refresh that rebinds the row to another sub-menu starts the wait again.
+	local submenu = row.entry and row.entry.submenu
+	if submenu ~= pending.submenu then
+		pending.submenu, pending.at = submenu, GetTime()
 	end
 	self:Quiet(nil)
 	if row.opensFlyout then
@@ -1765,7 +1787,7 @@ function Menu:OnUpdate(elapsed)
 	state.idle = state.idle + elapsed
 	local delay = (state.rested and not state.engaged) and UNENGAGED_CLOSE or CLOSE_DELAY
 	if state.idle >= delay then
-		self:Hide()
+		self:Dismiss()
 	end
 end
 
@@ -1974,8 +1996,9 @@ function Kit.MakeFocusable(window)
 		isOpen = function()
 			return focus.active and window:IsVisible()
 		end,
+		-- A menu open off one of its lines counts, even where it hangs over another window.
 		isOver = function()
-			return Kit.IsCursorOver(window)
+			return Kit.IsCursorOver(window) or OnWindowMenu(window, false)
 		end,
 		contains = function(frame)
 			return Kit.IsInside(frame, window)
@@ -2069,6 +2092,13 @@ local function WatchWindow(window, elapsed)
 		focus.rest = focus.rest or NewRest()
 		if Rested(focus.rest, elapsed) then
 			Focus(window)
+			-- The line under the cursor had its hover turned away while inactive, and no new one comes.
+			for _, row in ipairs(focus.rows) do
+				if row:IsVisible() and Kit.IsCursorOver(row) then
+					Kit.HoverRowMenu(row, row.menu)
+					break
+				end
+			end
 		end
 	else
 		focus.rest = nil
@@ -2140,7 +2170,7 @@ events:SetScript("OnEvent", function(_, event)
 	for _, menu in ipairs(menus) do
 		local anchor = menu.state.anchor
 		if menu:IsShown() and not menu:IsCursorOver() and not (anchor and Kit.IsCursorOver(anchor)) then
-			menu:Hide()
+			menu:Dismiss()
 		end
 	end
 end)
@@ -2166,11 +2196,15 @@ end
       the title          its text WINDOW_EDGE in from the top and left, the close button
                          (WINDOW_HEADER_HEIGHT square) WINDOW_EDGE in from the right, on its line
       the body           from WINDOW_BODY_TOP: right under the title's line and the
-                         SPACE.NEAR a row holds under its text
+                         SPACE.NEAR a row holds under its text; a body that opens
+                         with buttons from WINDOW_BUTTON_BODY_TOP, SPACE.GROUP under the
+                         title's line, since a button holds no space above its text
       every line         a ROW_HEIGHT row (Kit.AddWindowRow), its highlight across the
                          window ROW_INSET in from each side, its text TEXT_INSET in from that
       between groups     nothing: groups sit edge to edge, and every line under a
                          heading sits WINDOW_LINE_INDENT in from it
+      a button           WINDOW_BUTTON_HEIGHT tall, WINDOW_BUTTON_GAP from the next in its
+                         group, WINDOW_SPACER between groups of buttons
       the foot           the Options line right under the body, no spacer or separator
                          (Kit.PlaceOptionsLine)
       the bottom         WINDOW_EDGE under the last text (Kit.WindowHeight), as on every side
@@ -2181,11 +2215,14 @@ end
 Kit.WINDOW_EDGE = EDGE
 Kit.WINDOW_HEADER_HEIGHT = SPACE.GROUP
 Kit.WINDOW_BODY_TOP = EDGE + LINE_HEIGHT + SPACE.NEAR
+Kit.WINDOW_BUTTON_BODY_TOP = EDGE + LINE_HEIGHT + SPACE.GROUP
 Kit.WINDOW_SPACER = SPACE.GROUP
-Kit.WINDOW_LINE_INDENT = SPACE.LINE
+Kit.WINDOW_LINE_INDENT = SPACE.NEAR
 Kit.WINDOW_ROW_INSET = ROW_INSET
 Kit.WINDOW_TEXT_INSET = TEXT_INSET
 Kit.ROW_HEIGHT = LINE_HEIGHT + 2 * SPACE.NEAR
+Kit.WINDOW_BUTTON_HEIGHT = 24
+Kit.WINDOW_BUTTON_GAP = SPACE.NEAR
 local WINDOW_STEP = 16
 local WINDOW_MIN_WIDTH = 200 -- The maintainer's number (Style Guide → WINDOWS)
 
@@ -2193,18 +2230,22 @@ local WINDOW_MIN_WIDTH = 200 -- The maintainer's number (Style Guide → WINDOWS
     The header of a window drawn on the plate (Buff Duty): the title's text
     EDGE in from the top and left, as every other side's text is, and the
     game's close button EDGE in from the right, centered on the title's line.
-    onClose replaces the button's own click, which would hide a protected
+    A title wider than the room cuts off SPACE.NEAR short of the button
+    instead of running under it. onClose replaces the button's own click, which would hide a protected
     parent. Returns the title's font string and the button; the body starts
-    WINDOW_BODY_TOP down.
+    WINDOW_BODY_TOP down, or WINDOW_BUTTON_BODY_TOP when it opens with buttons.
 ]]
 function Kit.AddWindowHeader(frame, title, onClose)
-	local text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	text:SetPoint("TOPLEFT", frame, "TOPLEFT", EDGE, -EDGE)
-	text:SetHeight(LINE_HEIGHT)
-	text:SetText(Kit.WindowTitle(title))
 	local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
 	close:SetSize(Kit.WINDOW_HEADER_HEIGHT, Kit.WINDOW_HEADER_HEIGHT)
 	close:SetPoint("RIGHT", frame, "TOPRIGHT", -EDGE, -(EDGE + LINE_HEIGHT / 2))
+	local text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	text:SetPoint("TOPLEFT", frame, "TOPLEFT", EDGE, -EDGE)
+	text:SetPoint("RIGHT", close, "LEFT", -SPACE.NEAR, 0)
+	text:SetHeight(LINE_HEIGHT)
+	text:SetJustifyH("LEFT")
+	text:SetWordWrap(false)
+	text:SetText(Kit.WindowTitle(title))
 	if onClose then
 		close:SetScript("OnClick", onClose)
 	end

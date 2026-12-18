@@ -87,13 +87,17 @@ function ns.BuildSpellbookControls(page)
 		if ns.ForEachUnlearnedSpell then
 			listToggle("SETTINGS_SHOW_UNLEARNED", ns.ShowsUnlearned, ns.SetShowUnlearned)
 		end
+		-- The actions sit together under one line, drawn before whichever comes first; none when neither shows.
+		local hasPlacedMarks = ns.HasPlacedMarks()
+		if hasPlacedMarks or ns.HAS_SPELL_RANKS then
+			rootDescription:CreateSpacer()
+			rootDescription:CreateDivider()
+		end
 		--[[
 			Highlight Unplaced Spells Again: undoes Mark All Spells as Placed, so every spell not on the bars
 			glows again. Listed only while something is marked, since there's nothing to undo otherwise.
 		]]
-		if ns.HasPlacedMarks() then
-			rootDescription:CreateSpacer()
-			rootDescription:CreateDivider()
+		if hasPlacedMarks then
 			rootDescription:CreateButton(L["SETTINGS_HIGHLIGHT_AGAIN"], function()
 				ns.ClearPlacedMarks()
 				ns:OnActionbarSlotChanged() -- redraws the glows, and brings Mark All Spells as Placed back
@@ -105,8 +109,6 @@ function ns.BuildSpellbookControls(page)
 		]]
 		if ns.HAS_SPELL_RANKS then
 			local count = ns.OldRankButtonCount()
-			rootDescription:CreateSpacer()
-			rootDescription:CreateDivider()
 			local update = rootDescription:CreateButton(L["SPELLBOOK_UPDATE_OLD_RANKS"], ns.UpdateOldRanksOnBars)
 			update:SetValue(
 				count == 1 and L["SPELLBOOK_UPDATE_OLD_RANKS_ONE"]
@@ -237,7 +239,7 @@ function ns.BuildSpellbookControls(page)
 	end)
 	sortButton:SetText(SortLabel())
 	-- at the row's right, beside the settings gear: how the page is ordered, apart from what it shows
-	sortButton:SetPoint("RIGHT", page.options, "LEFT", -8, 0)
+	sortButton:SetPoint("RIGHT", page.options, "LEFT", -16, 0)
 	page.sortButton = sortButton
 	sortButton.SortLabel = SortLabel
 
@@ -252,7 +254,7 @@ function ns.BuildSpellbookControls(page)
 	local markPlaced = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
 	page.markPlaced = markPlaced
 	markPlaced:SetText(L["SETTINGS_MARK_ALL_PLACED"])
-	markPlaced:SetSize(markPlaced:GetFontString():GetStringWidth() + 32, 22)
+	markPlaced:SetSize(markPlaced:GetFontString():GetStringWidth() + 32, 24)
 	markPlaced:SetPoint("LEFT", page.legendLabel, "RIGHT", 16, 0)
 	markPlaced:SetScript("OnClick", function()
 		ns.MarkAllPlaced()

@@ -28,7 +28,7 @@ local Box, ShowTip = Widgets.Box, Widgets.ShowTip
 
 local INNER_WIDTH = Docked.INNER_WIDTH
 local SLOT_ICON = Widgets.SLOT_ICON
-local ROW_HEIGHT, ROW_GAP = 32, 8
+local ROW_HEIGHT, ROW_GAP = 44, 8 -- a 28 dropdown with 8 above and below
 local OTHERWISE_LABEL_WIDTH = 128
 
 local COLORS = Widgets.COLORS
@@ -158,7 +158,7 @@ local function CreatePanel(page)
 	end
 	panel.otherwise = CreateOtherwise(panel)
 	panel.add = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-	panel.add:SetSize(160, 22)
+	panel.add:SetSize(160, 24)
 	panel.add:SetText(L["CONDITIONALS_ADD"])
 	panel.add:SetMotionScriptsWhileDisabled(true)
 	-- the new row has no spell yet, so pick mode starts for it at once

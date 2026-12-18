@@ -280,15 +280,6 @@ end
 local function OnPlayerLogin()
 	local settings = ns.RankWatchSettings()
 	standaloneTitle = FindStandalone()
-	--[[
-	    MIGRATION (remove after 2026-12-15): the opt-out number gave way to a whispered "Opt Out", offered once a
-	    session. The saved list of players offered the number goes, and an offer the player wrote around {code}
-	    goes back to the default, since it would tell people to send a number that no longer works.
-	]]
-	settings.optOutOffered = nil
-	if type(settings.optOutMessage) == "string" and settings.optOutMessage:find("{code}", 1, true) then
-		settings.optOutMessage = nil
-	end
 	TakeOverFromStandalone(settings)
 	ForgetOnNewVersion(settings)
 	ns.BuildRankWatchLookups()

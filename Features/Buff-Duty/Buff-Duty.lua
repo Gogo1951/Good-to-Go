@@ -190,6 +190,12 @@ local function Refresh()
 	BuffDuty.HoldGroupMembers(false)
 end
 
+-- The window, then the Buff Duty macro's first line, which names the key's next cast (Buff-Duty-Keys.lua).
+local function RefreshWithMacro()
+	Refresh()
+	ns.UpdateBuffDutyMacro()
+end
+
 -- Every trigger funnels through here, so a burst of them costs one Refresh.
 function ns.RequestBuffDutyRefresh()
 	if refreshQueued then
@@ -198,7 +204,7 @@ function ns.RequestBuffDutyRefresh()
 	refreshQueued = true
 	C_Timer.After(REFRESH_DELAY, function()
 		refreshQueued = false
-		Refresh()
+		RefreshWithMacro()
 	end)
 end
 
@@ -347,7 +353,7 @@ local function OnPlayerTargetChanged()
 		end
 	end
 	ns.DropBuffDutyTargetIcons()
-	Refresh()
+	RefreshWithMacro()
 end
 
 local function OnSpellsChanged()

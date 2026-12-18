@@ -20,7 +20,7 @@ ns.MACRO_DEFAULT_ITEM_IDS = {
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
+	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
 
 Notes
 	- The item each macro shows (#showtooltip) while the bags hold nothing it can use, keyed by ns.MACRO_CONFIG's macro type (Data/Data.lua). Read by the macro body builder, the mini-map tooltip, the rogue tools and the Macros options panel.
@@ -45,6 +45,9 @@ wago.tools
 	https://wago.tools/db2/Item?build=1.60.1.71309
 	https://wago.tools/db2/Item?build=1.60.1.71346
 	https://wago.tools/db2/SpellName?build=1.60.1.71346
+	https://wago.tools/db2/Item?build=1.60.1.71542
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71542
+	https://wago.tools/db2/SpellName?build=1.60.1.71542
 
 QuestieDB
 	None.

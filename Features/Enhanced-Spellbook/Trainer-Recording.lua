@@ -213,13 +213,17 @@ function ns.NoteTrainAllOutOfGold(index)
 	if subText and subText ~= "" then
 		spell = spell .. " " .. L["WHATS_NEXT_SUBTEXT"]:format(subText)
 	end
+	-- The window's status line takes coin icons, the print colored coin letters.
+	local printed
 	if run and run.bought > 0 then
 		shortStatus =
 			L["TRAIN_ALL_OUT_OF_GOLD"]:format(run.bought, run.total, ns.CurrencyReplenish.Money(run.spent), spell)
+		printed = L["TRAIN_ALL_OUT_OF_GOLD"]:format(run.bought, run.total, ns.ChatMoney(run.spent), spell)
 	else
 		shortStatus = L["TRAIN_ALL_NO_GOLD"]:format(spell)
+		printed = shortStatus
 	end
-	ns:PrintMessage(shortStatus)
+	ns:PrintMessage(printed)
 	RefreshTrainAll()
 end
 

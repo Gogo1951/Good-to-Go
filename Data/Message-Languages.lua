@@ -32,13 +32,21 @@ local Data = ns.Data
       partyAskOne         one player missing the buff
       partyAskNames       two to five players, named
       partyAskCount       more players missing it than the ask names
+    and the words that join the names and spells in those messages, and count
+    the players when there are too many to name:
+      listSeparator       between names before the last
+      listPair            two names ("Gogo and Bob")
+      listLast            the rest before the last name ("Gogo, Bob, and Ann")
+      listOrPair          two spells as a choice ("Mark or Thorns")
+      listOrLast          the rest before the last spell, as a choice
+      askPeople           how many players ("5 people")
 
-    TRANSLATORS: keep {names}, {spell}, {count}, {level}, {pet}, {name} and
-    {spells} exactly as written; Good to Go swaps in the missing players' names
-    (or how many), the buff or spell, the count, the level, the pet, the
-    whispered player's name and the buffs asked for. Keep "Opt Out" in English
-    in every language: it is the words a player whispers back, and Good to Go
-    listens for exactly those.
+    TRANSLATORS: keep %s and %d, and {names}, {spell}, {count}, {level}, {pet},
+    {name} and {spells}, exactly as written; Good to Go swaps in the missing
+    players' names (or how many), the buff or spell, the count, the level, the
+    pet, the whispered player's name and the buffs asked for. Keep "Opt Out"
+    in English in every language: it is the words a player whispers back, and
+    Good to Go listens for exactly those.
 ]]
 Data.MESSAGE_LANGUAGES = {
 	{
@@ -56,6 +64,12 @@ Data.MESSAGE_LANGUAGES = {
 		rankWatchTipDemon = "FYI, no biggie, but your {pet} used {spell}. There's a newer rank at level {level}. Grab its grimoire from a demon trainer and you'll be Good to Go.",
 		rankWatchOptOut = 'Not your thing? Reply "Opt Out" and I\'ll stop sending these.',
 		rankWatchOptOutDone = "Heard, I won't message you about this again!",
+		listSeparator = ", ",
+		listPair = "%s and %s",
+		listLast = "%s, and %s",
+		listOrPair = "%s or %s",
+		listOrLast = "%s, or %s",
+		askPeople = "%d people",
 	},
 	{
 		locale = "deDE",
@@ -72,6 +86,12 @@ Data.MESSAGE_LANGUAGES = {
 		rankWatchTipDemon = "Nur als Info, nichts Wildes, aber dein Dämon {pet} hat {spell} benutzt. Ab Stufe {level} gibt es einen neueren Rang. Hol dir das Grimoire beim Dämonenausbilder, und du bist Good to Go.",
 		rankWatchOptOut = 'Nicht dein Ding? Antworte mit "Opt Out", dann schicke ich dir keine mehr.',
 		rankWatchOptOutDone = "Verstanden, ich schreibe dich deswegen nicht mehr an!",
+		listSeparator = ", ",
+		listPair = "%s und %s",
+		listLast = "%s und %s",
+		listOrPair = "%s oder %s",
+		listOrLast = "%s oder %s",
+		askPeople = "%d Spieler",
 	},
 	{
 		locale = "esES",
@@ -88,6 +108,12 @@ Data.MESSAGE_LANGUAGES = {
 		rankWatchTipDemon = "Por cierto, nada grave, pero tu {pet} ha usado {spell}. Hay un rango más alto desde el nivel {level}. Hazte con su grimorio en un instructor de demonios y estarás Good to Go.",
 		rankWatchOptOut = '¿No te interesa? Responde "Opt Out" y dejaré de enviártelos.',
 		rankWatchOptOutDone = "Entendido, ¡no volveré a escribirte sobre esto!",
+		listSeparator = ", ",
+		listPair = "%s y %s",
+		listLast = "%s y %s",
+		listOrPair = "%s o %s",
+		listOrLast = "%s o %s",
+		askPeople = "%d personas",
 	},
 	{
 		locale = "esMX",
@@ -104,6 +130,12 @@ Data.MESSAGE_LANGUAGES = {
 		rankWatchTipDemon = "Oye, no pasa nada, pero tu {pet} usó {spell}. Hay un rango más alto desde el nivel {level}. Consigue su grimorio con un instructor de demonios y estarás Good to Go.",
 		rankWatchOptOut = '¿No te late? Responde "Opt Out" y ya no te los mando.',
 		rankWatchOptOutDone = "Entendido, ¡ya no te voy a escribir sobre esto!",
+		listSeparator = ", ",
+		listPair = "%s y %s",
+		listLast = "%s y %s",
+		listOrPair = "%s o %s",
+		listOrLast = "%s o %s",
+		askPeople = "%d personas",
 	},
 	{
 		locale = "frFR",
@@ -120,6 +152,12 @@ Data.MESSAGE_LANGUAGES = {
 		rankWatchTipDemon = "Pour info, rien de grave, mais ton démon ({pet}) a utilisé {spell}. Il y a un rang supérieur dès le niveau {level}. Prends son grimoire chez un maître des démons et tu seras Good to Go.",
 		rankWatchOptOut = 'Pas ton truc ? Réponds "Opt Out" et je n\'en enverrai plus.',
 		rankWatchOptOutDone = "Compris, je ne t'écrirai plus à ce sujet !",
+		listSeparator = ", ",
+		listPair = "%s et %s",
+		listLast = "%s et %s",
+		listOrPair = "%s ou %s",
+		listOrLast = "%s ou %s",
+		askPeople = "%d joueurs",
 	},
 	{
 		locale = "itIT",
@@ -136,6 +174,12 @@ Data.MESSAGE_LANGUAGES = {
 		rankWatchTipDemon = "Ehi, niente di grave, ma il tuo demone {pet} ha usato {spell}. C'è un grado più alto al livello {level}. Prendi il suo grimorio da un istruttore di demoni e sarai Good to Go.",
 		rankWatchOptOut = 'Non fa per te? Rispondi "Opt Out" e smetterò di mandarteli.',
 		rankWatchOptOutDone = "Ricevuto, non ti scriverò più per questo!",
+		listSeparator = ", ",
+		listPair = "%s e %s",
+		listLast = "%s e %s",
+		listOrPair = "%s o %s",
+		listOrLast = "%s o %s",
+		askPeople = "%d giocatori",
 	},
 	{
 		locale = "koKR",
@@ -152,6 +196,12 @@ Data.MESSAGE_LANGUAGES = {
 		rankWatchTipDemon = "참고로 소환하신 {pet}이(가) {spell}을(를) 썼는데, {level}레벨부터 상위 레벨이 있어요. 악마 조련사에게서 마법서를 구하시면 바로 Good to Go!",
 		rankWatchOptOut = '이런 팁이 필요 없으신가요? "Opt Out"이라고 답장하시면 더는 보내지 않을게요.',
 		rankWatchOptOutDone = "알겠어요, 이 일로 다시 연락하지 않을게요!",
+		listSeparator = ", ",
+		listPair = "%s, %s",
+		listLast = "%s, %s",
+		listOrPair = "%s 또는 %s",
+		listOrLast = "%s 또는 %s",
+		askPeople = "%d명",
 	},
 	{
 		locale = "ptBR",
@@ -168,6 +218,12 @@ Data.MESSAGE_LANGUAGES = {
 		rankWatchTipDemon = "Só um toque, nada demais, mas seu {pet} usou {spell}. Tem um grau mais novo no nível {level}. Pegue o grimório com um instrutor de demônios e você vai estar Good to Go.",
 		rankWatchOptOut = 'Não é a sua? Responda "Opt Out" e eu paro de mandar.',
 		rankWatchOptOutDone = "Entendido, não vou mais te mandar mensagem sobre isso!",
+		listSeparator = ", ",
+		listPair = "%s e %s",
+		listLast = "%s e %s",
+		listOrPair = "%s ou %s",
+		listOrLast = "%s ou %s",
+		askPeople = "%d pessoas",
 	},
 	{
 		locale = "ruRU",
@@ -184,6 +240,12 @@ Data.MESSAGE_LANGUAGES = {
 		rankWatchTipDemon = "Ваш {pet} применил {spell}, а с {level} ур. есть ранг выше. Купите гримуар у учителя демонов, и будете Good to Go.",
 		rankWatchOptOut = 'Не нужно? Ответьте "Opt Out", и я перестану их присылать.',
 		rankWatchOptOutDone = "Принято, больше не буду писать вам об этом!",
+		listSeparator = ", ",
+		listPair = "%s и %s",
+		listLast = "%s и %s",
+		listOrPair = "%s или %s",
+		listOrLast = "%s или %s",
+		askPeople = "%d чел.",
 	},
 	{
 		locale = "zhCN",
@@ -200,6 +262,12 @@ Data.MESSAGE_LANGUAGES = {
 		rankWatchTipDemon = "友情提示，没啥大不了的，你的{pet}刚才用的是{spell}，{level}级就有更新的等级了。去恶魔训练师那里买本魔典，马上就 Good to Go。",
 		rankWatchOptOut = '不需要这些提示？回复 "Opt Out"，我就不再发了。',
 		rankWatchOptOutDone = "收到，我不会再为这事给你发消息了！",
+		listSeparator = "、",
+		listPair = "%s和%s",
+		listLast = "%s和%s",
+		listOrPair = "%s或%s",
+		listOrLast = "%s或%s",
+		askPeople = "%d 名玩家",
 	},
 	{
 		locale = "zhTW",
@@ -216,6 +284,12 @@ Data.MESSAGE_LANGUAGES = {
 		rankWatchTipDemon = "小提醒，沒什麼大不了的，你的{pet}剛剛用的是{spell}，{level}級就有更新的等級了。去惡魔訓練師那裡買本魔典，馬上就 Good to Go。",
 		rankWatchOptOut = '不需要這些提示？回覆 "Opt Out"，我就不再傳了。',
 		rankWatchOptOutDone = "收到，我不會再為這件事傳訊息給你了！",
+		listSeparator = "、",
+		listPair = "%s和%s",
+		listLast = "%s和%s",
+		listOrPair = "%s或%s",
+		listOrLast = "%s或%s",
+		askPeople = "%d 名玩家",
 	},
 }
 

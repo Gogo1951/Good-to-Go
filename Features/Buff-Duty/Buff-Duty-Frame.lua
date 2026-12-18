@@ -280,7 +280,7 @@ function ns.RenderBuffDuty(sections, otherBuffs)
 		lastSignature = nil
 	end
 
-	local showKeyRow = not GetBindingKey(ns.BUFF_KEY_COMMAND)
+	local showKeyRow = ns.ShowsBuffDutyMacroRow()
 	local signature = Signature(sections, otherBuffs) .. (showKeyRow and "|?keyRow" or "")
 	if signature ~= lastSignature then
 		lastSignature = signature
@@ -711,10 +711,14 @@ function ns.CreateBuffDutyFrame()
 	title:SetHeight(0)
 
 	--[[
-	    A row above Options, flush with it, shown while Cast Next Buff has no
-	    key. A click opens the options panel holding Key Bindings, where Set Key
-	    is (OpenOptionsPanel refuses in combat). It goes away once a key is
-	    bound (UPDATE_BINDINGS asks for a redraw, Features/Key-Bindings.lua).
+	    Use Buff Duty Macro: a row above Options, flush with it. A click puts
+	    the Buff Duty macro on the cursor for a bar (ns.PickUpBuffDutyMacro).
+	    It shows until Cast Next Buff has a key or the macro is on a bar, while
+	    Show Macro Reminder is on (ns.ShowsBuffDutyMacroRow); UPDATE_BINDINGS
+	    asks for a redraw (Features/Key-Bindings.lua), as a bar change does.
+	    Like the window's other lines it lights only while the window is
+	    active (joined to the kit's focus rows below), and a click makes the
+	    window active as it hands over the macro.
 	]]
 	keyRow = Kit.AddWindowRow(content)
 	keyRow.left:SetText(GetColor("INFO") .. L["BUFF_DUTY_KEY_ROW"] .. "|r")
@@ -722,7 +726,8 @@ function ns.CreateBuffDutyFrame()
 	keyRow:EnableMouse(true)
 	keyRow:RegisterForClicks("LeftButtonUp")
 	keyRow:SetScript("OnClick", function()
-		ns:OpenOptionsPanel("General")
+		Kit.FocusWindow(content)
+		ns.PickUpBuffDutyMacro()
 	end)
 	keyRow:Hide()
 
@@ -746,6 +751,10 @@ function ns.CreateBuffDutyFrame()
 		ns.ClickBuffDutyLine(self)
 	end)
 	ns.GoldBorderWhenActive(content)
+	-- The kit lights its focus rows only while the window is active; the macro row has no flyout, so it joins them here.
+	local focusRows = content.menuKitFocus.rows
+	focusRows[#focusRows + 1] = keyRow
+	keyRow.highlight:SetAlpha(Kit.IsWindowActive(content) and 1 or 0)
 	-- The kit shows its edge as the window turns active and hides it as it goes inactive.
 	local edge = content.menuKitFocus.edge
 	edge:HookScript("OnShow", ShowOptionsWhenActive)

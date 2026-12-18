@@ -848,6 +848,7 @@ local function OptionsEntries()
 		right = tostring(Settings().fontSize),
 		submenu = "fontsize",
 	}
+	entries[#entries + 1] = SettingToggle("macroReminder", L["BUFF_DUTY_MENU_MACRO_REMINDER"])
 	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = { kind = "separator" }
 	entries[#entries + 1] = {

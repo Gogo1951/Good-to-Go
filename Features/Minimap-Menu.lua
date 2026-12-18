@@ -282,7 +282,7 @@ local function AddBuffDuty(entries)
 	if paused then
 		entries[#entries + 1] = { kind = "note", left = L["MENU_BUFF_DUTY_PAUSED_NOTE"] }
 	end
-	-- Paladins start unticked under Classes, so a Paladin's window never comes while the switch reads On.
+	-- A Paladin who unticked their class under Classes never gets the window while the switch reads On.
 	local _, class = UnitClass("player")
 	if enabled and class == "PALADIN" and not ns.IsBuffDutyTrackingForClass() then
 		entries[#entries + 1] = { kind = "note", left = L["MENU_BUFF_DUTY_PALADIN_NOTE"] }

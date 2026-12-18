@@ -16,7 +16,7 @@ local Kit = ns.OptionsKit
     panel repaints as it arrives.
 
     Its Show in Buff Duty switch is twinned on the Buff Duty panel with the
-    window's other rows.
+    window's other rows. While it's off, everything under it hides.
 ]]
 
 -- The two hand columns share the control column, so they sit where a dropdown would.
@@ -210,12 +210,10 @@ function ns.BuildBuffDutyWeaponBuffsOptions()
 		end
 	end
 
-	-- With Buff Duty on, the line names this page's own switch, Show in Buff Duty, above, while that is off.
-	ns.AddFeatureOffLine(options.args, "buffWindow.enabled", {
-		isOn = function()
-			return Settings().weaponEnabled
-		end,
-		name = "BUFF_DUTY_WEAPON_ENABLE",
-	})
+	ns.AddFeatureOffLine(options.args, "buffWindow.enabled")
+	-- With this page's Show in Buff Duty off, only the intro, the Buff Duty off line and the switch show.
+	Kit.HideAllExcept(options.args, function()
+		return not Settings().weaponEnabled
+	end, { "descIntro", "spaceIntro", "featureOff", "featureOffSpace", "rowOn" })
 	return options
 end

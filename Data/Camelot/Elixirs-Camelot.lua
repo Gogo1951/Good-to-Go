@@ -105,7 +105,7 @@ ns.ELIXIR_BUFF_IDS = {
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
+	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
 
 Notes
 	- What counts as being flasked, for the Readiness Report's Flask or 2x Elixirs check (Features/Readiness-Report/Readiness-Report-Probes.lua): a flask, OR two different elixirs. Two different elixirs is the whole test, and it is enough because the client enforces the rest: from TBC on, a character may carry one battle and one guardian elixir at a time, so any two elixir auras up together are already one of each. The report reads only whether a buff is listed, never its group.
@@ -177,6 +177,9 @@ wago.tools
 	https://wago.tools/db2/SpellName?build=1.60.1.71309
 	https://wago.tools/db2/Item?build=1.60.1.71346
 	https://wago.tools/db2/SpellName?build=1.60.1.71346
+	https://wago.tools/db2/Item?build=1.60.1.71542
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71542
+	https://wago.tools/db2/SpellName?build=1.60.1.71542
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Forever/foreverItemDB.lua

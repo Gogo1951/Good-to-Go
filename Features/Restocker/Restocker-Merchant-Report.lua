@@ -18,7 +18,7 @@ local COPPER_PER_GOLD = ns.COPPER_PER_GOLD
 ]]
 function ns.BuildOutOfGoldLine(settings, money)
 	if settings.goldReserve and (money or 0) <= (settings.goldReserveAmount or 0) * COPPER_PER_GOLD then
-		local reserve = settings.goldReserveAmount .. ns.GOLD_ICON
+		local reserve = ns.ChatMoney(settings.goldReserveAmount * COPPER_PER_GOLD)
 		return string.format(L["RESTOCKER_OUT_OF_GOLD_RESERVE"], reserve)
 	end
 	return L["RESTOCKER_OUT_OF_GOLD"]
@@ -43,7 +43,7 @@ function ns.BuildRestockSummaryLine(ordersFilled, ordersPartlyFilled, purchased,
 	end
 	if #purchased > 0 then
 		local items = ns.JoinNames(purchased)
-		sentences[#sentences + 1] = string.format(L["RESTOCKER_PURCHASED"], items, ns.CurrencyReplenish.Money(cost))
+		sentences[#sentences + 1] = string.format(L["RESTOCKER_PURCHASED"], items, ns.ChatMoney(cost))
 	end
 	local line = sentences[1]
 	for i = 2, #sentences do

@@ -179,6 +179,8 @@ function ns.CreateRestockColumnHeader(parent, scrollFrame)
 		ns.SetRestockControlClick(button, function(self)
 			ns.OpenRestockColumnMenu(column, self)
 		end)
+		-- Lights under the cursor only while the window is active (Restocker-Window-Frame.lua).
+		ns.GateRestockHighlight(button)
 		return button
 	end)
 

@@ -6,7 +6,7 @@ local FOOTER_HEIGHT, FRAME_BORDER = ns.SPELLBOOK_FOOTER_HEIGHT, ns.SPELLBOOK_FRA
 local COLUMN_TOP, COLUMN_SIDE = ns.SPELLBOOK_COLUMN_TOP, ns.SPELLBOOK_COLUMN_SIDE
 local INK = ns.INK_COLOR
 
-local BUTTON_HEIGHT, LINE_GAP = 22, 8
+local BUTTON_HEIGHT, LINE_GAP = 24, 8
 local TRAIN_ALL_HEIGHT, TRAIN_ALL_GAP = 32, 16 -- the band, and the space between it and the columns
 
 local function nop() end
@@ -198,7 +198,7 @@ function ns.BuildWhatsNextControls(page, model, Layout, SourceLabel)
 		end
 		page.UpdateSortLabel()
 		if options then
-			sortButton:SetPoint("RIGHT", options, "LEFT", -8, 0)
+			sortButton:SetPoint("RIGHT", options, "LEFT", -16, 0)
 		else
 			sortButton:SetPoint("RIGHT", page, "TOPRIGHT", -ns.MenuKit.WINDOW_EDGE, rowY)
 		end

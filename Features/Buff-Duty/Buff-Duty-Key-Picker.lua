@@ -127,18 +127,26 @@ end
     Ward), ready or not. The key is for buffs you can cast again and again,
     so one with a cooldown is left to its icon. An item's cooldown is the
     item's, not its spell's, so an item says so itself (a Soulstone's
-    hasCooldown). GetSpellBaseCooldown's first return already leaves the
-    global cooldown out, so anything above zero is the spell's own.
+    hasCooldown). A cooldown no longer than the spell's own global cooldown
+    (Shadowform's 1.5 seconds on WoW Forever, by a player's report, issue
+    119) holds nothing up past the next cast, so it doesn't count; Readiness
+    still waits it out.
 ]]
 local function HasCooldown(spec)
 	if spec.itemId then
 		return spec.hasCooldown or false
 	end
-	if not spec.spellId then
+	if not spec.spellId or not GetSpellBaseCooldown then
 		return false
 	end
-	local milliseconds = GetSpellBaseCooldown and GetSpellBaseCooldown(spec.spellId)
-	return ns.IsPlain(milliseconds) and milliseconds and milliseconds > 0 or false
+	local milliseconds, globalMilliseconds = GetSpellBaseCooldown(spec.spellId)
+	if not (ns.IsPlain(milliseconds) and milliseconds) then
+		return false
+	end
+	if not (ns.IsPlain(globalMilliseconds) and globalMilliseconds) then
+		globalMilliseconds = 0
+	end
+	return milliseconds > globalMilliseconds
 end
 
 local function ManaCost(spellId)
@@ -260,10 +268,10 @@ BuffDuty.GroupChoices = GroupChoices
       2. Asking your target for their buffs (a whisper, so it costs no cast,
          and goes out with the same press's cast: PickNext).
       3. Your own casts: the buffs you can give your target, Return the
-         Favor, your self-buffs, then each party -- your target's first --
-         with its group buffs (GroupChoices) and then its members' single
-         ones, less those a group buff covers. Shadowform comes last of
-         all (castLast).
+         Favor, then each party -- your target's first -- with its group
+         buffs (GroupChoices) and then its members' single ones, less those
+         a group buff covers, then your self-buffs. Shadowform and the
+         druid forms come last of all (castLast).
       4. Scrolls.
       5. Weapon buffs: main hand's row, then off hand's, best first.
       6. Elixirs, then Other Buffs (Winterfall Firewater).
@@ -357,31 +365,8 @@ local function Candidates(sections, now)
 		end
 	end)
 	Each("favor", AddRows)
-	-- Self-Buffs' type lines in the order the buffs were built, as when they shared one line.
-	Each("self", function(section)
-		for _, spec in ipairs(section.icons) do
-			if not spec.castLast then
-				Add(spec)
-			end
-		end
-		local typed = {}
-		for _, row in ipairs(section.rows) do
-			if row.selfType then
-				for _, spec in ipairs(row.icons) do
-					if not spec.castLast then
-						typed[#typed + 1] = spec
-					end
-				end
-			end
-		end
-		table.sort(typed, function(a, b)
-			return a.column < b.column
-		end)
-		for _, spec in ipairs(typed) do
-			Add(spec)
-		end
-	end)
 
+	-- Party buffs before your self-buffs: they cost more and reach more people, and a self-buff is cheap to put back after a drink.
 	local function AddParty(section)
 		local chosen, covered = GroupChoices(section, now)
 		for _, spec in ipairs(chosen) do
@@ -410,6 +395,31 @@ local function Candidates(sections, now)
 	Each("party", function(section)
 		if section.subgroup ~= targetSubgroup then
 			AddParty(section)
+		end
+	end)
+
+	-- Self-Buffs: every type's icons together, in the order the buffs were built (their columns), not line by line.
+	Each("self", function(section)
+		for _, spec in ipairs(section.icons) do
+			if not spec.castLast then
+				Add(spec)
+			end
+		end
+		local typed = {}
+		for _, row in ipairs(section.rows) do
+			if row.selfType then
+				for _, spec in ipairs(row.icons) do
+					if not spec.castLast then
+						typed[#typed + 1] = spec
+					end
+				end
+			end
+		end
+		table.sort(typed, function(a, b)
+			return a.column < b.column
+		end)
+		for _, spec in ipairs(typed) do
+			Add(spec)
 		end
 	end)
 

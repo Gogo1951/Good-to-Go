@@ -7,9 +7,9 @@ local GetColor = ns.GetColor
 -- Print Outs (Player Only)
 --------------------------------------------------------------------------------
 
--- The "Good to Go // " brand that opens every print: the Full Name, never the Short Name.
+-- The "GtG // " brand that opens every print: the Short Name.
 local function GetPrintPrefix()
-	return GetColor("INFO") .. L["ADDON_TITLE"] .. "|r " .. GetColor("SEPARATOR") .. "//" .. "|r "
+	return GetColor("INFO") .. L["ADDON_SHORT_NAME"] .. "|r " .. GetColor("SEPARATOR") .. "//" .. "|r "
 end
 
 --[[
@@ -208,8 +208,22 @@ local function JoinNames(names, pairFormat, lastFormat)
 end
 ns.JoinNames = JoinNames
 
-local function JoinChoices(names)
-	return JoinNames(names, "LIST_OR_PAIR_FORMAT", "LIST_OR_LAST_FORMAT")
+--[[
+    The same joins for what goes out to other players, in the Send Messages In
+    language's own words (Data.MESSAGE_LANGUAGES) rather than the client's.
+]]
+local function JoinSent(names, pairField, lastField)
+	if #names == 1 then
+		return names[1]
+	elseif #names == 2 then
+		return ns.GetDefaultMessage(pairField or "listPair"):format(names[1], names[2])
+	end
+	local head = table.concat(names, ns.GetDefaultMessage("listSeparator"), 1, #names - 1)
+	return ns.GetDefaultMessage(lastField or "listLast"):format(head, names[#names])
+end
+
+local function JoinSentChoices(names)
+	return JoinSent(names, "listOrPair", "listOrLast")
 end
 
 -- Whether an ask counts its players rather than naming them: past ASK_MAX_NAMES, or without a name for each.
@@ -231,7 +245,7 @@ function ns:BuildBuffRequestMessage(names, count, link)
 	elseif count == 1 then
 		field, values.names = "partyAskOne", names[1]
 	else
-		values.names = JoinNames(names)
+		values.names = JoinSent(names)
 	end
 	return SignOff(FillTokens(ns.GetDefaultMessage(field), values))
 end
@@ -288,9 +302,9 @@ function ns.FillBuffAskWhisper(template, names, count, link)
 		values.count = count
 	end
 	if AsksByCount(names, count) then
-		values.names = L["BUFF_DUTY_OTHERS_ASK_PEOPLE"]:format(count)
+		values.names = ns.GetDefaultMessage("askPeople"):format(count)
 	else
-		values.names = JoinNames(names)
+		values.names = JoinSent(names)
 	end
 	return SignOff(FillTokens(template, values))
 end
@@ -302,7 +316,7 @@ function ns:BuildBuffAskWhisper(template, names, count, link)
 end
 
 function ns.FillBuffAskTargetWhisper(template, name, spells)
-	local joined = spells and spells[1] and JoinChoices(spells) or ""
+	local joined = spells and spells[1] and JoinSentChoices(spells) or ""
 	return SignOff(FillTokens(template, { name = name or "", spells = joined }))
 end
 

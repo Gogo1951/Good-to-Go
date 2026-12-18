@@ -131,6 +131,7 @@ local function MerchantSlotItemID(index)
 	local itemID = ns.GetMerchantItemID(index)
 	return itemID or (link and tonumber(link:match("item:(%d+)"))), link
 end
+ns.MerchantSlotItemID = MerchantSlotItemID
 
 --------------------------------------------------------------------------------
 -- All or Nothing Reagents
@@ -340,6 +341,60 @@ function NewPurchaseOrder(amount, itemID)
 	}
 end
 
+--[[
+    Neither the purse nor the bags change until the server answers, which is after a
+    whole run has been sent, so both are read once here and spent down as purchases go
+    out. That is what keeps a run from ordering what the player cannot pay for or
+    carry, and then counting it as bought.
+
+    The Gold Reserve comes off the top, so a run can spend only what sits above
+    it, at every level. A purse already at or below the reserve leaves nothing,
+    which pauses buying at every vendor until the player is richer, while the bank
+    restock, which costs nothing, carries on.
+]]
+local function NewMerchantBudget(settings, startingMoney)
+	local budget = { money = startingMoney, space = ns.NewBagSpace(ns.restockPlayerBags) }
+	if settings.goldReserve then
+		local reserve = settings.goldReserveAmount * COPPER_PER_GOLD
+		budget.money = math.max(0, budget.money - reserve)
+	end
+	return budget
+end
+
+-- Buys every slot on the orders against the budget, then waits for the buys to land and reports them.
+local function SendMerchantRun(settings, purchaseOrders)
+	local startingMoney = GetMoney()
+	local budget = NewMerchantBudget(settings, startingMoney)
+
+	for i = 1, GetMerchantNumItems() do
+		PurchaseMerchantItem(i, purchaseOrders, budget)
+	end
+
+	ns.AwaitMerchantRun({
+		orders = purchaseOrders,
+		outOfGold = budget.outOfGold,
+		outOfSpace = budget.outOfSpace,
+		settings = settings,
+		startingMoney = startingMoney,
+		waiters = {},
+	})
+	return budget
+end
+
+--[[
+    A one-off buy of an item that isn't on the Restock List: the substitute food
+    the player just said yes to (Restocker-Substitute-Food.lua). It is a run of
+    its own, so it obeys the Gold Reserve and bag space and prints its own summary.
+]]
+function ns.BuyFromMerchant(itemID, amount)
+	local settings = ns.restockSettings
+	if not (ns.merchantIsOpen and settings and itemID and amount and amount > 0) then
+		return
+	end
+	ns.ReportPendingMerchantRun()
+	SendMerchantRun(settings, { [itemID] = NewPurchaseOrder(amount, itemID) })
+end
+
 function ns.RestockFromMerchant()
 	local settings = ns.restockSettings
 	if CountTableItems(settings.lists[settings.currentList]) == 0 then
@@ -390,39 +445,12 @@ function ns.RestockFromMerchant()
 		UpdatePurchaseOrdersWithCraftingReagents(purchaseOrders, reagentID, toBuy)
 	end
 
-	--[[
-	    Neither the purse nor the bags change until the server answers, which is after this
-	    whole run has been sent, so both are read once here and spent down as purchases go
-	    out. That is what keeps the run from ordering what the player cannot pay for or
-	    carry, and then counting it as bought.
-	]]
-	local startingMoney = GetMoney()
-	local budget = { money = startingMoney, space = ns.NewBagSpace(ns.restockPlayerBags) }
+	local budget = SendMerchantRun(settings, purchaseOrders)
 
-	--[[
-	    The Gold Reserve comes off the top, so the run can spend only what sits
-	    above it, at every level. A purse already at or below the reserve leaves
-	    nothing, which pauses buying at every vendor until the player is richer, while the bank
-	    restock, which costs nothing, carries on.
-	]]
-	if settings.goldReserve then
-		local reserve = settings.goldReserveAmount * COPPER_PER_GOLD
-		budget.money = math.max(0, budget.money - reserve)
+	-- A food on the list this vendor doesn't sell: offer one it does, once the run has reported.
+	if not budget.outOfGold then
+		ns.OfferSubstituteFood(purchaseOrders)
 	end
-
-	for i = 1, GetMerchantNumItems() do
-		PurchaseMerchantItem(i, purchaseOrders, budget)
-	end
-
-	local run = {
-		orders = purchaseOrders,
-		outOfGold = budget.outOfGold,
-		outOfSpace = budget.outOfSpace,
-		settings = settings,
-		startingMoney = startingMoney,
-		waiters = {},
-	}
-	ns.AwaitMerchantRun(run)
 end
 
 --------------------------------------------------------------------------------
@@ -454,6 +482,7 @@ function ns.OnRestockerMerchantClosed()
 	ns.merchantIsOpen = false
 	ns.merchantBuyingSkipped = false
 	ns.ResetMerchantRestockThrottle()
+	ns.EndSubstituteFoodVisit()
 	if merchantWasOpen then
 		ns.HideRestockWindowAfterVisit()
 	end
@@ -471,4 +500,5 @@ end
 function ns.EndRestockMerchantVisit()
 	ns.merchantIsOpen = false
 	ns.merchantBuyingSkipped = false
+	ns.EndSubstituteFoodVisit()
 end

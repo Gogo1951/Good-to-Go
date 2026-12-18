@@ -161,7 +161,7 @@ ns.FOOD_AND_WATER = {
 	[3727] = { 1, 0, 530, 0, 0, nil, nil, 15, 125, 20, 0 }, -- Hot Lion Chops
 	[13929] = { 1, 0, 2065, 0, 0, nil, nil, 35, 10, 20, 0 }, -- Hot Smoked Bass
 	[13851] = { 1, 0, 841, 0, 0, nil, nil, 25, 312, 20, 0 }, -- Hot Wolf Ribs
-	[249796] = { 0, 0, 1673, 0, 0, nil, nil, 45, 150, 20, 0 }, -- Hyjal Berries
+	[249796] = { 0, 0, 1673, 0, 0, nil, nil, 45, 100, 20, 0 }, -- Hyjal Berries
 	[18300] = { 0, 0, 0, 0, 5048, nil, nil, 55, 200, 20, 0 }, -- Hyjal Nectar
 	[1179] = { 0, 0, 0, 0, 546, nil, nil, 5, 6, 20, 0 }, -- Ice Cold Milk
 	[12212] = { 1, 0, 1338, 0, 0, nil, nil, 35, 300, 20, 0 }, -- Jungle Stew
@@ -334,7 +334,7 @@ ns.FOOD_AND_WATER = {
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
+	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
 
 Notes
 	- Every food and drink this client knows that restores health or mana while seated, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Food and Water macros and the buff-food choices.
@@ -419,6 +419,9 @@ wago.tools
 	https://wago.tools/db2/SpellEffect?build=1.60.1.71346
 	https://wago.tools/db2/SpellMisc?build=1.60.1.71346
 	https://wago.tools/db2/SpellDuration?build=1.60.1.71346
+	https://wago.tools/db2/Item?build=1.60.1.71542
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71542
+	https://wago.tools/db2/SpellName?build=1.60.1.71542
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Forever/foreverItemDB.lua

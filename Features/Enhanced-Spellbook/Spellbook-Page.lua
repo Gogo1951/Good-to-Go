@@ -21,7 +21,7 @@ local SpellbookPageCategories = ns.SpellbookPageCategories
 	the controls start at the plate's body top; FRAME_BORDER is the plate's text edge less the 8 the footer's
 	controls keep below them.
 ]]
-local TITLE_HEIGHT, CONTROLS_HEIGHT = ns.MenuKit.WINDOW_BODY_TOP - 8, 32
+local TITLE_HEIGHT, CONTROLS_HEIGHT = ns.MenuKit.WINDOW_BODY_TOP - 8, 44
 local FOOTER_HEIGHT, FRAME_BORDER = 32, ns.MenuKit.WINDOW_EDGE - 8
 local PARCHMENT_SIDE = 8
 local PAGER_HEIGHT = 32

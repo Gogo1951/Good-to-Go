@@ -258,6 +258,9 @@ function BuffDuty.AddSelfSection(sections)
 		elseif buff.mageScrolls then
 			if BuffDuty.RowShows("mageScrolls") then
 				BuffDuty.AddMageScrollIcons(buff, mageScrolls)
+				missing.mageScrolls = BuffDuty.RowOut("mageScrolls")
+					and not mageScrolls[1]
+					and BuffDuty.MageScrollsMissing()
 			end
 		elseif buff.elixirs then
 			if BuffDuty.RowShows("elixirs") then

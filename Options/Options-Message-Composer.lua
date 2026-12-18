@@ -41,8 +41,7 @@ local GetColor = ns.GetColor
 local LABEL_WIDTH = 0.9
 local MARKER_WIDTH = 0.15
 local SIGN_OFF_WIDTH = 0.35
-local RESET_WIDTH = 0.5
-local INPUT_WIDTH = ns.OPTIONS_ROW_WIDTH - LABEL_WIDTH - MARKER_WIDTH - SIGN_OFF_WIDTH - RESET_WIDTH
+local INPUT_WIDTH = ns.OPTIONS_ROW_WIDTH - LABEL_WIDTH - MARKER_WIDTH - SIGN_OFF_WIDTH
 -- The hint rows' first cell spans the label and the marker, so their second starts under the box.
 local HINT_INDENT = LABEL_WIDTH + MARKER_WIDTH
 local TEST_WIDTH = 1.0
@@ -101,21 +100,6 @@ local function DefineMessageRows(args, spec, message, key, order)
 		hidden,
 		L["WHISPER_SIGN_OFF_DESCRIPTION"]
 	)
-	args[key .. "Reset"] = {
-		type = "execute",
-		name = L["OPTIONS_RESET"],
-		desc = L["WHISPER_TEXT_RESET_DESCRIPTION"],
-		width = RESET_WIDTH,
-		order = order + 0.04,
-		hidden = hidden,
-		disabled = function()
-			return Text() == ns.GetDefaultMessage(message.field)
-		end,
-		func = function()
-			ns.SetMessageText(message.field, nil)
-			ns.RefreshSettings()
-		end,
-	}
 
 	-- A blank cell holds the tokens line clear of the label column.
 	if message.tokens then
@@ -131,6 +115,21 @@ local function DefineMessageRows(args, spec, message, key, order)
 			hidden = hidden,
 		}
 	end
+
+	-- Reset on a row of its own, under the tokens line when there is one, as every other Reset sits.
+	args[key .. "ResetSpace"] = Kit.Spacer(order + 0.053, hidden)
+	args[key .. "Reset"] = Kit.ResetRow(
+		order + 0.055,
+		hidden,
+		L["WHISPER_RESET_FORMAT"]:format(message.label),
+		L["WHISPER_TEXT_RESET_DESCRIPTION"],
+		function()
+			return Text() == ns.GetDefaultMessage(message.field)
+		end,
+		function()
+			ns.SetMessageText(message.field, nil)
+		end
+	)
 
 	-- Past the ceiling, measured in bytes: say what goes out instead.
 	local function FitsHidden()

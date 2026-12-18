@@ -8,10 +8,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The add-on has two names. ADDON_TITLE, the full name, is for the front
-    of every chat print ("Good to Go // ...") and anywhere the add-on is
-    talked about; ADDON_SHORT_NAME is for window titles ("Restock List //
-    GtG"), tooltip and menu lines, and the end of every sent message
+    The add-on has two names. ADDON_TITLE, the full name, is for anywhere
+    the add-on is talked about; ADDON_SHORT_NAME is for the front of every
+    chat print ("GtG // ..."), window titles ("Restock List // GtG"),
+    tooltip and menu lines, and the end of every sent message
     ("... // GtG"). Both are proper nouns and stay as written in every
     locale, as does the full name inside any sentence below.
 ]]
@@ -275,9 +275,9 @@ L["MENU_OPTIONS"] = "GtG 选项"
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
 L["MENU_BUFF_DUTY_PAUSED"] = "已暂停"
 L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "已暂停，直到你加入队伍、重新登录、重载界面或点击切换。"
--- Buff Duty's block on a Paladin while Paladin is unticked under Classes, as it starts so Buff Duty and the Pally Power add-on don't overlap.
+-- Buff Duty's block on a Paladin while Paladin is unticked under Classes.
 L["MENU_BUFF_DUTY_PALADIN_NOTE"] =
-	"圣骑士默认关闭，以免与 Pally Power 重叠。要显示它，请在所有增益值班设置的职业下勾选圣骑士。"
+	"圣骑士已关闭。要显示它，请在所有增益值班设置的职业下勾选圣骑士。"
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
 L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
@@ -543,25 +543,26 @@ L["OPTIONS_RESTOCKER_ENABLE"] = "启用 Restocker"
 -- The label before a panel's Example line, which shows a chat print as it will arrive.
 L["SAMPLE_EXAMPLE"] = "示例"
 
--- A Reset button, which puts the settings it sits under, or the whisper box beside it, back to their defaults.
+-- A Reset button, which puts the settings it sits under, or the whisper box above it, back to their defaults.
 L["OPTIONS_RESET"] = "重置"
 -- Reset Position: a window's row on its own panel; the button puts the window back where it first appears.
 L["OPTIONS_RESET_POSITION"] = "重置位置"
 L["OPTIONS_RESET_POSITION_DESCRIPTION"] = "将窗口放回它最初出现的位置。"
 L["OPTIONS_FEATURE_OFF_STATUS"] = "%s已关闭，因此这些设置不会生效。它的开关在%s页面上。"
-L["OPTIONS_SWITCH_OFF_HERE"] = "%s已关闭，因此这些设置不会生效。"
 
 --[[
     The whisper composer around every whisper a player words themselves, on the Buff Duty and Rank Watch
-    panels: the language they go out in, the caption and Reset button (OPTIONS_RESET) beside each box, the
-    tooltip on the marker and the "// GtG" either side of it, the line shown when a whisper is too long, and the
-    test button.
+    panels: the language they go out in, the caption beside each box, the Reset row under it (its caption
+    WHISPER_RESET_FORMAT, its button OPTIONS_RESET), the tooltip on the marker and the "// GtG" either side of
+    it, the line shown when a whisper is too long, and the test button.
     The whispers' default text lives in Data/Message-Languages.lua, not here.
 ]]
 L["SEND_MESSAGES_IN"] = "消息发送语言"
 L["SEND_MESSAGES_IN_DESCRIPTION"] =
 	"设置 Good to Go 密语其他玩家时使用的语言。选择其他语言会换成该语言的默认文本，除非你写了自己的文本。"
 L["WHISPER_TEXT"] = "密语内容"
+-- TRANSLATORS: the caption of a whisper's Reset row; %s is that whisper's caption ("Reset Whisper Message").
+L["WHISPER_RESET_FORMAT"] = "重置%s"
 L["WHISPER_TEXT_RESET_DESCRIPTION"] = "将此密语恢复为发送语言的默认文本。"
 L["WHISPER_SIGN_OFF_DESCRIPTION"] =
 	"附加在 Good to Go 发送的每条密语后，让其他玩家知道这是插件发出的。"
@@ -929,7 +930,7 @@ L["OPTIONS_RESTOCKER_LOW_THRESHOLD_DESCRIPTION"] =
 	"物品数量低于补货清单要求的这一比例时算快用完，一个都没有时算已用完。高于此比例的物品不会提及。"
 L["OPTIONS_RESTOCKER_REMIND"] = "启用城镇补货提醒"
 L["OPTIONS_RESTOCKER_REMIND_DESCRIPTION"] =
-	"当补货清单中有物品快用完或已用完，且你抵达旅店或城市，或登录时已身处其中，在聊天中输出提醒。"
+	"当补货清单中有物品快用完或已用完，且你抵达城市或城镇，或登录时已身处其中，在聊天中输出提醒。"
 L["OPTIONS_RESTOCKER_MERCHANT_REMIND"] = "启用商人补货提醒"
 L["OPTIONS_RESTOCKER_MERCHANT_REMIND_DESCRIPTION"] =
 	"关闭商人窗口时，报告仍快用完或已用完的物品。"
@@ -940,13 +941,41 @@ L["OPTIONS_RESTOCKER_BANK_REMIND_DESCRIPTION"] = "关闭银行时，报告仍快
     The Gold Reserve: the floor the merchant restock never spends below. The
     dropdown beside it writes each amount as a number and the gold coin, so
     its values have no strings; AMOUNT_DESCRIPTION is its hover text. HEADER
-    and SECTION_DESCRIPTION head its section.
+    and SECTION_DESCRIPTION head its section, and HEADER is also the
+    dropdown's hover title.
 ]]
 L["OPTIONS_RESTOCKER_GOLD_RESERVE_HEADER"] = "金币储备"
 L["OPTIONS_RESTOCKER_GOLD_RESERVE_SECTION_DESCRIPTION"] = "预留一部分金币，向商人购买时绝不动用。"
 L["OPTIONS_RESTOCKER_GOLD_RESERVE"] = "启用金币储备"
 L["OPTIONS_RESTOCKER_GOLD_RESERVE_DESCRIPTION"] = "补货永远不会花掉你在此预留的金币。"
 L["OPTIONS_RESTOCKER_GOLD_RESERVE_AMOUNT_DESCRIPTION"] = "设置补货始终为你保留的金币数量。"
+
+--[[
+    Substitute Food: at a merchant without a food on the Restock List, one
+    popup offers a food it does sell (Restocker-Substitute-Food.lua). In
+    QUESTION the first %s is the missing foods joined with "or", the second
+    the substitute and its count as RESTOCKER_PURCHASED_ITEM writes it. HEADER
+    and SECTION_DESCRIPTION head its section on the Restocker page.
+]]
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"] = "替代食物"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_SECTION_DESCRIPTION"] =
+	"商人不出售你补货清单上的某种食物时，提议购买他出售的其他食物。"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD"] = "提供替代品"
+-- The switch's dropdown: how few of the missing food the bags hold before it asks. %d is the count.
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_UNDER"] = "剩余少于%d个时"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_UNDER_ONE"] = "剩余少于%d个时"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_THRESHOLD_DESCRIPTION"] =
+	"仅当缺少的食物剩余少于此数量时才询问。"
+-- The child switch under it: buy the substitute without the popup.
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"] = "始终购买替代品"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"] = "不询问，直接购买替代食物。"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION"] =
+	"当商人不出售你补货清单上的食物时，询问是否购买其他食物。"
+L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "这个商人不出售%s。改为购买%s吗？"
+L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "购买"
+L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "暂不"
+-- The popup's gray line under its two switches: where else they live.
+L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "也可在 选项 > Restocker 中设置"
 
 --[[
     How much each reminder says. Simple is the headline alone; Verbose adds a
@@ -1297,7 +1326,7 @@ L["RESTOCKER_STOPPED_ERROR"] = "补货因错误而停止。%s"
 ]]
 L["RESTOCKER_REAGENTS_SKIPPED"] =
 	"这个商人没有出售你的毒药所需的全部材料。跳过购买这些材料。"
--- Printed on reaching an inn or a city while something on the Restock List is low or out. %s is the counts sentence (RESTOCKER_LOW_ONE and the rest, below).
+-- Printed on reaching a city or a town while something on the Restock List is low or out. %s is the counts sentence (RESTOCKER_LOW_ONE and the rest, below).
 L["RESTOCKER_TOWN_REMINDER"] = "在城里的时候记得补货！%s"
 
 --[[
@@ -2051,6 +2080,8 @@ L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
 L["BUFF_DUTY_MENU_FONT"] = "字体"
 L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "游戏默认"
 L["BUFF_DUTY_MENU_FONT_SIZE"] = "字体大小"
+-- The Options menu's switch for the window's Use Buff Duty Macro row (BUFF_DUTY_KEY_ROW).
+L["BUFF_DUTY_MENU_MACRO_REMINDER"] = "显示宏提醒"
 --[[
     The window's category menus, each opened by its category line's arrow:
     When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
@@ -2128,8 +2159,14 @@ L["BUFF_KEY_MOVING_ON"] = "转向 %s。"
 L["BUFF_DUTY_PVP_FLAGGED"] =
 	'已跳过 %s，该玩家已开启 PvP。要仍为其施放增益，请开启"为已开启 PvP 的玩家施放增益"。'
 L["BUFF_KEY_OFF"] = "增益值班已关闭。"
--- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; a click opens Key Bindings in Options. One row that never wraps.
-L["BUFF_DUTY_KEY_ROW"] = "绑定施放下一个增益"
+--[[
+    The Buff Duty window's row above Options, shown until the Cast Next Buff key (BUFF_KEY) has a key or the Buff
+    Duty macro is on a bar; a click picks the macro up to put on a bar. One row that never wraps.
+]]
+L["BUFF_DUTY_KEY_ROW"] = "使用增益值班宏"
+-- Printed when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
+L["BUFF_KEY_MACRO_SLOTS_FULL"] =
+	"你的通用宏已满，因此无法创建宏 %s。删除一个不再使用的宏，然后再次点击。"
 
 --------------------------------------------------------------------------------
 -- Spellbook
@@ -2230,8 +2267,8 @@ L["CONDITIONALS_HINT"] = "从上到下检查；第一个满足的条件会施放
 L["CONDITIONALS_OTHERWISE"] = "否则"
 -- TRANSLATORS: joins a row's two conditions ("Spec 2 and Alt Held").
 L["CONDITIONALS_AND"] = "且"
-L["CONDITIONALS_AND_MENU"] = "添加第二个条件"
-L["CONDITIONALS_DROP_SECOND"] = "移除此条件"
+L["CONDITIONALS_AND_ADD"] = "+ 且"
+L["CONDITIONALS_DROP_SECOND_DESCRIPTION"] = "移除第二个条件。"
 L["CONDITIONALS_ADD"] = "+ 添加条件"
 L["CONDITIONALS_ADD_DESCRIPTION"] = "在底部添加一行。先选择它的条件，再选择它施放的法术。"
 L["CONDITIONALS_ADD_LIMIT"] =
@@ -2318,8 +2355,6 @@ L["CAST_SEQUENCE_RESET_CTRL"] = "按住 Ctrl"
 L["CAST_SEQUENCE_RESET_ALT"] = "按住 Alt"
 L["CAST_SEQUENCE_RESET_SECONDS_MENU"] = "闲置秒数"
 L["CAST_SEQUENCE_RESET_SECONDS_OFF"] = "关闭"
--- TRANSLATORS: a Cast Sequence reset after this many seconds without a press ("5 Seconds Idle").
-L["CAST_SEQUENCE_RESET_SECONDS"] = "闲置 %d 秒"
 -- TRANSLATORS: the Seconds Idle row's value, the seconds it waits ("5 Seconds").
 L["CAST_SEQUENCE_RESET_SECONDS_VALUE"] = "%d 秒"
 L["CAST_SEQUENCE_STOP_NO_RESET"] =
@@ -2474,16 +2509,16 @@ L["TRAIN_ALL_OUT_OF_GOLD"] = "已训练 %d/%d 个，花费 %s。金币不足，�
 L["TRAIN_ALL_NO_GOLD"] = "金币不足，无法训练 %s。"
 
 --[[
-    TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
-    LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("[Bash], [Moonfire] (Rank 3), and [Rejuvenation]").
+    TRANSLATORS: printed on a level-up as a header; the spells the character can learn now print under it,
+    one to a line ("[Moonfire] (Rank 3)").
 ]]
-L["LEVEL_UP_SPELLS"] = "你现在可以学习%s。"
--- printed under it: %s is the spells from earlier levels still not learned, joined the same way
-L["LEVEL_UP_SPELLS_NOT_LEARNED"] = "别忘了，你还可以学习%s。"
+L["LEVEL_UP_SPELLS"] = "你现在可以学习："
+-- the header over the spells from earlier levels still not learned, listed the same way
+L["LEVEL_UP_SPELLS_NOT_LEARNED"] = "别忘了，你还可以学习："
 -- the same two for a hunter's pet, and a warlock's grimoires (the first only)
-L["LEVEL_UP_PET_SPELLS"] = "你的宠物现在可以学习%s。"
-L["LEVEL_UP_PET_SPELLS_NOT_LEARNED"] = "别忘了，你的宠物还可以学习%s。"
-L["LEVEL_UP_DEMON_SPELLS"] = "你的恶魔现在可以学习%s。"
+L["LEVEL_UP_PET_SPELLS"] = "你的宠物现在可以学习："
+L["LEVEL_UP_PET_SPELLS_NOT_LEARNED"] = "别忘了，你的宠物还可以学习："
+L["LEVEL_UP_DEMON_SPELLS"] = "你的恶魔现在可以学习："
 
 -- What's Next? Tab: section headers, and the counts in the footer
 L["WHATS_NEXT_STATUS_AVAILABLE"] = "现在可学"
@@ -2595,9 +2630,10 @@ L["OPTIONS_KEY_SET"] = "设置按键"
 L["OPTIONS_KEY_SET_DESCRIPTION"] = "打开游戏的按键设置列表，Good to Go 在其中有自己的分类。"
 L["OPTIONS_KEY_BINDING_TOGGLE_DESCRIPTION"] =
 	"打开或关闭增强法术书。它在你的法术书中也有自己的标签页。"
--- The macro line, /click GtGBuffKey, sits in a box under this to copy (a translation may still place it with %s).
 L["OPTIONS_KEY_BINDING_BUFF_DESCRIPTION"] =
-	"非战斗时，每按一次施放你的增益值班窗口提供的下一个增益。要在宏中按下它，请将下面这一行复制到宏中。点击该行，然后按 Ctrl+A 和 Ctrl+C。"
+	"非战斗时，每按一次施放你的增益值班窗口提供的下一个增益。"
+L["OPTIONS_BUFF_KEY_MACRO_DESCRIPTION"] =
+	"要在宏中按下它，请将下面这一行复制到宏中。点击该行，然后按 Ctrl+A 和 Ctrl+C。"
 L["OPTIONS_ABILITY_TOOLTIPS_HEADER"] = "法术等级提示"
 L["OPTIONS_ABILITY_TOOLTIPS_DESCRIPTION"] =
 	'每个技能的鼠标提示都会列出它的各个等级，每级标注"已学会"或所需的角色等级。这能让你快速自查是否在使用最高等级，始终发挥最佳水平。战斗中不会显示这些等级，让你的提示在关键时刻保持简短。'
@@ -2674,13 +2710,13 @@ L["CURRENCY_REPLENISH_RECORDED_AGO"] = "%s前记录"
 -- A gray note atop the bank character's Target Amount list, which holds only Off.
 L["CURRENCY_REPLENISH_BANK_NOTE"] = "银行角色负责寄出金币，因此不会被补充。"
 
--- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch.
+-- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch (%s is 1 gold with its coin icon).
 L["CURRENCY_REPLENISH_OTHER_AMOUNT"] = "其他金额"
 L["CURRENCY_REPLENISH_REMOVE_CHARACTER"] = "移除角色"
 L["CURRENCY_REPLENISH_KEEPS_FOR"] = "%s的目标金额"
-L["CURRENCY_REPLENISH_SKIP_SMALL"] = "跳过不足1金的补充"
+L["CURRENCY_REPLENISH_SKIP_SMALL"] = "跳过不足%s的补充"
 L["CURRENCY_REPLENISH_SKIP_SMALL_DESCRIPTION"] =
-	"补充时跳过缺口不足1金的角色，不值得为此寄一封信。"
+	"补充时跳过缺口不足%s的角色，不值得为此寄一封信。"
 
 -- The window's red button, Replenish on the bank and Send Excess to Bank anywhere else. The reasons show under it while it can't be pressed; in AT_KEEPS, %s is what the character keeps.
 L["CURRENCY_REPLENISH_REPLENISH"] = "补充"

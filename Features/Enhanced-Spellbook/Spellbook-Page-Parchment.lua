@@ -46,7 +46,7 @@ local function DrawParchment(parchment)
 	inner:SetColorTexture(unpack(INNER_EDGE_COLOR))
 	PixelInset(inner, parchment, 2)
 	local paper = CreateFrame("Frame", nil, parchment)
-	PixelInset(paper, parchment, 3)
+	PixelInset(paper, parchment, 4)
 	parchment.paper = paper
 	if C_Texture.GetAtlasInfo(ATLAS_PAGE_LEFT) and C_Texture.GetAtlasInfo(ATLAS_PAGE_RIGHT) then
 		local left = parchment:CreateTexture(nil, "BACKGROUND", nil, -6)

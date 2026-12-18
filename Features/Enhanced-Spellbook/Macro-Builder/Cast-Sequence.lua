@@ -142,21 +142,6 @@ function ns.CastSequenceResetText(macro)
 	return #parts > 0 and table.concat(parts, "/") or nil
 end
 
--- The resets by their labels, for the panel's dropdown: "Target Changes, 5 Seconds Idle".
-function ns.CastSequenceResetLabels(macro)
-	local labels = {}
-	for _, reset in ipairs(ns.CAST_SEQUENCE_RESETS) do
-		if ns.IsCastSequenceReset(macro, reset.key) then
-			labels[#labels + 1] = L[reset.labelKey]
-		end
-	end
-	local seconds = ns.CastSequenceSeconds(macro)
-	if seconds then
-		labels[#labels + 1] = L["CAST_SEQUENCE_RESET_SECONDS"]:format(seconds)
-	end
-	return labels
-end
-
 -- What a step casts, as the macro text names it: "Corruption", or "Immolate(Rank 1)" for a step fixed to a rank.
 local function StepText(step)
 	return step.spellID and ns.ConditionalSpellText(step)

@@ -293,9 +293,9 @@ function ns.BuildBuffDutyOptions()
 				L["BUFF_DUTY_ASK_OTHERS_DESCRIPTION"],
 				10
 			),
-			-- The party ask's Example sits under Ask for Buffs, which sends it; 10.3 through 10.49 belong to the whisper composer, added below.
-			askExample = Kit.Example(10.1, AskExampleHidden, AskExample),
+			-- 10.3 through 10.49 belong to the whisper composer, added below; the party ask's Example follows it, so both examples sit under the settings they show.
 			askComposerSpace = Kit.Spacer(10.25, AskHidden),
+			askExample = Kit.Example(10.6, AskExampleHidden, AskExample),
 			space4 = Kit.Spacer(11, Hidden),
 			targetEnabled = Toggle(
 				"targetEnabled",
@@ -378,6 +378,22 @@ function ns.BuildBuffDutyOptions()
 			),
 			space8 = Kit.Spacer(19, Hidden),
 		},
+	}
+
+	-- Cast Next Buff's macro line, in a read-only box to copy into a macro of the player's own.
+	Kit.Section(options.args, "buffKeyMacro", 20, L["BUFF_KEY"], nil, Hidden)
+	options.args.buffKeyMacroDesc = Kit.Desc(Kit.Color("HELP", L["OPTIONS_BUFF_KEY_MACRO_DESCRIPTION"]), 20.3, Hidden)
+	options.args.buffKeyMacroSpace2 = Kit.Spacer(20.4, Hidden)
+	options.args.buffKeyMacroInput = {
+		type = "input",
+		name = "",
+		order = 20.5,
+		width = ns.OPTIONS_ROW_WIDTH,
+		hidden = Hidden,
+		get = function()
+			return ns.BUFF_KEY_MACRO
+		end,
+		set = function() end,
 	}
 
 	--[[

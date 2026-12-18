@@ -190,6 +190,13 @@ ns.DATABASE_DEFAULTS = {
 		    sits here with the lists, outside every profile: one floor for every
 		    character, so a reserve set on one also holds back an alt with less.
 		    goldReserveAmount is whole gold, one of ns.GOLD_RESERVE_AMOUNTS.
+
+		    Offer a Substitute ships on: it only asks, once a visit, and only
+		    when a food on the list is missing from a vendor that sells another
+		    and the bags hold fewer than substituteFoodThreshold of it (one of
+		    ns.SUBSTITUTE_FOOD_THRESHOLDS). Buy Substitutes Without Asking, its
+		    child, ships off: buying unasked is the player's call
+		    (Features/Restocker/Restocker-Substitute-Food.lua).
 		]]
 		restocker = {
 			lists = {},
@@ -208,6 +215,9 @@ ns.DATABASE_DEFAULTS = {
 			autoOpenAtMerchant = false,
 			goldReserve = true,
 			goldReserveAmount = 1,
+			offerSubstituteFood = true,
+			substituteFoodThreshold = 10,
+			autoBuySubstituteFood = false,
 		},
 		--[[
 		    The Inventory Report in item tooltips (Features/Inventory-Report/Inventory-Report-Tooltip.lua).
@@ -499,14 +509,11 @@ AddDefaults("global", {
 		    (ns.GROUP_CONTEXTS), where it shows in the first three (one of
 		    Data.BUFF_DUTY_WHERE; a battleground is always an instance),
 		    and which of your classes it shows on, keyed by class token.
-		    An unset class reads as ticked. Paladins start off: most of
-		    them run Pally Power for their blessings.
+		    An unset class reads as ticked, so every class starts on.
 		]]
 		showIn = { solo = true, party = true, raid = true, battleground = true },
 		showWhere = { solo = "ALWAYS", party = "ALWAYS", raid = "INSTANCE" },
-		showClasses = {
-			PALADIN = false,
-		},
+		showClasses = {},
 		locked = false,
 		hideInCombat = true,
 		-- Background only, in percent: one of Data.BUFF_DUTY_OPACITY_CHOICES; the menus' own plate is 80.
@@ -514,6 +521,8 @@ AddDefaults("global", {
 		-- A SharedMedia font name, or "" for the game's own font; points for the window's text.
 		font = "",
 		fontSize = 12,
+		-- Show Macro Reminder: the window's Use Buff Duty Macro row, until a key or the macro is set up.
+		macroReminder = true,
 		--[[
 		    Minutes left under which a buff counts as missing; one of
 		    Data.BUFF_DUTY_REFRESH_CHOICES.

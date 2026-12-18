@@ -88,7 +88,7 @@ ns.POTION_SIDE_EFFECTS = {
 How We Got the Data
 
 Last Validated
-	2026-12-12, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-18, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- Every potion this client knows that restores health or mana instantly on the potion cooldown (category 4), read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Health Potion and Mana Potion macros. requiredAlchemy is the Alchemy rank the item requires (the Endless potions and the Alchemist's potions).

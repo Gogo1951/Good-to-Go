@@ -106,9 +106,9 @@ end
 ns.CloseRestockListMenus = CloseListMenus
 
 --[[
-    Rebuilt on every open, so nothing needs syncing. The list's names and New
-    List, nothing else: who is on the list in use is the bar's own Used By
-    line, and a dropdown's list holds only its choices.
+    Rebuilt on every open, so nothing needs syncing. The list's names, nothing
+    else: New List is in Manage Lists beside it, who is on the list in use is
+    the bar's own Used By line, and a dropdown's list holds only its choices.
 ]]
 local function OpenListPullout(anchor)
 	local settings = ns.restockSettings
@@ -124,16 +124,6 @@ local function OpenListPullout(anchor)
 			end
 		end)
 	end
-
-	entries[#entries + 1] = { kind = "spacer" }
-	entries[#entries + 1] = { kind = "separator" }
-	entries[#entries + 1] = {
-		kind = "action",
-		left = L["RESTOCKER_NEW_PROFILE"],
-		onClick = function()
-			ns.CreateRestockList()
-		end,
-	}
 
 	listAnchor = anchor
 	-- The control's own tooltip would sit over the menu it opened.

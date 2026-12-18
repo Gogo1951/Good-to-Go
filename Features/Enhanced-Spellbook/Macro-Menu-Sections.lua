@@ -181,6 +181,12 @@ function ns.MacroMenuRank(menuState)
 			local rank = ns.AbilityRank(menuState.macro)
 			return { rank == "targetRank" and L["MENU_DYNAMIC_RANK"] or rank or L["MENU_HIGHEST"] }
 		end)
+		-- under the Rank row while Dynamic Rank is picked, re-read on each redraw
+		menuState.root:CreateNote(function()
+			if ns.AbilityRank(menuState.macro) == "targetRank" then
+				return L[NOTES.targetRank]
+			end
+		end)
 		local function isRank(choice)
 			return function()
 				return ns.AbilityRank(menuState.macro) == choice
@@ -199,7 +205,6 @@ function ns.MacroMenuRank(menuState)
 		end
 		if ns.OffersTargetRank(menuState.macro) then
 			radio(rankMenu, L["MENU_DYNAMIC_RANK"], isRank("targetRank"), setRank("targetRank"))
-			rankMenu:CreateNote(L[NOTES.targetRank])
 		end
 		if menuState.macro.ranks then
 			rankMenu:CreateSpacer()

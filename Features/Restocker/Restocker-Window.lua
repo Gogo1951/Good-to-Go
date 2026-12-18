@@ -12,45 +12,46 @@ local L = ns.L
     window sits on the menu plate, which has no resize grip, so the size is the
     one saved from before, or the default.
 
-    Both width numbers are set by the LIST, not the rows above and below it, and
-    they are the sum of three things that each have their own floor:
+    The width numbers are set by the LIST, not the rows above and below it, and
+    MIN_WIDTH is the sum of three things that each have their own floor:
 
-      the category pane   its widest ALLOWED width (176) plus the gap (16)
-      the table           710, which holds the item name at its readable floor
-                          with the Keep box and the check columns 32 apart,
-                          for a sum of 902, and a minimum of 944
+      the category pane   its fixed width (144) plus the gap (16)
+      the table           804: the icon and its insets (36), the item name at
+                          its readable floor (144), the gap to the Keep box
+                          (16), the Keep box (48) and its gap (16), the six
+                          check columns at their floors (352) and the 32s
+                          between them (160), and the remove control with its
+                          gaps (32)
       window chrome       the body's sides (ns.RESTOCK_WINDOW_BANDS: 8 left, 8 right),
-                          its padding (8), the scroll bar (26)
+                          its padding (8), the scroll bar (32)
 
-    and MIN_WIDTH is that sum, built from the bands' own numbers so a change to
-    the inset carries through. The pane sizes itself to the longest type
-    name it actually has to draw (see ns.ResolveRestockGroupPaneWidth) and is capped so this
-    number stays honest: MIN_WIDTH is set against the CAP rather than the usual
-    width, so the item name keeps its floor even on a client whose type names run
-    long. Raising that cap means raising this. The header's own floor (its
-    margins, the filter, the bag menu, the add box, Add and Pick Staples) sits
-    under it, and the difference is the room longer button captions have.
+    built from the bands' own numbers so a change to the inset carries through,
+    then rounded up to the Spacing Scale's 16, never under 960. The header's own
+    floor (its margins, the filter, the bag menu, the add box, Add and Pick
+    Staples) sits under it, and the difference is the room longer button
+    captions have.
 
-    DEFAULT_WIDTH is a step above the floor so a fresh window opens with room for
-    a long consumable name rather than at the edge of truncation. MAX_* is a
-    sanity ceiling for a corrupt saved value, not a real limit.
+    DEFAULT_WIDTH is what a fresh window opens at, raised to MIN_WIDTH when the
+    floor is wider. MAX_* is a sanity ceiling for a corrupt saved value, not a
+    real limit.
 
     Both height numbers include the title, the header above the list and the
     footer below it, each band of controls ns.RESTOCK_CONTROL.BAND_HEIGHT tall.
+    With no saved height the window opens at the height that fits the list's
+    rows (FittedHeight), clamped like a saved one.
 ]]
 local DEFAULT_WIDTH = 976
-local DEFAULT_HEIGHT = 476
 local BANDS = ns.RESTOCK_WINDOW_BANDS
-local MIN_WIDTH = 176 + 16 + 710 + BANDS.INSET_LEFT + BANDS.INSET_RIGHT + 8 + 26
+local TABLE_MIN_WIDTH = 36 + 144 + 16 + 48 + 16 + 352 + 160 + 32
+local MIN_WIDTH =
+	math.max(960, math.ceil((144 + 16 + TABLE_MIN_WIDTH + BANDS.INSET_LEFT + BANDS.INSET_RIGHT + 8 + 32) / 16) * 16)
 local MIN_HEIGHT = 324
 local MAX_WIDTH = 1600
 local MAX_HEIGHT = 1200
 
+-- A missing or unreadable value takes the fallback, which is held to the same bounds.
 local function Clamp(value, minimum, maximum, fallback)
-	value = tonumber(value)
-	if not value then
-		return fallback
-	end
+	value = tonumber(value) or fallback
 	return math.max(minimum, math.min(maximum, value))
 end
 
@@ -108,14 +109,16 @@ end
     local that is not yet in scope on that line compiles as a nil global instead.
 ]]
 local RelayoutFrame
-local RefitGroupPane
+local FittedHeight
 
 local function CreateAddonFrame()
 	local settings = ns.restockSettings
 	local addonFrame = ns.CreateRestockerPlateFrame("GoodToGoRestockFrame", L["RESTOCKER_WINDOW_TITLE"])
+	-- Takes focus as Buff Duty and Currency Replenish do: inactive until a rest or a click, its edge gold while active.
+	ns.GoldBorderWhenActive(addonFrame)
 	addonFrame:SetSize(
 		Clamp(settings.framePosition.width, MIN_WIDTH, MAX_WIDTH, DEFAULT_WIDTH),
-		Clamp(settings.framePosition.height, MIN_HEIGHT, MAX_HEIGHT, DEFAULT_HEIGHT)
+		Clamp(settings.framePosition.height, MIN_HEIGHT, MAX_HEIGHT, FittedHeight())
 	)
 	PlaceFrame(addonFrame)
 	addonFrame:SetFrameStrata("HIGH")
@@ -134,7 +137,7 @@ local function CreateAddonFrame()
 	    Children are anchored to two corners rather than given a size, so the whole
 	    layout follows the window on its own. Only the scroll child and the pooled
 	    rows need telling -- a scroll child is sized, not anchored -- which is what
-	    RelayoutFrame does, here and when the category pane's width changes.
+	    RelayoutFrame does.
 	]]
 	addonFrame:SetScript("OnSizeChanged", function(self)
 		RelayoutFrame(self)
@@ -146,8 +149,7 @@ local function CreateAddonFrame()
 	    orders under the list are read from the bags, which nothing repaints while
 	    the window is hidden.
 	]]
-	addonFrame:SetScript("OnShow", function(self)
-		RefitGroupPane(self)
+	addonFrame:SetScript("OnShow", function()
 		ns.UpdateRestockList()
 	end)
 
@@ -239,18 +241,39 @@ end
 ]]
 ns.RESTOCK_LIST_BOTTOM_INSET = LIST_BOTTOM_MARGIN
 
+--[[
+    The height that fits the title, the header's band, the list's column header,
+    one row per item on the list in use, and the footer's band. A fresh window
+    opens at it (CreateAddonFrame clamps it); a saved height wins. Read after
+    ns.RefreshRestockRowMetrics, so the rows are the measured height.
+]]
+function FittedHeight()
+	local settings = ns.restockSettings
+	local rows = 0
+	for _ in pairs(settings.lists[settings.currentList] or {}) do
+		rows = rows + 1
+	end
+	return BANDS.TITLE_HEIGHT
+		+ BANDS.CONTROLS_HEIGHT
+		+ ListTopInset()
+		+ rows * ns.restockRowHeight
+		+ LIST_BOTTOM_MARGIN
+		+ BANDS.FOOTER_HEIGHT
+		+ BANDS.FRAME_BORDER
+end
+
 local function CreateScrollFrame(addonFrame, listInset)
 	local scrollFrame = CreateFrame("ScrollFrame", nil, addonFrame, "UIPanelScrollFrameTemplate")
 	--[[
 	    The category pane owns the left of the inset, so the table starts past it.
-	    26 on the right for the scroll bar, and the plain bottom margin
+	    32 on the right for the scroll bar, and the plain bottom margin
 	    (ns.RESTOCK_LIST_BOTTOM_INSET). The column header is anchored to this
 	    frame's top corners rather than measured against the inset, so it
 	    inherits the same right edge the rows lay out from.
 	]]
 	local left = 8 + ns.restockGroupPaneWidth + ns.RESTOCK_GROUP_PANE_GAP
 	scrollFrame:SetPoint("TOPLEFT", listInset, "TOPLEFT", left, -ListTopInset())
-	scrollFrame:SetPoint("BOTTOMRIGHT", listInset, "BOTTOMRIGHT", -26, ns.RESTOCK_LIST_BOTTOM_INSET)
+	scrollFrame:SetPoint("BOTTOMRIGHT", listInset, "BOTTOMRIGHT", -32, ns.RESTOCK_LIST_BOTTOM_INSET)
 	addonFrame.scrollFrame = scrollFrame
 	return scrollFrame
 end
@@ -288,7 +311,7 @@ local EMPTY_BODY_WIDTH = 448
 local EMPTY_TITLE_OFFSET = 64 -- the title's foot above the area's center, which centers the stack
 local EMPTY_GAP = 8
 local EMPTY_BUTTON_WIDTH = 144
-local EMPTY_BUTTON_HEIGHT = 32
+local EMPTY_BUTTON_HEIGHT = 24
 
 local function CreateEmptyState(addonFrame, listInset)
 	local panel = CreateFrame("Frame", nil, addonFrame)
@@ -308,7 +331,7 @@ local function CreateEmptyState(addonFrame, listInset)
 
 	local button = ns.CreateRestockerHeaderButton(panel, L["RESTOCKER_PICK_STAPLES_BUTTON"])
 	button:SetPoint("TOP", body, "BOTTOM", 0, -EMPTY_GAP * 2)
-	-- The screen's one action, so it stays larger than the header's buttons.
+	-- The screen's one action, so it stays wider than the header's buttons.
 	button:SetSize(math.max(EMPTY_BUTTON_WIDTH, button:GetWidth()), EMPTY_BUTTON_HEIGHT)
 	panel.button = button
 	ns.SetRestockControlClick(button, function()
@@ -376,28 +399,9 @@ function ns.SetRestockWindowClosesOnEscape(closes)
 	end
 end
 
---[[
-    Measured again each time the window opens, not only when it is built: a font
-    can measure as zero at login, and items of a new type may have been added
-    since. A new width moves the table's left edge with the pane's right one.
-]]
-function RefitGroupPane(addonFrame)
-	local before = ns.restockGroupPaneWidth
-	ns.ResolveRestockGroupPaneWidth()
-	if ns.restockGroupPaneWidth == before then
-		return
-	end
-	ns.restockGroupPane:SetWidth(ns.restockGroupPaneWidth)
-	local left = 8 + ns.restockGroupPaneWidth + ns.RESTOCK_GROUP_PANE_GAP
-	addonFrame.scrollFrame:SetPoint("TOPLEFT", addonFrame.listInset, "TOPLEFT", left, -ListTopInset())
-	RelayoutFrame(addonFrame)
-end
-
 function ns.CreateRestockWindow()
 	-- Row and button heights come from the font, so measure before anything is built.
 	ns.RefreshRestockRowMetrics()
-	-- The table's left edge is anchored past the category pane, so size it first; each opening sizes it again (RefitGroupPane).
-	ns.ResolveRestockGroupPaneWidth()
 
 	local addonFrame = CreateAddonFrame()
 	local listInset = CreateListInset(addonFrame)

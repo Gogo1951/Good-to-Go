@@ -40,8 +40,18 @@ local function MenuEntries()
 				end
 			end,
 		},
+		-- GtG Options opens Currency Replenish's own page, as the spellbook tab's opens its own.
+		{ kind = "spacer" },
+		{ kind = "separator" },
+		{
+			kind = "action",
+			left = L["MENU_OPTIONS"],
+			closes = true,
+			onClick = function()
+				ns:OpenOptionsPanel("CurrencyReplenish")
+			end,
+		},
 	}
-	Kit.OptionsRow(entries, L["MENU_OPTIONS"])
 	return entries
 end
 

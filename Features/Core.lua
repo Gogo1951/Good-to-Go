@@ -83,6 +83,8 @@ ns.EVENT_NAMES = {
 	"UPDATE_BINDINGS",
 	"UPDATE_MACROS",
 	"UPDATE_MOUSEOVER_UNIT",
+	"ZONE_CHANGED",
+	"ZONE_CHANGED_INDOORS",
 	"ZONE_CHANGED_NEW_AREA",
 }
 
@@ -348,45 +350,6 @@ local function PruneOtherClientCharacters()
 end
 
 --[[
-    MIGRATION (remove after 2026-12-13)
-    Before Send Messages In, Buff Duty's whispered ask and Rank Watch's
-    whispers always went out in the client's language. An account that had
-    either turned on -- Buff Duty on with Ask for Buffs, or Rank
-    Watch on with Whisper Group Members -- keeps whispering in that language:
-    it gets the client's locale as its message language, when Good to Go
-    lists it. A whisper with no saved text follows that language's default,
-    so nothing else moves. Read from the raw saved table before AceDB fills
-    in defaults, since a value left at its default is simply absent there.
-    Runs once per account, stamped (messageLanguageMigrated, right after
-    AceDB opens) so a player who later picks English is never switched back.
-]]
-local function MigrateMessageLanguage()
-	local sv = _G[ns.SAVED_VARIABLES_NAME]
-	if type(sv) ~= "table" or next(sv) == nil then
-		return
-	end
-	if sv.global ~= nil and type(sv.global) ~= "table" then
-		return
-	end
-	local global = sv.global or {}
-	if global.messageLanguageMigrated or global.messageLanguage ~= nil then
-		return
-	end
-	local locale = GetLocale()
-	if locale == ns.Data.DEFAULT_MESSAGE_LANGUAGE or not ns.GetMessageLanguageInfo(locale) then
-		return
-	end
-	local buffWindow = type(global.buffWindow) == "table" and global.buffWindow or {}
-	local rankWatch = type(global.rankWatch) == "table" and global.rankWatch or {}
-	local asking = buffWindow.enabled ~= false and buffWindow.askOtherClasses ~= false
-	local tipping = rankWatch.enabled == true and rankWatch.whisper ~= false
-	if asking or tipping then
-		global.messageLanguage = locale
-		sv.global = global
-	end
-end
-
---[[
     MIGRATION (remove after 2026-12-19)
     The Poisons macro became off by default for new players, now that Buff
     Duty offers poisons too. An account that already had Good to Go keeps the
@@ -475,9 +438,10 @@ end
 
     Settings Good to Go has reshaped since land in today's shape, done here
     because the migrations that reshape them expire: the When to Use
-    dropdowns onto their checkboxes and level filter,
-    the profile's Restock List onto the character's list choice, every restock reminder onto Simple
-    (Restock-Reminders-Migration.lua), and Use Food & Water in Potion Macros onto its two checkboxes. Profile keys Good to Go no longer has
+    dropdowns onto their checkboxes and level filter, the profile's Restock
+    List onto the character's list choice, every restock reminder onto Simple,
+    and Use Food & Water in Potion Macros onto its two checkboxes. Profile
+    keys Good to Go no longer has
     (Prioritize Buff Food, Scroll Buffs and their modes, the item cache) stay
     behind.
 ]]
@@ -733,12 +697,6 @@ end
     ns.db.global, each with its reason (see Data/Default-Settings.lua).
 ]]
 local function InitializeDatabase()
-	--[[
-	    MIGRATION (remove after 2026-12-13): Send Messages In keeps a whispering account's client language. Before
-	    the Connoisseur handover, so only what Good to Go itself saved counts.
-	]]
-	MigrateMessageLanguage()
-
 	-- MIGRATION (remove after 2026-12-19): an account that had Good to Go keeps its Poisons macro.
 	KeepPoisonsMacro()
 
@@ -751,19 +709,8 @@ local function InitializeDatabase()
 	-- After the profile switch above, so the profile step lands on this character's own profile.
 	TakeOverConnoisseur()
 
-	-- MIGRATION (remove after 2026-12-13): stamps the account so MigrateMessageLanguage runs once, fresh installs included.
-	ns.db.global.messageLanguageMigrated = true
 	-- MIGRATION (remove after 2026-12-19): stamps the account so KeepPoisonsMacro runs once, fresh installs included.
 	ns.db.global.poisonsDefaultMigrated = true
-
-	--[[
-	    MIGRATION (remove after 2026-12-13): every restock reminder back onto Simple, once. Tested for: a /reload
-	    doesn't load files added to the TOC since the game started, so after an update with the game running this
-	    file's absent until a restart, and the move waits for it.
-	]]
-	if ns.MoveRestockRemindersOntoSimple then
-		ns.MoveRestockRemindersOntoSimple()
-	end
 
 	for _, message in ipairs({ "OnProfileChanged", "OnProfileReset", "OnProfileCopied" }) do
 		ns.db.RegisterCallback(ns, message, "ApplyProfile")
