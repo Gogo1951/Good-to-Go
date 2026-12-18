@@ -3,7 +3,6 @@ local L = ns.L
 local Kit = ns.OptionsKit
 
 local Data = ns.Data
-local GetColor = ns.GetColor
 local GetSpellTexture = C_Spell.GetSpellTexture
 
 --[[
@@ -20,18 +19,17 @@ local GetSpellTexture = C_Spell.GetSpellTexture
     row (Options-Buff-Duty-Consumables.lua).
 
     Its Show in Buff Duty switch is twinned on the Buff Duty panel with the
-    window's other rows. Like the Group Buffs panel, nothing here hides behind it:
-    these are choices worth making before turning the row on. Weapons have a
-    panel of their own (Options-Buff-Duty-Weapon-Buffs.lua).
+    window's other rows. While it's off, the class tree under it hides.
+    Weapons have a panel of their own (Options-Buff-Duty-Weapon-Buffs.lua).
 ]]
 
 --[[
-    "Hunter · Any one aspect counts.", the header over a class's page: a class
-    with two or more buffs from one exclusive family says so after its name,
-    since any one of them up is enough. A family of one (Lightning Shield
-    alone) needs no note.
+    "Any one aspect counts.", the line under a class's header: a class with
+    two or more buffs from one exclusive family says so, since any one of them
+    up is enough. A family of one (Lightning Shield alone) needs no note.
+    Nil when the class has none.
 ]]
-local function CategoryName(category)
+local function CategoryNotes(category)
 	local counts, families = {}, {}
 	for _, entry in ipairs(category.entries) do
 		local family = entry.exclusive
@@ -44,15 +42,14 @@ local function CategoryName(category)
 	end
 	table.sort(families)
 
-	-- the class's plain name, gold like every header, and its notes gray beside it
-	local name = LOCALIZED_CLASS_NAMES_MALE[category.id] or category.name
+	local notes = {}
 	for _, family in ipairs(families) do
 		local note = L["BUFF_DUTY_SELF_NOTE_" .. family]
 		if note then
-			name = name .. " " .. GetColor("MUTED") .. "· " .. note .. "|r"
+			notes[#notes + 1] = note
 		end
 	end
-	return name
+	return notes[1] and table.concat(notes, " ") or nil
 end
 
 local function Settings()
@@ -197,17 +194,7 @@ function ns.BuildBuffDutySelfBuffsOptions()
 		end,
 	}
 	options.args.spaceRowOn = Kit.Spacer(2.05)
-	--[[
-	    With Buff Duty on, the line names this page's own switch while that is off.
-	    The switch is on this page (Show in Buff Duty, above), so the line sends you
-	    nowhere else.
-	]]
-	ns.AddFeatureOffLine(options.args, "buffWindow.enabled", {
-		isOn = function()
-			return Settings().selfEnabled
-		end,
-		name = "BUFF_DUTY_SELF_ENABLE",
-	})
+	ns.AddFeatureOffLine(options.args, "buffWindow.enabled")
 
 	local selfOrder = 10
 	for _, category in ipairs(ns.buffDutySelfCategories or {}) do
@@ -217,10 +204,15 @@ function ns.BuildBuffDutySelfBuffsOptions()
 			name = category.name,
 			order = selfOrder,
 			args = {
-				header = Kit.Header(CategoryName(category), 1),
+				-- the class's plain name, gold like every header; its notes, if any, on a line under it
+				header = Kit.Header(LOCALIZED_CLASS_NAMES_MALE[category.id] or category.name, 1),
 				spaceHeader = Kit.Spacer(2),
 			},
 		}
+		local notes = CategoryNotes(category)
+		if notes then
+			page.args.notes = Kit.Desc(notes, 1.5)
+		end
 		options.args[category.id] = page
 
 		-- Each type A to Z: its name, its settings, then its spells.
@@ -231,6 +223,7 @@ function ns.BuildBuffDutySelfBuffsOptions()
 				page.args[prefix .. "spaceType"] = Kit.Spacer(entryOrder - 0.5)
 			end
 			page.args[prefix .. "header"] = Kit.Header(selfType.name, entryOrder - 0.45)
+			page.args[prefix .. "spaceHeader"] = Kit.Spacer(entryOrder - 0.42)
 			AddTypeControls(page.args, prefix, ns.BuffDuty.SelfTypeRow(selfType.id, category.id), entryOrder - 0.4)
 			page.args[prefix .. "spaceControls"] = Kit.Spacer(entryOrder - 0.05)
 			local picks, toggles = {}, {}
@@ -269,5 +262,9 @@ function ns.BuildBuffDutySelfBuffsOptions()
 		selfOrder = selfOrder + 1
 	end
 
+	-- With this page's Show in Buff Duty off, only the intro, the Buff Duty off line and the switch show.
+	Kit.HideAllExcept(options.args, function()
+		return not Settings().selfEnabled
+	end, { "descIntro", "spaceIntro", "featureOff", "featureOffSpace", "rowOn" })
 	return options
 end

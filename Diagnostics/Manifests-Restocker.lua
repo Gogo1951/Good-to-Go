@@ -217,6 +217,25 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_NAME_LOOKUPS, {
 })
 
 --------------------------------------------------------------------------------
+-- Data Sources
+--------------------------------------------------------------------------------
+
+-- The in-town reminder's cities and towns, keyed by area ID (Restocker-Town-Reminder.lua).
+local function KeyIsId(key)
+	return key
+end
+
+ns.AppendDiagnosticRows(ns.DIAGNOSTIC_DATA_SOURCES, {
+	{
+		label = "Restock-Towns",
+		sources = {
+			{ table = "RESTOCK_CITY_AREAS", kind = "area", rowId = KeyIsId },
+			{ table = "RESTOCK_TOWN_AREAS", kind = "area", rowId = KeyIsId },
+		},
+	},
+})
+
+--------------------------------------------------------------------------------
 -- Restocker Context
 --------------------------------------------------------------------------------
 
@@ -262,6 +281,21 @@ end
 local function FrameShown(name)
 	local frame = _G[name]
 	return type(frame) == "table" and type(frame.IsShown) == "function" and frame:IsShown() and true or false
+end
+
+-- How many of a town list's area IDs this client names, the names the in-town check matches against.
+local function NamedAreas(areas)
+	local named = 0
+	if not (C_Map and C_Map.GetAreaInfo) then
+		return named
+	end
+	for areaID in pairs(areas or {}) do
+		local name = C_Map.GetAreaInfo(areaID)
+		if name and name ~= "" then
+			named = named + 1
+		end
+	end
+	return named
 end
 
 --[[
@@ -548,6 +582,40 @@ function ns:BuildRestockerContextReport()
 			"Vendor stocks every needed reagent: %s",
 			#reagents == 0 and "(none needed)" or YesNo(missingReagents == 0)
 		)
+		--[[
+		    A substitution offers only a food on a food ladder that this vendor
+		    sells for gold and you can eat at your level, and only for a list food
+		    it doesn't sell (Restocker-Substitute-Food.lua).
+		]]
+		local level = UnitLevel("player") or 1
+		local goldStock = {}
+		for index = 1, GetMerchantNumItems() or 0 do
+			local _, _, _, _, available, purchasable, _, extendedCost = ns.GetMerchantItemInfo(index)
+			local itemID = ns.MerchantSlotItemID(index)
+			if itemID and purchasable and not extendedCost and available ~= 0 then
+				goldStock[itemID] = true
+			end
+		end
+		local ladderFoods = {}
+		for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS or {}) do
+			if chain.kind == "food" then
+				for _, tier in ipairs(chain.tiers) do
+					if goldStock[tier[2]] then
+						ladderFoods[#ladderFoods + 1] = string.format(
+							"%s from level %d%s",
+							ItemText(tier[2]),
+							tier[1],
+							tier[1] > level and " (too high)" or ""
+						)
+					end
+				end
+			end
+		end
+		table.sort(ladderFoods)
+		lines[#lines + 1] = string.format(
+			"Ladder foods this vendor sells for gold: %s",
+			#ladderFoods > 0 and table.concat(ladderFoods, ", ") or "(none)"
+		)
 	end
 
 	--[[
@@ -676,19 +744,39 @@ function ns:BuildRestockerContextReport()
 	)
 
 	lines[#lines + 1] = string.format(
-		"Town reminder: chat %s, sound %s, %s // resting: %s, on a flight: %s",
+		"Town reminder: chat %s, sound %s, %s // in town: %s, resting: %s, on a flight: %s",
 		OnOff(settings.restockReminderChat),
 		OnOff(settings.restockReminderSound),
 		tostring(settings.restockReminderMode),
+		ns.IsRestockerInTown and YesNo(ns.IsRestockerInTown()) or "?",
 		YesNo(IsResting()),
 		YesNo(UnitOnTaxi("player"))
+	)
+	-- What the town check matches against (Restocker-Town-Reminder.lua): a city by the zone, a town by the subzone or the minimap's area.
+	lines[#lines + 1] = string.format(
+		"Town check: zone %q, subzone %q, minimap area %q // listed areas: %d cities, %d in towns",
+		tostring(GetZoneText()),
+		tostring(GetSubZoneText()),
+		tostring(GetMinimapZoneText()),
+		CountKeys(ns.RESTOCK_CITY_AREAS),
+		CountKeys(ns.RESTOCK_TOWN_AREAS)
+	)
+	-- With no listed area named on this client, the check falls back to resting (Restocker-Town-Reminder.lua).
+	lines[#lines + 1] = string.format(
+		"Listed areas this client names: %d of %d cities, %d of %d in towns // falls back to resting: %s",
+		NamedAreas(ns.RESTOCK_CITY_AREAS),
+		CountKeys(ns.RESTOCK_CITY_AREAS),
+		NamedAreas(ns.RESTOCK_TOWN_AREAS),
+		CountKeys(ns.RESTOCK_TOWN_AREAS),
+		YesNo(NamedAreas(ns.RESTOCK_CITY_AREAS) + NamedAreas(ns.RESTOCK_TOWN_AREAS) == 0)
 	)
 	-- A file added to the TOC loads only after a restart, not a /reload.
 	local handlers = ns.restockerEventHandlers or {}
 	lines[#lines + 1] = string.format(
-		"Town reminder file loaded: %s // handlers for walking in: %s, landing: %s, loading screens: %s",
+		"Town reminder file loaded: %s, town list loaded: %s // handlers for walking in: %s, landing: %s, loading screens: %s",
 		YesNo(ns.OnRestockerArrival),
-		YesNo(handlers.PLAYER_UPDATE_RESTING),
+		YesNo(ns.RESTOCK_TOWN_AREAS),
+		YesNo(handlers.ZONE_CHANGED),
 		YesNo(handlers.PLAYER_CONTROL_GAINED),
 		YesNo(handlers.PLAYER_ENTERING_WORLD)
 	)
@@ -701,10 +789,14 @@ function ns:BuildRestockerContextReport()
 		YesNo(ns.RESTOCK_ALERT_SOUND)
 	)
 	lines[#lines + 1] = string.format(
-		"Merchant reminder: %s, %s // auto-open at merchant: %s",
+		"Merchant reminder: %s, %s // auto-open at merchant: %s // substitution prompt: %s, under %s // auto-buy substitutions: %s // asked this visit: %s",
 		OnOff(settings.merchantReminder),
 		tostring(settings.merchantReminderMode),
-		OnOff(settings.autoOpenAtMerchant)
+		OnOff(settings.autoOpenAtMerchant),
+		OnOff(settings.offerSubstituteFood),
+		tostring(settings.substituteFoodThreshold),
+		OnOff(settings.autoBuySubstituteFood),
+		ns.SubstituteFoodAskedThisVisit and YesNo(ns.SubstituteFoodAskedThisVisit()) or "?"
 	)
 	lines[#lines + 1] = string.format(
 		"Bank reminder: %s, %s // auto-open at bank: %s",
@@ -712,11 +804,7 @@ function ns:BuildRestockerContextReport()
 		tostring(settings.bankReminderMode),
 		OnOff(settings.autoOpenAtBank)
 	)
-	lines[#lines + 1] = string.format(
-		"Reminders call a row low under: %s%% // moved onto Simple: %s",
-		tostring(settings.restockLowThreshold),
-		YesNo(settings.remindersMovedOntoSimple)
-	)
+	lines[#lines + 1] = string.format("Reminders call a row low under: %s%%", tostring(settings.restockLowThreshold))
 	-- With both counts 0 no reminder prints.
 	local shortRows = ShortRows(list)
 	local out, low = ns.SplitRestockShortfall(shortRows, settings.restockLowThreshold)

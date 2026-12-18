@@ -165,11 +165,36 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 		end,
 	},
 	--[[
-	    All three load-bearing for the Restocker's entering-town reminder:
-	    IsResting is the signal it keys off, UnitOnTaxi is what keeps a flight
-	    path over a town from counting as arriving in one, and PlaySoundFile
-	    plays the optional alert.
+	    Load-bearing for the Restocker's entering-town reminder:
+	    C_Map.GetAreaInfo names the listed cities and towns, the zone texts say
+	    where the player stands, IsResting is the fallback where a client has
+	    no town list, UnitOnTaxi is what keeps a flight path over a town from
+	    counting as arriving in one, and PlaySoundFile plays the optional alert.
 	]]
+	{
+		"C_Map.GetAreaInfo",
+		function()
+			return type(C_Map) == "table" and type(C_Map.GetAreaInfo) == "function"
+		end,
+	},
+	{
+		"GetZoneText",
+		function()
+			return type(GetZoneText) == "function"
+		end,
+	},
+	{
+		"GetSubZoneText",
+		function()
+			return type(GetSubZoneText) == "function"
+		end,
+	},
+	{
+		"GetMinimapZoneText",
+		function()
+			return type(GetMinimapZoneText) == "function"
+		end,
+	},
 	{
 		"IsResting",
 		function()

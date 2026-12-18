@@ -75,22 +75,52 @@ local COIN_ICONS = {
 	"|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
 }
 
+-- A print's coin letters, in Chat-Kit's gold, silver and copper.
+local COIN_LETTERS = { "g", "s", "c" }
+local COIN_LETTER_COLORS = { "FFD700", "C7C7CF", "EDA55F" }
+
 --[[
-    1 [g] 00 [s] 00 [c], 28 [s] 05 [c], 5 [c]: the first coin has no leading
-    zero. Built here because Forever has no GetCoinTextureString.
+    1 [g], 1 [g] 05 [s] 00 [c], 28 [s] 05 [c], 40 [s], 5 [c]: the first coin
+    has no leading zero, a whole amount of one coin stands alone, and
+    otherwise every coin below the first follows in two digits. coin(amount,
+    index) writes one coin, index 1 for gold to 3 for copper.
 ]]
-function CR.Money(copper)
-	copper = math.floor(copper or 0)
+local function WriteMoney(copper, coin)
+	copper = math.floor(math.max(copper or 0, 0))
 	local gold = math.floor(copper / GoldMath.COPPER_PER_GOLD)
 	local silver = math.floor((copper % GoldMath.COPPER_PER_GOLD) / 100)
 	local cents = copper % 100
 	if gold > 0 then
 		local number = BreakUpLargeNumbers and BreakUpLargeNumbers(gold) or tostring(gold)
-		return ("%s%s %02d%s %02d%s"):format(number, COIN_ICONS[1], silver, COIN_ICONS[2], cents, COIN_ICONS[3])
+		if silver == 0 and cents == 0 then
+			return coin(number, 1)
+		end
+		return coin(number, 1) .. " " .. coin(("%02d"):format(silver), 2) .. " " .. coin(("%02d"):format(cents), 3)
 	elseif silver > 0 then
-		return ("%d%s %02d%s"):format(silver, COIN_ICONS[2], cents, COIN_ICONS[3])
+		if cents == 0 then
+			return coin(tostring(silver), 2)
+		end
+		return coin(tostring(silver), 2) .. " " .. coin(("%02d"):format(cents), 3)
 	end
-	return ("%d%s"):format(cents, COIN_ICONS[3])
+	return coin(tostring(cents), 3)
+end
+
+local function IconCoin(amount, index)
+	return amount .. COIN_ICONS[index]
+end
+
+local function LetterCoin(amount, index)
+	return amount .. "|cff" .. COIN_LETTER_COLORS[index] .. COIN_LETTERS[index] .. "|r" .. ns.GetColor("TEXT")
+end
+
+-- Money in a window or menu, with the game's coin icons. Built here because Forever has no GetCoinTextureString.
+function CR.Money(copper)
+	return WriteMoney(copper, IconCoin)
+end
+
+-- Money in a chat print: colored coin letters, the print's white reopened after each.
+function ns.ChatMoney(copper)
+	return WriteMoney(copper, LetterCoin)
 end
 
 --------------------------------------------------------------------------------

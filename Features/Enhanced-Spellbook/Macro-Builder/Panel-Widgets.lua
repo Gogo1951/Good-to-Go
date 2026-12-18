@@ -12,7 +12,7 @@ local PixelInset = ns.PixelInset
 	They load before the panels, which read them as they load.
 ]]
 
-local SLOT_ICON = 16
+local SLOT_ICON = 20
 local FIELD_PADDING = 8 + 4 + 8 -- Menu-Kit's field: its text inset at each side and the gap before its arrow
 local ROW_EDGE = 8 -- a row's edge to the grip at its left and the remove button at its right
 local SLOT_TEXT_GAP = 8 -- a slot's icon to its text, and its text to the slot's right edge
@@ -119,7 +119,7 @@ local function CreateGrip(row, panel, descKey, move, update)
 			local dot = grip:CreateTexture(nil, "ARTWORK")
 			dot:SetColorTexture(unpack(ARROW_INK))
 			dot:SetSize(2, 2)
-			dot:SetPoint("TOPLEFT", 1 + column * 4, -(3 + line * 4))
+			dot:SetPoint("TOPLEFT", 2 + column * 4, -(4 + line * 4))
 		end
 	end
 	local function Target()

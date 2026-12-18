@@ -8,7 +8,7 @@ Auto-updating macros for your best food, water, potions, and healthstones, a Res
 
 <img width="800" src="https://github.com/user-attachments/assets/01cbb0ae-c1f1-4fa3-8b6d-5d3c993a6c79" />
 
-* **Every Buff You Owe** // One click-to-cast window, or one key, covers your group, yourself, your weapons, and the stranger who just buffed you.
+* **Every Buff You Owe** // One click-to-cast window, or a single key or macro, covers your group, yourself, your weapons, and the stranger who just buffed you.
 * **Never Let a Buff Drop** // Missing or fading buffs, from Well Fed to scrolls and elixirs, show up right away, and one click puts them back.
 * **Gentle Reminders for the Group** // See which buffs your group is missing, then ask the group, or whisper the class that can cast them.
 * **Your Rules** // Choose which characters and which kinds of group it shows for, or switch it off entirely.
@@ -27,13 +27,14 @@ Sample Messages
 
 * **Pick Your Staples Once** // Every merchant, bank, and guild bank visit tops up your food, water, ammo, and reagents, and never spends your last gold.
 * **Your List Levels with You** // Food, water, ammo, poisons, and reagents climb to the next tier as you level.
+* **A Plan B for Food** // When a merchant doesn't sell the food on your list, it offers one they do.
 * **Rogues Get a Bonus** // List the poison you want, and the ingredients buy themselves.
 * **Never Run Dry** // Get a heads-up in town, or as you leave a merchant or the bank, whenever something on your list is low or out.
 * **Your Rules** // Hold Shift while opening a merchant or the bank to skip restocking that time, or switch it off entirely.
 
 Sample Messages
 
-**Back in Town, 🔊 & Self:** Good to Go // Remember to restock while you're in town! You're out of 1 item, and low on 2.
+**Back in Town, 🔊 & Self:** GtG // Remember to restock while you're in town! You're out of 1 item, and low on 2.
 
 ### Consumable Macros
 
@@ -82,7 +83,13 @@ Sample Messages
 
 Sample Messages
 
-**Level Up, Self:** Good to Go // You can now learn [Corruption] (Rank 3), [Drain Mana], and [Drain Soul] (Rank 2).
+**Level Up, Self:** GtG // You can now learn:
+
+**Level Up, Self:** GtG // [Corruption] (Rank 3)
+
+**Level Up, Self:** GtG // [Drain Mana]
+
+**Level Up, Self:** GtG // [Drain Soul] (Rank 2)
 
 ## Setup
 

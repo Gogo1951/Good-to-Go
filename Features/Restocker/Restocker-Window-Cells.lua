@@ -26,6 +26,7 @@ local CELL_ON, CELL_OFF, CELL_NOT_APPLICABLE = "on", "off", "na"
 
 local CHECK_TEXTURE = "Interface\\Buttons\\UI-CheckBox-Check"
 local CHECK_SIZE = 16
+local CELL_HEIGHT = 16 -- the glyph and reputation cells, the check's own height
 local DASH_WIDTH = 8
 local DASH_HEIGHT = 2
 
@@ -125,16 +126,15 @@ local NOT_APPLICABLE_REASON = {
 
     Alpha rather than Disable() on the highlight: a dead cell still has to answer
     "why can this not be set?", and Disable() would take the tooltip away with the
-    clicks.
+    clicks. The highlight shows only on a cell that applies, and only while the
+    window is active (ns.GateRestockHighlight, Restocker-Window-Frame.lua).
 ]]
 local function SetCellActive(cell, isActive)
 	cell.isActive = isActive
 	local tone = isActive and DASH_OFF or DASH_NOT_APPLICABLE
 	cell.dash:SetColorTexture(tone.r, tone.g, tone.b, 1)
-	local highlight = cell:GetHighlightTexture()
-	if highlight then
-		highlight:SetAlpha(isActive and 1 or 0)
-	end
+	cell.highlightOff = not isActive
+	ns.MatchRestockHighlight(cell)
 end
 
 local function SetCell(cell, state)
@@ -185,7 +185,7 @@ end
 
 local function CreateGlyphCell(row, column)
 	local cell = CreateFrame("Button", nil, row)
-	cell:SetSize(ns.restockColumnWidths[column.key] or COLUMN_MIN_WIDTH, ns.restockButtonHeight)
+	cell:SetSize(ns.restockColumnWidths[column.key] or COLUMN_MIN_WIDTH, CELL_HEIGHT)
 
 	local check = cell:CreateTexture(nil, "ARTWORK")
 	check:SetTexture(CHECK_TEXTURE)
@@ -218,6 +218,8 @@ local function CreateGlyphCell(row, column)
 	cell:SetScript("OnReceiveDrag", ns.TakeRestockCursorItem)
 
 	SetupCellTooltip(cell, column)
+	-- After the tooltip's scripts, which would replace the gate's hooks.
+	ns.GateRestockHighlight(cell)
 	return cell
 end
 
@@ -228,7 +230,7 @@ end
 ]]
 local function CreateReputationCell(row, column)
 	local cell = CreateFrame("Button", nil, row)
-	cell:SetSize(ns.restockColumnWidths[column.key] or COLUMN_MIN_WIDTH, ns.restockButtonHeight)
+	cell:SetSize(ns.restockColumnWidths[column.key] or COLUMN_MIN_WIDTH, CELL_HEIGHT)
 	cell.isActive = true
 
 	local fontString = cell:CreateFontString(nil, "ARTWORK", BUTTON_FONT)
@@ -254,6 +256,7 @@ local function CreateReputationCell(row, column)
 	cell:SetScript("OnReceiveDrag", ns.TakeRestockCursorItem)
 
 	SetupCellTooltip(cell, column)
+	ns.GateRestockHighlight(cell)
 	return cell
 end
 

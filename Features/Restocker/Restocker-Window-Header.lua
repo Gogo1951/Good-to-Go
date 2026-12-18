@@ -142,8 +142,11 @@ local function CreatePlainFilterBox(bar)
 	box:SetPoint("LEFT", icon, "RIGHT", ROW_ICON_GAP, 0)
 	box:SetSize(FILTER_BOX_WIDTH, EDIT_BOX_HEIGHT)
 	box:SetAutoFocus(false)
-	-- Keep typed text off the clear button below; the placeholder never meets it.
-	box:SetTextInsets(0, CLEAR_BUTTON_SIZE + CLEAR_BUTTON_INSET, 0, 0)
+	--[[
+	    Typed text starts where the placeholder does, 8 in. On the right it keeps
+	    off the clear button below; the placeholder never meets it.
+	]]
+	box:SetTextInsets(8, CLEAR_BUTTON_SIZE + CLEAR_BUTTON_INSET, 0, 0)
 
 	--[[
 	    Clearing the box fires OnTextChanged below, which is what empties the
@@ -162,6 +165,8 @@ local function CreatePlainFilterBox(bar)
 		box:ClearFocus()
 	end)
 	ns.SetupRestockerTooltip(clearButton, L["RESTOCKER_FILTER_CLEAR_TOOLTIP"])
+	-- Lights under the cursor only while the window is active (Restocker-Window-Frame.lua).
+	ns.GateRestockHighlight(clearButton)
 
 	--[[
 	    A placeholder is a FontString, so nothing clips it: anchored on both sides,
@@ -169,8 +174,8 @@ local function CreatePlainFilterBox(bar)
 	]]
 	local placeholder = box:CreateFontString(nil, "OVERLAY")
 	placeholder:SetFontObject("GameFontDisable")
-	placeholder:SetPoint("LEFT", box, "LEFT", 4, 0)
-	placeholder:SetPoint("RIGHT", box, "RIGHT", -4, 0)
+	placeholder:SetPoint("LEFT", box, "LEFT", 8, 0)
+	placeholder:SetPoint("RIGHT", box, "RIGHT", -8, 0)
 	placeholder:SetJustifyH("LEFT")
 	placeholder:SetWordWrap(false)
 	placeholder:SetText(L["RESTOCKER_FILTER_PLACEHOLDER"])
@@ -281,6 +286,8 @@ local function CreateEditBox(addonFrame, header)
 	editBox:SetWidth(ADD_BOX_WIDTH)
 	editBox:SetAutoFocus(false)
 	editBox:SetHeight(EDIT_BOX_HEIGHT)
+	-- Typed text starts where the placeholder below does, 8 in from either side.
+	editBox:SetTextInsets(8, 8, 0, 0)
 	--[[
 	    A typed item ID, or an item dragged onto the box or anywhere else on
 	    the window. Never a Shift + Click: every client routes it through
@@ -304,8 +311,8 @@ local function CreateEditBox(addonFrame, header)
 	]]
 	local placeholder = editBox:CreateFontString(nil, "OVERLAY")
 	placeholder:SetFontObject("GameFontDisable")
-	placeholder:SetPoint("LEFT", editBox, "LEFT", 4, 0)
-	placeholder:SetPoint("RIGHT", editBox, "RIGHT", -4, 0)
+	placeholder:SetPoint("LEFT", editBox, "LEFT", 8, 0)
+	placeholder:SetPoint("RIGHT", editBox, "RIGHT", -8, 0)
 	placeholder:SetJustifyH("LEFT")
 	placeholder:SetWordWrap(false)
 	placeholder:SetText(L["RESTOCKER_ADD_PLACEHOLDER"])

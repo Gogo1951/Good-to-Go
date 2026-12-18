@@ -158,6 +158,34 @@ function BuffDuty.AddMageScrollIcons(buff, icons)
 end
 
 --[[
+    Mage Scrolls: no kind up, and no Mage scroll you can read left on in your
+    bags. Says no while auras can't be read, as with Scrolls, and without
+    Comprehension.
+]]
+function BuffDuty.MageScrollsMissing()
+	if not next(MAGE_SCROLLS or {}) or ns.AreAurasSecret() then
+		return false
+	end
+	local skill = ComprehensionRank()
+	if skill == 0 or next(MageScrollsUp(GetTime())) then
+		return false
+	end
+	local level = UnitLevel("player") or 1
+	for _, entry in ipairs(MAGE_SCROLLS) do
+		local itemId = entry[1]
+		if
+			level >= entry[2]
+			and (skill == nil or skill >= entry[3])
+			and not ns.IsIgnored(itemId)
+			and liveItemCounts[itemId] > 0
+		then
+			return false
+		end
+	end
+	return true
+end
+
+--[[
     Scrolls: an icon per scroll type you carry and lack the buff of, or have
     it running low by your own time for Scrolls, in the Food macro's order
     (ns.SCROLL_CHECK_ORDER). Only the ticked types (scrollTypes) count. Each

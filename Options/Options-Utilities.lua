@@ -94,48 +94,27 @@ end
 -- Wide enough for the longest label (Battleground) in every locale, with slack under the row.
 local GROUP_CONTEXT_TOGGLE_WIDTH = 0.75
 
--- name and page arrive localized; page is optional.
+-- name and page arrive localized.
 function ns.OptionsSwitchOffStatus(name, page)
 	local title = Kit.Color("TITLE", name) .. ns.GetColor("HELP")
-	if not page then
-		return L["OPTIONS_SWITCH_OFF_HERE"]:format(title)
-	end
 	return L["OPTIONS_FEATURE_OFF_STATUS"]:format(title, page)
 end
 
 -- The settings under the line stay editable while the feature is off, so they can be set up first.
-function ns.AddFeatureOffLine(args, setting, pageSwitch)
+function ns.AddFeatureOffLine(args, setting)
 	local feature = ns.FindFeature(setting)
 	local isOn = Kit.Get(feature.store, feature.setting)
 	local function FeatureOn()
 		return isOn() and true or false
 	end
-	--[[
-	    pageSwitch { isOn, name, page }, for a sub-page switch under the
-	    feature's: name is a locale key, or a function for a client-supplied
-	    name (Well Fed); page is left out when the switch is on this page.
-	]]
-	local function PageOn()
-		return not pageSwitch or pageSwitch.isOn()
-	end
-	local function SwitchName()
-		local name = pageSwitch.name
-		return type(name) == "function" and name() or L[name]
-	end
-	local StatusOff = ns.OptionsSwitchOffStatus
 	args.featureOff = Kit.StatusLine(function()
 		if not FeatureOn() then
 			local name = L[feature.name]
-			return StatusOff(name, name)
-		end
-		if not PageOn() then
-			return StatusOff(SwitchName(), pageSwitch.page and L[pageSwitch.page])
+			return ns.OptionsSwitchOffStatus(name, name)
 		end
 		return nil
 	end, 0.1)
-	args.featureOffSpace = Kit.Spacer(0.2, function()
-		return FeatureOn() and PageOn()
-	end)
+	args.featureOffSpace = Kit.Spacer(0.2, FeatureOn)
 end
 
 function ns.OptionsGroupContextRow(order, hidden, getTable, onChange)

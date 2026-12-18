@@ -57,7 +57,6 @@ Locales/zhTW.lua
 # Data
 Data/Flavor.lua
 Data/Data.lua
-Data/Message-Languages.lua
 Data/Vanilla/Scrolls-Vanilla.lua
 Data/Vanilla/Bandages-Vanilla.lua
 Data/Vanilla/Food-and-Water-Vanilla.lua
@@ -87,6 +86,7 @@ Data/Vanilla/Group-Versions-Vanilla.lua
 Data/Vanilla/Shared-Page-Spells-Vanilla.lua
 Data/Vanilla/Rank-Watch-Abilities-Vanilla.lua
 Data/Vanilla/Rank-Watch-Pet-Abilities-Vanilla.lua
+Data/Vanilla/Restock-Towns-Vanilla.lua
 Data/Discovery/Scrolls-Discovery.lua
 Data/Discovery/Bandages-Discovery.lua
 Data/Discovery/Food-and-Water-Discovery.lua
@@ -116,18 +116,18 @@ Data/Discovery/Group-Versions-Discovery.lua
 Data/Discovery/Shared-Page-Spells-Discovery.lua
 Data/Discovery/Rank-Watch-Abilities-Discovery.lua
 Data/Discovery/Rank-Watch-Pet-Abilities-Discovery.lua
+Data/Discovery/Restock-Towns-Discovery.lua
+Data/Message-Languages.lua
 Data/Default-Settings.lua
 
 # Good to Go
 Features/Core.lua
-Features/Replaced-Addons.lua
 Features/Utilities.lua
 Features/Handover-Kit.lua
 Features/Menu-Kit.lua
 Features/Minimap-Menu.lua
-# MIGRATION (remove after 2026-12-13)
-Features/Restock-Reminders-Migration.lua
 Features/Announcements.lua
+Features/Replaced-Addons.lua
 Features/Key-Bindings.lua
 Features/Item-Info.lua
 
@@ -189,6 +189,7 @@ Features/Restocker/Restocker-Bank-State.lua
 Features/Restocker/Restocker-Bank-Visit.lua
 Features/Restocker/Restocker-Merchant.lua
 Features/Restocker/Restocker-Merchant-Report.lua
+Features/Restocker/Restocker-Substitute-Food.lua
 Features/Restocker/Restocker-Shortfall.lua
 Features/Restocker/Restocker-Crafting-Reagents.lua
 Features/Restocker/Restocker-Upgrade.lua

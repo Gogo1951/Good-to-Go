@@ -564,7 +564,7 @@ ns.BUFF_DUTY_RESURRECTIONS = {
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
+	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
 
 Notes
 	- Every buff one player can put on another that lasts more than two minutes: the ones worth keeping up on a group, and the ones a player may want to hand out on request. Only the rows for the player's own class are read, and only the ranks the player knows are cast.
@@ -690,6 +690,9 @@ wago.tools
 	https://wago.tools/db2/SpellName?build=1.60.1.71309
 	https://wago.tools/db2/Item?build=1.60.1.71346
 	https://wago.tools/db2/SpellName?build=1.60.1.71346
+	https://wago.tools/db2/Item?build=1.60.1.71542
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71542
+	https://wago.tools/db2/SpellName?build=1.60.1.71542
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Forever/foreverItemDB.lua

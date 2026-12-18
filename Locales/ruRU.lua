@@ -8,10 +8,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The add-on has two names. ADDON_TITLE, the full name, is for the front
-    of every chat print ("Good to Go // ...") and anywhere the add-on is
-    talked about; ADDON_SHORT_NAME is for window titles ("Restock List //
-    GtG"), tooltip and menu lines, and the end of every sent message
+    The add-on has two names. ADDON_TITLE, the full name, is for anywhere
+    the add-on is talked about; ADDON_SHORT_NAME is for the front of every
+    chat print ("GtG // ..."), window titles ("Restock List // GtG"),
+    tooltip and menu lines, and the end of every sent message
     ("... // GtG"). Both are proper nouns and stay as written in every
     locale, as does the full name inside any sentence below.
 ]]
@@ -288,9 +288,9 @@ L["MENU_OPTIONS"] = "Настройки GtG"
 L["MENU_BUFF_DUTY_PAUSED"] = "Пауза"
 L["MENU_BUFF_DUTY_PAUSED_NOTE"] =
 	'На паузе, пока вы не вступите в группу, не войдёте в игру снова, не перезагрузите интерфейс или не нажмёте "Переключить".'
--- Buff Duty's block on a Paladin while Paladin is unticked under Classes, as it starts so Buff Duty and the Pally Power add-on don't overlap.
+-- Buff Duty's block on a Paladin while Paladin is unticked under Classes.
 L["MENU_BUFF_DUTY_PALADIN_NOTE"] =
-	'Для паладинов по умолчанию выключено, чтобы не пересекаться с Pally Power. Чтобы показать, отметьте "Паладин" в разделе "Классы" в "Все настройки Дежурства по баффам".'
+	'Для паладинов выключено. Чтобы показать, отметьте "Паладин" в разделе "Классы" в "Все настройки Дежурства по баффам".'
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
 L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
@@ -566,7 +566,7 @@ L["OPTIONS_RESTOCKER_ENABLE"] = "Включить Restocker"
 -- The label before a panel's Example line, which shows a chat print as it will arrive.
 L["SAMPLE_EXAMPLE"] = "Пример"
 
--- A Reset button, which puts the settings it sits under, or the whisper box beside it, back to their defaults.
+-- A Reset button, which puts the settings it sits under, or the whisper box above it, back to their defaults.
 L["OPTIONS_RESET"] = "Сбросить"
 -- Reset Position: a window's row on its own panel; the button puts the window back where it first appears.
 L["OPTIONS_RESET_POSITION"] = "Сбросить положение"
@@ -574,20 +574,20 @@ L["OPTIONS_RESET_POSITION_DESCRIPTION"] =
 	"Возвращает окно туда, где оно появляется изначально."
 L["OPTIONS_FEATURE_OFF_STATUS"] =
 	'Функция "%s" выключена, поэтому эти настройки не используются. Её переключатель находится на странице "%s".'
-L["OPTIONS_SWITCH_OFF_HERE"] =
-	'"%s" выключено, поэтому эти настройки не используются.'
 
 --[[
     The whisper composer around every whisper a player words themselves, on the Buff Duty and Rank Watch
-    panels: the language they go out in, the caption and Reset button (OPTIONS_RESET) beside each box, the
-    tooltip on the marker and the "// GtG" either side of it, the line shown when a whisper is too long, and the
-    test button.
+    panels: the language they go out in, the caption beside each box, the Reset row under it (its caption
+    WHISPER_RESET_FORMAT, its button OPTIONS_RESET), the tooltip on the marker and the "// GtG" either side of
+    it, the line shown when a whisper is too long, and the test button.
     The whispers' default text lives in Data/Message-Languages.lua, not here.
 ]]
 L["SEND_MESSAGES_IN"] = "Язык сообщений"
 L["SEND_MESSAGES_IN_DESCRIPTION"] =
 	"Задаёт язык, на котором Good to Go пишет другим игрокам шепотом. При выборе другого языка подставляется его текст по умолчанию, если вы не написали свой."
 L["WHISPER_TEXT"] = "Текст шепота"
+-- TRANSLATORS: the caption of a whisper's Reset row; %s is that whisper's caption ("Reset Whisper Message").
+L["WHISPER_RESET_FORMAT"] = "Сбросить: %s"
 L["WHISPER_TEXT_RESET_DESCRIPTION"] =
 	"Возвращает этому шепоту текст по умолчанию на языке отправки."
 L["WHISPER_SIGN_OFF_DESCRIPTION"] =
@@ -981,7 +981,7 @@ L["OPTIONS_RESTOCKER_LOW_THRESHOLD_DESCRIPTION"] =
 	"Предмет считается на исходе, когда у вас меньше этой доли от количества в списке пополнения, и закончившимся, когда его нет совсем. Выше порога он не упоминается."
 L["OPTIONS_RESTOCKER_REMIND"] = "Включить напоминания о пополнении в городе"
 L["OPTIONS_RESTOCKER_REMIND_DESCRIPTION"] =
-	"Выводит напоминание в чат, когда что-то из списка пополнения на исходе или закончилось и вы добираетесь до таверны или города либо уже находитесь в них при входе в игру."
+	"Выводит напоминание в чат, когда что-то из списка пополнения на исходе или закончилось и вы добираетесь до города или поселения либо уже находитесь там при входе в игру."
 L["OPTIONS_RESTOCKER_MERCHANT_REMIND"] =
 	"Включить напоминания о пополнении у торговца"
 L["OPTIONS_RESTOCKER_MERCHANT_REMIND_DESCRIPTION"] =
@@ -994,7 +994,8 @@ L["OPTIONS_RESTOCKER_BANK_REMIND_DESCRIPTION"] =
     The Gold Reserve: the floor the merchant restock never spends below. The
     dropdown beside it writes each amount as a number and the gold coin, so
     its values have no strings; AMOUNT_DESCRIPTION is its hover text. HEADER
-    and SECTION_DESCRIPTION head its section.
+    and SECTION_DESCRIPTION head its section, and HEADER is also the
+    dropdown's hover title.
 ]]
 L["OPTIONS_RESTOCKER_GOLD_RESERVE_HEADER"] = "Запас золота"
 L["OPTIONS_RESTOCKER_GOLD_RESERVE_SECTION_DESCRIPTION"] =
@@ -1004,6 +1005,35 @@ L["OPTIONS_RESTOCKER_GOLD_RESERVE_DESCRIPTION"] =
 	"Пополнение никогда не тратит золото, отложенное здесь."
 L["OPTIONS_RESTOCKER_GOLD_RESERVE_AMOUNT_DESCRIPTION"] =
 	"Задаёт, сколько золота пополнение всегда оставляет вам."
+
+--[[
+    Substitute Food: at a merchant without a food on the Restock List, one
+    popup offers a food it does sell (Restocker-Substitute-Food.lua). In
+    QUESTION the first %s is the missing foods joined with "or", the second
+    the substitute and its count as RESTOCKER_PURCHASED_ITEM writes it. HEADER
+    and SECTION_DESCRIPTION head its section on the Restocker page.
+]]
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"] = "Замена еды"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_SECTION_DESCRIPTION"] =
+	"Если торговец не продаёт еду из вашего списка пополнения, предлагает другую, которая у него есть."
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD"] = "Предлагать замену"
+-- The switch's dropdown: how few of the missing food the bags hold before it asks. %d is the count.
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_UNDER"] = "Когда осталось меньше %d"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_UNDER_ONE"] = "Когда осталось меньше %d"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_THRESHOLD_DESCRIPTION"] =
+	"Спрашивает, только пока у вас меньше этого количества недостающей еды."
+-- The child switch under it: buy the substitute without the popup.
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"] = "Всегда покупать замену"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"] =
+	"Покупает замену еды, не спрашивая."
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION"] =
+	"Спрашивает, купить ли другую еду, когда торговец не продаёт ту, что в вашем списке пополнения."
+L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] =
+	"Этот торговец не продаёт %s. Купить %s вместо этого?"
+L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "Купить"
+L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "Не сейчас"
+-- The popup's gray line under its two switches: where else they live.
+L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "Также в меню Настройки > Restocker"
 
 --[[
     How much each reminder says. Simple is the headline alone; Verbose adds a
@@ -1388,7 +1418,7 @@ L["RESTOCKER_STOPPED_ERROR"] = "Пополнение остановлено из
 ]]
 L["RESTOCKER_REAGENTS_SKIPPED"] =
 	"У этого торговца есть не все ингредиенты, необходимые для ваших ядов. Ни один из них не будет куплен."
--- Printed on reaching an inn or a city while something on the Restock List is low or out. %s is the counts sentence (RESTOCKER_LOW_ONE and the rest, below).
+-- Printed on reaching a city or a town while something on the Restock List is low or out. %s is the counts sentence (RESTOCKER_LOW_ONE and the rest, below).
 L["RESTOCKER_TOWN_REMINDER"] =
 	"Не забудьте пополнить запасы, пока вы в городе! %s"
 
@@ -2189,6 +2219,8 @@ L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
 L["BUFF_DUTY_MENU_FONT"] = "Шрифт"
 L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "Шрифт игры"
 L["BUFF_DUTY_MENU_FONT_SIZE"] = "Размер шрифта"
+-- The Options menu's switch for the window's Use Buff Duty Macro row (BUFF_DUTY_KEY_ROW).
+L["BUFF_DUTY_MENU_MACRO_REMINDER"] = "Показывать напоминание о макросе"
 --[[
     The window's category menus, each opened by its category line's arrow:
     When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
@@ -2271,8 +2303,14 @@ L["BUFF_KEY_MOVING_ON"] = "Переходим к %s."
 L["BUFF_DUTY_PVP_FLAGGED"] =
 	'Игрок %s пропущен, у него включён PvP. Чтобы всё равно наложить баффы, включите "Накладывать баффы на игроков с PvP".'
 L["BUFF_KEY_OFF"] = "Дежурство по баффам выключено."
--- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; a click opens Key Bindings in Options. One row that never wraps.
-L["BUFF_DUTY_KEY_ROW"] = 'Назначьте "Наложить следующий бафф"'
+--[[
+    The Buff Duty window's row above Options, shown until the Cast Next Buff key (BUFF_KEY) has a key or the Buff
+    Duty macro is on a bar; a click picks the macro up to put on a bar. One row that never wraps.
+]]
+L["BUFF_DUTY_KEY_ROW"] = 'Использовать макрос "Дежурство по баффам"'
+-- Printed when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
+L["BUFF_KEY_MACRO_SLOTS_FULL"] =
+	"Не удалось создать макрос %s, потому что общие макросы заполнены. Удалите ненужный макрос и нажмите ещё раз."
 
 --------------------------------------------------------------------------------
 -- Spellbook
@@ -2379,8 +2417,8 @@ L["CONDITIONALS_HINT"] =
 L["CONDITIONALS_OTHERWISE"] = "Иначе"
 -- TRANSLATORS: joins a row's two conditions ("Spec 2 and Alt Held").
 L["CONDITIONALS_AND"] = "и"
-L["CONDITIONALS_AND_MENU"] = "Добавить второе условие"
-L["CONDITIONALS_DROP_SECOND"] = "Убрать это условие"
+L["CONDITIONALS_AND_ADD"] = "+ И"
+L["CONDITIONALS_DROP_SECOND_DESCRIPTION"] = "Убирает второе условие."
 L["CONDITIONALS_ADD"] = "+ Добавить условие"
 L["CONDITIONALS_ADD_DESCRIPTION"] =
 	"Добавляет строку внизу. Выберите для неё условие, а затем заклинание."
@@ -2480,8 +2518,6 @@ L["CAST_SEQUENCE_RESET_CTRL"] = "Зажат Ctrl"
 L["CAST_SEQUENCE_RESET_ALT"] = "Зажат Alt"
 L["CAST_SEQUENCE_RESET_SECONDS_MENU"] = "Секунд бездействия"
 L["CAST_SEQUENCE_RESET_SECONDS_OFF"] = "Выкл."
--- TRANSLATORS: a Cast Sequence reset after this many seconds without a press ("5 Seconds Idle").
-L["CAST_SEQUENCE_RESET_SECONDS"] = "%d сек. бездействия"
 -- TRANSLATORS: the Seconds Idle row's value, the seconds it waits ("5 Seconds").
 L["CAST_SEQUENCE_RESET_SECONDS_VALUE"] = "%d сек."
 L["CAST_SEQUENCE_STOP_NO_RESET"] =
@@ -2640,17 +2676,17 @@ L["TRAIN_ALL_OUT_OF_GOLD"] = "Изучено %d из %d за %s. Не хвата
 L["TRAIN_ALL_NO_GOLD"] = "Не хватает золота на %s."
 
 --[[
-    TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
-    LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("[Bash], [Moonfire] (Rank 3), and [Rejuvenation]").
+    TRANSLATORS: printed on a level-up as a header; the spells the character can learn now print under it,
+    one to a line ("[Moonfire] (Rank 3)").
 ]]
-L["LEVEL_UP_SPELLS"] = "Теперь вы можете изучить %s."
--- printed under it: %s is the spells from earlier levels still not learned, joined the same way
-L["LEVEL_UP_SPELLS_NOT_LEARNED"] = "Не забудьте, вы также можете изучить %s."
+L["LEVEL_UP_SPELLS"] = "Теперь вы можете изучить:"
+-- the header over the spells from earlier levels still not learned, listed the same way
+L["LEVEL_UP_SPELLS_NOT_LEARNED"] = "Не забудьте, вы также можете изучить:"
 -- the same two for a hunter's pet, and a warlock's grimoires (the first only)
-L["LEVEL_UP_PET_SPELLS"] = "Теперь ваш питомец может изучить %s."
+L["LEVEL_UP_PET_SPELLS"] = "Теперь ваш питомец может изучить:"
 L["LEVEL_UP_PET_SPELLS_NOT_LEARNED"] =
-	"Не забудьте, ваш питомец также может изучить %s."
-L["LEVEL_UP_DEMON_SPELLS"] = "Теперь ваши демоны могут изучить %s."
+	"Не забудьте, ваш питомец также может изучить:"
+L["LEVEL_UP_DEMON_SPELLS"] = "Теперь ваши демоны могут изучить:"
 
 -- What's Next? Tab: section headers, and the counts in the footer
 L["WHATS_NEXT_STATUS_AVAILABLE"] = "Доступно сейчас"
@@ -2775,9 +2811,10 @@ L["OPTIONS_KEY_SET_DESCRIPTION"] =
 	"Открывает в игре список назначения клавиш, где у Good to Go есть свой раздел."
 L["OPTIONS_KEY_BINDING_TOGGLE_DESCRIPTION"] =
 	"Открывает и закрывает улучшенную книгу заклинаний. У неё также есть своя вкладка в вашей книге заклинаний."
--- The macro line, /click GtGBuffKey, sits in a box under this to copy (a translation may still place it with %s).
 L["OPTIONS_KEY_BINDING_BUFF_DESCRIPTION"] =
-	"Применяет следующий бафф, предлагаемый окном дежурства по баффам, по одному за нажатие, вне боя. Чтобы нажимать эту кнопку из макроса, скопируйте в него строку ниже. Щёлкните по ней, затем нажмите Ctrl+A и Ctrl+C."
+	"Применяет следующий бафф, предлагаемый окном Дежурства по баффам, по одному за нажатие, вне боя."
+L["OPTIONS_BUFF_KEY_MACRO_DESCRIPTION"] =
+	"Чтобы нажимать эту кнопку из макроса, скопируйте в него строку ниже. Щёлкните по ней, затем нажмите Ctrl+A и Ctrl+C."
 L["OPTIONS_ABILITY_TOOLTIPS_HEADER"] = "Подсказки уровней заклинаний"
 L["OPTIONS_ABILITY_TOOLTIPS_DESCRIPTION"] =
 	'Подсказка каждой способности показывает её уровни, каждый с пометкой "Изучено" или с нужным уровнем персонажа. Это быстрая самопроверка, что вы используете лучший уровень заклинания и всегда играете на пределе возможностей. В бою уровни не показываются, чтобы подсказки оставались короткими, когда это важно.'
@@ -2862,13 +2899,13 @@ L["CURRENCY_REPLENISH_RECORDED_AGO"] = "Записано %s назад"
 L["CURRENCY_REPLENISH_BANK_NOTE"] =
 	"Банк отправляет золото, поэтому его никогда не пополняют."
 
--- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch.
+-- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch (%s is 1 gold with its coin icon).
 L["CURRENCY_REPLENISH_OTHER_AMOUNT"] = "Другая сумма"
 L["CURRENCY_REPLENISH_REMOVE_CHARACTER"] = "Удалить персонажа"
 L["CURRENCY_REPLENISH_KEEPS_FOR"] = "Целевая сумма: %s"
-L["CURRENCY_REPLENISH_SKIP_SMALL"] = "Пропускать пополнения меньше 1з"
+L["CURRENCY_REPLENISH_SKIP_SMALL"] = "Пропускать пополнения меньше %s"
 L["CURRENCY_REPLENISH_SKIP_SMALL_DESCRIPTION"] =
-	"Пополнение пропускает персонажа, которому не хватает меньше 1з, потому что это не стоит письма."
+	"Пополнение пропускает персонажа, которому не хватает меньше %s, потому что это не стоит письма."
 
 -- The window's red button, Replenish on the bank and Send Excess to Bank anywhere else. The reasons show under it while it can't be pressed; in AT_KEEPS, %s is what the character keeps.
 L["CURRENCY_REPLENISH_REPLENISH"] = "Пополнить"

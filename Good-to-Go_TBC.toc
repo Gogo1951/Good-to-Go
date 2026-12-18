@@ -57,7 +57,6 @@ Locales/zhTW.lua
 # Data
 Data/Flavor.lua
 Data/Data.lua
-Data/Message-Languages.lua
 Data/TBC/Scrolls-TBC.lua
 Data/TBC/Bandages-TBC.lua
 Data/TBC/Food-and-Water-TBC.lua
@@ -87,18 +86,18 @@ Data/TBC/Group-Versions-TBC.lua
 Data/TBC/Shared-Page-Spells-TBC.lua
 Data/TBC/Rank-Watch-Abilities-TBC.lua
 Data/TBC/Rank-Watch-Pet-Abilities-TBC.lua
+Data/TBC/Restock-Towns-TBC.lua
+Data/Message-Languages.lua
 Data/Default-Settings.lua
 
 # Good to Go
 Features/Core.lua
-Features/Replaced-Addons.lua
 Features/Utilities.lua
 Features/Handover-Kit.lua
 Features/Menu-Kit.lua
 Features/Minimap-Menu.lua
-# MIGRATION (remove after 2026-12-13)
-Features/Restock-Reminders-Migration.lua
 Features/Announcements.lua
+Features/Replaced-Addons.lua
 Features/Key-Bindings.lua
 Features/Item-Info.lua
 
@@ -161,6 +160,7 @@ Features/Restocker/Restocker-Bank-Visit.lua
 Features/Restocker/Restocker-Guild-Bank.lua
 Features/Restocker/Restocker-Merchant.lua
 Features/Restocker/Restocker-Merchant-Report.lua
+Features/Restocker/Restocker-Substitute-Food.lua
 Features/Restocker/Restocker-Shortfall.lua
 Features/Restocker/Restocker-Crafting-Reagents.lua
 Features/Restocker/Restocker-Upgrade.lua

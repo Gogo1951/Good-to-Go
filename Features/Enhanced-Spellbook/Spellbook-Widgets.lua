@@ -59,7 +59,7 @@ local function CreateFilterBox(page, hint, onChange)
 		filterBox = CreateFrame("EditBox", nil, page, "InputBoxTemplate")
 	end
 	filterBox:SetAutoFocus(false)
-	filterBox:SetSize(160, 16)
+	filterBox:SetSize(160, 20)
 	filterBox:SetPoint("LEFT", page, "TOPLEFT", CONTROLS_LEFT, -(TITLE_HEIGHT + CONTROLS_HEIGHT / 2))
 	local instructions = filterBox.Instructions
 	if instructions then

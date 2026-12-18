@@ -393,6 +393,13 @@ ns.RESTOCK_ALERT_SOUND = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Includes\\Sou
 ns.GOLD_RESERVE_AMOUNTS = { 1, 2, 3, 5, 8, 13, 21, 34, 55 }
 
 --[[
+    The counts the Restocker panel's Offer a Substitute dropdown offers:
+    a food missing from a vendor is substituted only while the bags hold fewer
+    than the one chosen (Features/Restocker/Restocker-Substitute-Food.lua).
+]]
+ns.SUBSTITUTE_FOOD_THRESHOLDS = { 1, 5, 10, 20 }
+
+--[[
     The gold coin, written after an amount the way the game writes money, so
     the reserve reads the same in the dropdown and in chat, in every locale.
 ]]

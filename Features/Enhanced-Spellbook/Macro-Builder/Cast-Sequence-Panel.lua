@@ -21,10 +21,12 @@ local Box, ShowTip = Widgets.Box, Widgets.ShowTip
 
 local INNER_WIDTH = Docked.INNER_WIDTH
 local SLOT_ICON = Widgets.SLOT_ICON
-local ROW_HEIGHT, ROW_GAP = 32, 4 -- a tighter gap than a Conditionals row's, so eight steps leave the footer room
+-- a 28 dropdown with 8 above and below; a tighter gap than a Conditionals row's, so eight steps leave the footer room
+local ROW_HEIGHT, ROW_GAP = 44, 4
 local NUMBER_WIDTH = 16
-local SLOT_HEIGHT = 32
-local SETTING_HEIGHT, SETTING_LABEL_WIDTH = 32, 160
+local SLOT_HEIGHT = 28 -- as tall as the dropdowns beside it
+local SETTING_HEIGHT, SETTING_LABEL_WIDTH = 44, 160
+local ADD_HEIGHT = 24
 
 local COLORS = Widgets.COLORS
 local PANEL_FILL = COLORS.PANEL_FILL
@@ -147,7 +149,7 @@ local function SecondsLabel(seconds)
 	return seconds and L["CAST_SEQUENCE_RESET_SECONDS_VALUE"]:format(seconds) or L["CAST_SEQUENCE_RESET_SECONDS_OFF"]
 end
 
--- Values on the right, as the row's own value reads: most to least, then Off gray under a gap, last.
+-- Most to least, as the field reads them, then Off gray under a gap, last.
 local function SecondsEntries()
 	local macro = CurrentMacro()
 	if not macro then
@@ -157,9 +159,8 @@ local function SecondsEntries()
 	local function choice(seconds)
 		local entry = {
 			kind = "choice",
-			right = SecondsLabel(seconds),
+			left = SecondsLabel(seconds),
 			selected = current == seconds,
-			closes = true,
 			onClick = function()
 				Change(function(own)
 					ns.SetCastSequenceSeconds(own, seconds or nil)
@@ -167,7 +168,7 @@ local function SecondsEntries()
 			end,
 		}
 		if not seconds then
-			entry.leftColor, entry.rightColor = "MUTED", "MUTED"
+			entry.leftColor = "MUTED"
 		end
 		return entry
 	end
@@ -199,18 +200,18 @@ local function ResetEntries()
 			end,
 		}
 	end
-	entries[#entries + 1] = { kind = "spacer" }
-	-- the seconds it waits ("5 Seconds") light yellow on the right, or Off gray
-	local seconds = ns.CastSequenceSeconds(macro)
-	entries[#entries + 1] = {
-		kind = "value",
-		left = L["CAST_SEQUENCE_RESET_SECONDS_MENU"],
-		right = SecondsLabel(seconds),
-		rightColor = not seconds and "MUTED" or nil,
-		submenu = "seconds",
-		flyout = SecondsEntries,
-	}
 	return entries
+end
+
+-- The switches that are on, by their labels ("Target Changes, Combat Ends"); the seconds have their own row.
+local function ResetLabel(macro)
+	local labels = {}
+	for _, reset in ipairs(ns.CAST_SEQUENCE_RESETS) do
+		if ns.IsCastSequenceReset(macro, reset.key) then
+			labels[#labels + 1] = L[reset.labelKey]
+		end
+	end
+	return #labels > 0 and table.concat(labels, L["LIST_SEPARATOR"]) or L["CAST_SEQUENCE_RESET_NEVER"]
 end
 
 --------------------------------------------------------------------------------
@@ -338,14 +339,16 @@ Update = function()
 	local y = (#steps + 1) * (ROW_HEIGHT + ROW_GAP) + 4
 	Docked.SetRowPoint(panel, panel.add, y)
 	panel.add:SetEnabled(#steps < ns.CAST_SEQUENCE_MAX_STEPS)
-	y = y + 22 + 12
+	y = y + ADD_HEIGHT + 16
 	Docked.SetRowPoint(panel, panel.finish, y)
 	panel.finish:SetLabel(L[ns.CastSequenceStops(macro) and "CAST_SEQUENCE_END_STOP" or "CAST_SEQUENCE_END_LOOP"])
 	y = y + SETTING_HEIGHT + 4
 	Docked.SetRowPoint(panel, panel.reset, y)
-	local labels = ns.CastSequenceResetLabels(macro)
-	panel.reset:SetLabel(#labels > 0 and table.concat(labels, L["LIST_SEPARATOR"]) or L["CAST_SEQUENCE_RESET_NEVER"])
-	y = y + SETTING_HEIGHT + 6
+	panel.reset:SetLabel(ResetLabel(macro))
+	y = y + SETTING_HEIGHT + 4
+	Docked.SetRowPoint(panel, panel.seconds, y)
+	panel.seconds:SetLabel(SecondsLabel(ns.CastSequenceSeconds(macro)))
+	y = y + SETTING_HEIGHT + 8
 	local warning = blocked
 		or (ns.CastSequenceStops(macro) and not ns.CastSequenceResetText(macro) and L["CAST_SEQUENCE_STOP_NO_RESET"])
 	Docked.SetRowPoint(panel, panel.warning, y)
@@ -364,7 +367,7 @@ local function CreatePanel(page)
 		panel.rows[i] = CreateStep(panel, i)
 	end
 	panel.add = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-	panel.add:SetSize(160, 22)
+	panel.add:SetSize(160, ADD_HEIGHT)
 	panel.add:SetText(L["CAST_SEQUENCE_ADD"])
 	panel.add:SetMotionScriptsWhileDisabled(true)
 	-- the new step has no spell yet, so pick mode starts for it at once
@@ -390,6 +393,7 @@ local function CreatePanel(page)
 	panel.add:SetScript("OnLeave", HideTooltip)
 	panel.finish = CreateSetting(panel, "CAST_SEQUENCE_END", EndEntries)
 	panel.reset = CreateSetting(panel, "CAST_SEQUENCE_RESET", ResetEntries)
+	panel.seconds = CreateSetting(panel, "CAST_SEQUENCE_RESET_SECONDS_MENU", SecondsEntries)
 	panel.warning = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	panel.warning:SetWidth(INNER_WIDTH)
 	panel.warning:SetJustifyH("LEFT")

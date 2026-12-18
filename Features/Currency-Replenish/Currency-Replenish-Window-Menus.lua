@@ -129,7 +129,7 @@ function CR.OptionsEntries()
 	local entries = {
 		{
 			kind = "toggle",
-			left = L["CURRENCY_REPLENISH_SKIP_SMALL"],
+			left = L["CURRENCY_REPLENISH_SKIP_SMALL"]:format(CR.Gold(1)),
 			on = settings.skipSmall,
 			onClick = function()
 				settings.skipSmall = not settings.skipSmall

@@ -30,7 +30,7 @@ local ReputationTooltipBody = ns.RestockReputationTooltipBody
     stock font the measurement lands back on exactly these numbers.
 ]]
 ns.restockRowHeight = ns.RESTOCK_CONTROL.FIELD_HEIGHT + 2 * ns.RESTOCK_CONTROL.NEAR
-ns.restockButtonHeight = 22
+ns.restockButtonHeight = 24
 
 --[[
     The font every control in the window measures itself against, shared with the
@@ -66,7 +66,7 @@ local function FontLineHeight()
 	local lineHeight = fontString:GetStringHeight()
 	--[[
 	    GetStringHeight reads 0 before the font is resolved; fall back to the
-	    height that produces today's 22px button.
+	    stock font's line height.
 	]]
 	if not lineHeight or lineHeight <= 0 then
 		return 14
@@ -159,49 +159,67 @@ local COLUMN_GROUP_GAP = 32 -- where the grouping changes
 ]]
 local KEEP_GAP = ns.RESTOCK_CONTROL.APART
 local COLUMN_PAD_X = 8 -- caption to column edge, both sides together
-local COLUMN_MIN_WIDTH = 24
+local COLUMN_MIN_WIDTH = 32
+local COLUMN_STEP = 16 -- every measured width rounds up to this, the Spacing Scale's step
+--[[
+    Each column's own floor on the Spacing Scale: Take, Store, Extra, Rep and
+    Upgrade are at least 64 wide, Buy at least 32. MIN_WIDTH
+    (Restocker-Window.lua) is built on these.
+]]
+local COLUMN_FLOOR = {
+	withdraw = 64,
+	deposit = 64,
+	buy = 32,
+	extra = 64,
+	reputation = 64,
+	upgrade = 64,
+}
+
+local function RoundUpToStep(width)
+	return math.ceil(width / COLUMN_STEP) * COLUMN_STEP
+end
 
 --[[
     A starting width, replaced once the font resolves (see ResolveColumns).
     The Keep box -- the row's amount, which is the name the code and the saved
     rows still use for it -- is measured like every other column: against its
-    own caption AND against three digits in GameFontHighlight, the font every
+    own caption AND against four digits in GameFontHighlight, the font every
     text box in the window draws in. A fixed width truncates a longer
     locale's heading, so this one is measured too.
 
-    Three digits is the maintainer's fit ("100"): a list's amounts are that
-    size, and every digit more is taken from the item name. The box still
-    takes up to five, since a Staples ammo pick can run past 999; a longer
-    amount scrolls inside the box.
+    Four digits is the maintainer's fit ("3600"): a hunter's ammo runs into the
+    thousands, and every digit more is taken from the item name. The box still
+    takes up to five; a longer amount scrolls inside the box.
 ]]
-ns.restockAmountWidth = 42
+ns.restockAmountWidth = 48
 -- The Keep box takes at most this many digits.
 ns.RESTOCK_KEEP_MAX_DIGITS = 5
 -- The Keep box is measured to show this many in full.
-local AMOUNT_FIT_DIGITS = 3
+local AMOUNT_FIT_DIGITS = 4
 local AMOUNT_DIGITS_SAMPLE = string.rep("8", AMOUNT_FIT_DIGITS)
 local AMOUNT_BOX_FONT = "GameFontHighlight"
 --[[
     Digits to box edge, both sides together: the Keep box's text inset on each
-    side (Restocker-Window-Rows.lua), which already clears the border art. Any
-    more and the box eats the item name's room.
+    side (Restocker-Window-Rows.lua), which already clears the border art, plus
+    two pixels: a box measured to the exact pixel showed "100" as "00"
+    (issue #122).
 ]]
-local AMOUNT_BOX_PAD_X = 2 * ns.RESTOCK_CONTROL.NEAR
+local AMOUNT_BOX_PAD_X = 2 * ns.RESTOCK_CONTROL.NEAR + 2
 
 --[[
-    Starting widths are the English measurement, replaced once the font
-    resolves (see ResolveColumns). Cells re-read them on every update (see
-    UpdateRestockListRow), and because each cell is anchored to its
+    Starting widths are the English measurement on the Spacing Scale, replaced
+    once the font resolves (see ResolveColumns). Cells re-read them on every
+    update (see UpdateRestockListRow), and because each cell is anchored to its
     neighbor's edge rather than to a fixed x, setting a new width is all it
     takes to reflow the whole chain.
 ]]
 ns.restockColumnWidths = {
-	withdraw = 38,
-	deposit = 42,
+	withdraw = 64,
+	deposit = 64,
 	buy = 32,
-	extra = 40,
-	reputation = 54,
-	upgrade = 60,
+	extra = 64,
+	reputation = 64,
+	upgrade = 64,
 }
 ns.restockColumnWidthSerial = 0 -- bumped when the widths change, so rows notice
 
@@ -218,7 +236,10 @@ local function MeasureDigitsFontString()
 	return digitsFontString
 end
 
--- Measure every column from its caption, or nil while the font is unresolved.
+--[[
+    Measure every column from its caption, or nil while the font is unresolved.
+    Each width rounds up to the Spacing Scale's 16, the Keep box's included.
+]]
 local function MeasureColumns()
 	local fontString = MeasureFontString()
 	local widths = {}
@@ -241,7 +262,8 @@ local function MeasureColumns()
 		if width <= 0 then
 			return nil -- font not resolved yet; the next list refresh measures again
 		end
-		widths[column.key] = math.max(COLUMN_MIN_WIDTH, math.ceil(width) + COLUMN_PAD_X)
+		widths[column.key] =
+			math.max(COLUMN_MIN_WIDTH, COLUMN_FLOOR[column.key] or 0, RoundUpToStep(math.ceil(width) + COLUMN_PAD_X))
 	end
 
 	fontString:SetText(L["RESTOCKER_COLUMN_AMOUNT"])
@@ -254,7 +276,13 @@ local function MeasureColumns()
 	end
 
 	return widths,
-		math.max(COLUMN_MIN_WIDTH, math.ceil(captionWidth) + COLUMN_PAD_X, math.ceil(digitsWidth) + AMOUNT_BOX_PAD_X)
+		RoundUpToStep(
+			math.max(
+				COLUMN_MIN_WIDTH,
+				math.ceil(captionWidth) + COLUMN_PAD_X,
+				math.ceil(digitsWidth) + AMOUNT_BOX_PAD_X
+			)
+		)
 end
 
 --[[
@@ -296,7 +324,8 @@ end
 ]]
 function ns.RefreshRestockRowMetrics()
 	local line = FontLineHeight()
-	ns.restockButtonHeight = math.max(22, math.ceil(line + BUTTON_PAD_Y))
+	-- At least 24, the options panel's button height, which the row's Undo takes.
+	ns.restockButtonHeight = math.max(24, math.ceil(line + BUTTON_PAD_Y))
 	ns.restockRowHeight = math.max(ROW_MIN_HEIGHT, ns.restockButtonHeight + ROW_PAD_Y)
 	-- The group bands' line over the caption line, each a table row (Restocker-Window-Column-Header.lua).
 	ns.restockColumnHeaderHeight = 56
@@ -359,7 +388,7 @@ local ICON_INSET = (ROW_MIN_HEIGHT - ICON_SIZE) / 2
 
 local ICON_TEXT_GAP = 8
 local NAME_INSET = ICON_INSET + ICON_SIZE + ICON_TEXT_GAP
-local NAME_COLUMN_GAP = 8 -- name to the Keep box
+local NAME_COLUMN_GAP = 16 -- name to the Keep box
 
 local REMOVE_GAP = 8 -- last column to the remove control
 

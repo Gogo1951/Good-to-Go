@@ -7,7 +7,7 @@ ns.QUESTIONABLE_EQUIPMENT = {}
 How We Got the Data
 
 Last Validated
-	2026-12-10, wago.tools, WoW Forever 1.60.1.71346
+	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
 
 Notes
 	- Items that are fine to own and wrong to be wearing when a pull starts, read by the Non-combat Gear Equipped check in Features/Readiness-Report/Readiness-Report-Probes.lua.
@@ -27,6 +27,9 @@ wago.tools
 	https://wago.tools/db2/Item?build=1.60.1.71139
 	https://wago.tools/db2/Item?build=1.60.1.71346
 	https://wago.tools/db2/SpellName?build=1.60.1.71346
+	https://wago.tools/db2/Item?build=1.60.1.71542
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71542
+	https://wago.tools/db2/SpellName?build=1.60.1.71542
 
 QuestieDB
 	None.

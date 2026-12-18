@@ -194,11 +194,10 @@ function ns.ShowMacroMenu(button)
 				ns.RefreshSpellbookPage(page)
 			end)
 		end
-		-- red, and acts at once as a tile's middle-click does
-		local reset = root:CreateButton(L["TOOLTIP_ACTION_RESET_OPTIONS"], function()
+		-- acts at once as a tile's middle-click does; blue, so Delete is the one red row
+		root:CreateButton(L["TOOLTIP_ACTION_RESET_OPTIONS"], function()
 			ns.ResetMacroToDefaults(macro)
 		end)
-		reset:SetDestructive()
 		addDelete()
 	end)
 end

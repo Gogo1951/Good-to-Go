@@ -19,13 +19,13 @@ local Spacer = Kit.Spacer
     string the Key Bindings list prints. OnUpdateBindings (Features/Key-Bindings.lua)
     repaints this panel when the player changes a key.
 
-    Cast Next Buff's macro line gets its own copy box, and is also passed as
-    the description's %s, for a translation still written around it.
+    Cast Next Buff's macro line has its copy box at the end of the Buff Duty
+    page (Options/Buff-Duty/Options-Buff-Duty.lua).
 ]]
 local function KeyBindings()
 	return {
 		-- { bindingName, captionKey, descKey, descArgument }
-		{ ns.BUFF_KEY_COMMAND, "BUFF_KEY", "OPTIONS_KEY_BINDING_BUFF_DESCRIPTION", ns.BUFF_KEY_MACRO },
+		{ ns.BUFF_KEY_COMMAND, "BUFF_KEY", "OPTIONS_KEY_BINDING_BUFF_DESCRIPTION" },
 		{ "GOODTOGO_TOGGLE_SPELLBOOK", "BINDING_TOGGLE_PAGE", "OPTIONS_KEY_BINDING_TOGGLE_DESCRIPTION" },
 	}
 end

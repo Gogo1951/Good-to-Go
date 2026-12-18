@@ -121,6 +121,7 @@ read_globals = {
 	"GetMerchantItemLink",
 	"GetMerchantItemMaxStack",
 	"GetMerchantNumItems",
+	"GetMinimapZoneText",
 	"GetMoney",
 	"GetNetStats",
 	"GetNormalizedRealmName",

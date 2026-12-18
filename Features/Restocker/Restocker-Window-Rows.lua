@@ -218,6 +218,8 @@ local function CreateDeleteButton(frame)
 	button:SetScript("OnClick", OnDeleteButtonClick)
 	button:SetScript("OnReceiveDrag", TakeCursorItem)
 	ns.SetupRestockerTooltip(button, L["RESTOCKER_REMOVE_TOOLTIP"], L["RESTOCKER_REMOVE_TOOLTIP_UNDO"])
+	-- Lights under the cursor only while the window is active (Restocker-Window-Frame.lua).
+	ns.GateRestockHighlight(button)
 	return button
 end
 

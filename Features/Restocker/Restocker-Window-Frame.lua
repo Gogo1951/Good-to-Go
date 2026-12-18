@@ -87,6 +87,62 @@ function ns.CreateRestockerPlateFrame(name, title)
 	return frame
 end
 
+--------------------------------------------------------------------------------
+-- Hover Highlights
+--------------------------------------------------------------------------------
+
+--[[
+    The Restock List takes focus (ns.GoldBorderWhenActive): a button in it
+    lights under the cursor only while the window is active
+    (Kit.IsWindowActive), as Buff Duty's buttons do (Buff-Duty-Icons.lua). One
+    plain frame follows the button under the cursor, so the highlight comes on
+    once a rest or a click makes the window active, and goes off if it turns
+    inactive. The button's own click and tooltip work either way. A cell that
+    can't be set on its row (highlightOff, set by its paint) stays dark even
+    then. The window is looked up when the cursor arrives, since its controls
+    are made before ns.restockWindow is set.
+]]
+local hovered = CreateFrame("Frame")
+hovered:Hide()
+
+local function MatchHighlight(button)
+	local highlight = button:GetHighlightTexture()
+	if highlight then
+		local lit = Kit.IsWindowActive(ns.restockWindow) and not button.highlightOff
+		highlight:SetAlpha(lit and 1 or 0)
+	end
+end
+ns.MatchRestockHighlight = MatchHighlight
+
+hovered:SetScript("OnUpdate", function(self)
+	local button = self.button
+	if not (button and button:IsVisible() and button:IsMouseOver()) then
+		self.button = nil
+		self:Hide()
+		return
+	end
+	MatchHighlight(button)
+end)
+
+local function OnGatedEnter(self)
+	MatchHighlight(self)
+	hovered.button = self
+	hovered:Show()
+end
+
+local function OnGatedLeave(self)
+	if hovered.button == self then
+		hovered.button = nil
+		hovered:Hide()
+	end
+end
+
+-- Call after the button's own OnEnter and OnLeave are set.
+function ns.GateRestockHighlight(button)
+	button:HookScript("OnEnter", OnGatedEnter)
+	button:HookScript("OnLeave", OnGatedLeave)
+end
+
 -- noControls (Staples) puts the body straight under the title's band.
 function ns.CreateRestockerBodyInset(frame, noControls)
 	local inset = CreateFrame("Frame", nil, frame)
@@ -116,12 +172,13 @@ end
 --[[
     Sized here and again wherever the caption may have changed: a font not yet
     resolved at login measures as nothing, so a width of zero is left alone
-    rather than collapsing the button.
+    rather than collapsing the button. The caption and its padding round up to
+    the Spacing Scale's 16.
 ]]
 function ns.FitRestockerHeaderButton(button)
 	local width = button:GetFontString() and button:GetFontString():GetStringWidth() or 0
 	if width > 0 then
-		button:SetWidth(width + HEADER_BUTTON_PADDING)
+		button:SetWidth(math.ceil((width + HEADER_BUTTON_PADDING) / 16) * 16)
 	end
 end
 

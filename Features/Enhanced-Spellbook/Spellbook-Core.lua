@@ -107,22 +107,6 @@ function SubscribeSpellbookEvents(on)
 end
 
 local function OnPlayerLogin()
-	--[[
-		MIGRATION (remove after 2026-12-13): pet abilities a WoW Forever hunter trainer listed, recorded as the
-		hunter's own trainer spells before RecordServices (Features/Enhanced-Spellbook/Trainer-Recording.lua) skipped
-		them, leave every profile's records.
-	]]
-	for _, profile in pairs(ns.db.sv.profiles or {}) do
-		for _, spells in pairs(type(profile.trainerSpells) == "table" and profile.trainerSpells or {}) do
-			if type(spells) == "table" then
-				for id in pairs(spells) do
-					if ns.IsPetAbilitySpell(id) then
-						spells[id] = nil
-					end
-				end
-			end
-		end
-	end
 	SubscribeSpellbookEvents(ns.IsSpellbookEnabled())
 end
 

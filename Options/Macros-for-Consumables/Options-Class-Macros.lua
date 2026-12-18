@@ -315,6 +315,10 @@ function ns.BuildClassMacrosOptions()
 			end
 			return ns.OptionsSwitchOffStatus(L["NOTE_MACRO_POISONS"], L["TAB_CONSUMABLE_MACROS"])
 		end, 42.5),
+		-- the status line's gap, shown and hidden with it
+		spacePoisonsOff = Spacer(42.6, function()
+			return NO_POISONS or not PoisonsMacroOff()
+		end),
 		descPoisons = Desc(GetColor("BODY") .. L["OPTIONS_POISONS_DESCRIPTION"] .. "|r", 43, NO_POISONS),
 		spaceRogue2 = Spacer(44, NO_POISONS),
 		-- Label-beside-control rows: the caption, then the unlabeled dropdown, one row wide together.

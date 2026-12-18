@@ -23,7 +23,7 @@ local SAMPLE_SENT = {
 }
 
 local function SampleLines()
-	local Money = ns.CurrencyReplenish.Money
+	local Money = ns.ChatMoney
 	local total = 0
 	local sent = {}
 	for index, job in ipairs(SAMPLE_SENT) do
@@ -50,8 +50,8 @@ function ns.BuildCurrencyReplenishOptions()
 			spaceSkipSmall = Spacer(3.5, FeatureOff),
 			toggleSkipSmall = {
 				type = "toggle",
-				name = L["CURRENCY_REPLENISH_SKIP_SMALL"],
-				desc = L["CURRENCY_REPLENISH_SKIP_SMALL_DESCRIPTION"],
+				name = L["CURRENCY_REPLENISH_SKIP_SMALL"]:format(ns.CurrencyReplenish.Gold(1)),
+				desc = L["CURRENCY_REPLENISH_SKIP_SMALL_DESCRIPTION"]:format(ns.CurrencyReplenish.Gold(1)),
 				order = 4,
 				width = "full",
 				hidden = FeatureOff,

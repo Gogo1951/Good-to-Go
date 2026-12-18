@@ -23,8 +23,10 @@ local OfferedSections = ns.StarterOfferedSections
     Which sections and stack counts it offers is Restocker-Starter-Sections.lua.
 
     It wears the Restock List's frame (Restocker-Window-Frame.lua), on the
-    menu plate: the title with its close button, the staples straight under
-    it, with no controls row, and in the footer a Done
+    menu plate: the title with its close button, then the intro in a band of
+    its own where the Restock List's controls row sits, so it never scrolls
+    and the scroll bar starts under it, clear of the close button as the
+    Restock List's does; the staples scroll under that, and in the footer a Done
     button and, on the login route, the way back to the list. There is no don't-show-again: the window only adds what is
     ticked, and a player who wants none of it turns the Restocker off.
     Nothing here is protected.
@@ -44,14 +46,16 @@ local CONTROL = ns.RESTOCK_CONTROL
 ]]
 local WINDOW_WIDTH = 800
 local WINDOW_MAX_HEIGHT = 640
-local WINDOW_MIN_HEIGHT = 256
 
 local CONTENT_PADDING = 8 -- inside the body, around everything it holds: with the body's own 8, the plate's 16
 local SCROLL_BAR_SPACE = 32
+-- The intro's band: NEAR above and below its text, as a controls band holds its controls.
+local INTRO_GAP = CONTROL.NEAR
+local INTRO_WIDTH = WINDOW_WIDTH - 2 * BANDS.CONTROLS_LEFT
 local PARAGRAPH_GAP = 8
 local SECTION_GAP = 16
-local HEADER_HEIGHT = 16
-local HEADER_GAP = 8 -- a section's name to its first row, whose own NEAR adds to it
+-- A section's name on a row of its own, as tall as every other line; its first row's own NEAR sets it off.
+local HEADER_HEIGHT = 28
 -- A row of controls: the dropdown, the tallest, with NEAR above and below, as the options panel spaces its own.
 local ROW_HEIGHT = CONTROL.BAND_HEIGHT
 local COLUMN_GAP = 32
@@ -371,6 +375,13 @@ local function Layout(frame)
 	frame.cells.Release()
 	frame.paragraphs.Release()
 
+	-- The intro's band, then the scrolling body under it: its height follows the wording, so the body moves with it.
+	frame.intro:SetText(IntroText())
+	local introBand = INTRO_GAP + math.ceil(frame.intro:GetStringHeight()) + INTRO_GAP
+	frame.scrollFrame:ClearAllPoints()
+	frame.scrollFrame:SetPoint("TOPLEFT", frame.inset, "TOPLEFT", 0, -introBand)
+	frame.scrollFrame:SetPoint("BOTTOMRIGHT", frame.inset, "BOTTOMRIGHT", -SCROLL_BAR_SPACE, 0)
+
 	local width = frame.scrollFrame:GetWidth()
 	content:SetWidth(width)
 	local inner = width - 2 * CONTENT_PADDING
@@ -386,23 +397,23 @@ local function Layout(frame)
 		y = y + math.ceil(paragraph:GetStringHeight()) + PARAGRAPH_GAP
 	end
 
-	Paragraph(IntroText())
-
 	-- A section exists only with staples in it, so none means nothing to offer yet: say so, rather than an empty box.
 	local sections = OfferedSections()
 	if #sections == 0 then
-		y = y + SECTION_GAP - PARAGRAPH_GAP
 		Paragraph(GetColor("MUTED") .. L["STARTER_NOTHING_TO_OFFER"] .. "|r")
 	end
 
-	for _, section in ipairs(sections) do
-		y = y + SECTION_GAP - PARAGRAPH_GAP
+	-- The first section opens the body; the rest sit SECTION_GAP under the one before.
+	for sectionIndex, section in ipairs(sections) do
+		if sectionIndex > 1 then
+			y = y + SECTION_GAP - PARAGRAPH_GAP
+		end
 		local header = frame.headers.Acquire()
 		header:ClearAllPoints()
 		header:SetPoint("TOPLEFT", content, "TOPLEFT", CONTENT_PADDING, -y)
 		header:SetWidth(inner)
 		header.text:SetText(section.title)
-		y = y + HEADER_HEIGHT + HEADER_GAP
+		y = y + HEADER_HEIGHT
 
 		if section.note then
 			Paragraph(GetColor("BODY") .. section.note .. "|r")
@@ -423,10 +434,10 @@ local function Layout(frame)
 	y = y + CONTENT_PADDING
 	content:SetHeight(y)
 
-	-- Fitted to its rows, with no filler.
-	local chrome = BANDS.TITLE_HEIGHT + BANDS.FOOTER_HEIGHT + BANDS.FRAME_BORDER
+	-- Fitted to its rows, with no filler and no floor: as tall as what it holds, up to the cap.
+	local chrome = BANDS.TITLE_HEIGHT + introBand + BANDS.FOOTER_HEIGHT + BANDS.FRAME_BORDER
 	local height = y + chrome
-	frame:SetHeight(math.max(WINDOW_MIN_HEIGHT, math.min(WINDOW_MAX_HEIGHT, height)))
+	frame:SetHeight(math.min(WINDOW_MAX_HEIGHT, height))
 end
 
 --------------------------------------------------------------------------------
@@ -517,10 +528,20 @@ local function CreateWindow()
 	table.insert(UISpecialFrames, frame:GetName())
 	frame:Hide()
 
+	-- The intro's text starts where the Restock List's controls do, at the plate's body top.
+	local intro = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	intro:SetPoint("TOPLEFT", frame, "TOPLEFT", BANDS.CONTROLS_LEFT, -(BANDS.TITLE_HEIGHT + INTRO_GAP))
+	intro:SetWidth(INTRO_WIDTH)
+	intro:SetJustifyH("LEFT")
+	intro:SetWordWrap(true)
+	frame.intro = intro
+
+	-- Anchored by Layout, under the intro's band.
 	local inset = ns.CreateRestockerBodyInset(frame, true)
 	local scrollFrame = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
 	scrollFrame:SetPoint("TOPLEFT", inset, "TOPLEFT", 0, 0)
 	scrollFrame:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -SCROLL_BAR_SPACE, 0)
+	frame.inset = inset
 	local content = CreateFrame("Frame", nil, scrollFrame)
 	content:SetSize(1, 1)
 	scrollFrame:SetScrollChild(content)

@@ -116,7 +116,7 @@ ns.RANK_WATCH_WORN_DAMAGE_SPELL_IDS = {}
 How We Got the Data
 
 Last Validated
-	2026-12-12, wago.tools, TBC Anniversary 2.5.6.71321
+	2026-12-18, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Single spell, item, race and skill-line IDs the feature code reads by name, grouped by use. The client supplies every name the player sees from these IDs.

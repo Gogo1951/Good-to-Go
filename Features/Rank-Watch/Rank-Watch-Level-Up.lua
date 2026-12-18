@@ -8,10 +8,15 @@ local L = ns.L
     is on or not, and whether the Enhanced Spellbook is: the rows are the What's Next? tab's reading
     (ns.WhatsNextRows, ns.WhatsNextPetRows), which needs neither.
 
-		Good to Go // You can now learn [Bash] and [Moonfire] (Rank 3).
-		Good to Go // Don't forget, you can also learn [Moonfire] (Rank 2).
-		Good to Go // Your pet can now learn [Great Stamina] (Rank 4).
-		Good to Go // Don't forget, your pet can also learn [Growl] (Rank 3).
+    Each list is a header line, then one spell to a line, so a long list never runs into one giant line.
+
+		GtG // You can now learn:
+		GtG // [Bash]
+		GtG // [Moonfire] (Rank 3)
+		GtG // Don't forget, you can also learn:
+		GtG // [Moonfire] (Rank 2)
+		GtG // Your pet can now learn:
+		GtG // [Great Stamina] (Rank 4)
 ]]
 
 local MODULE = "LevelUpAlerts"
@@ -27,28 +32,17 @@ end
 -- Lines
 --------------------------------------------------------------------------------
 
--- "A", "A and B", "A, B, and C".
-local function JoinSpells(parts)
-	if #parts == 1 then
-		return parts[1]
-	elseif #parts == 2 then
-		return L["LIST_PAIR_FORMAT"]:format(parts[1], parts[2])
-	end
-	local head = table.concat(parts, L["LIST_SEPARATOR"], 1, #parts - 1)
-	return L["LIST_LAST_FORMAT"]:format(head, parts[#parts])
-end
-
 local function RankOf(row)
 	return row.subtext and tonumber(row.subtext:match("%d+"))
 end
 
 --[[
-    formatKey filled with rows as "[Link] (Rank 3)" each, by name, a spell's higher rank first; a rank 1 shows
-    no rank. Nil for no rows. rows are { id, name, subtext }.
+    Appends headerKey's line, then rows one to a line as "[Link] (Rank 3)", by name, a spell's higher rank
+    first; a rank 1 shows no rank. No rows appends nothing. rows are { id, name, subtext }.
 ]]
-local function SpellsLine(formatKey, rows)
+local function Add(lines, headerKey, rows)
 	if #rows == 0 then
-		return nil
+		return
 	end
 	table.sort(rows, function(a, b)
 		if a.name ~= b.name then
@@ -56,24 +50,18 @@ local function SpellsLine(formatKey, rows)
 		end
 		return (RankOf(a) or 0) > (RankOf(b) or 0)
 	end)
-	local parts = {}
+	lines[#lines + 1] = L[headerKey]
 	for _, row in ipairs(rows) do
 		local text = ns.GetSpellLink(row.id) or row.name
 		if (RankOf(row) or 1) > 1 then
 			text = text .. " " .. L["WHATS_NEXT_SUBTEXT"]:format(row.subtext)
 		end
-		parts[#parts + 1] = text
+		lines[#lines + 1] = text
 	end
-	return L[formatKey]:format(JoinSpells(parts))
 end
 
 local function IsWarlock()
 	return select(2, UnitClass("player")) == "WARLOCK"
-end
-
--- Appends a line; a nil one (no spells to name) appends nothing.
-local function Add(lines, line)
-	lines[#lines + 1] = line
 end
 
 --[[
@@ -101,9 +89,9 @@ local function LevelUpLines(level)
 			list[#list + 1] = row
 		end
 	end
-	Add(lines, SpellsLine("LEVEL_UP_SPELLS", opened))
+	Add(lines, "LEVEL_UP_SPELLS", opened)
 	if settings.levelUpAlertsPast then
-		Add(lines, SpellsLine("LEVEL_UP_SPELLS_NOT_LEARNED", waiting))
+		Add(lines, "LEVEL_UP_SPELLS_NOT_LEARNED", waiting)
 	end
 
 	if not settings.levelUpAlertsPet or not (ns.HasWhatsNextPet and ns.HasWhatsNextPet()) then
@@ -133,9 +121,9 @@ local function LevelUpLines(level)
 			petWaiting[#petWaiting + 1] = row
 		end
 	end
-	Add(lines, SpellsLine(warlock and "LEVEL_UP_DEMON_SPELLS" or "LEVEL_UP_PET_SPELLS", petOpened))
+	Add(lines, warlock and "LEVEL_UP_DEMON_SPELLS" or "LEVEL_UP_PET_SPELLS", petOpened)
 	if settings.levelUpAlertsPetPast and not warlock then
-		Add(lines, SpellsLine("LEVEL_UP_PET_SPELLS_NOT_LEARNED", petWaiting))
+		Add(lines, "LEVEL_UP_PET_SPELLS_NOT_LEARNED", petWaiting)
 	end
 	return lines
 end
@@ -189,9 +177,9 @@ end
 function ns.LevelUpAlertExample()
 	local settings, lines = Settings(), {}
 	local opened, waiting = SampleSets(ns.ClassTrainerRows(), FromClassTrainer)
-	Add(lines, SpellsLine("LEVEL_UP_SPELLS", opened))
+	Add(lines, "LEVEL_UP_SPELLS", opened)
 	if settings.levelUpAlertsPast then
-		Add(lines, SpellsLine("LEVEL_UP_SPELLS_NOT_LEARNED", waiting))
+		Add(lines, "LEVEL_UP_SPELLS_NOT_LEARNED", waiting)
 	end
 	if settings.levelUpAlertsPet then
 		local warlock = IsWarlock() and ns.DEMON_ABILITIES ~= nil
@@ -199,9 +187,9 @@ function ns.LevelUpAlertExample()
 		local petOpened, petWaiting = SampleSets(list, function(row)
 			return warlock or row.source == "TRAINER" or row.source == "HUNTER_TRAINER"
 		end)
-		Add(lines, SpellsLine(warlock and "LEVEL_UP_DEMON_SPELLS" or "LEVEL_UP_PET_SPELLS", petOpened))
+		Add(lines, warlock and "LEVEL_UP_DEMON_SPELLS" or "LEVEL_UP_PET_SPELLS", petOpened)
 		if settings.levelUpAlertsPetPast and not warlock then
-			Add(lines, SpellsLine("LEVEL_UP_PET_SPELLS_NOT_LEARNED", petWaiting))
+			Add(lines, "LEVEL_UP_PET_SPELLS_NOT_LEARNED", petWaiting)
 		end
 	end
 	return lines

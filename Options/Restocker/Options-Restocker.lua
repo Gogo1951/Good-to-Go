@@ -100,6 +100,17 @@ local function GoldReserveExampleLine()
 	return ns.PrintedExampleLines(ns.BuildOutOfGoldLine(settings or {}, 0))
 end
 
+-- The Offer a Substitute counts, each as the sentence the dropdown shows: "When Under 10 Items Remain".
+local function SubstituteFoodThresholds()
+	local values = {}
+	for _, count in ipairs(ns.SUBSTITUTE_FOOD_THRESHOLDS) do
+		local key = count == 1 and "OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_UNDER_ONE"
+			or "OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_UNDER"
+		values[count] = string.format(L[key], count)
+	end
+	return values
+end
+
 local function GoldReserveOff()
 	local settings = GetRestockerSettings()
 	return not (settings and settings.goldReserve)
@@ -259,6 +270,64 @@ function ns.BuildRestockerOptions()
 			),
 			exampleGoldReserve = Kit.Example(6.5, GoldReserveOff, GoldReserveExampleLine),
 
+			--[[
+			    Substitute Food: at a vendor without a food on the list, ask
+			    once whether to buy a food it does sell
+			    (Features/Restocker/Restocker-Substitute-Food.lua).
+			]]
+			spaceSubstitute0 = Spacer(6.6),
+			headerSubstitute = Header(L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"], 6.7),
+			spaceSubstitute1 = Spacer(6.8),
+			descSubstitute = Desc(
+				GetColor("BODY") .. L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_SECTION_DESCRIPTION"] .. "|r",
+				6.85
+			),
+			spaceSubstitute2 = Spacer(6.9),
+			toggleSubstituteFood = Kit.ToggleRow(
+				6.95,
+				ReminderToggle(
+					"OPTIONS_RESTOCKER_SUBSTITUTE_FOOD",
+					"OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION",
+					"offerSubstituteFood"
+				),
+				{
+					control = {
+						type = "select",
+						desc = L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_THRESHOLD_DESCRIPTION"],
+						values = SubstituteFoodThresholds,
+						sorting = ns.SUBSTITUTE_FOOD_THRESHOLDS,
+						get = function()
+							local settings = GetRestockerSettings()
+							return settings and settings.substituteFoodThreshold
+						end,
+						set = function(_, value)
+							local settings = GetRestockerSettings()
+							if settings then
+								settings.substituteFoodThreshold = value
+							end
+							ns.RefreshSettings()
+						end,
+					},
+					title = L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD"],
+				}
+			),
+			autoBuySubstituteFood = Kit.SubToggleRow(6.97, ReminderOff("offerSubstituteFood"), {
+				type = "toggle",
+				name = L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"],
+				desc = L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"],
+				get = function()
+					local settings = GetRestockerSettings()
+					return settings and settings.autoBuySubstituteFood
+				end,
+				set = function(_, value)
+					local settings = GetRestockerSettings()
+					if settings then
+						settings.autoBuySubstituteFood = value
+					end
+					ns.RefreshSettings()
+				end,
+			}),
+
 			-- Reminders
 			spaceReminders0 = Spacer(7),
 			headerReminders = Header(L["OPTIONS_RESTOCKER_REMINDERS_HEADER"], 8),
@@ -292,9 +361,9 @@ function ns.BuildRestockerOptions()
 
 			--[[
 			    In-Town Reminders. Both the chat line and the sound fire on the
-			    same signal -- the game's resting status, which turns on in inns
-			    and cities -- and only when something on the Restock List is low
-			    or out (Low Means Under). All three reminders ship on, in Simple
+			    same signal -- arriving in a city or a town
+			    (Data/{Game}/Restock-Towns-{Game}.lua) -- and only when
+			    something on the Restock List is low or out (Low Means Under). All three reminders ship on, in Simple
 			    mode (Data/Default-Settings.lua).
 			]]
 			toggleRestockerRemind = ReminderToggle(

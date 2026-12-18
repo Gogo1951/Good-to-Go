@@ -57,70 +57,15 @@ local GROUP_ROW_INSET = 8
 local GROUP_COUNT_WIDTH = 32
 
 --[[
-    The pane is as wide as the longest type name it actually has to show, because
-    a guessed width truncates the moment it is wrong: type names come from
-    the client (ns.GetRestockItemTypeName) and are localized by the CLIENT, so no fixed number is right in
-    every locale, and "Miscellaneous" already overruns a guess that looked generous
-    in English.
-
-    Clamped at both ends. The floor keeps a short list from drawing a sliver of a
-    pane; the ceiling is what MIN_WIDTH (Restocker-Window.lua) is set against, so
-    the table below always keeps enough room for a readable item name however long
-    a type name gets.
+    The pane is one fixed width on the Spacing Scale, whatever the type names. A
+    name too long for it (type names come from the client, localized by the
+    CLIENT) is cut short by its own font string (GetCategoryRow), so the pane
+    never takes width from the table. MIN_WIDTH (Restocker-Window.lua) is built
+    on this number.
 ]]
-local GROUP_PANE_MIN_WIDTH = 128
-local GROUP_PANE_MAX_WIDTH = 176
-
-ns.restockGroupPaneWidth = GROUP_PANE_MIN_WIDTH
+ns.restockGroupPaneWidth = 144
 ns.RESTOCK_GROUP_PANE_GAP = 16 -- pane to table, space rather than a line
 ns.RESTOCK_GROUP_ROW_INSET = GROUP_ROW_INSET -- where a type name starts
-
--- Scratch FontString used only to measure the row font; never shown.
-local measureFontString
-
---[[
-    Size the pane to the widest label it will draw. Called before the window is
-    laid out, since the table's left edge is anchored past the pane, and again
-    each time it opens (RefitGroupPane in Restocker-Window.lua).
-
-    Types come from ns.GetRestockItemTypeName, which needs no item cache, so the
-    labels measured here are the strings the pane goes on to display even at
-    window build time.
-]]
-function ns.ResolveRestockGroupPaneWidth()
-	if not measureFontString then
-		measureFontString = (ns.restockHiddenFrame or UIParent):CreateFontString(nil, "ARTWORK", BUTTON_FONT)
-		measureFontString:Hide()
-	end
-
-	local labels = {
-		[L["RESTOCKER_GROUP_ALL"]] = true,
-		[L["RESTOCKER_GROUP_NEW"]] = true,
-		[L["RESTOCKER_GROUP_OTHER"]] = true,
-	}
-	local settings = ns.restockSettings
-	for _, list in pairs((settings and settings.lists) or {}) do
-		for itemID in pairs(list) do
-			local typeName = ns.GetRestockItemTypeName(tonumber(itemID))
-			if typeName then
-				labels[typeName] = true
-			end
-		end
-	end
-
-	local widest = 0
-	for label in pairs(labels) do
-		measureFontString:SetText(label)
-		local width = measureFontString:GetStringWidth() or 0
-		if width > widest then
-			widest = width
-		end
-	end
-
-	-- Name column, then the gap and the count column, then both insets.
-	local needed = math.ceil(widest) + 4 + GROUP_COUNT_WIDTH + (GROUP_ROW_INSET * 2)
-	ns.restockGroupPaneWidth = math.max(GROUP_PANE_MIN_WIDTH, math.min(GROUP_PANE_MAX_WIDTH, needed))
-end
 
 local function GetCategoryRow()
 	for _, row in ipairs(ns.restockCategoryRowPool) do
@@ -166,6 +111,8 @@ local function GetCategoryRow()
 	ns.SetRestockControlClick(row, function(self)
 		ns.SelectRestockGroup(self.group)
 	end)
+	-- Lights under the cursor only while the window is active (Restocker-Window-Frame.lua).
+	ns.GateRestockHighlight(row)
 
 	table.insert(ns.restockCategoryRowPool, row)
 	return row

@@ -128,7 +128,7 @@ ns.RANK_WATCH_WORN_DAMAGE_SPELL_IDS = {
 How We Got the Data
 
 Last Validated
-	2026-12-12, wago.tools, WoW Forever 1.60.1.71346
+	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
 
 Notes
 	- Single spell, item, race and skill-line IDs the feature code reads by name, grouped by use. The client supplies every name the player sees from these IDs.
@@ -186,6 +186,9 @@ wago.tools
 	https://wago.tools/db2/SpellName?build=1.60.1.71346
 	https://wago.tools/db2/SkillLine?build=1.60.1.71346
 	https://wago.tools/db2/SpellEffect?build=1.60.1.71346
+	https://wago.tools/db2/Item?build=1.60.1.71542
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71542
+	https://wago.tools/db2/SpellName?build=1.60.1.71542
 
 
 QuestieDB

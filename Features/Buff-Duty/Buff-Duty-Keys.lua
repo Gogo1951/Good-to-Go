@@ -5,8 +5,9 @@ local L = ns.L
     The Buff Key: a key binding that casts the next buff on Buff Duty's list,
     one press at a time, the way Pally Power's auto-buff keys do. A
     resurrection on your dead target, then on your group's dead, then your
-    target, Return the Favor, your self-buffs, and your group -- your
-    target's party first. A cast on someone else goes straight at them, as
+    target, Return the Favor, your group -- your target's party first -- and
+    your self-buffs, with forms such as Shadowform and druid forms held until
+    the rest are out, then scrolls. A cast on someone else goes straight at them, as
     a click on their window icon does, except Return the Favor, whose macro
     targets the stranger. A press can also whisper your target an ask for a buff of
     theirs you're missing (Buff-Duty-Asks.lua), in the same press as the
@@ -409,3 +410,186 @@ keyButton:SetAttribute("useOnKeyDown", false)
 keyButton:SetScript("PreClick", OnKeyPreClick)
 keyButton:SetScript("PostClick", OnKeyPostClick)
 keyButton:Hide()
+
+--------------------------------------------------------------------------------
+-- The Buff Duty Macro
+--------------------------------------------------------------------------------
+
+--[[
+    The window's Use Buff Duty Macro row (Buff-Duty-Frame.lua) puts this
+    macro on the cursor, ready for a bar, making it first in the shared
+    General tab when it's missing. A macro of that name already there is
+    picked up as it is, whatever the player changed in it. The row shows
+    while Show Macro Reminder is on (macroReminder), until the key has a
+    binding or a macro that clicks the button sits on one of this
+    character's action bars: the one made here, or one of the player's own.
+]]
+ns.BUFF_KEY_MACRO_NAME = "- Buff Duty"
+
+local MAX_ACTION_SLOTS = 180 -- Classic has 120; the slots past them read as empty
+
+-- Whether a macro on this character's bars clicks the key; nil until read, and again after Buff Duty was off.
+local macroOnBars
+
+local function ClicksKey(body)
+	return type(body) == "string" and body:find(ns.BUFF_KEY_MACRO, 1, true) ~= nil
+end
+
+-- A macro showing a spell gives the spell's ID in place of its index, so then it's found by the name on the slot.
+local function SlotClicksKey(slot)
+	local actionType, id, subType = GetActionInfo(slot)
+	if actionType ~= "macro" then
+		return false
+	end
+	if subType ~= "spell" and id and ClicksKey(GetMacroBody(id)) then
+		return true
+	end
+	local name = GetActionText(slot)
+	return name ~= nil and ClicksKey(GetMacroBody(name))
+end
+
+local function MacroOnBars()
+	if macroOnBars == nil then
+		macroOnBars = false
+		for slot = 1, MAX_ACTION_SLOTS do
+			if SlotClicksKey(slot) then
+				macroOnBars = true
+				break
+			end
+		end
+	end
+	return macroOnBars
+end
+
+function ns.ShowsBuffDutyMacroRow()
+	if not ns.db.global.buffWindow.macroReminder or GetBindingKey(ns.BUFF_KEY_COMMAND) then
+		return false
+	end
+	return not MacroOnBars()
+end
+
+-- Buff Duty turning back on: the bars may have changed while its events went unheard (ns.UpdateBuffDutyEvents).
+function ns.ForgetBuffDutyMacroBars()
+	macroOnBars = nil
+end
+
+--[[
+    A form or stance change rewrites a whole bar, a slot at a time, so the
+    changes are read once they settle, and the window redraws only when the
+    answer changed. Unread, the next draw reads them itself.
+]]
+local BARS_SETTLE_SECONDS = 0.2
+local barsCheckQueued = false
+
+local function OnBarsChanged()
+	if barsCheckQueued then
+		return
+	end
+	barsCheckQueued = true
+	C_Timer.After(BARS_SETTLE_SECONDS, function()
+		barsCheckQueued = false
+		local was = macroOnBars
+		macroOnBars = nil
+		if was ~= nil and MacroOnBars() ~= was then
+			ns.RequestBuffDutyRefresh()
+		end
+	end)
+end
+ns.SetBuffDutyEventHandler("ACTIONBAR_SLOT_CHANGED", OnBarsChanged)
+ns.SetBuffDutyEventHandler("UPDATE_MACROS", OnBarsChanged)
+
+--[[
+    The macro's first line names what the next press would cast, so its icon
+    and its tooltip on a bar show it: "#showtooltip" and the spell, by its
+    rank text as the key casts it, or the item. A Return the Favor press
+    shows its spell. Only a macro with the question-mark icon follows the
+    line, so the macro wears that icon while there's something to cast and
+    IDLE_ICON, the maintainer's pick, with a bare line while there's nothing.
+]]
+local SHOW_TOOLTIP = "#showtooltip"
+local IDLE_ICON = 134144
+
+local function TooltipLine(spec)
+	if not spec or spec.ask or spec.pvpFlagged then
+		return SHOW_TOOLTIP
+	end
+	local what
+	if spec.macrotext then
+		what = spec.spellName
+	elseif spec.item then
+		what = spec.itemId and "item:" .. spec.itemId or spec.item
+	else
+		what = spec.castSpell or spec.spellName
+	end
+	if not ns.IsPlain(what) or type(what) ~= "string" or what == "" then
+		return SHOW_TOOLTIP
+	end
+	return SHOW_TOOLTIP .. " " .. what
+end
+
+--[[
+    Rewritten after each of the window's refreshes (Buff-Duty.lua), only when
+    the line or the icon changed; the icon is written once a session too,
+    since the macro may come in wearing another. Never in combat, where a
+    macro can't change, so it keeps its last pick until combat ends; never
+    while the game's macro window is open, which would save its own copy
+    back over it. The first line and the icon are the add-on's: the rest
+    stays as the player has it, and a macro that no longer clicks the key is
+    left alone. The pick is the key's own (BuffDuty.PickBuffKeySpec), so the
+    line and a press agree.
+]]
+local writtenIcon -- the icon last written this session
+
+function ns.UpdateBuffDutyMacro()
+	if InCombatLockdown() or (MacroFrame and MacroFrame:IsShown()) then
+		return
+	end
+	local index = GetMacroIndexByName(ns.BUFF_KEY_MACRO_NAME)
+	if not index or index == 0 then
+		return
+	end
+	local body = GetMacroBody(index)
+	if not ClicksKey(body) then
+		return
+	end
+	local rest = body:match("^#[Ss][Hh][Oo][Ww][Tt][Oo][Oo][Ll][Tt][Ii][Pp][^\n]*\n(.*)$") or body
+	local line = TooltipLine(BuffDuty.PickBuffKeySpec())
+	local newBody = line .. "\n" .. rest
+	local icon = line == SHOW_TOOLTIP and IDLE_ICON or ns.QUESTION_MARK_ICON
+	if newBody ~= body or icon ~= writtenIcon then
+		-- nil keeps the name the macro has.
+		EditMacro(index, nil, icon, newBody)
+		writtenIcon = icon
+	end
+end
+
+-- The macro's index, made first when there's none; nil when the General tab has no free slot.
+local function FindOrMakeMacro()
+	local index = GetMacroIndexByName(ns.BUFF_KEY_MACRO_NAME)
+	if index and index > 0 then
+		return index
+	end
+	if GetNumMacros() >= (MAX_ACCOUNT_MACROS or 120) then
+		return nil
+	end
+	-- No perCharacter argument: the General tab, shared by every character (Macros/Writer.lua says why).
+	local ok, newIndex = pcall(CreateMacro, ns.BUFF_KEY_MACRO_NAME, ns.QUESTION_MARK_ICON, ns.BUFF_KEY_MACRO)
+	if not (ok and newIndex) then
+		return nil
+	end
+	ns.UpdateBuffDutyMacro()
+	return GetMacroIndexByName(ns.BUFF_KEY_MACRO_NAME)
+end
+
+-- The row's click. Macros can't be made in combat, so a click then does nothing.
+function ns.PickUpBuffDutyMacro()
+	if InCombatLockdown() then
+		return
+	end
+	local index = FindOrMakeMacro()
+	if not index or index == 0 then
+		ns:PrintMessage(L["BUFF_KEY_MACRO_SLOTS_FULL"]:format(ns.BUFF_KEY_MACRO_NAME))
+		return
+	end
+	PickupMacro(index)
+end

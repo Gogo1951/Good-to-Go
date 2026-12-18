@@ -42,6 +42,9 @@ local WINDOW_EVENTS = {
 	"UNIT_SPELLCAST_SUCCEEDED",
 	"UNIT_POWER_UPDATE",
 	"UNIT_FLAGS",
+	-- Whether the Buff Duty macro sits on a bar, for the Use Buff Duty Macro row (Buff-Duty-Keys.lua).
+	"ACTIONBAR_SLOT_CHANGED",
+	"UPDATE_MACROS",
 }
 
 -- Forever has a combat log, but registering COMBAT_LOG_EVENT_UNFILTERED there raises ADDON_ACTION_FORBIDDEN.
@@ -134,6 +137,7 @@ function ns.UpdateBuffDutyEvents()
 	SyncCombatLog(on)
 	ns.SetBuffDutyWatching(on)
 	if on and not windowEventsOn then
+		ns.ForgetBuffDutyMacroBars()
 		ns.NoteBuffDutyGroup(true)
 	end
 	windowEventsOn = on

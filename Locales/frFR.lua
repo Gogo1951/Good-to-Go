@@ -8,10 +8,10 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    The add-on has two names. ADDON_TITLE, the full name, is for the front
-    of every chat print ("Good to Go // ...") and anywhere the add-on is
-    talked about; ADDON_SHORT_NAME is for window titles ("Restock List //
-    GtG"), tooltip and menu lines, and the end of every sent message
+    The add-on has two names. ADDON_TITLE, the full name, is for anywhere
+    the add-on is talked about; ADDON_SHORT_NAME is for the front of every
+    chat print ("GtG // ..."), window titles ("Restock List // GtG"),
+    tooltip and menu lines, and the end of every sent message
     ("... // GtG"). Both are proper nouns and stay as written in every
     locale, as does the full name inside any sentence below.
 ]]
@@ -277,9 +277,9 @@ L["MENU_OPTIONS"] = "Options de GtG"
 L["MENU_BUFF_DUTY_PAUSED"] = "En pause"
 L["MENU_BUFF_DUTY_PAUSED_NOTE"] =
 	"En pause jusqu'à ce que vous rejoigniez un groupe, vous reconnectiez, rechargiez l'interface ou cliquiez sur Activer/désactiver."
--- Buff Duty's block on a Paladin while Paladin is unticked under Classes, as it starts so Buff Duty and the Pally Power add-on don't overlap.
+-- Buff Duty's block on a Paladin while Paladin is unticked under Classes.
 L["MENU_BUFF_DUTY_PALADIN_NOTE"] =
-	"Désactivée par défaut pour les paladins, pour ne pas faire doublon avec Pally Power. Cochez Paladin sous Classes dans Tous les réglages de la Corvée d'améliorations pour l'afficher."
+	"Désactivée pour les paladins. Cochez Paladin sous Classes dans Tous les réglages de la Corvée d'améliorations pour l'afficher."
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
 L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
@@ -549,26 +549,27 @@ L["OPTIONS_RESTOCKER_ENABLE"] = "Activer le Restocker"
 -- The label before a panel's Example line, which shows a chat print as it will arrive.
 L["SAMPLE_EXAMPLE"] = "Exemple"
 
--- A Reset button, which puts the settings it sits under, or the whisper box beside it, back to their defaults.
+-- A Reset button, which puts the settings it sits under, or the whisper box above it, back to their defaults.
 L["OPTIONS_RESET"] = "Réinitialiser"
 -- Reset Position: a window's row on its own panel; the button puts the window back where it first appears.
 L["OPTIONS_RESET_POSITION"] = "Réinitialiser la position"
 L["OPTIONS_RESET_POSITION_DESCRIPTION"] = "Remet la fenêtre là où elle apparaît au départ."
 L["OPTIONS_FEATURE_OFF_STATUS"] =
 	"La fonction %s est désactivée, ces réglages ne sont donc pas utilisés. Son interrupteur se trouve sur la page %s."
-L["OPTIONS_SWITCH_OFF_HERE"] = "%s est désactivé, ces réglages ne sont donc pas utilisés."
 
 --[[
     The whisper composer around every whisper a player words themselves, on the Buff Duty and Rank Watch
-    panels: the language they go out in, the caption and Reset button (OPTIONS_RESET) beside each box, the
-    tooltip on the marker and the "// GtG" either side of it, the line shown when a whisper is too long, and the
-    test button.
+    panels: the language they go out in, the caption beside each box, the Reset row under it (its caption
+    WHISPER_RESET_FORMAT, its button OPTIONS_RESET), the tooltip on the marker and the "// GtG" either side of
+    it, the line shown when a whisper is too long, and the test button.
     The whispers' default text lives in Data/Message-Languages.lua, not here.
 ]]
 L["SEND_MESSAGES_IN"] = "Envoyer les messages en"
 L["SEND_MESSAGES_IN_DESCRIPTION"] =
 	"Définit la langue dans laquelle Good to Go écrit quand il chuchote aux autres joueurs. Choisir une autre langue met son texte par défaut à la place, sauf si vous avez écrit le vôtre."
 L["WHISPER_TEXT"] = "Message chuchoté"
+-- TRANSLATORS: the caption of a whisper's Reset row; %s is that whisper's caption ("Reset Whisper Message").
+L["WHISPER_RESET_FORMAT"] = "Réinitialiser %s"
 L["WHISPER_TEXT_RESET_DESCRIPTION"] = "Remet ce chuchotement au texte par défaut dans la langue d'envoi."
 L["WHISPER_SIGN_OFF_DESCRIPTION"] =
 	"Ajouté à chaque chuchotement envoyé par Good to Go, pour que les autres joueurs sachent qu'il vient d'un add-on."
@@ -946,7 +947,7 @@ L["OPTIONS_RESTOCKER_LOW_THRESHOLD_DESCRIPTION"] =
 	"Un objet est en stock bas quand vous en avez moins que cette part de la quantité demandée par votre liste de réapprovisionnement, et épuisé quand vous n'en avez plus. Au-dessus, il n'est pas mentionné."
 L["OPTIONS_RESTOCKER_REMIND"] = "Activer les rappels de réapprovisionnement en ville"
 L["OPTIONS_RESTOCKER_REMIND_DESCRIPTION"] =
-	"Affiche un rappel dans le chat quand un objet de votre liste de réapprovisionnement est en stock bas ou épuisé et que vous arrivez dans une auberge ou une ville, ou que vous vous y trouvez déjà à la connexion."
+	"Affiche un rappel dans le chat quand un objet de votre liste de réapprovisionnement est en stock bas ou épuisé et que vous arrivez dans une ville ou un village, ou que vous vous y trouvez déjà à la connexion."
 L["OPTIONS_RESTOCKER_MERCHANT_REMIND"] = "Activer les rappels de réapprovisionnement chez le marchand"
 L["OPTIONS_RESTOCKER_MERCHANT_REMIND_DESCRIPTION"] =
 	"Signale ce qui est encore en stock bas ou épuisé quand vous fermez une fenêtre de marchand."
@@ -958,7 +959,8 @@ L["OPTIONS_RESTOCKER_BANK_REMIND_DESCRIPTION"] =
     The Gold Reserve: the floor the merchant restock never spends below. The
     dropdown beside it writes each amount as a number and the gold coin, so
     its values have no strings; AMOUNT_DESCRIPTION is its hover text. HEADER
-    and SECTION_DESCRIPTION head its section.
+    and SECTION_DESCRIPTION head its section, and HEADER is also the
+    dropdown's hover title.
 ]]
 L["OPTIONS_RESTOCKER_GOLD_RESERVE_HEADER"] = "Réserve d'or"
 L["OPTIONS_RESTOCKER_GOLD_RESERVE_SECTION_DESCRIPTION"] =
@@ -968,6 +970,33 @@ L["OPTIONS_RESTOCKER_GOLD_RESERVE_DESCRIPTION"] =
 	"Le réapprovisionnement ne dépense jamais l'or que vous mettez de côté ici."
 L["OPTIONS_RESTOCKER_GOLD_RESERVE_AMOUNT_DESCRIPTION"] =
 	"Définit la quantité d'or que le réapprovisionnement vous laisse toujours."
+
+--[[
+    Substitute Food: at a merchant without a food on the Restock List, one
+    popup offers a food it does sell (Restocker-Substitute-Food.lua). In
+    QUESTION the first %s is the missing foods joined with "or", the second
+    the substitute and its count as RESTOCKER_PURCHASED_ITEM writes it. HEADER
+    and SECTION_DESCRIPTION head its section on the Restocker page.
+]]
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"] = "Nourriture de remplacement"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_SECTION_DESCRIPTION"] =
+	"Si un marchand ne vend pas une nourriture de votre liste de réapprovisionnement, en propose une qu'il vend."
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD"] = "Proposer une substitution"
+-- The switch's dropdown: how few of the missing food the bags hold before it asks. %d is the count.
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_UNDER"] = "S'il en reste moins de %d"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_UNDER_ONE"] = "S'il en reste moins de %d"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_THRESHOLD_DESCRIPTION"] =
+	"Ne demande que si vous portez moins que ce nombre de la nourriture manquante."
+-- The child switch under it: buy the substitute without the popup.
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"] = "Toujours acheter les substituts"
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"] = "Achète la nourriture de remplacement sans demander."
+L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION"] =
+	"Demande s'il faut acheter une autre nourriture quand un marchand ne vend pas celle de votre liste de réapprovisionnement."
+L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "Ce marchand ne vend pas %s. Acheter %s à la place ?"
+L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "Acheter"
+L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "Pas maintenant"
+-- The popup's gray line under its two switches: where else they live.
+L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "Aussi dans Options > Restocker"
 
 --[[
     How much each reminder says. Simple is the headline alone; Verbose adds a
@@ -1331,7 +1360,7 @@ L["RESTOCKER_STOPPED_ERROR"] = "Réapprovisionnement arrêté à cause d'une err
 ]]
 L["RESTOCKER_REAGENTS_SKIPPED"] =
 	"Ce marchand ne vend pas tous les ingrédients dont vos poisons ont besoin. Aucun ne sera acheté."
--- Printed on reaching an inn or a city while something on the Restock List is low or out. %s is the counts sentence (RESTOCKER_LOW_ONE and the rest, below).
+-- Printed on reaching a city or a town while something on the Restock List is low or out. %s is the counts sentence (RESTOCKER_LOW_ONE and the rest, below).
 L["RESTOCKER_TOWN_REMINDER"] = "Pensez à vous réapprovisionner tant que vous êtes en ville ! %s"
 
 --[[
@@ -2104,6 +2133,8 @@ L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
 L["BUFF_DUTY_MENU_FONT"] = "Police"
 L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "Par défaut du jeu"
 L["BUFF_DUTY_MENU_FONT_SIZE"] = "Taille de police"
+-- The Options menu's switch for the window's Use Buff Duty Macro row (BUFF_DUTY_KEY_ROW).
+L["BUFF_DUTY_MENU_MACRO_REMINDER"] = "Afficher le rappel de macro"
 --[[
     The window's category menus, each opened by its category line's arrow:
     When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
@@ -2185,8 +2216,14 @@ L["BUFF_KEY_MOVING_ON"] = "Au tour de %s."
 L["BUFF_DUTY_PVP_FLAGGED"] =
 	"%s ignoré, car son JcJ est activé. Pour l'améliorer quand même, activez Améliorer les joueurs avec JcJ activé."
 L["BUFF_KEY_OFF"] = "La corvée d'améliorations est désactivée."
--- The Buff Duty window's row above Options, shown while the Cast Next Buff key (BUFF_KEY) has none; a click opens Key Bindings in Options. One row that never wraps.
-L["BUFF_DUTY_KEY_ROW"] = "Assignez Lancer l'amélioration suivante"
+--[[
+    The Buff Duty window's row above Options, shown until the Cast Next Buff key (BUFF_KEY) has a key or the Buff
+    Duty macro is on a bar; a click picks the macro up to put on a bar. One row that never wraps.
+]]
+L["BUFF_DUTY_KEY_ROW"] = "Utiliser la macro Corvée d'améliorations"
+-- Printed when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
+L["BUFF_KEY_MACRO_SLOTS_FULL"] =
+	"Impossible de créer la macro %s, car vos macros générales sont pleines. Supprimez-en une que vous n'utilisez plus, puis cliquez à nouveau."
 
 --------------------------------------------------------------------------------
 -- Spellbook
@@ -2290,8 +2327,8 @@ L["CONDITIONALS_HINT"] = "Vérifiées de haut en bas ; la première remplie lanc
 L["CONDITIONALS_OTHERWISE"] = "Sinon"
 -- TRANSLATORS: joins a row's two conditions ("Spec 2 and Alt Held").
 L["CONDITIONALS_AND"] = "et"
-L["CONDITIONALS_AND_MENU"] = "Ajouter une seconde condition"
-L["CONDITIONALS_DROP_SECOND"] = "Retirer cette condition"
+L["CONDITIONALS_AND_ADD"] = "+ Et"
+L["CONDITIONALS_DROP_SECOND_DESCRIPTION"] = "Retire la seconde condition."
 L["CONDITIONALS_ADD"] = "+ Ajouter une condition"
 L["CONDITIONALS_ADD_DESCRIPTION"] = "Ajoute une ligne en bas. Choisissez sa condition, puis le sort qu'elle lance."
 L["CONDITIONALS_ADD_LIMIT"] = "Jusqu'à %d lignes. Chacune s'ajoute au texte de la macro, limité à 255 octets."
@@ -2380,8 +2417,6 @@ L["CAST_SEQUENCE_RESET_CTRL"] = "Ctrl enfoncée"
 L["CAST_SEQUENCE_RESET_ALT"] = "Alt enfoncée"
 L["CAST_SEQUENCE_RESET_SECONDS_MENU"] = "Secondes d'inactivité"
 L["CAST_SEQUENCE_RESET_SECONDS_OFF"] = "Désactivé"
--- TRANSLATORS: a Cast Sequence reset after this many seconds without a press ("5 Seconds Idle").
-L["CAST_SEQUENCE_RESET_SECONDS"] = "%d secondes d'inactivité"
 -- TRANSLATORS: the Seconds Idle row's value, the seconds it waits ("5 Seconds").
 L["CAST_SEQUENCE_RESET_SECONDS_VALUE"] = "%d secondes"
 L["CAST_SEQUENCE_STOP_NO_RESET"] =
@@ -2536,16 +2571,16 @@ L["TRAIN_ALL_OUT_OF_GOLD"] = "%d sur %d appris pour %s. Pas assez d'or pour %s."
 L["TRAIN_ALL_NO_GOLD"] = "Pas assez d'or pour %s."
 
 --[[
-    TRANSLATORS: printed on a level-up; %s is the spells the character can learn now, joined with
-    LIST_PAIR_FORMAT or LIST_LAST_FORMAT ("[Bash], [Moonfire] (Rank 3), and [Rejuvenation]").
+    TRANSLATORS: printed on a level-up as a header; the spells the character can learn now print under it,
+    one to a line ("[Moonfire] (Rank 3)").
 ]]
-L["LEVEL_UP_SPELLS"] = "Vous pouvez maintenant apprendre %s."
--- printed under it: %s is the spells from earlier levels still not learned, joined the same way
-L["LEVEL_UP_SPELLS_NOT_LEARNED"] = "N'oubliez pas, vous pouvez aussi apprendre %s."
+L["LEVEL_UP_SPELLS"] = "Vous pouvez maintenant apprendre :"
+-- the header over the spells from earlier levels still not learned, listed the same way
+L["LEVEL_UP_SPELLS_NOT_LEARNED"] = "N'oubliez pas, vous pouvez aussi apprendre :"
 -- the same two for a hunter's pet, and a warlock's grimoires (the first only)
-L["LEVEL_UP_PET_SPELLS"] = "Votre familier peut maintenant apprendre %s."
-L["LEVEL_UP_PET_SPELLS_NOT_LEARNED"] = "N'oubliez pas, votre familier peut aussi apprendre %s."
-L["LEVEL_UP_DEMON_SPELLS"] = "Vos démons peuvent maintenant apprendre %s."
+L["LEVEL_UP_PET_SPELLS"] = "Votre familier peut maintenant apprendre :"
+L["LEVEL_UP_PET_SPELLS_NOT_LEARNED"] = "N'oubliez pas, votre familier peut aussi apprendre :"
+L["LEVEL_UP_DEMON_SPELLS"] = "Vos démons peuvent maintenant apprendre :"
 
 -- What's Next? Tab: section headers, and the counts in the footer
 L["WHATS_NEXT_STATUS_AVAILABLE"] = "Disponibles maintenant"
@@ -2661,9 +2696,10 @@ L["OPTIONS_KEY_SET"] = "Définir la touche"
 L["OPTIONS_KEY_SET_DESCRIPTION"] = "Ouvre la liste des raccourcis clavier du jeu, où Good to Go a sa propre section."
 L["OPTIONS_KEY_BINDING_TOGGLE_DESCRIPTION"] =
 	"Ouvre et ferme le Grimoire enrichi. Il a aussi son propre onglet dans votre grimoire."
--- The macro line, /click GtGBuffKey, sits in a box under this to copy (a translation may still place it with %s).
 L["OPTIONS_KEY_BINDING_BUFF_DESCRIPTION"] =
-	"Lance la prochaine amélioration proposée par votre fenêtre de corvée d'améliorations, une par pression, hors combat. Pour l'activer depuis une macro, copiez-y la ligne ci-dessous. Cliquez dessus, puis appuyez sur Ctrl+A et Ctrl+C."
+	"Lance la prochaine amélioration proposée par votre fenêtre Corvée d'améliorations, une par pression, hors combat."
+L["OPTIONS_BUFF_KEY_MACRO_DESCRIPTION"] =
+	"Pour l'activer depuis une macro, copiez-y la ligne ci-dessous. Cliquez dessus, puis appuyez sur Ctrl+A et Ctrl+C."
 L["OPTIONS_ABILITY_TOOLTIPS_HEADER"] = "Infobulles des rangs de sorts"
 L["OPTIONS_ABILITY_TOOLTIPS_DESCRIPTION"] =
 	"L'infobulle de chaque capacité liste ses rangs, chacun marqué Connu ou avec le niveau requis. C'est un moyen rapide de vérifier que vous utilisez votre meilleur rang, pour toujours jouer à votre meilleur niveau. Les rangs ne s'affichent pas en combat, pour que vos infobulles restent courtes quand ça compte."
@@ -2742,13 +2778,13 @@ L["CURRENCY_REPLENISH_RECORDED_AGO"] = "Relevé il y a %s"
 -- A gray note atop the bank character's Target Amount list, which holds only Off.
 L["CURRENCY_REPLENISH_BANK_NOTE"] = "Votre banque envoie l'or, elle n'est donc jamais réapprovisionnée."
 
--- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch.
+-- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch (%s is 1 gold with its coin icon).
 L["CURRENCY_REPLENISH_OTHER_AMOUNT"] = "Autre montant"
 L["CURRENCY_REPLENISH_REMOVE_CHARACTER"] = "Retirer le personnage"
 L["CURRENCY_REPLENISH_KEEPS_FOR"] = "Montant cible de %s"
-L["CURRENCY_REPLENISH_SKIP_SMALL"] = "Ignorer les compléments sous 1po"
+L["CURRENCY_REPLENISH_SKIP_SMALL"] = "Ignorer les compléments sous %s"
 L["CURRENCY_REPLENISH_SKIP_SMALL_DESCRIPTION"] =
-	"Le réapprovisionnement laisse de côté un personnage à qui il manque moins de 1po, ce qui ne vaut pas un courrier."
+	"Le réapprovisionnement laisse de côté un personnage à qui il manque moins de %s, ce qui ne vaut pas un courrier."
 
 -- The window's red button, Replenish on the bank and Send Excess to Bank anywhere else. The reasons show under it while it can't be pressed; in AT_KEEPS, %s is what the character keeps.
 L["CURRENCY_REPLENISH_REPLENISH"] = "Réapprovisionner"
