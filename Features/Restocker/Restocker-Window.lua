@@ -38,7 +38,9 @@ local L = ns.L
     Both height numbers include the title, the header above the list and the
     footer below it, each band of controls ns.RESTOCK_CONTROL.BAND_HEIGHT tall.
     With no saved height the window opens at the height that fits the list's
-    rows (FittedHeight), clamped like a saved one.
+    rows (FittedHeight), clamped like a saved one. Neither is ever shorter than
+    the height that shows MIN_VISIBLE_ROWS rows, so the list only scrolls past
+    that many.
 ]]
 local DEFAULT_WIDTH = 976
 local BANDS = ns.RESTOCK_WINDOW_BANDS
@@ -46,6 +48,7 @@ local TABLE_MIN_WIDTH = 36 + 144 + 16 + 48 + 16 + 352 + 160 + 32
 local MIN_WIDTH =
 	math.max(960, math.ceil((144 + 16 + TABLE_MIN_WIDTH + BANDS.INSET_LEFT + BANDS.INSET_RIGHT + 8 + 32) / 16) * 16)
 local MIN_HEIGHT = 324
+local MIN_VISIBLE_ROWS = 8
 local MAX_WIDTH = 1600
 local MAX_HEIGHT = 1200
 
@@ -116,9 +119,11 @@ local function CreateAddonFrame()
 	local addonFrame = ns.CreateRestockerPlateFrame("GoodToGoRestockFrame", L["RESTOCKER_WINDOW_TITLE"])
 	-- Takes focus as Buff Duty and Currency Replenish do: inactive until a rest or a click, its edge gold while active.
 	ns.GoldBorderWhenActive(addonFrame)
+	-- Measured rows, so the floor is worked out here rather than at load.
+	local minHeight = math.max(MIN_HEIGHT, FittedHeight(MIN_VISIBLE_ROWS))
 	addonFrame:SetSize(
 		Clamp(settings.framePosition.width, MIN_WIDTH, MAX_WIDTH, DEFAULT_WIDTH),
-		Clamp(settings.framePosition.height, MIN_HEIGHT, MAX_HEIGHT, FittedHeight())
+		Clamp(settings.framePosition.height, minHeight, MAX_HEIGHT, FittedHeight())
 	)
 	PlaceFrame(addonFrame)
 	addonFrame:SetFrameStrata("HIGH")
@@ -243,15 +248,19 @@ ns.RESTOCK_LIST_BOTTOM_INSET = LIST_BOTTOM_MARGIN
 
 --[[
     The height that fits the title, the header's band, the list's column header,
-    one row per item on the list in use, and the footer's band. A fresh window
-    opens at it (CreateAddonFrame clamps it); a saved height wins. Read after
-    ns.RefreshRestockRowMetrics, so the rows are the measured height.
+    one row per item on the list in use (or rowCount rows when given), and the
+    footer's band. A fresh window opens at it (CreateAddonFrame clamps it); a
+    saved height wins. Read after ns.RefreshRestockRowMetrics, so the rows are
+    the measured height.
 ]]
-function FittedHeight()
-	local settings = ns.restockSettings
-	local rows = 0
-	for _ in pairs(settings.lists[settings.currentList] or {}) do
-		rows = rows + 1
+function FittedHeight(rowCount)
+	local rows = rowCount
+	if not rows then
+		local settings = ns.restockSettings
+		rows = 0
+		for _ in pairs(settings.lists[settings.currentList] or {}) do
+			rows = rows + 1
+		end
 	end
 	return BANDS.TITLE_HEIGHT
 		+ BANDS.CONTROLS_HEIGHT

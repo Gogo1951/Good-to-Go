@@ -421,38 +421,36 @@ keyButton:Hide()
     General tab when it's missing. A macro of that name already there is
     picked up as it is, whatever the player changed in it. The row shows
     while Show Macro Reminder is on (macroReminder), until the key has a
-    binding or a macro that clicks the button sits on one of this
-    character's action bars: the one made here, or one of the player's own.
+    binding or this macro sits on one of this character's action bars. The
+    player's own macros that click the key don't hide it: only this one, by
+    the maintainer's call.
 ]]
 ns.BUFF_KEY_MACRO_NAME = "- Buff Duty"
 
 local MAX_ACTION_SLOTS = 180 -- Classic has 120; the slots past them read as empty
 
--- Whether a macro on this character's bars clicks the key; nil until read, and again after Buff Duty was off.
+-- Whether the Buff Duty macro is on this character's bars; nil until read, and again after Buff Duty was off.
 local macroOnBars
 
 local function ClicksKey(body)
 	return type(body) == "string" and body:find(ns.BUFF_KEY_MACRO, 1, true) ~= nil
 end
 
--- A macro showing a spell gives the spell's ID in place of its index, so then it's found by the name on the slot.
-local function SlotClicksKey(slot)
-	local actionType, id, subType = GetActionInfo(slot)
-	if actionType ~= "macro" then
-		return false
-	end
-	if subType ~= "spell" and id and ClicksKey(GetMacroBody(id)) then
-		return true
-	end
-	local name = GetActionText(slot)
-	return name ~= nil and ClicksKey(GetMacroBody(name))
+--[[
+    Found by the name on the slot, compared as text. Never by a body looked
+    up by that name: in game, a macro named only with digits ("3", "003")
+    read back the body of the macro at that place in the list, which passed
+    the player's own macros off as this one.
+]]
+local function SlotHoldsMacro(slot)
+	return GetActionInfo(slot) == "macro" and GetActionText(slot) == ns.BUFF_KEY_MACRO_NAME
 end
 
 local function MacroOnBars()
 	if macroOnBars == nil then
 		macroOnBars = false
 		for slot = 1, MAX_ACTION_SLOTS do
-			if SlotClicksKey(slot) then
+			if SlotHoldsMacro(slot) then
 				macroOnBars = true
 				break
 			end

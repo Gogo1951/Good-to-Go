@@ -122,6 +122,7 @@
 
 - **Lowercase "Hey mate" in the default target ask:** declined. "Hey Mate" stays, because "Mate" is a name there, as in "Hey Joe".
 - **An unhappy hunter pet shows a Feed Pet line in Buff Duty:** declined in the UX Review of 2026-12-08.
+- **The player's own macros that click Cast Next Buff hide the Use Buff Duty Macro row:** declined 2026-12-18. Only the "- Buff Duty" macro on a bar, or a key bound to Cast Next Buff, hides it.
 - **Conjured food beats buff food while missing Well Fed:** declined 2026-12-10. The Food macro still eats buff food first until Well Fed is up, then conjured.
 - **Use Conjured Food & Water First on at any level by default:** declined 2026-12-10. Its When to Use level stays Leveling.
 - **The mini-map menu's restock list matches the Restock List's short count:** declined in the UX Review of 2026-12-10. The menu keeps listing only items under Low Means Under.
