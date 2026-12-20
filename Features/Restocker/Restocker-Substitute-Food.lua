@@ -13,6 +13,8 @@ local Kit = ns.MenuKit
     Data/{Game}/Consumable-Upgrade-Paths-{Game}.lua, so water, buff food and
     anything else hand-added are never part of it.
 
+    Food that heals as much (any ladder's food at the same rank) already in the
+    bags counts toward the list food, so only what's still short is bought.
     Only a food the bags hold fewer of than the Offer Substitution Prompt
     dropdown's count is substituted, so a player still carrying plenty isn't
     asked.
@@ -26,10 +28,14 @@ local Kit = ns.MenuKit
 
 -- [itemID] = { minLevel = <level it opens at>, rank = <its tier's rank> }, for every food ladder's tiers.
 local FOOD_TIERS = {}
+-- [rank] = { itemID, ... }: every ladder's food at that rank, which heals as much as the others there.
+local FOODS_BY_RANK = {}
 for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS) do
 	if chain.kind == "food" then
 		for _, tier in ipairs(chain.tiers) do
 			FOOD_TIERS[tier[2]] = { minLevel = tier[1], rank = tier[3] }
+			FOODS_BY_RANK[tier[3]] = FOODS_BY_RANK[tier[3]] or {}
+			table.insert(FOODS_BY_RANK[tier[3]], tier[2])
 		end
 	end
 end
@@ -276,10 +282,31 @@ local function ShowOffer(missing, substituteID, amount)
 end
 
 --[[
+    The food in the bags that stands in for a list food: every ladder's food at
+    the same rank, so it heals as much. A food with its own row on the list
+    counts only past that row's amount, since the row claims the rest; a short
+    list food so counts none of its own, which its order's startCount holds.
+]]
+local function StandInsInBags(rank, list)
+	local count = 0
+	for _, itemID in ipairs(FOODS_BY_RANK[rank] or {}) do
+		local have = C_Item.GetItemCount(itemID, false, false) or 0
+		local row = list[itemID]
+		local claimed = type(row) == "table" and row.amount or 0
+		count = count + math.max(0, have - claimed)
+	end
+	return count
+end
+
+--[[
     Called by ns.RestockFromMerchant once its run is sent, with that run's
     orders. A food order still owing everything, for a food this vendor has no
-    slot for, is what gets substituted; the amounts of every such food add up
-    into one offer. The popup waits for the run's own summary.
+    slot for, is what gets substituted. Stand-ins already in the bags
+    (StandInsInBags) count toward it, so a substitute bought on an earlier
+    visit isn't bought again: 20 meat wanted, 7 meat and 2 cheese held, offers
+    11. Each rank's stand-ins are counted once, however many of its foods are
+    short; what's left of every short food adds up into one offer. The popup
+    waits for the run's own summary.
 ]]
 function ns.OfferSubstituteFood(purchaseOrders)
 	local settings = ns.restockSettings
@@ -288,13 +315,21 @@ function ns.OfferSubstituteFood(purchaseOrders)
 	end
 
 	local stock = MerchantGoldStock()
+	local list = CurrentList() or {}
 	local threshold = settings.substituteFoodThreshold or 0
+	local standIns = {} -- [rank] = stand-ins in the bags not yet set against a short food
 	local missing, amount = {}, 0
 	for itemID, order in pairs(purchaseOrders) do
-		local isShortFood = FOOD_TIERS[itemID] and order.bought == 0 and order.remaining > 0
-		if isShortFood and not stock[itemID] and order.startCount < threshold then
-			missing[#missing + 1] = itemID
-			amount = amount + order.remaining
+		local tier = FOOD_TIERS[itemID]
+		if tier and order.bought == 0 and order.remaining > 0 and not stock[itemID] then
+			standIns[tier.rank] = standIns[tier.rank] or StandInsInBags(tier.rank, list)
+			local held = standIns[tier.rank]
+			local owed = math.max(0, order.remaining - held)
+			if owed > 0 and order.startCount < threshold then
+				missing[#missing + 1] = itemID
+				amount = amount + owed
+			end
+			standIns[tier.rank] = math.max(0, held - order.remaining)
 		end
 	end
 	if #missing == 0 then
@@ -302,7 +337,7 @@ function ns.OfferSubstituteFood(purchaseOrders)
 	end
 	table.sort(missing)
 
-	local substituteID = BestSubstitute(stock, CurrentList() or {}, UnitLevel("player") or 1)
+	local substituteID = BestSubstitute(stock, list, UnitLevel("player") or 1)
 	if not substituteID then
 		return
 	end
