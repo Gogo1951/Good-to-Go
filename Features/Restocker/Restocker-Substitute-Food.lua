@@ -48,16 +48,25 @@ local askedThisVisit = false
 --------------------------------------------------------------------------------
 
 --[[
-    The question on the menu plate, laid out as a window drawn on it is
-    (Menu-Kit → Kit.WINDOW_*), top to bottom:
+    The question on the menu plate, spaced as Buff Duty is (Style Guide →
+    WINDOWS), top to bottom:
 
-      Substitute Food                      the section's name, gold
-      the question                         wraps at the plate's text width
+      Substitute Food // GtG               the window title (Kit.WindowTitle)
+      This merchant doesn't sell ...       a row each, as the locale sets the
+      Buy ... instead?                     sentences apart with a blank line
       a separator                          the menu's own line
       [x] Offer Substitution Prompt        the options page's switches, the
           [ ] Always Buy Substitutions     child under its parent's label
           Also under Options > Restocker   gray, where the same switches live
       [ Buy ]  [ Not Now ]
+
+    Every line of text is a Kit.ROW_HEIGHT row, its text ROW_PAD under the
+    row's top and over its bottom; a sentence that wraps grows its row by its
+    extra lines. A checkbox's row is the box plus ROW_PAD above and below
+    (Style Guide → WINDOWS → Controls). The separator is the menu's
+    (SEPARATOR_HEIGHT, its line centered), the buttons sit a group's gap
+    under the last text, and the plate ends Kit.WINDOW_EDGE under them. The
+    Ammo Check popup (Restocker-Ammo-Check.lua) spaces the same way.
 
     Each box writes its setting the moment it's clicked and repaints the
     options page (ns.RefreshSettings). Unticking Offer Substitution Prompt
@@ -67,7 +76,11 @@ local askedThisVisit = false
 local POPUP_NAME = "GoodToGoSubstituteFoodPopup"
 local POPUP_WIDTH = 352 -- A multiple of 16 (Kit.WindowWidth), so the question wraps at 320
 local LINE_HEIGHT = 12 -- The kit's line, under the title
+local ROW_PAD = (Kit.ROW_HEIGHT - LINE_HEIGHT) / 2 -- Above and below a row's text, or a checkbox
+local SEPARATOR_HEIGHT = 8 -- The menu's separator (Style Guide → MENUS → The Look)
 local SEPARATOR_ALPHA = 0.35 -- The menu's separators
+-- How a locale sets its sentences apart: each becomes a row of its own.
+local PARAGRAPH_BREAK = "\n\n"
 local LABEL_GAP = 4 -- From a checkbox's art to its label
 local DISABLED_ALPHA = 0.5 -- Always Buy Substitutions while its parent is off
 local SCREEN_TOP = 135 -- Where the game's own first popup sits under the screen's top
@@ -131,19 +144,14 @@ local function BuildPopup()
 	local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	title:SetPoint("TOPLEFT", edge, -edge)
 	title:SetHeight(LINE_HEIGHT)
-	title:SetText(ns.GetColor("TITLE") .. L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"] .. "|r")
+	title:SetText(Kit.WindowTitle(L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"]))
 
-	local question = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	question:SetPoint("TOPLEFT", edge, -Kit.WINDOW_BODY_TOP)
-	question:SetWidth(inner)
-	question:SetJustifyH("LEFT")
-	question:SetWordWrap(true)
-	frame.question = question
+	frame.rows = {}
 
 	local line = frame:CreateTexture(nil, "ARTWORK")
 	line:SetHeight(1)
-	line:SetPoint("TOPLEFT", question, "BOTTOMLEFT", 0, -Kit.WINDOW_SPACER)
 	line:SetWidth(inner)
+	frame.line = line
 	local hex = ns.PALETTE.SEPARATOR
 	line:SetColorTexture(
 		tonumber(hex:sub(1, 2), 16) / 255,
@@ -153,14 +161,12 @@ local function BuildPopup()
 	)
 
 	frame.offer = CreateCheck(frame, L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD"], "offerSubstituteFood")
-	frame.offer:SetPoint("TOPLEFT", line, "BOTTOMLEFT", 0, -Kit.WINDOW_BUTTON_GAP)
 	frame.autoBuy = CreateCheck(frame, L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"], "autoBuySubstituteFood")
-	frame.autoBuy:SetPoint("TOPLEFT", frame.offer, "BOTTOMLEFT", checkSize, 0)
 
-	local hint = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	hint:SetPoint("TOPLEFT", frame.autoBuy, "BOTTOMLEFT", 0, -LABEL_GAP)
+	local hint = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	hint:SetWidth(inner - checkSize)
 	hint:SetJustifyH("LEFT")
+	hint:SetWordWrap(true)
 	hint:SetText(ns.GetColor("MUTED") .. L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] .. "|r")
 	frame.hint = hint
 
@@ -173,7 +179,6 @@ local function BuildPopup()
 		end
 	end)
 	frame.buy:SetWidth(buttonWidth)
-	frame.buy:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", -checkSize, -Kit.WINDOW_SPACER)
 	frame.notNow = CreateButton(frame, L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"], function()
 		frame:Hide()
 	end)
@@ -186,28 +191,87 @@ local function BuildPopup()
 	return frame
 end
 
--- The plate's height is what it holds: the question and hint set how tall it is.
-local function FitPopup()
-	local height = Kit.WINDOW_BODY_TOP
-		+ popup.question:GetStringHeight()
-		+ Kit.WINDOW_SPACER
-		+ 1
-		+ Kit.WINDOW_BUTTON_GAP
-		+ 2 * ns.RESTOCK_CONTROL.CHECK_SIZE
-		+ LABEL_GAP
-		+ popup.hint:GetStringHeight()
-		+ Kit.WINDOW_SPACER
-		+ Kit.WINDOW_BUTTON_HEIGHT
-		+ Kit.WINDOW_EDGE
-	popup:SetHeight(math.ceil(height))
+-- The sentences a locale sets apart with a blank line, added to out.
+local function Paragraphs(text, out)
+	local start = 1
+	while true do
+		local from, to = text:find(PARAGRAPH_BREAK, start, true)
+		if not from then
+			out[#out + 1] = text:sub(start)
+			return out
+		end
+		out[#out + 1] = text:sub(start, from - 1)
+		start = to + 1
+	end
+end
+
+-- A line of text as a row from y down, x in from the plate's edge. Returns the y under it.
+local function PlaceText(text, x, y)
+	text:ClearAllPoints()
+	text:SetPoint("TOPLEFT", popup, "TOPLEFT", x, y - ROW_PAD)
+	text:Show()
+	return y - ROW_PAD - math.max(LINE_HEIGHT, text:GetStringHeight()) - ROW_PAD
+end
+
+-- A checkbox as a row from y down, x in from the plate's edge. Returns the y under it.
+local function PlaceCheck(check, x, y)
+	check:ClearAllPoints()
+	check:SetPoint("TOPLEFT", popup, "TOPLEFT", x, y - ROW_PAD)
+	return y - ROW_PAD - check:GetHeight() - ROW_PAD
+end
+
+-- The popup's index-th line of the question, made the first time it's needed.
+local function QuestionText(index)
+	local text = popup.rows[index]
+	if not text then
+		text = popup:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		text:SetWidth(POPUP_WIDTH - 2 * Kit.WINDOW_EDGE)
+		text:SetJustifyH("LEFT")
+		text:SetWordWrap(true)
+		popup.rows[index] = text
+	end
+	return text
+end
+
+--[[
+    The question's rows, the separator, the switches, the gray line and the
+    buttons, top to bottom; the plate's height is what they add up to, never
+    rounded (Kit.WindowHeight).
+]]
+local function LayOut(lines)
+	local edge = Kit.WINDOW_EDGE
+	local indent = edge + ns.RESTOCK_CONTROL.CHECK_SIZE
+	local y = -Kit.WINDOW_BODY_TOP
+	for index, value in ipairs(lines) do
+		local text = QuestionText(index)
+		text:SetText(value)
+		y = PlaceText(text, edge, y)
+	end
+	for index = #lines + 1, #popup.rows do
+		popup.rows[index]:Hide()
+	end
+
+	popup.line:ClearAllPoints()
+	popup.line:SetPoint("TOPLEFT", popup, "TOPLEFT", edge, y - SEPARATOR_HEIGHT / 2)
+	y = y - SEPARATOR_HEIGHT
+
+	y = PlaceCheck(popup.offer, edge, y)
+	y = PlaceCheck(popup.autoBuy, indent, y)
+	y = PlaceText(popup.hint, indent, y)
+
+	-- A button holds no space above its text as a row does: the row's own ROW_PAD and one more make a group's gap.
+	y = y - ROW_PAD
+	popup.buy:ClearAllPoints()
+	popup.buy:SetPoint("TOPLEFT", popup, "TOPLEFT", edge, y)
+	y = y - Kit.WINDOW_BUTTON_HEIGHT
+	popup:SetHeight(Kit.WindowHeight(y, true))
 end
 
 local function ShowPopup(text, itemID, amount)
 	popup = popup or BuildPopup()
-	popup.question:SetText(text)
 	popup.pending = { itemID = itemID, amount = amount }
 	RefreshChecks()
-	FitPopup()
+	LayOut(Paragraphs(text, {}))
 	popup:Show()
 end
 

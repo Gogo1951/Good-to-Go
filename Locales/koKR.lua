@@ -994,11 +994,24 @@ L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"] = "대체품 항상 구매"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"] = "묻지 않고 대체 음식을 구매합니다."
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION"] =
 	"상인이 보충 목록의 음식을 팔지 않을 때 다른 음식을 구매할지 묻습니다."
-L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "이 상인은 %s 음식을 팔지 않습니다. 대신 %s 구매할까요?"
+L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] =
+	"이 상인은 %s 음식을 팔지 않습니다.\n\n대신 %s 구매할까요?"
 L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "구매"
 L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "나중에"
 -- The popup's gray line under its two switches: where else they live.
 L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "설정 > Restocker에도 있습니다"
+
+L["RESTOCKER_AMMO_CHECK_HEADER"] = "탄약 확인"
+L["RESTOCKER_AMMO_CHECK_TO_BULLETS"] = "%s 장착 중입니다.\n\n화살을 탄환으로 바꿀까요?"
+L["RESTOCKER_AMMO_CHECK_TO_ARROWS"] = "%s 장착 중입니다.\n\n탄환을 화살로 바꿀까요?"
+L["RESTOCKER_AMMO_CHECK_SWITCH"] = "바꾸기"
+L["RESTOCKER_AMMO_CHECK_KEEP_ARROWS"] = "화살 유지"
+L["RESTOCKER_AMMO_CHECK_KEEP_BULLETS"] = "탄환 유지"
+L["RESTOCKER_AMMO_CHECK_BUYS_HERE"] = "바꾸면 여기서 %s 구매합니다."
+L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] =
+	"이 상인은 팔지 않습니다.\n\n파는 다음 상인에게서 구매합니다."
+L["RESTOCKER_AMMO_CHECK_BANK"] = "바꾸면 %s 은행에 넣고 %s 꺼냅니다."
+L["RESTOCKER_AMMO_CHECK_LATER"] = "다음 은행 방문 때 %s 은행에 넣습니다."
 
 --[[
     How much each reminder says. Simple is the headline alone; Verbose adds a

@@ -972,11 +972,22 @@ L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"] = "總是購買替代品"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"] = "不詢問，直接購買替代食物。"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION"] =
 	"當商人不販售你補貨清單上的食物時，詢問是否購買其他食物。"
-L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "這個商人不販售%s。改為購買%s嗎？"
+L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "這個商人不販售%s。\n\n改為購買%s嗎？"
 L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "購買"
 L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "暫不"
 -- The popup's gray line under its two switches: where else they live.
 L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "也可在 選項 > Restocker 中設定"
+
+L["RESTOCKER_AMMO_CHECK_HEADER"] = "彈藥檢查"
+L["RESTOCKER_AMMO_CHECK_TO_BULLETS"] = "你裝備了%s。\n\n要把箭換成子彈嗎？"
+L["RESTOCKER_AMMO_CHECK_TO_ARROWS"] = "你裝備了%s。\n\n要把子彈換成箭嗎？"
+L["RESTOCKER_AMMO_CHECK_SWITCH"] = "更換"
+L["RESTOCKER_AMMO_CHECK_KEEP_ARROWS"] = "保留箭"
+L["RESTOCKER_AMMO_CHECK_KEEP_BULLETS"] = "保留子彈"
+L["RESTOCKER_AMMO_CHECK_BUYS_HERE"] = "更換後將在這裡購買%s。"
+L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] = "這個商人不販售。\n\n將在下一個販售它們的商人處購買。"
+L["RESTOCKER_AMMO_CHECK_BANK"] = "更換後會把%s存入銀行，並取出%s。"
+L["RESTOCKER_AMMO_CHECK_LATER"] = "下次造訪銀行時會存入%s。"
 
 --[[
     How much each reminder says. Simple is the headline alone; Verbose adds a

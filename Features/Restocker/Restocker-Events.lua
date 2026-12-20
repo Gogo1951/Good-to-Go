@@ -112,6 +112,9 @@ function ns.InitializeRestockerEvents()
 		PLAYER_CONTROL_GAINED = WhileEnabled(ns.OnRestockerControlGained),
 		PLAYER_LEVEL_UP = WhileEnabled(ns.OnRestockerLevelUp),
 		PLAYER_ENTERING_WORLD = WhileEnabled(ns.OnRestockerEnteringWorld),
+		-- The Ammo Check: a new ranged weapon, and the fight it was put on in ending (Restocker-Ammo-Check.lua).
+		PLAYER_EQUIPMENT_CHANGED = WhileEnabled(ns.OnRestockerEquipmentChanged),
+		PLAYER_REGEN_ENABLED = WhileEnabled(ns.OnRestockerRegenEnabled),
 	}
 	if ns.HAS_GUILD_BANK then
 		ns.restockerEventHandlers.PLAYER_INTERACTION_MANAGER_FRAME_SHOW = WhileEnabled(ns.OnRestockerInteractionShow)
@@ -129,8 +132,7 @@ local MODULE = "Restocker"
 --[[
     Every event the Restocker and the Inventory Report handle. Login and logout
     are heard for as long as the add-on runs; the rest only while a feature
-    that handles them is switched on (ns.SyncRestockerEvents). PLAYER_REGEN_ENABLED
-    is the report's alone.
+    that handles them is switched on (ns.SyncRestockerEvents).
 ]]
 local EVENTS = {
 	"BAG_UPDATE_DELAYED",
@@ -140,6 +142,7 @@ local EVENTS = {
 	"MERCHANT_SHOW",
 	"PLAYER_CONTROL_GAINED",
 	"PLAYER_ENTERING_WORLD",
+	"PLAYER_EQUIPMENT_CHANGED",
 	"PLAYER_LEVEL_UP",
 	"PLAYER_LOGIN",
 	"PLAYER_LOGOUT",

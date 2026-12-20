@@ -34,9 +34,10 @@ updateFrame:Hide()
 -- Reading the Guild Bank
 --------------------------------------------------------------------------------
 
+-- With the Ammo Check's held ammo left in the bank (Restocker-Ammo-Check.lua); this run only takes.
 local function CurrentList()
 	local settings = ns.restockSettings
-	return settings and settings.lists[settings.currentList]
+	return settings and ns.RestockBankWorkList(settings.lists[settings.currentList])
 end
 
 local function BagCount(itemID)
