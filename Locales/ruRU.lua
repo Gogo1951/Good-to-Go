@@ -1029,11 +1029,26 @@ L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"] =
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION"] =
 	"Спрашивает, купить ли другую еду, когда торговец не продаёт ту, что в вашем списке пополнения."
 L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] =
-	"Этот торговец не продаёт %s. Купить %s вместо этого?"
+	"Этот торговец не продаёт %s.\n\nКупить %s вместо этого?"
 L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "Купить"
 L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "Не сейчас"
 -- The popup's gray line under its two switches: where else they live.
 L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "Также в меню Настройки > Restocker"
+
+L["RESTOCKER_AMMO_CHECK_HEADER"] = "Проверка боеприпасов"
+L["RESTOCKER_AMMO_CHECK_TO_BULLETS"] =
+	"У вас экипировано: %s.\n\nЗаменить стрелы на пули?"
+L["RESTOCKER_AMMO_CHECK_TO_ARROWS"] =
+	"У вас экипировано: %s.\n\nЗаменить пули на стрелы?"
+L["RESTOCKER_AMMO_CHECK_SWITCH"] = "Заменить"
+L["RESTOCKER_AMMO_CHECK_KEEP_ARROWS"] = "Оставить стрелы"
+L["RESTOCKER_AMMO_CHECK_KEEP_BULLETS"] = "Оставить пули"
+L["RESTOCKER_AMMO_CHECK_BUYS_HERE"] = "При замене здесь будет куплено: %s."
+L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] =
+	"Этот торговец их не продает.\n\nИх купят у следующего, кто продает."
+L["RESTOCKER_AMMO_CHECK_BANK"] = "При замене в банк будет положено: %s, а взято: %s."
+L["RESTOCKER_AMMO_CHECK_LATER"] =
+	"При следующем посещении банка туда будет положено: %s."
 
 --[[
     How much each reminder says. Simple is the headline alone; Verbose adds a

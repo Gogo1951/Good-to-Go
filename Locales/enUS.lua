@@ -973,11 +973,30 @@ L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"] = "Always Buy Substitutions"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"] = "Buys the substitute food without asking."
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION"] =
 	"Asks whether to buy a different food when a merchant doesn't sell the one on your Restock List."
-L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "This merchant doesn't sell %s. Buy %s instead?"
+L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "This merchant doesn't sell %s.\n\nBuy %s instead?"
 L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "Buy"
 L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "Not Now"
 -- The popup's gray line under its two switches: where else they live.
 L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "Also under Options > Restocker"
+
+--[[
+    Ammo Check: arrows on the Restock List with a gun equipped, or bullets with
+    a bow or crossbow (Restocker-Ammo-Check.lua). In TO_BULLETS and TO_ARROWS %s
+    is the ranged weapon's link. The gray hint under the separator says what
+    Switch does where the player stands: BUYS_HERE's %s is the ammo and its
+    count as RESTOCKER_PURCHASED_ITEM writes it; BANK's first %s is the old
+    ammo, its second the ammo taken out; LATER's %s is the old ammo.
+]]
+L["RESTOCKER_AMMO_CHECK_HEADER"] = "Ammo Check"
+L["RESTOCKER_AMMO_CHECK_TO_BULLETS"] = "You have %s equipped.\n\nWould you like to switch arrows for bullets?"
+L["RESTOCKER_AMMO_CHECK_TO_ARROWS"] = "You have %s equipped.\n\nWould you like to switch bullets for arrows?"
+L["RESTOCKER_AMMO_CHECK_SWITCH"] = "Switch"
+L["RESTOCKER_AMMO_CHECK_KEEP_ARROWS"] = "Keep Arrows"
+L["RESTOCKER_AMMO_CHECK_KEEP_BULLETS"] = "Keep Bullets"
+L["RESTOCKER_AMMO_CHECK_BUYS_HERE"] = "Switching buys %s here."
+L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] = "This merchant doesn't sell them.\n\nThe next one that does will."
+L["RESTOCKER_AMMO_CHECK_BANK"] = "Switching stores your %s in the bank and takes out %s."
+L["RESTOCKER_AMMO_CHECK_LATER"] = "Your next bank visit stores your %s."
 
 --[[
     How much each reminder says. Simple is the headline alone; Verbose adds a

@@ -990,11 +990,23 @@ L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"] = "Compra sempre i sostituti"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"] = "Compra il cibo sostitutivo senza chiedere."
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION"] =
 	"Chiede se comprare un altro cibo quando un mercante non vende quello della tua lista di rifornimento."
-L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "Questo mercante non vende %s. Comprare %s al suo posto?"
+L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "Questo mercante non vende %s.\n\nComprare %s al suo posto?"
 L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "Compra"
 L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "Non ora"
 -- The popup's gray line under its two switches: where else they live.
 L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "Anche in Opzioni > Restocker"
+
+L["RESTOCKER_AMMO_CHECK_HEADER"] = "Controllo munizioni"
+L["RESTOCKER_AMMO_CHECK_TO_BULLETS"] = "Hai equipaggiato %s.\n\nVuoi passare dalle frecce ai proiettili?"
+L["RESTOCKER_AMMO_CHECK_TO_ARROWS"] = "Hai equipaggiato %s.\n\nVuoi passare dai proiettili alle frecce?"
+L["RESTOCKER_AMMO_CHECK_SWITCH"] = "Cambia"
+L["RESTOCKER_AMMO_CHECK_KEEP_ARROWS"] = "Tieni le frecce"
+L["RESTOCKER_AMMO_CHECK_KEEP_BULLETS"] = "Tieni i proiettili"
+L["RESTOCKER_AMMO_CHECK_BUYS_HERE"] = "Cambiando si compra qui %s."
+L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] =
+	"Questo mercante non li vende.\n\nVerranno comprati dal prossimo che li vende."
+L["RESTOCKER_AMMO_CHECK_BANK"] = "Cambiando, %s va in banca e si prende %s."
+L["RESTOCKER_AMMO_CHECK_LATER"] = "Alla prossima visita in banca verrà depositato %s."
 
 --[[
     How much each reminder says. Simple is the headline alone; Verbose adds a

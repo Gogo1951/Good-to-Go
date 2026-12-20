@@ -190,6 +190,7 @@ Features/Restocker/Restocker-Bank-Visit.lua
 Features/Restocker/Restocker-Merchant.lua
 Features/Restocker/Restocker-Merchant-Report.lua
 Features/Restocker/Restocker-Substitute-Food.lua
+Features/Restocker/Restocker-Ammo-Check.lua
 Features/Restocker/Restocker-Shortfall.lua
 Features/Restocker/Restocker-Crafting-Reagents.lua
 Features/Restocker/Restocker-Upgrade.lua

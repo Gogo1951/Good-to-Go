@@ -434,9 +434,12 @@ function ns.RestockFromMerchant()
 	local restockList = settings.lists[settings.currentList]
 	-- "npc" is the vendor being talked to; it is usually not targeted.
 	local vendorReaction = UnitReaction("npc", "player") or UnitReaction("target", "player") or 0
+	-- Ammo the ranged weapon can't fire waits for the Ammo Check's answer (Restocker-Ammo-Check.lua).
+	local heldAmmo = ns.HeldAmmoForMerchant(restockList)
 
-	for _, eachRestockRecord in pairs(restockList) do
-		if eachRestockRecord.buyFromMerchant or eachRestockRecord.buyFromMerchant == nil then -- nil defaults to true
+	for itemID, eachRestockRecord in pairs(restockList) do
+		local buy = eachRestockRecord.buyFromMerchant or eachRestockRecord.buyFromMerchant == nil -- nil defaults to true
+		if buy and not heldAmmo[itemID] then
 			BuildPurchaseOrder(purchaseOrders, eachRestockRecord, vendorReaction)
 		end
 	end
@@ -451,6 +454,9 @@ function ns.RestockFromMerchant()
 	if not budget.outOfGold then
 		ns.OfferSubstituteFood(purchaseOrders)
 	end
+
+	-- Ammo of the wrong kind for the ranged weapon: ask whether to switch, under the substitute's popup.
+	ns.OfferAmmoSwitchAtMerchant()
 end
 
 --------------------------------------------------------------------------------
@@ -483,6 +489,7 @@ function ns.OnRestockerMerchantClosed()
 	ns.merchantBuyingSkipped = false
 	ns.ResetMerchantRestockThrottle()
 	ns.EndSubstituteFoodVisit()
+	ns.EndAmmoCheckVisit()
 	if merchantWasOpen then
 		ns.HideRestockWindowAfterVisit()
 	end
@@ -501,4 +508,5 @@ function ns.EndRestockMerchantVisit()
 	ns.merchantIsOpen = false
 	ns.merchantBuyingSkipped = false
 	ns.EndSubstituteFoodVisit()
+	ns.EndAmmoCheckVisit()
 end

@@ -125,7 +125,8 @@ end
 ]]
 function RestockState:Rescan()
 	local settings = ns.restockSettings
-	self.currentList = settings.lists[settings.currentList]
+	-- The Restock List, with the Ammo Check's held and switched-off ammo (Restocker-Ammo-Check.lua).
+	self.currentList = ns.RestockBankWorkList(settings.lists[settings.currentList])
 
 	if not self:ClearCursorForScan() then
 		return false
@@ -248,8 +249,7 @@ local function IsMaintainedItem(itemID)
 end
 
 function RestockState:UpdateInventory()
-	local settings = ns.restockSettings
-	maintainedList = settings.lists[settings.currentList]
+	maintainedList = self.currentList
 
 	self.playerInventory = ns.GetRestockItemsInBags(IsMaintainedItem)
 	self.bankInventory = ns.GetRestockItemsInBank(IsMaintainedItem)
@@ -271,6 +271,9 @@ function ns.OnRestockerBankFrameOpened()
 	bankRestockSkipped = IsShiftKeyDown()
 	bankRestockStarted = false
 	ns.StartRestockBankRun()
+	if bankRestockStarted then
+		ns.OfferAmmoSwitchAtBank()
+	end
 end
 
 -- Starts or restarts the bank run: at the bank's opening, and while it is open whenever the list in use or a Keep amount changes.
@@ -307,6 +310,7 @@ function ns.OnRestockerBankFrameClosed()
 	bankRestockSkipped = false
 	bankRestockStarted = false
 	ns.StopBankRestock()
+	ns.EndAmmoCheckVisit()
 	if bankWasOpen then
 		ns.HideRestockWindowAfterVisit()
 	end
@@ -320,6 +324,7 @@ end
 -- The Restocker switched off mid-visit: no _CLOSED event will reach the switched-off handlers.
 function ns.EndRestockBankVisit()
 	ns.StopBankRestock()
+	ns.EndAmmoCheckVisit()
 	ns.bankIsOpen = false
 	bankRestockSkipped = false
 	bankRestockStarted = false
