@@ -67,7 +67,7 @@ local function TrimSentBody(body)
 	local trimmed = true
 	while trimmed do
 		trimmed = false
-		body = body:gsub("%s+$", "")
+		body = body:gsub("[ \t\r\n]+$", "")
 		for _, mark in ipairs(CLOSING_MARKS) do
 			if body:sub(-#mark) == mark then
 				body = body:sub(1, -#mark - 1)

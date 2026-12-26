@@ -17,7 +17,7 @@ local L = ns.L
 ]]
 
 --[[
-    Case folding for the filter. string.lower folds ASCII only, so the capital
+    Case folding for the filter. ns.LowerLatin folds A to Z only, so the capital
     letters of the supported Latin and Cyrillic locales (2-byte UTF-8: U+00C0 to
     U+00DE, U+0401 and U+0410 to U+042F) are mapped to their lowercase forms here.
     Built once; gsub leaves any sequence the table doesn't name as it is.
@@ -37,7 +37,7 @@ end
 FOLD_UPPER[string.char(0xD0, 0x81)] = string.char(0xD1, 0x91)
 
 local function Fold(text)
-	return (text:lower():gsub("[\195\208][\128-\191]", FOLD_UPPER))
+	return (ns.LowerLatin(text):gsub("[\195\208][\128-\191]", FOLD_UPPER))
 end
 
 local function IsNewItem(item)

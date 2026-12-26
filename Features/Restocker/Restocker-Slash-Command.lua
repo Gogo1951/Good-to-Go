@@ -72,8 +72,8 @@ end
 local NAMES_EXISTING_LIST = { delete = true, copy = true, use = true }
 
 function ns.HandleRestockerCommand(args)
-	local command, rest = strtrim(args or ""):match("^(%S*)%s*(.-)$")
-	command = command:lower()
+	local command, rest = strtrim(args or ""):match("^([^ ]*) *(.-)$")
+	command = ns.LowerLatin(command)
 
 	-- The master switch stops every command but help and config, which opens the panel that turns it back on.
 	if command ~= "help" and command ~= "config" and not ns.IsRestockerEnabled() then
@@ -89,8 +89,8 @@ function ns.HandleRestockerCommand(args)
 			return
 		end
 
-		local subcommand, name = rest:match("^(%S*)%s*(.-)$")
-		subcommand = subcommand:lower()
+		local subcommand, name = rest:match("^([^ ]*) *(.-)$")
+		subcommand = ns.LowerLatin(subcommand)
 
 		--[[
 		    Every /restock profile subcommand needs a name; print its usage line instead of

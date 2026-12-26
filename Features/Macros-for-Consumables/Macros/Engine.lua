@@ -331,7 +331,11 @@ function ns.UpdateMacros(forced)
 		if ns.isHunter then
 			ns.ScanPetFood()
 		end
-		lastBest = nil
+		-- A body written on the move refuses to eat, so the standing one goes back before the macros are let go.
+		if lastBest and not ns.isPlayerMoving then
+			WriteStandardMacros(lastBest, false, true)
+			lastBest = nil
+		end
 		ns.UpdateMinimapIcon()
 		ns.RefreshMenu()
 		return
@@ -353,11 +357,15 @@ end
     Macros can't test movement, so a start or stop rewrites the eating bodies
     at once from the last scan: the throttled pass would leave half a second
     where a press still spends the food or water. In combat it waits for the
-    next pass.
+    next pass. With the macros switched off only a stop writes, to put back a
+    standing body.
 ]]
 function ns.OnPlayerMovingChanged(isMoving)
 	ns.isPlayerMoving = isMoving
 	if not lastBest then
+		return
+	end
+	if isMoving and not ns.db.global.macrosEnabled then
 		return
 	end
 	if InCombatLockdown() then
@@ -411,11 +419,14 @@ function ns.SpellCastChangesMacros(spellID)
 		or false
 end
 
--- The Macros master switch. Back on, every body is rewritten from the bags as they are now.
+--[[
+    The Macros master switch. Back on, every body is rewritten from the bags as
+    they are now. Off, one last pass puts back any body written on the move.
+]]
 function ns.SetMacrosEnabled(value)
 	ns.db.global.macrosEnabled = value
 	if value then
 		ns.ResetMacroState()
-		ns.RequestUpdate()
 	end
+	ns.RequestUpdate()
 end

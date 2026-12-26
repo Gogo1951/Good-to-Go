@@ -2,14 +2,33 @@ local _, ns = ...
 
 --[[
     Utilities -- stateless, cross-cutting helpers used by multiple files: the
-    color accessor, cross-client API shims, the secret-value checks, and the
-    spell link, GUID, unit and buff-duration helpers several features share,
+    text trim and lower-casing, the color accessor, cross-client API shims,
+    the secret-value checks, and the spell link, GUID, unit and buff-duration helpers several features share,
     the duration wording, and the side a tooltip opens on. No
     module state beyond the hidden tooltip Era and TBC read tooltip text
     through; the one saved-data read is ns.GetClassesByProfileName's, of
     ns.db.global.inventory. A feature's own helpers live in its folder, in
     a <Feature>-Utilities.lua where it has one.
 ]]
+
+--------------------------------------------------------------------------------
+-- Text
+--------------------------------------------------------------------------------
+
+--[[
+    Names and typed text are UTF-8, and Lua works on bytes: on some computers
+    %s and string.lower take one byte of an accented, Cyrillic, Korean or
+    Chinese letter for a space or a letter of its own, which breaks the letter.
+    So these name the bytes they touch.
+]]
+function ns.TrimText(text)
+	return text:match("^[ \t\r\n]*(.-)[ \t\r\n]*$")
+end
+
+-- A to Z to lower case; every other letter comes through as it is.
+function ns.LowerLatin(text)
+	return (text:gsub("[A-Z]", string.lower))
+end
 
 --------------------------------------------------------------------------------
 -- Colors
@@ -817,6 +836,21 @@ local function HasRegionalNames()
 	return RegionalUniqueNamesEnabled ~= nil and RegionalUniqueNamesEnabled()
 end
 
+--[[
+    A player's whole name as the game matches it, from a name and the second
+    value the client returns with it: the surname on WoW Forever, "First Last",
+    and another realm's name everywhere else, "Name-Realm".
+]]
+function ns.JoinPlayerName(name, second)
+	if not second or second == "" then
+		return name
+	end
+	if HasRegionalNames() then
+		return name .. " " .. second
+	end
+	return name .. "-" .. (second:gsub(" ", ""))
+end
+
 function ns.ProfileNameForCharacter(name, realm)
 	if HasRegionalNames() then
 		return name
@@ -870,7 +904,11 @@ end
 -- Character Keys
 --------------------------------------------------------------------------------
 
--- "-Realm" as it ends a character's key, the realm's spaces closed up; empty where the client names no realm.
+--[[
+    "-Realm" as it ends a character's key, the realm's spaces closed up; empty
+    where the client names no realm. %s stays: saved bags and gold are stored
+    under this key, so a changed result would leave them behind.
+]]
 local function RealmSuffix()
 	local realm = ((GetRealmName() or ""):gsub("%s+", ""))
 	if realm == "" then
@@ -1053,7 +1091,7 @@ end
 ]]
 local function ResolvePlurals(text)
 	return (
-		text:gsub("(%d+)(%s*)|4([^;]*);", function(count, gap, body)
+		text:gsub("(%d+)([ \t\r\n]*)|4([^;]*);", function(count, gap, body)
 			local forms = {}
 			for form in body:gmatch("[^:]+") do
 				forms[#forms + 1] = form

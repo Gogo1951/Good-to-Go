@@ -66,17 +66,25 @@ local function FeaturedOptions(macro)
 end
 
 --[[
-	The page's macro for the one a menu was opened on, after a rebuild has replaced every entry in ns.macros:
-	the same settings key. The old entry where the rebuild dropped it.
+	The page's macro with this settings key, nil where there is none any more. A rebuild replaces every entry in
+	ns.macros, so anything that waits (an open menu, a question) finds its macro again by key. A spell learned
+	with no page open leaves the list empty, so it is collected again first.
 ]]
-local function RebuiltMacro(old)
-	local key = ns.SettingsKey(old)
+function ns.PageMacroByKey(key)
+	if #ns.macros == 0 then
+		ns.CollectMacros()
+	end
 	for _, macro in ipairs(ns.macros) do
 		if ns.SettingsKey(macro) == key then
 			return macro
 		end
 	end
-	return old
+	return nil
+end
+
+-- The page's macro for the one a menu was opened on. The old entry where the rebuild dropped it.
+local function RebuiltMacro(old)
+	return ns.PageMacroByKey(ns.SettingsKey(old)) or old
 end
 
 ns.MacroMenuGroupValue, ns.MacroMenuBodyLines = GroupValue, BodyLines

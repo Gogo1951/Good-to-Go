@@ -15,12 +15,12 @@ local Kit = ns.MenuKit
 
     Food that heals as much (any ladder's food at the same rank) already in the
     bags counts toward the list food, so only what's still short is bought.
-    Only a food the bags hold fewer of than the Offer Substitution Prompt
+    Only a food the bags hold fewer of than the Offer a Substitute
     dropdown's count is substituted, so a player still carrying plenty isn't
     asked.
 
     The buy is one-off. The list keeps the food it holds, so the next vendor
-    that sells it goes back to the normal restock. Offer Substitution Prompt,
+    that sells it goes back to the normal restock. Offer a Substitute,
     on the Restocker's options page, turns the whole thing off; Always Buy
     Substitutions, under it, buys without asking. The popup carries both
     switches, so either can be set from it.
@@ -55,9 +55,9 @@ local askedThisVisit = false
       This merchant doesn't sell ...       a row each, as the locale sets the
       Buy ... instead?                     sentences apart with a blank line
       a separator                          the menu's own line
-      [x] Offer Substitution Prompt        the options page's switches, the
+      [x] Offer a Substitute               the options page's switches, the
           [ ] Always Buy Substitutions     child under its parent's label
-          Also under Options > Restocker   gray, where the same switches live
+          Also under Options > AddOns ...  gray, where the same switches live
       [ Buy ]  [ Not Now ]
 
     Every line of text is a Kit.ROW_HEIGHT row, its text ROW_PAD under the
@@ -69,7 +69,7 @@ local askedThisVisit = false
     Ammo Check popup (Restocker-Ammo-Check.lua) spaces the same way.
 
     Each box writes its setting the moment it's clicked and repaints the
-    options page (ns.RefreshSettings). Unticking Offer Substitution Prompt
+    options page (ns.RefreshSettings). Unticking Offer a Substitute
     stops the next vendor asking; this one's question stays up to answer.
     Escape closes it as Not Now does. Built on the first offer.
 ]]
@@ -422,4 +422,10 @@ end
 -- Whether this visit already asked or bought. Diagnostics reads it.
 function ns.SubstituteFoodAskedThisVisit()
 	return askedThisVisit
+end
+
+-- The food in the bags standing in for a list food (StandInsInBags), nil for one on no ladder. Diagnostics reads it.
+function ns.SubstituteFoodStandIns(itemID, list)
+	local tier = FOOD_TIERS[itemID]
+	return tier and StandInsInBags(tier.rank, list)
 end

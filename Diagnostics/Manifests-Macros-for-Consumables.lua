@@ -1046,8 +1046,13 @@ local function AppendMacroWriting(lines)
 	local global = ns.db and ns.db.global
 	lines[#lines + 1] = "-- Macro writing --"
 	lines[#lines + 1] = string.format(
-		"Macros switch: %s (off leaves every macro as it last was)",
+		"Macros switch: %s (off leaves every macro as it last was, but one written on the move goes back when you stop)",
 		OnOff(global and global.macrosEnabled)
+	)
+	-- Macros can't test movement, so a start or stop rewrites the bodies that eat or drink (ns.OnPlayerMovingChanged, Engine.lua).
+	lines[#lines + 1] = string.format(
+		"Moving, as the macros read it: %s (while it's yes, Food, Water and a potion macro's food or water refuse to eat)",
+		YesNo(ns.isPlayerMoving)
 	)
 	lines[#lines + 1] =
 		string.format("In combat lockdown: %s (writes wait until combat ends)", YesNo(InCombatLockdown()))
@@ -1200,7 +1205,7 @@ end
 
 --[[
     Each ticked scroll type: the best scroll the last scan's bags hold for it,
-    by Scanner-Scrolls.lua's rules (class, Ignore List; never level), and the
+    by Scanner-Scrolls.lua's rules (level, class, Ignore List), and the
     snapshot readings that say whether its buff is already covered -- the
     scroll's own buff, or a conflicting buff at least as large. While aura
     data is restricted the snapshot holds its last reading.

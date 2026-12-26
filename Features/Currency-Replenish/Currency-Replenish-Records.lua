@@ -221,7 +221,7 @@ function CR.RemoveCharacter(key)
 end
 
 local function SortName(record)
-	return (record.name or ""):lower()
+	return ns.LowerLatin(record.name or "")
 end
 
 -- This realm and faction only, the ones the bank can mail; A to Z, each { key, record }.
@@ -256,6 +256,26 @@ function CR.ReplenishRecords()
 		end
 	end
 	return records
+end
+
+--[[
+    The locale key for why Replenish has nothing to send, given the characters
+    its plan left short: out of gold, no one but you recorded, no one with a
+    Target Amount, or everyone full.
+]]
+function CR.NothingToSendReason(short)
+	if #short > 0 then
+		return "CURRENCY_REPLENISH_REASON_NO_GOLD"
+	end
+	if #CR.Roster() <= 1 then
+		return "CURRENCY_REPLENISH_REASON_ALONE"
+	end
+	for _, record in ipairs(CR.ReplenishRecords()) do
+		if record.keeps then
+			return "CURRENCY_REPLENISH_REASON_FULL"
+		end
+	end
+	return "CURRENCY_REPLENISH_REASON_NO_TARGETS"
 end
 
 --------------------------------------------------------------------------------

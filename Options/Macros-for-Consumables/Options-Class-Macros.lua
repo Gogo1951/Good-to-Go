@@ -193,7 +193,6 @@ end
 function ns.BuildClassMacrosOptions()
 	local args = {
 		descIntro = Desc(L["OPTIONS_CLASS_MACROS_DESCRIPTION"], 1),
-		spaceIntro = Spacer(2),
 
 		-- Druids, with a spacer above as every class section has; the return form sits beside the switch.
 		spaceDruid0 = Spacer(9),

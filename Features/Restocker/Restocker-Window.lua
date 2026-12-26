@@ -313,6 +313,9 @@ end
     In English it wraps to three lines, which is what the title's offset
     centers the stack for.
 
+    The last line shows only while another list has items: a list is one
+    character's choice, so a new character starts on an empty one of its own.
+
     It takes no mouse, so an item dropped on it falls through to the window's
     own drop handler like a drop on any other bare part of the window.
 ]]
@@ -351,8 +354,27 @@ local function CreateEmptyState(addonFrame, listInset)
 	hint:SetPoint("TOP", button, "BOTTOM", 0, -EMPTY_GAP)
 	hint:SetText(L["RESTOCKER_EMPTY_DROP_HINT"])
 
+	local otherList = panel:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+	otherList:SetPoint("TOP", hint, "BOTTOM", 0, -EMPTY_GAP)
+	otherList:SetWidth(EMPTY_BODY_WIDTH)
+	otherList:SetJustifyH("CENTER")
+	otherList:SetText(L["RESTOCKER_EMPTY_OTHER_LIST"])
+	otherList:Hide()
+	panel.otherList = otherList
+
 	addonFrame.emptyState = panel
 	return panel
+end
+
+-- Whether a list other than the current one has anything on it.
+local function AnotherListHasItems()
+	local settings = ns.restockSettings
+	for name, list in pairs(settings.lists) do
+		if name ~= settings.currentList and next(list) ~= nil then
+			return true
+		end
+	end
+	return false
 end
 
 --[[
@@ -380,6 +402,7 @@ end
 function ns.UpdateRestockEmptyState(listIsEmpty, nothingShown)
 	local window = ns.restockWindow
 	window.emptyState:SetShown(listIsEmpty)
+	window.emptyState.otherList:SetShown(listIsEmpty and AnotherListHasItems())
 	window.scrollFrame:SetShown(not listIsEmpty)
 	ns.restockColumnHeader:SetShown(not listIsEmpty)
 	ns.restockGroupPane:SetShown(not listIsEmpty)

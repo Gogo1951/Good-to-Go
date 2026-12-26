@@ -387,6 +387,8 @@ local function ScrollLines(lines, buff, aurasSecret)
 		end,
 	})
 	local _, playerClass = UnitClass("player")
+	local level = UnitLevel("player")
+	local levelKnown = ns.IsPlain(level) and level ~= nil
 	local snapshot = ns.GetPlayerBuffSnapshot()
 	local now = GetTime()
 	for _, scrollType in ipairs(ns.SCROLL_CHECK_ORDER or {}) do
@@ -395,7 +397,12 @@ local function ScrollLines(lines, buff, aurasSecret)
 		for _, item in ipairs(data and data.items or {}) do
 			if C_Item.GetItemCount(item[1]) > 0 then
 				carried = carried + 1
-				if scrollOff[item[1]] or ns.IsIgnored(item[1]) or (item[5] ~= nil and item[5] ~= playerClass) then
+				if
+					scrollOff[item[1]]
+					or ns.IsIgnored(item[1])
+					or (item[5] ~= nil and item[5] ~= playerClass)
+					or (levelKnown and level < item[3])
+				then
 					passed = passed + 1
 				end
 			end
@@ -430,7 +437,6 @@ local function ScrollLines(lines, buff, aurasSecret)
 	end
 end
 
--- The rank a stranger would put on you, read as Buff-Duty-Asks.lua's BestRank reads it.
 --[[
     Mage Scrolls, as BuffDuty.AddMageScrollIcons decides it (Buff-Duty-Scrolls.lua): your level and Comprehension
     rank against each scroll's tier, a weapon in your main hand for an imbue, how long each kind has left, and
@@ -512,6 +518,7 @@ local function MageScrollLines(lines, BW, buff, aurasSecret)
 	)
 end
 
+-- The rank a stranger would put on you, read as Buff-Duty-Asks.lua's BestRank reads it.
 local function AskBestRank(BW, entry, level)
 	local known = ns.IsPlain(level) and level and level > 0
 	local ranks = {}
@@ -635,6 +642,32 @@ local function AskLines(lines, BW, db, targetClass)
 end
 
 --[[
+    Shadowform shuts out Holy spells, the resurrection included: the window and
+    the Buff Key leave each out while it is up (BuffDuty.ShutOut). The form is
+    read as the window is built, so this is its last reading.
+]]
+local function ShadowformLine(BW)
+	local shut = {}
+	local function Add(buff)
+		if buff and BW.ShutOut(buff) then
+			shut[#shut + 1] = tostring(buff.singleName or buff.groupName or buff.name)
+		end
+	end
+	for _, buff in ipairs(BW.buffs) do
+		Add(buff)
+	end
+	for _, buff in ipairs(BW.selfBuffs) do
+		Add(buff)
+	end
+	Add(BW.resurrection)
+	return string.format(
+		"Shadowform: up=%s shutsOut=%s",
+		tostring(BW.inShadowform and true or false),
+		#shut > 0 and table.concat(shut, ", ") or "none"
+	)
+end
+
+--[[
     Reads only: nothing is cast, targeted or redrawn. The group read is
     skipped in combat, as the window skips it.
 ]]
@@ -696,7 +729,7 @@ function ns:BuildBuffDutyContextReport()
 	local inInstance, instanceType = IsInInstance()
 	local showIn, showWhere = db.showIn or {}, db.showWhere or {}
 	lines[#lines + 1] = string.format(
-		"When to Show: solo=%s (%s) party=%s (%s) raid=%s (%s) battleground=%s hiddenClasses=%s context=%s inGroup=%s inRaid=%s inInstance=%s (%s) shows here now=%s",
+		"When to Show: solo=%s (%s) party=%s (%s) raid=%s (%s) battleground=%s hiddenClasses=%s context=%s inGroup=%s inRaid=%s inInstance=%s (%s) shows here now=%s hiddenBy=%s",
 		tostring(ns.IsGroupContextOn(showIn, "solo")),
 		tostring(showWhere.solo),
 		tostring(ns.IsGroupContextOn(showIn, "party")),
@@ -710,7 +743,8 @@ function ns:BuildBuffDutyContextReport()
 		tostring(IsInRaid() and true or false),
 		tostring(inInstance and true or false),
 		tostring(instanceType),
-		tostring(BW.ShowsHere and BW.ShowsHere())
+		tostring(BW.ShowsHere()),
+		tostring((BW.HiddenReason()) or "nothing")
 	)
 	local tankWhen = {}
 	for key, when in pairs(db.tankWhen) do
@@ -754,6 +788,9 @@ function ns:BuildBuffDutyContextReport()
 		tostring(BW.soulstoneBuff ~= nil),
 		tostring(BW.resurrection ~= nil)
 	)
+	if class == "PRIEST" then
+		lines[#lines + 1] = ShadowformLine(BW)
+	end
 	--[[
 	    The refresh hides the window unless one of these holds: something of
 	    yours to cast or use, Party-Buffs watching (in a group, with
@@ -1173,12 +1210,13 @@ function ns:BuildBuffDutyContextReport()
 			local elixirOff = db.elixirOff or {}
 			for _, elixir in ipairs(carried) do
 				lines[#lines + 1] = string.format(
-					"    item %d (%s): buff %d group=%s ignored=%s turnedOff=%s on=%s",
+					"    item %d (%s): buff %d group=%s ignored=%s aboveLevel=%s turnedOff=%s on=%s",
 					elixir.itemId,
 					elixir.name,
 					elixir.spellId,
 					tostring(ns.ELIXIR_BUFF_IDS[elixir.spellId]),
 					tostring(ns.IsIgnored(elixir.itemId)),
+					tostring(BW.ItemAboveLevel(elixir.itemId)),
 					tostring(elixirOff[elixir.itemId] == true),
 					aurasSecret and "(auras secret)" or tostring(left[elixir.spellId] ~= nil)
 				)
@@ -1255,7 +1293,7 @@ function ns:BuildBuffDutyContextReport()
 				type(macrotext) == "string" and ns.DiagnosticShownText(macrotext) or "nil"
 			)
 		end
-		-- The window's Use Buff Duty Macro row, and the macro it picks up.
+		-- The window's Put Buff Duty on Your Bars row, and the macro it picks up.
 		local macroName = ns.BUFF_KEY_MACRO_NAME
 		lines[#lines + 1] = string.format(
 			"  macro row: shows=%s reminder=%s macro=%s",
@@ -1268,14 +1306,16 @@ function ns:BuildBuffDutyContextReport()
 	end
 	--[[
 	    A press sets nothing while a spell waits for a target, a cast or channel is going, or you're eating, so it
-	    can't cut one short; a cast or channel this client won't read counts as going.
+	    can't cut one short; a cast or channel this client won't read counts as going. Moving holds back only Well
+	    Fed's food, on the key and on its icon.
 	]]
 	lines[#lines + 1] = string.format(
-		"  busy now: awaitingTarget=%s casting=%s channeling=%s eating=%s",
+		"  busy now: awaitingTarget=%s casting=%s channeling=%s eating=%s moving (no food)=%s",
 		tostring(SpellIsTargeting() and true or false),
 		PlainText(UnitCastingInfo("player")),
 		PlainText(UnitChannelInfo("player")),
-		tostring(BW.IsEating and BW.IsEating())
+		tostring(BW.IsEating and BW.IsEating()),
+		tostring(ns.isPlayerMoving and true or false)
 	)
 	--[[
 	    Who a press passes over for now: a target and buff a cast just went off on or failed on, until the time
@@ -1594,7 +1634,7 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 	{ "GetMacroIndexByName", HasGlobalFunction("GetMacroIndexByName") },
 	{ "GetNumMacros", HasGlobalFunction("GetNumMacros") },
 	{ "GetMacroInfo", HasGlobalFunction("GetMacroInfo") },
-	-- Use Buff Duty Macro: the macro onto the cursor, and whether one that clicks the key is on a bar.
+	-- Put Buff Duty on Your Bars: the macro onto the cursor, and whether one that clicks the key is on a bar.
 	{ "PickupMacro", HasGlobalFunction("PickupMacro") },
 	{ "GetMacroBody", HasGlobalFunction("GetMacroBody") },
 	{ "GetActionInfo", HasGlobalFunction("GetActionInfo") },

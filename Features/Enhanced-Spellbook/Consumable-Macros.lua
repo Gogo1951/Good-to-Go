@@ -25,6 +25,34 @@ local TYPES = {
 	"Water",
 }
 
+--[[
+	The options page with each type's settings, as { registry key, the name Options/Options.lua registers it with }, for
+	its tile's right-click menu. The Soulstone macro has only its switch, on Consumable Macros itself.
+]]
+local FOOD_DRINKS = { "FoodDrinks", "OPTIONS_FOOD_WATER_HEADER" }
+local POTIONS_MANA_GEMS = { "PotionsManaGems", "TAB_POTIONS_MANA_GEMS" }
+local CLASS_MACROS = { "ClassMacros", "TAB_CLASS_MACROS" }
+local SETTINGS_PAGES = {
+	["Bandage"] = { "Bandages", "TAB_BANDAGES" },
+	["Explosive"] = { "Explosives", "OPTIONS_EXPLOSIVES_HEADER" },
+	["Feed Pet"] = CLASS_MACROS,
+	["Fishing Lure"] = { "FishingLure", "TAB_FISHING_LURE" },
+	["Food"] = FOOD_DRINKS,
+	["Health Potion"] = POTIONS_MANA_GEMS,
+	["Healthstone"] = { "Healthstone", "TAB_HEALTHSTONE" },
+	["Mana Gem"] = POTIONS_MANA_GEMS,
+	["Mana Potion"] = POTIONS_MANA_GEMS,
+	["Poisons"] = CLASS_MACROS,
+	["Soulstone"] = { "Macros", "TAB_CONSUMABLE_MACROS" },
+	["Water"] = FOOD_DRINKS,
+}
+
+-- The registry key and name of the options page with a type's settings.
+function ns.ConsumableSettingsPage(macroType)
+	local page = SETTINGS_PAGES[macroType]
+	return page[1], L[page[2]]
+end
+
 -- For these classes the macro also casts a ranked spell, so the note reads Dynamic Rank too.
 local SPELL_CLASSES = {
 	["Feed Pet"] = "HUNTER",

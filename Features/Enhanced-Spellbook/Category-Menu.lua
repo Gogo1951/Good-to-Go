@@ -92,7 +92,7 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 	end
 
 	--[[
-		a submenu button: its label, and what's on in it gray against the arrow, read each time the menu
+		a submenu button: its label, and what's on in it on the right, read each time the menu
 		redraws; labelsOf lists those labels, its own picks unless given
 	]]
 	local function submenu(parent, label, labelsOf)
@@ -125,7 +125,7 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 		return true
 	end
 	-- a choice of one for targets: picked when each of them has it, and set on all of them
-	local function radio(menu, label, targets, isOn, set, note)
+	local function radio(menu, label, targets, isOn, set)
 		local function isPicked()
 			return all(targets, isOn)
 		end
@@ -133,9 +133,6 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 			apply(targets, set)
 			return MenuResponse.Refresh
 		end)
-		if note then
-			menu:CreateNote(note)
-		end
 		track(menu, label, isPicked)
 	end
 	local function anyOffered(options)
@@ -229,11 +226,18 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 		end)
 		local dynamic = offering(ns.OffersTargetRank)
 		if #dynamic > 0 then
-			radio(rankMenu, L["MENU_DYNAMIC_RANK"], dynamic, function(macro)
+			local function isDynamic(macro)
 				return ns.AbilityRank(macro) == "targetRank"
-			end, function(macro)
+			end
+			-- under the Rank row while Dynamic Rank is picked, as in the single-spell menu, re-read on each redraw
+			root:CreateNote(function()
+				if all(dynamic, isDynamic) then
+					return L[NOTES.targetRank]
+				end
+			end)
+			radio(rankMenu, L["MENU_DYNAMIC_RANK"], dynamic, isDynamic, function(macro)
 				ns.SetAbilityRank(macro, "targetRank")
-			end, L[NOTES.targetRank])
+			end)
 		end
 	end
 	if above then
@@ -324,15 +328,27 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 	-- last, apart from the options: every macro here back to its kind's defaults, as a tile's middle-click
 	gap()
 	root:CreateDivider()
-	-- acts at once, with one chat line saying so
+	--[[
+		blue, as the single-spell menu's reset is; always asks first, then says so in one chat line. The macros are
+		found again on the answer (ns.PageMacroByKey)
+	]]
 	local resetLabel = #macros == 1 and L["TOOLTIP_ACTION_RESET_OPTIONS"]
 		or L["TOOLTIP_ACTION_RESET_CATEGORY"]:format(#macros, name)
-	local reset = root:CreateButton(resetLabel, function()
+	root:CreateButton(resetLabel, function()
+		local keys = {}
 		for _, macro in ipairs(list) do
-			ns.ResetMacroSettings(macro)
+			keys[#keys + 1] = ns.SettingsKey(macro)
 		end
-		onChange()
-		ns:PrintMessage(L["CHAT_CATEGORY_OPTIONS_RESET"]:format(name))
+		local question = L["POPUP_RESET_CATEGORY"]:format(name)
+		ns.AskBeforeMacroReset(question, L["POPUP_RESET_CATEGORY_NOTE"], function()
+			for _, key in ipairs(keys) do
+				local macro = ns.PageMacroByKey(key)
+				if macro then
+					ns.ResetMacroSettings(macro)
+				end
+			end
+			onChange()
+			ns:PrintMessage(L["CHAT_CATEGORY_OPTIONS_RESET"]:format(name))
+		end)
 	end)
-	reset:SetDestructive()
 end

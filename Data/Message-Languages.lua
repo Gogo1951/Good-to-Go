@@ -359,7 +359,7 @@ function ns.SetMessageText(field, text)
 		return
 	end
 	if text ~= nil then
-		text = text:match("^%s*(.-)%s*$")
+		text = ns.TrimText(text)
 	end
 	if text == ns.GetDefaultMessage(field) then
 		text = nil

@@ -99,6 +99,7 @@ read_globals = {
 	"GetGuildBankItemLink",
 	"GetGuildBankTabInfo",
 	"GetInboxHeaderInfo",
+	"GetInboxItem",
 	"GetInboxNumItems",
 	"GetInstanceInfo",
 	"GetInventoryItemDurability",
@@ -148,6 +149,7 @@ read_globals = {
 	"GetQuestLogTitle",
 	"GetRaidRosterInfo",
 	"GetRealmName",
+	"GetSendMailItem",
 	"GetSendMailPrice",
 	"GetShapeshiftFormInfo",
 	"GetSkillLineInfo",
@@ -238,6 +240,7 @@ read_globals = {
 	"RegionalUniqueNamesEnabled",
 	"ReloadUI",
 	"RegisterStateDriver",
+	"RESET",
 	"RunNextFrame",
 	"SaveBindings",
 	"SECONDARYHANDSLOT",
@@ -355,6 +358,7 @@ globals = {
 	StaticPopupDialogs = {
 		fields = {
 			"GOODTOGO_CURRENCY_REPLENISH_KEEPS",
+			"GOODTOGO_CURRENCY_REPLENISH_REMOVE",
 			"GOODTOGO_DELETE_MACRO",
 			"GOODTOGO_MENU_FEATURE_OFF",
 			"GOODTOGO_RESET_CATEGORY",

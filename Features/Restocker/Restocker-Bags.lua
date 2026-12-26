@@ -177,6 +177,11 @@ function ns.IsRestockItemLocked(list)
 	return AnyRestockItemLocked(ns.restockCountedBags, list) or AnyRestockItemLocked(bankBagsReversed, list)
 end
 
+-- The bags alone, for the bag tidy, which runs with no bank open (Restocker-Bank-Tidy.lua).
+function ns.IsRestockBagItemLocked(list)
+	return AnyRestockItemLocked(ns.restockCountedBags, list)
+end
+
 function ns.GetRestockItemsInBags(predicate)
 	local result = ns.NewRestockInventory()
 

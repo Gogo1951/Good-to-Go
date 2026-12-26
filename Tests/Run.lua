@@ -465,6 +465,41 @@ do
 end
 
 --------------------------------------------------------------------------------
+-- Text
+--------------------------------------------------------------------------------
+
+--[[
+    Features/Utilities.lua's trim and lower-casing, lifted out by their source
+    text. "à" (195 160) and "Р" (208 160) end in a byte some computers take
+    for a space.
+]]
+do
+	local source = ReadFile("Features/Utilities.lua")
+	local first = source:find("function ns.TrimText", 1, true)
+	local header = source:find("function ns.LowerLatin", 1, true)
+	local last = header and source:find("\nend\n", header, true)
+	Check("the text helpers read from Features/Utilities.lua", first ~= nil and last ~= nil)
+	if first and last then
+		local text = {}
+		local chunk = assert(loadstring(source:sub(first, last + 4), "Text helpers"))
+		setfenv(chunk, { ns = text, string = string })
+		chunk()
+		local grave, cyrillic = "Voil\195\160", "\208\160"
+		Check("trim drops the spaces around text", text.TrimText(" \t two words \r\n") == "two words")
+		Check("trim leaves only spaces empty", text.TrimText("   ") == "")
+		Check(
+			"trim keeps a letter whose last byte can read as a space",
+			text.TrimText(" " .. grave .. " ") == grave and text.TrimText(cyrillic .. " ") == cyrillic
+		)
+		Check("lower-casing folds A to Z", text.LowerLatin("Opt OUT") == "opt out")
+		Check(
+			"lower-casing leaves other letters whole",
+			text.LowerLatin(grave) == "voil\195\160" and text.LowerLatin(cyrillic) == cyrillic
+		)
+	end
+end
+
+--------------------------------------------------------------------------------
 -- Other-Client Characters
 --------------------------------------------------------------------------------
 
@@ -714,6 +749,72 @@ do
 	Check("the inbox's waiting gold becomes the gold on its way", alt.transit == 30 * G and alt.transitBase == 70 * G)
 	GoldMath.SetWaiting(alt, 0, 100 * G)
 	Check("an inbox with none waiting clears it", alt.transit == nil)
+end
+
+--------------------------------------------------------------------------------
+-- Ammo Check
+--------------------------------------------------------------------------------
+
+--[[
+    Restocker-Ammo-Check.lua's held ammo (ns.HeldAmmoForMerchant) with Keep's
+    saved answer, for a gun worn with arrows on the Restock List. Nothing here
+    opens the popup: the list goes missing for the weapon changes, so no
+    question is asked.
+]]
+do
+	local GUN, OTHER_GUN, ARROW = 101, 102, 201
+	local RANGED_SLOT = 18
+	local worn = GUN
+	local ns = {
+		L = {},
+		MenuKit = { ROW_HEIGHT = 20 },
+		db = { char = { ammoCheckKeptWeapon = 0 } },
+	}
+	local chunk = assert(loadstring(ReadFile("Features/Restocker/Restocker-Ammo-Check.lua"), "Ammo Check"))
+	setfenv(chunk, {
+		pairs = pairs,
+		ipairs = ipairs,
+		table = table,
+		C_Item = {
+			GetItemInfoInstant = function(item)
+				if item == ARROW then
+					return item, nil, nil, nil, nil, 6, 2
+				end
+				return item, nil, nil, nil, nil, 2, 3
+			end,
+		},
+		GetInventoryItemLink = function()
+			return worn
+		end,
+		GetInventoryItemID = function()
+			return worn
+		end,
+		InCombatLockdown = function()
+			return false
+		end,
+	})
+	chunk("Good-to-Go", ns)
+
+	local list = { [ARROW] = { amount = 200 } }
+	local function Held()
+		return ns.HeldAmmoForMerchant(list)[ARROW] == true
+	end
+	local function Wear(weapon)
+		worn = weapon
+		ns.OnRestockerEquipmentChanged(RANGED_SLOT)
+	end
+
+	Check("ammo check holds back arrows with a gun on", Held())
+	ns.db.char.ammoCheckKeptWeapon = GUN
+	Check("ammo check buys them once Keep was the answer for that gun", not Held())
+	ns.EndAmmoCheckVisit()
+	Check("ammo check still keeps them on the next visit", not Held())
+	Wear(nil)
+	Check("ammo check holds all ammo with no ranged weapon on", Held())
+	Wear(GUN)
+	Check("ammo check remembers Keep when the same gun goes back on", not Held())
+	Wear(OTHER_GUN)
+	Check("ammo check forgets Keep when another gun goes on", Held() and ns.db.char.ammoCheckKeptWeapon == 0)
 end
 
 --------------------------------------------------------------------------------

@@ -253,9 +253,32 @@ local function AddCurrentFood(entries)
 	entries[#entries + 1] = ActionRow(L["MENU_IGNORE"], IgnoreCurrentFood, "RightButton")
 end
 
+-- Why When to Show hides the window here (BuffDuty.HiddenReason), by group context where it's kept to instances.
+local HIDDEN_IN_INSTANCES = {
+	solo = "MENU_BUFF_DUTY_HIDDEN_SOLO",
+	party = "MENU_BUFF_DUTY_HIDDEN_PARTY",
+	raid = "MENU_BUFF_DUTY_HIDDEN_RAID",
+}
+local CONTEXT_LABELS = {
+	solo = "GROUP_CONTEXT_SOLO",
+	party = "GROUP_CONTEXT_PARTY",
+	raid = "GROUP_CONTEXT_RAID",
+	battleground = "GROUP_CONTEXT_BATTLEGROUND",
+}
+
+local function HiddenNote(reason, context)
+	if reason == "class" then
+		return L["MENU_BUFF_DUTY_HIDDEN_CLASS"]
+	elseif reason == "context" then
+		return format(L["MENU_BUFF_DUTY_HIDDEN_CONTEXT"], L[CONTEXT_LABELS[context]])
+	end
+	return L[HIDDEN_IN_INSTANCES[context]]
+end
+
 --[[
     While on, its title opens the window's own Options flyout, so the window's
-    switches are reachable even while it has hidden itself with nothing to show.
+    switches are reachable even while it has hidden itself with nothing to show
+    or its When to Show settings hide it here.
 ]]
 local function AddBuffDuty(entries)
 	-- The feature switch Enable Buff Duty flips, so the menu and Options always read alike.
@@ -264,9 +287,15 @@ local function AddBuffDuty(entries)
 	local paused = ns.IsBuffDutyHiddenThisSession()
 	local opens = enabled and not paused
 	local right, rightColor = OnOff(enabled)
-	-- Paused for the session is a word for not acting, so it sits back in gray (MINIMAP MENU → Layout).
+	local hiddenReason, context
+	if opens then
+		hiddenReason, context = ns.BuffDuty.HiddenReason()
+	end
+	-- Paused and Hidden are words for not acting, so they sit back in gray (MINIMAP MENU → Layout).
 	if paused then
 		right, rightColor = L["MENU_BUFF_DUTY_PAUSED"], "MUTED"
+	elseif hiddenReason then
+		right, rightColor = L["MENU_BUFF_DUTY_HIDDEN"], "MUTED"
 	end
 	entries[#entries + 1] = {
 		kind = opens and "submenu" or "status",
@@ -281,11 +310,8 @@ local function AddBuffDuty(entries)
 	entries[#entries + 1] = { kind = "description", left = L["BUFF_DUTY_DESCRIPTION"] }
 	if paused then
 		entries[#entries + 1] = { kind = "note", left = L["MENU_BUFF_DUTY_PAUSED_NOTE"] }
-	end
-	-- A Paladin who unticked their class under Classes never gets the window while the switch reads On.
-	local _, class = UnitClass("player")
-	if enabled and class == "PALADIN" and not ns.IsBuffDutyTrackingForClass() then
-		entries[#entries + 1] = { kind = "note", left = L["MENU_BUFF_DUTY_PALADIN_NOTE"] }
+	elseif hiddenReason then
+		entries[#entries + 1] = { kind = "note", left = HiddenNote(hiddenReason, context) }
 	end
 	-- While Paused, Toggle brings the window back and leaves the switch on; otherwise it flips the switch.
 	entries[#entries + 1] = ToggleRow(function()
@@ -420,7 +446,6 @@ local function AddIgnoreList(entries)
 		local row = ItemRow(item.id, Kit.REMOVE_ICON, nil, "MUTED")
 		local itemID = item.id
 		row.rightOnHover = true
-		row.helper = L["IGNORE_LIST_CLICK_HINT"]
 		row.onClick = function()
 			UnignoreItem(itemID)
 		end
@@ -432,6 +457,32 @@ local function AddIgnoreList(entries)
 	AddList(entries, rows)
 	entries[#entries + 1] = ActionRow(L["MENU_CLEAR_IGNORE"], ClearIgnoreList)
 	return isLoading
+end
+
+--[[
+    More Features: ns.FEATURES less its blocks and what this character can't use,
+    then Print Readiness Report while that report is on. The kit takes no rows
+    but its switches, so the action is added to the flyout it hands back.
+]]
+local function AddMoreFeatures(entries)
+	local before = #entries
+	Kit.MoreFeatures(entries)
+	local row = entries[before + 1]
+	local switches = row and row.flyout
+	if not switches then
+		return
+	end
+	row.flyout = function(...)
+		local rows = switches(...)
+		if ns.db.global.readinessReportEnabled then
+			rows[#rows + 1] = { kind = "spacer" }
+			rows[#rows + 1] = { kind = "separator" }
+			local action = ActionRow(L["MENU_PRINT_READINESS"], ns.PrintReadinessReport)
+			action.closes = true
+			rows[#rows + 1] = action
+		end
+		return rows
+	end
 end
 
 local function BuildMainEntries()
@@ -446,7 +497,7 @@ local function BuildMainEntries()
 	AddSpellbook(entries)
 	AddClassMacros(entries)
 	local ignoreLoading = AddIgnoreList(entries)
-	Kit.MoreFeatures(entries) -- ns.FEATURES less its blocks and what this character can't use
+	AddMoreFeatures(entries)
 
 	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = { kind = "separator" }

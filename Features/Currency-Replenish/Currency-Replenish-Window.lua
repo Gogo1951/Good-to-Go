@@ -20,6 +20,7 @@ local ROW_HEIGHT = Kit.ROW_HEIGHT
 local TEXT_INSET = Kit.WINDOW_TEXT_INSET -- From a row's edge to its text
 local COLUMN_GAP = 32 -- between the columns, so one amount doesn't run into the next
 local MIN_BUTTON_WIDTH = 160
+local BUTTON_ROW_HEIGHT = Kit.WINDOW_BUTTON_HEIGHT + 16 -- 8 above and below the button
 
 -- Room for a Forever name and surname; the check's column comes first on every row, so names line up.
 local MIN_NAME_WIDTH = 208
@@ -83,6 +84,30 @@ local function AfterChange()
 	end
 	if footer and footer.menu then
 		footer.menu:Refresh()
+	end
+end
+
+--[[
+    The kit opens a line's menu to the left once the line's middle is past the
+    middle of the screen. The arrows here are at the right, so a menu with room
+    beside the window goes there; one without stays where the kit put it. It
+    moves after the kit's own Open, since a menu has its width only once drawn.
+]]
+local function OpenRightWhenItFits(menu)
+	local open = menu.Open
+	function menu:Open(line, ...)
+		open(self, line, ...)
+		local state, frame = self.state, self.frame
+		local lineRight = line and line:GetRight()
+		if not (lineRight and state.how == "line" and state.openLeft and frame:IsShown()) then
+			return
+		end
+		local offset = Kit.WINDOW_ROW_INSET - Kit.FLYOUT_OVERLAP
+		if lineRight + offset + frame:GetWidth() <= UIParent:GetRight() then
+			state.openLeft = false
+			frame:ClearAllPoints()
+			frame:SetPoint("TOPLEFT", line, "TOPRIGHT", offset, Kit.FLYOUT_RISE)
+		end
 	end
 end
 
@@ -160,6 +185,8 @@ local function Build()
 
 	bankMenu = Kit.CreateMenu({ publish = false, build = CR.BankEntries, afterChange = AfterChange })
 	keepsMenu = Kit.CreateMenu({ publish = false, build = CR.KeepsEntries, afterChange = AfterChange })
+	OpenRightWhenItFits(bankMenu)
+	OpenRightWhenItFits(keepsMenu)
 
 	bankLine = Kit.AddWindowRow(content, bankMenu)
 	bankLine.left:SetText(L["CURRENCY_REPLENISH_BANK"])
@@ -176,6 +203,7 @@ local function Build()
 	end
 
 	sendButton = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
+	sendButton:SetHeight(Kit.WINDOW_BUTTON_HEIGHT)
 	sendButton:SetScript("OnClick", function()
 		if CR.IsBank() then
 			CR.Replenish()
@@ -188,6 +216,7 @@ local function Build()
 	reasonText:SetWordWrap(false)
 
 	footer = Kit.AddOptionsLine(content, L["CURRENCY_REPLENISH_OPTIONS"], CR.OptionsEntries, AfterChange)
+	OpenRightWhenItFits(footer.menu)
 	-- The kit shows its edge as the window turns active and hides it as it goes inactive.
 	local edge = content.menuKitFocus.edge
 	edge:HookScript("OnShow", ShowOptionsWhenActive)
@@ -200,6 +229,7 @@ local function Build()
 		keepsMenu:Hide()
 		footer.menu:Hide()
 		StaticPopup_Hide(CR.KEEPS_POPUP)
+		StaticPopup_Hide(CR.REMOVE_POPUP)
 		CR.SyncTab()
 	end)
 end
@@ -227,11 +257,7 @@ local function SendState()
 	if CR.IsBank() then
 		local sends, _, short = CR.ReplenishPlan()
 		if #sends == 0 then
-			local reason = #short > 0 and "CURRENCY_REPLENISH_REASON_NO_GOLD" or "CURRENCY_REPLENISH_REASON_FULL"
-			-- With only you recorded there's no one to fill yet, so it says how to add someone, in gray.
-			if #short == 0 and #CR.Roster() <= 1 then
-				reason = "CURRENCY_REPLENISH_REASON_ALONE"
-			end
+			local reason = CR.NothingToSendReason(short)
 			return L["CURRENCY_REPLENISH_REPLENISH"], L[reason], REASON_COLORS[reason]
 		end
 		return L["CURRENCY_REPLENISH_REPLENISH"]
@@ -316,8 +342,8 @@ function CR.RenderWindow()
 		rows[index]:Hide()
 	end
 
-	-- The button line is a row: the button at its right, any status at its left, where the names start.
-	local middle = y - ROW_HEIGHT / 2
+	-- The button line, taller than a row: the button at its right, any status centered on it at the left, where the names start.
+	local middle = y - BUTTON_ROW_HEIGHT / 2
 	sendButton:ClearAllPoints()
 	sendButton:SetPoint("RIGHT", content, "TOPRIGHT", -EDGE, middle)
 	sendButton:SetWidth(buttonWidth)
@@ -331,7 +357,7 @@ function CR.RenderWindow()
 	else
 		reasonText:Hide()
 	end
-	y = y - ROW_HEIGHT
+	y = y - BUTTON_ROW_HEIGHT
 
 	heightWithoutOptions = Kit.WindowHeight(y)
 	y = Kit.PlaceOptionsLine(footer, y)

@@ -106,7 +106,7 @@ function ns.NoteFavorFromCombatLog(sourceGUID, sourceName, sourceFlags, destGUID
 end
 
 --[[
-    Who put an aura on you, as a GUID and a whisperable name, when it was a
+    Who put an aura on you, as a GUID and a whole name, when it was a
     friendly player outside your group; nil for anyone else. The aura's own
     sourceUnit comes first; without one (a stranger with no nameplate) the
     caster is read by GUID and named with UnitNameFromGUID.
@@ -135,6 +135,7 @@ local function FavorCaster(aura)
 		return nil
 	end
 
+	local name, second
 	if unit then
 		if
 			ns.IsPlainYes(UnitIsUnit(unit, "player"))
@@ -147,26 +148,19 @@ local function FavorCaster(aura)
 		if not (ns.IsPlain(isFriend) and isFriend) then
 			return nil
 		end
-		local name = GetUnitName(unit, true)
-		if not ns.IsPlain(name) then
-			return nil
-		end
-		return guid, name
+		name, second = UnitName(unit)
+	else
+		--[[
+		    Known by GUID alone: a helpful buff on you is something the other
+		    faction can't cast, so no friendliness check is needed.
+		]]
+		name, second = UnitNameFromGUID(guid)
 	end
-
-	--[[
-	    Known by GUID alone: a helpful buff on you is something the other
-	    faction can't cast, so no friendliness check is needed. Whispers need
-	    "Name-Realm" across realms, and a realm name has no spaces there.
-	]]
-	local name, realm = UnitNameFromGUID(guid)
 	if not ns.IsPlain(name) or not name or name == "" then
 		return nil
 	end
-	if realm and ns.IsPlain(realm) and realm ~= "" then
-		name = name .. "-" .. realm:gsub("%s", "")
-	end
-	return guid, name
+	-- The surname's space matters: the icon's /targetexact finds nobody by "First-Last".
+	return guid, ns.JoinPlayerName(name, ns.IsPlain(second) and second or nil)
 end
 
 --[[

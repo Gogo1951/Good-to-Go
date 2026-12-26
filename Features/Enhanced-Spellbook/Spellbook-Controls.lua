@@ -143,10 +143,12 @@ function ns.BuildSpellbookControls(page)
 	page.filterBox = filterBox
 
 	--[[
-		The filter dropdown: under Sort By Category it shows one school (spellbook tab), under Sort By School one
-		category, or all of them (page.groupFilter nil). It offers only those the page's macros fill, in page
-		order, and forgets its pick when the sort changes.
+		The filter dropdown: all of them (page.groupFilter nil), the macros not on the bars (NOT_ON_BARS, in either
+		sort), or, under Sort By Category, one school (spellbook tab), and under Sort By School one category. It
+		offers only the schools or categories the page's macros fill, in page order, and forgets one of those when
+		the sort changes.
 	]]
+	local NOT_ON_BARS = ns.SPELLBOOK_FILTER_NOT_ON_BARS
 	local function FilterChoices()
 		local choices, seen = {}, {}
 		if ns.PageSort() == "category" then
@@ -173,6 +175,9 @@ function ns.BuildSpellbookControls(page)
 	end
 	local AllLabel = ns.SpellbookFilterAllLabel
 	local function FilterLabel()
+		if page.groupFilter == NOT_ON_BARS then
+			return L["FILTER_NOT_ON_BARS"]
+		end
 		for _, choice in ipairs(FilterChoices()) do
 			if choice[1] == page.groupFilter then
 				return choice[2]
@@ -193,7 +198,16 @@ function ns.BuildSpellbookControls(page)
 		end, function()
 			pickFilter(nil)
 		end)
-		for _, choice in ipairs(FilterChoices()) do
+		rootDescription:CreateRadio(L["FILTER_NOT_ON_BARS"], function()
+			return page.groupFilter == NOT_ON_BARS
+		end, function()
+			pickFilter(NOT_ON_BARS)
+		end)
+		local choices = FilterChoices()
+		if #choices > 0 then
+			rootDescription:CreateSpacer()
+		end
+		for _, choice in ipairs(choices) do
 			rootDescription:CreateRadio(choice[2], function()
 				return page.groupFilter == choice[1]
 			end, function()
@@ -229,8 +243,10 @@ function ns.BuildSpellbookControls(page)
 			end, function()
 				ns.SetPageSort(sort[1])
 				sortButton:SetText(SortLabel())
-				-- the filter dropdown offers the other grouping now, so its pick no longer applies
-				page.groupFilter = nil
+				-- the filter dropdown offers the other grouping now, so a school or category picked no longer applies
+				if page.groupFilter ~= NOT_ON_BARS then
+					page.groupFilter = nil
+				end
 				page.UpdateFilterButton()
 				page.pagingControls:SetCurrentPage(1)
 				Layout(page)

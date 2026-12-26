@@ -189,8 +189,9 @@ end
     Scrolls: an icon per scroll type you carry and lack the buff of, or have
     it running low by your own time for Scrolls, in the Food macro's order
     (ns.SCROLL_CHECK_ORDER). Only the ticked types (scrollTypes) count. Each
-    reads the strongest scroll of its type in your bags that the Scrolls menu
-    leaves on (scrollOff; ns.FindBestScroll keeps to the Ignore List), and a
+    reads the strongest scroll of its type in your bags that your level can
+    read and the Scrolls menu leaves on (scrollOff; ns.FindBestScroll keeps
+    to your level and the Ignore List), and a
     stronger elixir or class buff already on you covers its type, as it does
     for the macro. Nothing while auras can't be read (WoW Forever), as with
     Well Fed. The icons share Scrolls' column, a tenth apart, so the grid

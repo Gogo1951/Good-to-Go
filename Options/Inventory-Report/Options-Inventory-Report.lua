@@ -30,8 +30,8 @@ end
 --[[
     Recorded Characters: one row per other character on this realm the
     Inventory Report holds, A to Z, the name in its class color (no realm:
-    every row is on this one), with a remove icon that asks before it forgets them
-    (ns.ForgetRecordedCharacter). Only this realm's, the same characters the
+    every row is on this one), with a remove icon that asks before it removes them
+    everywhere (ns.RemoveRecordedCharacter). Only this realm's, the same characters the
     tooltip reads (Inventory-Report-Tooltip.lua): the saved table is
     account-wide, so it also holds characters from the client's other realms
     and from a WTF folder copied in from another game version, none of whom
@@ -54,7 +54,7 @@ local function AddRecordedCharacters(args, order)
 	local inventory = ns.db.global.inventory
 	-- A to Z whatever the case, as the tooltip lists them; the key only settles two characters that share a name.
 	table.sort(keys, function(a, b)
-		local nameA, nameB = inventory[a].name:lower(), inventory[b].name:lower()
+		local nameA, nameB = ns.LowerLatin(inventory[a].name), ns.LowerLatin(inventory[b].name)
 		if nameA ~= nameB then
 			return nameA < nameB
 		end
@@ -78,15 +78,15 @@ local function AddRecordedCharacters(args, order)
 			{
 				type = "execute",
 				name = "",
-				desc = L["INVENTORY_REPORT_FORGET_CHARACTER"],
+				desc = L["REMOVE_CHARACTER"],
 				image = "Interface/Buttons/UI-GroupLoot-Pass-Up",
 				imageWidth = 16,
 				imageHeight = 16,
 				width = ns.OPTIONS_REMOVE_ICON_WIDTH,
 				confirm = true,
-				confirmText = L["INVENTORY_REPORT_FORGET_CHARACTER_CONFIRM"]:format(color .. record.name .. "|r"),
+				confirmText = L["REMOVE_CHARACTER_CONFIRM"]:format(color .. record.name .. "|r"),
 				func = function()
-					ns.ForgetRecordedCharacter(key)
+					ns.RemoveRecordedCharacter(key)
 					ns.RefreshSettings()
 				end,
 			},

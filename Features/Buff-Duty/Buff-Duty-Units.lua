@@ -320,7 +320,7 @@ function BuffDuty.FirstName(name)
 		return name
 	end
 	local short = Ambiguate(name, "short")
-	return short:match("^%S+") or short
+	return short:match("^[^ ]+") or short
 end
 
 --[[

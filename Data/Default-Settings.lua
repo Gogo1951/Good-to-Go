@@ -229,7 +229,7 @@ ns.DATABASE_DEFAULTS = {
 		]]
 		inventoryReport = true,
 		--[[
-		    Every character's last-known bags and bank, by ns.GetCharacterKey(),
+		    Every character's last-known bags, bank and mail, by ns.GetCharacterKey(),
 		    each place packed into one line of "itemID:count" pairs by
 		    Features/Inventory-Report/Inventory-Report-Recording.lua. Account-wide
 		    because its whole point is showing one character what the others
@@ -370,6 +370,14 @@ ns.DATABASE_DEFAULTS = {
 			characters = {},
 			banks = {},
 		},
+	},
+	char = {
+		--[[
+		    The item ID of the ranged weapon the Ammo Check's Keep was answered
+		    for, 0 for none (Features/Restocker/Restocker-Ammo-Check.lua). A fact
+		    about what this character wears, so no profile holds it.
+		]]
+		ammoCheckKeptWeapon = 0,
 	},
 }
 
@@ -521,7 +529,7 @@ AddDefaults("global", {
 		-- A SharedMedia font name, or "" for the game's own font; points for the window's text.
 		font = "",
 		fontSize = 12,
-		-- Show Macro Reminder: the window's Use Buff Duty Macro row, until a key or the macro is set up.
+		-- Show Macro Reminder: the window's Put Buff Duty on Your Bars row, until a key or the macro is set up.
 		macroReminder = true,
 		--[[
 		    Minutes left under which a buff counts as missing; one of
@@ -566,7 +574,7 @@ AddDefaults("global", {
 		weaponEnabled = true,
 		weaponItems = {},
 		--[[
-		    Each category's When to Use (one of Data.BUFF_DUTY_ROW_WHEN),
+		    Each category's When to Offer (one of Data.BUFF_DUTY_ROW_WHEN),
 		    Always for every one, and whether the Cast Next Buff key uses
 		    its icons, keyed by Data.BUFF_DUTY_ROWS. Elixirs and Other
 		    Buffs are a click only until turned on.

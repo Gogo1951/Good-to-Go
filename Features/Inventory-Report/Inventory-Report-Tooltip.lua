@@ -14,22 +14,25 @@ local GetColor = ns.GetColor
 ]]
 local TOOLTIP_HOOK_DELAY = 5
 
--- Leading pad on each row under the header, matching the other add-ons' tooltip blocks (Water Dispenser's).
-local ROW_INDENT = " "
+-- Leading pad on each row under the header.
+local ROW_INDENT = "  "
+
+-- Between one place's column and the next.
+local COLUMN_GAP = "    "
 
 --------------------------------------------------------------------------------
 -- Report
 --------------------------------------------------------------------------------
 
 --[[
-    The other characters on this realm, unpacked once per login. They are
-    logged out, so nothing in game can change them during this session; a new
-    login binds a new record, which rebuilds the list, and the panel's Forget
-    drops it (ns.ResetInventoryReportOthers).
+    The other characters on this realm, unpacked once and kept. A new login
+    binds a new record, which rebuilds the list. Mail sent to one of them and
+    Remove Character change the records during a session, and both drop the
+    list (ns.ResetInventoryReportOthers).
 ]]
 local others, othersRecord
 
--- Drops the unpacked list, so the next tooltip rebuilds it without a character the panel forgot.
+-- Drops the unpacked list, so the next tooltip rebuilds it from the records as they are now.
 function ns.ResetInventoryReportOthers()
 	others, othersRecord = nil, nil
 end
@@ -49,14 +52,15 @@ local function OtherCharacters()
 				name = entry.name,
 				class = entry.class,
 				bags = ns.UnpackInventoryCounts(entry.bags),
-				bank = entry.bank and ns.UnpackInventoryCounts(entry.bank) or nil,
+				bank = entry.bank and ns.UnpackInventoryCounts(entry.bank), -- nil while never opened
+				mail = ns.UnpackInventoryCounts(entry.mail),
 			}
 		end
 	end
 
 	-- Alphabetical by name; the key only settles two characters that share one.
 	table.sort(others, function(a, b)
-		local left, right = a.name:lower(), b.name:lower()
+		local left, right = ns.LowerLatin(a.name), ns.LowerLatin(b.name)
 		if left ~= right then
 			return left < right
 		end
@@ -88,39 +92,76 @@ local REPORT_HEADER = {
 }
 
 --[[
-    The counts put their words (Bag, Bank, Total) in gray and every number in
+    The counts put their words (Mail, Bag, Bank) in gray and every number in
     white, so the numbers stand out. The gray picks up again after each number,
-    for the words behind it.
+    for the words behind it. A place never recorded is a gray "?".
 ]]
 local LABEL_COLOR = GetColor("MUTED")
 
 local function Count(value)
+	if not value then
+		return "?"
+	end
 	return TEXT_COLOR .. value .. "|r" .. LABEL_COLOR
 end
 
--- Only the places holding some: "7 Bag, 18 Bank", "7 Bag" or "18 Bank", and nil when both are 0.
-local function Counts(bags, bank)
-	if bags > 0 and bank > 0 then
-		return format(L["INVENTORY_REPORT_COUNTS"], Count(bags), Count(bank))
-	elseif bags > 0 then
-		return format(L["INVENTORY_REPORT_BAG"], Count(bags))
-	elseif bank > 0 then
-		return format(L["INVENTORY_REPORT_BANK"], Count(bank))
+-- A character's places, left to right.
+local PLACES = {
+	{ key = "mail", text = L["INVENTORY_REPORT_MAIL"] },
+	{ key = "bags", text = L["INVENTORY_REPORT_BAG"] },
+	{ key = "bank", text = L["INVENTORY_REPORT_BANK"] },
+}
+
+local measure
+
+local function TextWidth(text)
+	if not measure then
+		measure = UIParent:CreateFontString(nil, "ARTWORK", "GameTooltipText")
+		measure:Hide()
 	end
+	measure:SetText(text)
+	return measure:GetStringWidth() or 0
+end
+
+-- A see-through icon that many points wide: a tooltip has no columns, and spaces can't match a number's width.
+local function Pad(width)
+	width = math.floor(width + 0.5)
+	return width > 0 and ("|TInterface\\Common\\spacer:1:%d|t"):format(width) or ""
 end
 
 --[[
-    A character's row: its name one space in and in its class color, its
-    counts at the right edge. A character holding none (this one can lead the
-    block that way) is the name alone.
+    Each row's counts as one text, "3 Mail    12 Bag     0 Bank", every place
+    shown even at 0, and a bank never opened as "? Bank". Each count is padded
+    on its left to its column's widest, and to two digits at least, so the
+    columns line up from row to row at the tooltip's right edge.
 ]]
-local function CharacterRow(name, class, bags, bank)
-	local counts = Counts(bags, bank)
-	return {
-		ROW_INDENT .. (ns.GetClassColor(class) or TEXT_COLOR) .. name .. "|r",
-		counts and (LABEL_COLOR .. counts .. "|r"),
-	}
+local function CountColumns(rows)
+	local texts = {}
+	for placeIndex, place in ipairs(PLACES) do
+		local cells, widths = {}, {}
+		local widest = TextWidth(format(place.text, "00"))
+		for index, row in ipairs(rows) do
+			cells[index] = LABEL_COLOR .. format(place.text, Count(row[place.key])) .. "|r"
+			widths[index] = TextWidth(cells[index])
+			widest = math.max(widest, widths[index])
+		end
+		for index, cell in ipairs(cells) do
+			local before = placeIndex > 1 and (texts[index] .. COLUMN_GAP) or ""
+			texts[index] = before .. Pad(widest - widths[index]) .. cell
+		end
+	end
+	return texts
 end
+
+-- How many of an item another character holds in all its places, then in each; the bank's is nil while never opened.
+local function Held(character, itemID)
+	local mail, bags = character.mail[itemID] or 0, character.bags[itemID] or 0
+	local bank = character.bank and (character.bank[itemID] or 0)
+	return mail + bags + (bank or 0), mail, bags, bank
+end
+
+-- A blank line between the block's parts.
+local SPACER = { " " }
 
 --[[
     The report's lines, ready to add, or nil when there is nothing to say: the
@@ -132,9 +173,9 @@ end
     label with its count at the tooltip's right edge; one with only a left is a
     plain line.
 
-    This character leads when it holds some, or when nobody does, so the block
-    still names someone; the others follow, only those holding some, and
-    "Total … 37" is the last row.
+    This character leads, whatever it holds; the others follow, only those
+    holding some, and "Total … 37" is the last row. A blank line sets each part
+    apart.
 
     Published for the tooltip hooks below, and for the panel's Example, which
     passes `always` so an item nobody holds still draws: the Example shows
@@ -146,18 +187,22 @@ function ns.GetInventoryReportLines(itemID, always)
 		return nil
 	end
 
-	local bankCounts = ns.GetInventoryBankCounts()
-	local bags = C_Item.GetItemCount(itemID, false) or 0
-	local bank = bankCounts and bankCounts[itemID] or 0
-	local total = bags + bank
+	local bankCounts, mailCounts = ns.GetInventoryBankCounts(), ns.GetInventoryMailCounts()
+	local own = {
+		name = record.name,
+		class = record.class,
+		mail = mailCounts and mailCounts[itemID] or 0,
+		bags = C_Item.GetItemCount(itemID, false) or 0,
+		bank = bankCounts and (bankCounts[itemID] or 0), -- nil while never opened
+	}
+	local total = own.mail + own.bags + (own.bank or 0)
 
-	local holders = {}
+	local rows = { own }
 	for _, other in ipairs(OtherCharacters()) do
-		local otherBags = other.bags[itemID] or 0
-		local otherBank = other.bank and other.bank[itemID] or 0
-		if otherBags + otherBank > 0 then
-			holders[#holders + 1] = { character = other, bags = otherBags, bank = otherBank }
-			total = total + otherBags + otherBank
+		local held, mail, bags, bank = Held(other, itemID)
+		if held > 0 then
+			rows[#rows + 1] = { name = other.name, class = other.class, mail = mail, bags = bags, bank = bank }
+			total = total + held
 		end
 	end
 
@@ -166,15 +211,17 @@ function ns.GetInventoryReportLines(itemID, always)
 		return nil
 	end
 
-	local lines = { REPORT_HEADER }
-
-	-- Your own row only when you hold some, or when nobody does, so the block still names someone.
-	if bags + bank > 0 or #holders == 0 then
-		lines[#lines + 1] = CharacterRow(record.name, record.class, bags, bank)
-	end
-
-	for _, holder in ipairs(holders) do
-		lines[#lines + 1] = CharacterRow(holder.character.name, holder.character.class, holder.bags, holder.bank)
+	local lines = { REPORT_HEADER, SPACER }
+	local counts = CountColumns(rows)
+	for index, row in ipairs(rows) do
+		lines[#lines + 1] = {
+			ROW_INDENT .. (ns.GetClassColor(row.class) or TEXT_COLOR) .. row.name .. "|r",
+			counts[index],
+		}
+		-- After this character, and after the last of the others.
+		if index == 1 or index == #rows then
+			lines[#lines + 1] = SPACER
+		end
 	end
 
 	lines[#lines + 1] = {
@@ -216,7 +263,7 @@ function ns.GetInventoryReportExampleItem()
 	for itemID in pairs(carried) do
 		local holders, count = 1, C_Item.GetItemCount(itemID, false) or 0
 		for _, other in ipairs(OtherCharacters()) do
-			local held = (other.bags[itemID] or 0) + (other.bank and other.bank[itemID] or 0)
+			local held = Held(other, itemID)
 			if held > 0 then
 				holders, count = holders + 1, count + held
 			end
@@ -266,6 +313,8 @@ local function AddReport(tooltip, itemID)
 			tooltip:AddLine(line[1], 1, 1, 1)
 		end
 	end
+	-- Sets the block apart from whatever another add-on adds under it, such as an Item ID line.
+	tooltip:AddLine(" ")
 	-- Resizes the tooltip to fit the lines just added.
 	tooltip:Show()
 end

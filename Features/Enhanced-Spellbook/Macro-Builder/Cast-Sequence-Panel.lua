@@ -21,10 +21,10 @@ local Box, ShowTip = Widgets.Box, Widgets.ShowTip
 
 local INNER_WIDTH = Docked.INNER_WIDTH
 local SLOT_ICON = Widgets.SLOT_ICON
--- a 28 dropdown with 8 above and below; a tighter gap than a Conditionals row's, so eight steps leave the footer room
-local ROW_HEIGHT, ROW_GAP = 44, 4
+-- a 26 slot with 8 above and below; a tighter gap than a Conditionals row's, to leave the footer more room
+local ROW_HEIGHT, ROW_GAP = 42, 4
 local NUMBER_WIDTH = 16
-local SLOT_HEIGHT = 28 -- as tall as the dropdowns beside it
+local SLOT_HEIGHT = Widgets.FIELD_HEIGHT -- as tall as the dropdowns under the steps
 local SETTING_HEIGHT, SETTING_LABEL_WIDTH = 44, 160
 local ADD_HEIGHT = 24
 
@@ -106,6 +106,7 @@ local function CreateSetting(parent, labelKey, entries)
 	label:SetText(GetColor("TITLE") .. L[labelKey] .. "|r")
 	local maxWidth = INNER_WIDTH - SETTING_LABEL_WIDTH
 	setting.dropdown = Kit.CreateDropdownField(setting, maxWidth, entries)
+	setting.dropdown:SetHeight(Widgets.FIELD_HEIGHT)
 	setting.dropdown:SetPoint("LEFT", label, "RIGHT", 0, 0)
 	setting.dropdown:HookScript("OnClick", HideTooltip)
 	function setting:SetLabel(text)

@@ -20,7 +20,8 @@ local PADDING = 16
 local HEADER_ICON = 20
 local HEADER_TOP = 16 -- the panel's top edge to the heading's icon
 local HEADER_GAP = 8 -- the icon to the heading beside it
-local CLOSE_ROOM = 32 -- what the heading leaves clear for the close button
+local CLOSE_SIZE = 16
+local CLOSE_ROOM = CLOSE_SIZE + 8 -- what the heading leaves clear for the close button
 local HINT_TOP = HEADER_TOP + HEADER_ICON + 16
 local ROWS_GAP = 16 -- the hint to the rows under it
 local FOOTER_PAD = 8 -- the footer box's edge to its text
@@ -200,7 +201,8 @@ local function Create(page, name, hintKey)
 	panel.title:SetJustifyH("LEFT")
 	panel.title:SetWordWrap(false)
 	local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
-	close:SetPoint("TOPRIGHT", -4, -8)
+	close:SetSize(CLOSE_SIZE, CLOSE_SIZE)
+	close:SetPoint("TOPRIGHT", -PADDING, -PADDING)
 	close:SetScript("OnClick", function()
 		panel:Hide()
 	end)

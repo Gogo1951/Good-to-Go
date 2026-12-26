@@ -71,6 +71,10 @@ L["LIST_MORE_SENTENCE"] = "还有 %d 个。"
 L["NAME_WITH_DETAIL_FORMAT"] = "%s（%s）"
 -- The decimal mark in a number the code prints, such as the Readiness Report's 2.5-minute choice.
 L["DECIMAL_SEPARATOR"] = "."
+-- Removes another character from the add-on, on the Inventory Report page and in Currency Replenish's menu; the confirm's %s is the character's name.
+L["REMOVE_CHARACTER"] = "移除角色"
+L["REMOVE_CHARACTER_CONFIRM"] =
+	"移除 %s？\n\n该角色的物品、金币和补货清单选择将从 Good to Go 的所有地方清除。再次登录该角色时会重新添加。"
 
 --------------------------------------------------------------------------------
 -- Pet Diets
@@ -135,7 +139,7 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "出于安全考虑，战斗中无法打开选项�
     Printed when a ready check starts, as a header plus up to three lines. Each
     line is a set of "Label: a, b, c" clauses joined by ". ", and every part of
     it is dropped when it has nothing to say -- a clean character prints nothing
-    at all, so there is no all-clear string here and must not be one.
+    at all. READINESS_ALL_CLEAR is only for a report the player asks for.
 
     The joins are keys of their own so a locale can use its own punctuation:
     READINESS_CLAUSE_FORMAT puts a clause's label before its items, the items
@@ -144,6 +148,9 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "出于安全考虑，战斗中无法打开选项�
 ]]
 
 L["READINESS_TITLE"] = "就绪报告"
+-- Under the title when the player asks for the report from the mini-map menu: nothing to fix, or buffs the game won't let add-ons read.
+L["READINESS_ALL_CLEAR"] = "没有需要处理的问题。你已准备就绪。"
+L["READINESS_AURAS_HIDDEN"] = "游戏在此处对插件隐藏了增益，因此报告无法检查它们。"
 -- { clause label, its items }
 L["READINESS_CLAUSE_FORMAT"] = "%s%s"
 L["READINESS_CLAUSE_SEPARATOR"] = "。"
@@ -241,7 +248,6 @@ L["MINIMAP_IGNORE_LIST"] = "忽略列表"
 L["MINIMAP_IGNORE_LIST_NOTE"] = "点击物品可将其移出列表。"
 L["MENU_IGNORE"] = "忽略"
 L["MENU_CLEAR_IGNORE"] = "清除忽略列表"
-L["IGNORE_LIST_CLICK_HINT"] = "点击将其移出你的忽略列表。"
 
 --[[
     The orders inside the mini-map menu's Restocker block, while it's on: one
@@ -270,18 +276,24 @@ L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "没有快用完或已用完的物品。"
     list. The Options row is always the menu's last.
 ]]
 L["MENU_RESTOCKER_DESCRIPTION"] = "购买你清单上的物品，并在银行存取。"
+-- The last row of the More Features flyout; the name is READINESS_TITLE's.
+L["MENU_PRINT_READINESS"] = "输出就绪报告"
 L["MENU_OPTIONS"] = "GtG 选项"
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
 L["MENU_BUFF_DUTY_PAUSED"] = "已暂停"
 L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "已暂停，直到你加入队伍、重新登录、重载界面或点击切换。"
--- Buff Duty's block on a Paladin while Paladin is unticked under Classes.
-L["MENU_BUFF_DUTY_PALADIN_NOTE"] =
-	"圣骑士已关闭。要显示它，请在所有增益值班设置的职业下勾选圣骑士。"
+-- The same while its When to Show settings hide it here: the word, then the note for the reason. In CONTEXT, %s is Solo, Party, Raid or Battleground.
+L["MENU_BUFF_DUTY_HIDDEN"] = "已隐藏"
+L["MENU_BUFF_DUTY_HIDDEN_CLASS"] = "此职业已关闭。请在所有增益值班设置的职业下勾选它。"
+L["MENU_BUFF_DUTY_HIDDEN_CONTEXT"] = "在此处隐藏。所有增益值班设置的显示时机下未勾选%s。"
+L["MENU_BUFF_DUTY_HIDDEN_SOLO"] = "在此处隐藏。单人时仅在副本中显示。"
+L["MENU_BUFF_DUTY_HIDDEN_PARTY"] = "在此处隐藏。在小队中时仅在副本中显示。"
+L["MENU_BUFF_DUTY_HIDDEN_RAID"] = "在此处隐藏。在团队中时仅在副本中显示。"
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
 L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
-	"使用时机和剩余低于此值时补充位于窗口的自身增益标题上。"
+	"提供时机和剩余低于此值时补充位于窗口的自身增益标题上。"
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -394,7 +406,7 @@ L["MENU_MORE"] = "还有 %d 项"
 --[[
     More Features, the row that opens the flyout of every feature without a
     block of its own, and its right side: how many of those are on and off,
-    side by side ("4 On, 3 Off"), so the On count can take its own color.
+    side by side ("3 Off | 4 On"), so the On count can take its own color.
 ]]
 L["MENU_MORE_FEATURES"] = "更多功能"
 L["MENU_FEATURE_COUNT_ON"] = "%d 项开启"
@@ -446,7 +458,7 @@ L["GROUP_CONTEXT_BATTLEGROUND_DESCRIPTION"] = "在战场或竞技场内时，无
     text of its own. Each level value carries its own "when", since most
     dropdowns sit beside their toggle with no caption. Leveling means below
     the client's max level. OPTIONS_GROUPS_NONE shows in red under the
-    checkboxes while none is ticked.
+    checkboxes while none is checked.
 ]]
 L["OPTIONS_MODE_DESCRIPTION"] =
 	"选择你的食物宏在哪些等级提供%s。可选任何等级、仅练级时或仅满级时。下方的复选框选择在哪些队伍中。"
@@ -464,17 +476,16 @@ L["LEVEL_FILTER_MAX_LEVEL"] = "满级时"
     The block Features/Inventory-Report/Inventory-Report-Tooltip.lua adds under an item's own tooltip
     lines. Its header is "Inventory Report … GtG": the title in gold, with
     ADDON_SHORT_NAME in gray at its right edge. Under it, one line per
-    character holding some, this one first: the name on the left (the client's own character
-    names, so no keys here), its counts at the right edge. "Total … 37" is the
+    character, this one first and set apart, then the others holding some: the name on the left (the client's
+    own character names, so no keys here), its counts at the right edge. "Total … 37" is the
     last line.
 
     Keep the counts short: they share a line with a name, and the tooltip is
     as wide as its longest line.
 ]]
 L["INVENTORY_REPORT_TITLE"] = "库存报告"
--- A character's bags, then its bank: "39 Bag, 1 Bank". Each count shows white and the words gray.
-L["INVENTORY_REPORT_COUNTS"] = "%s 背包，%s 银行"
--- The same row when only one of the two holds some; a place holding none is left out.
+-- A character's mail, bags and bank, three columns in that order. Each count shows white and the words gray.
+L["INVENTORY_REPORT_MAIL"] = "%s 邮件"
 L["INVENTORY_REPORT_BAG"] = "%s 背包"
 L["INVENTORY_REPORT_BANK"] = "%s 银行"
 -- The last line's left, in white: every character on the realm added up, its count white at the right edge.
@@ -532,7 +543,7 @@ L["SWITCH_MACROS_CONFIRM_OFF"] =
 	"关闭消耗品宏？你的宏不再随背包变化而更新，按钮可能会继续去取你已经用完的物品。这不会删除它们。它们会按现在的样子留在你的动作条上。"
 L["SWITCH_INVENTORY_REPORT"] = "启用库存报告"
 L["SWITCH_INVENTORY_REPORT_DESCRIPTION"] =
-	"在物品的鼠标提示中显示你的背包、银行以及本服务器其他角色各有多少件该物品。如果其他插件已显示这些数量，可以将其关闭。"
+	"在物品的鼠标提示中显示你的背包、银行、邮箱以及本服务器其他角色各有多少件该物品。如果其他插件已显示这些数量，可以将其关闭。"
 L["SWITCH_READINESS_REPORT"] = "启用就绪报告"
 L["SWITCH_READINESS_REPORT_DESCRIPTION"] =
 	"就位确认开始时，以及进入地下城或团队副本时，私下列出你仍需处理的问题，例如缺少的增益、药水或受损的装备。一切就绪时不会输出任何内容。"
@@ -975,8 +986,16 @@ L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "这个商人不出售%s。\n\n改为�
 L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "购买"
 L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "暂不"
 -- The popup's gray line under its two switches: where else they live.
-L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "也可在 选项 > Restocker 中设置"
+L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "也可在 选项 > 插件 > Good to Go > Restocker 中设置。"
 
+--[[
+    Ammo Check: arrows on the Restock List with a gun equipped, or bullets with
+    a bow or crossbow (Restocker-Ammo-Check.lua). In TO_BULLETS and TO_ARROWS %s
+    is the ranged weapon's link. The gray hint under the separator says what
+    Switch does where the player stands: BUYS_HERE's %s is the ammo and its
+    count as RESTOCKER_PURCHASED_ITEM writes it; BANK's first %s is the old
+    ammo, its second the ammo taken out; LATER's %s is the old ammo.
+]]
 L["RESTOCKER_AMMO_CHECK_HEADER"] = "弹药检查"
 L["RESTOCKER_AMMO_CHECK_TO_BULLETS"] = "你装备了%s。\n\n要把箭换成子弹吗？"
 L["RESTOCKER_AMMO_CHECK_TO_ARROWS"] = "你装备了%s。\n\n要把子弹换成箭吗？"
@@ -984,7 +1003,8 @@ L["RESTOCKER_AMMO_CHECK_SWITCH"] = "更换"
 L["RESTOCKER_AMMO_CHECK_KEEP_ARROWS"] = "保留箭"
 L["RESTOCKER_AMMO_CHECK_KEEP_BULLETS"] = "保留子弹"
 L["RESTOCKER_AMMO_CHECK_BUYS_HERE"] = "更换后将在这里购买%s。"
-L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] = "这个商人不出售。\n\n将在下一个出售它们的商人处购买。"
+L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] =
+	"这个商人不出售。更换后将在下一个出售它们的商人处购买。"
 L["RESTOCKER_AMMO_CHECK_BANK"] = "更换后会把%s存入银行，并取出%s。"
 L["RESTOCKER_AMMO_CHECK_LATER"] = "下次访问银行时会存入%s。"
 
@@ -1016,33 +1036,25 @@ L["RESTOCKER_RESET_STAPLES_POSITION"] = "基础物资位置"
     description. Its switch is SWITCH_INVENTORY_REPORT, under Features.
 ]]
 L["OPTIONS_INVENTORY_REPORT_SECTION_DESCRIPTION"] =
-	"在物品提示中显示你在本服务器所有角色上共有多少件该物品。"
--- The other characters the Inventory Report remembers, each with a remove icon. In the confirm, %s is the character's name.
+	"在物品提示中显示你在本服务器所有角色上共有多少件该物品。登录某个角色即可加入其背包。打开一次该角色的银行和邮箱，即可将它们也加入。"
+-- The other characters the Inventory Report remembers, each with a remove icon (REMOVE_CHARACTER).
 L["INVENTORY_REPORT_RECORDED_CHARACTERS_HEADER"] = "已记录的角色"
-L["INVENTORY_REPORT_FORGET_CHARACTER"] = "忘记"
-L["INVENTORY_REPORT_FORGET_CHARACTER_CONFIRM"] =
-	"忘记 %s？该角色的背包和银行数量将从所有物品提示中移除，其补货清单选择也会被清除。再次登录该角色时会重新记录。"
 
 -- Readiness Report
 L["TAB_READINESS_REPORT"] = "就绪报告"
-L["TAB_CURRENCY_REPLENISH"] = "货币补充"
 --[[
     Says what the report does AND that it stays quiet, because the quiet is the
     feature: a player who turns this on and sees nothing for three pulls has to
     know that is the report working rather than the report broken.
 ]]
 L["OPTIONS_READINESS_DESCRIPTION"] =
-	"就位确认开始时，输出一份仅你可见的清单，列出仍需处理的事项；如果你已准备就绪，则完全不会输出任何内容。"
+	"就位确认开始时，以及进入地下城或团队副本时，输出一份仅你可见的清单，列出仍需处理的事项；如果你已准备就绪，则完全不会输出任何内容。"
 
 --[[
-    The reset button under the master toggle. It needs a control of its own
+    The reset button at the foot of the page. It needs a control of its own
     because these settings are account-wide: the stock Reset Profile reaches
     only the active profile, so nothing else on any panel can return them to
     their defaults.
-
-    The confirm names the one consequence a player would not otherwise predict.
-    Off is what the report ships as, so resetting switches it back off, and a
-    page that emptied itself with no warning would read as a bug.
 ]]
 L["OPTIONS_READINESS_RESET"] = "重置就绪报告设置"
 L["OPTIONS_READINESS_RESET_DESCRIPTION"] = "将本页的所有复选框和两个阈值恢复为默认值。"
@@ -1146,10 +1158,10 @@ L["OPTIONS_RANK_WATCH_DESCRIPTION"] =
 	"留意你的队伍中有谁施放了低于自己可用等级的法术，并告诉对方训练师那里有更高等级在等着。游戏自动降低的等级（例如对低等级玩家施放的增益）永远不会被报告。"
 --[[
     Printed at login, and when the switch is turned on, while the standalone add-on runs; also shown on the
-    panel. %s is the standalone add-on's title.
+    panel. Both %s are the standalone add-on's title.
 ]]
 L["RANK_WATCH_STANDALONE"] =
-	"%s 仍在运行，因此 Good to Go 的等级守望暂时保持沉默，以免你的队伍对每个低等级法术都听到两次提醒。Good to Go 已关闭那个插件并开启了自己的等级守望；重载界面后即由 Good to Go 的等级守望接手。"
+	"%s 与等级守望功能相同，因此 Good to Go 已将其关闭。重载界面即可切换；在此之前，只有 %s 会发送密语。"
 
 -- A rank's number, where the client hasn't loaded the spell's own rank text yet.
 L["RANK_WATCH_RANK"] = "等级 %d"
@@ -1349,15 +1361,15 @@ L["RESTOCKER_TOWN_REMINDER"] = "在城里的时候记得补货！%s"
 
     TRANSLATORS: the counts are of Restock List rows ("items"), each short by
     anything from one to a full stack. In SHORT_BUY the first %d is the short
-    rows and the second the ones with Buy on. With none to buy, the rest come
-    from the bank. SHORT_ITEMS_TITLE titles the line's hover, which lists
+    rows and the second the ones with Buy on. With none to buy, Buy is off
+    for them all. SHORT_ITEMS_TITLE titles the line's hover, which lists
     every short item with SHORT_ITEMS_COUNT, { have, keep }, then MENU_MORE
     when the list is longer than it shows.
 ]]
 L["RESTOCKER_SHORT_BUY"] = "缺少 %d 种物品，需购买 %d 种。"
 L["RESTOCKER_SHORT_ONE_BUY"] = "缺少 1 种物品，需购买 1 种。"
-L["RESTOCKER_SHORT_NONE_TO_BUY"] = "缺少 %d 种物品。请从银行取出。"
-L["RESTOCKER_SHORT_ONE_NONE_TO_BUY"] = "缺少 1 种物品。请从银行取出。"
+L["RESTOCKER_SHORT_NONE_TO_BUY"] = "缺少 %d 种物品。它们的购买已关闭。"
+L["RESTOCKER_SHORT_ONE_NONE_TO_BUY"] = "缺少 1 种物品。它的购买已关闭。"
 L["RESTOCKER_SHORT_ITEMS_TITLE"] = "缺少的物品"
 L["RESTOCKER_SHORT_ITEMS_COUNT"] = "%d/%d"
 
@@ -1751,6 +1763,8 @@ L["RESTOCKER_EMPTY_TITLE"] = "此清单中还没有物品"
 L["RESTOCKER_EMPTY_BODY"] =
 	"挑选食物、水或职业施法材料等基础物资，或通过上方的菜单添加背包中的任何物品。此清单中的物品会自动补足或存入你的银行，让你的背包保持整洁。"
 L["RESTOCKER_EMPTY_DROP_HINT"] = "将物品拖到此窗口的任意位置也能添加。"
+-- Under it while another Restock List has items. List is the picker's own label (RESTOCKER_PROFILE_LABEL), at the window's foot.
+L["RESTOCKER_EMPTY_OTHER_LIST"] = "其他角色已经有清单了？在下方的清单中选择它。"
 L["RESTOCKER_NO_MATCH_FILTER"] = "此清单中没有符合筛选条件的物品。"
 L["RESTOCKER_NO_MATCH_GROUP"] = "此分类中已没有物品。"
 
@@ -1930,7 +1944,7 @@ L["BUFF_DUTY_ASK_TARGET_MESSAGE_DESCRIPTION"] =
 L["BUFF_DUTY_ASK_TARGET_TOKENS"] = "占位符：%s 对方名字，%s 增益"
 L["BUFF_DUTY_ASK_OTHERS"] = "请求增益"
 L["BUFF_DUTY_ASK_OTHERS_DESCRIPTION"] =
-	"在窗口中加入请求增益一行。它显示你的队伍缺少的团队增益，以及每种增益有多少人需要。左键点击一个即可向队伍请求，右键点击则密语能施放它的玩家。"
+	"在窗口中加入请求增益一行。它显示你的队伍缺少的团队增益，以及每种增益有多少人需要。左键点击一个可查看谁缺少它并请求，右键点击则密语能施放它的玩家。"
 --[[
     The whispered ask's composer, under Ask for Buffs.
     TRANSLATORS: keep {names} and {spell} exactly as written; they are the tokens players type into the whisper.
@@ -1997,8 +2011,8 @@ L["BUFF_DUTY_SELF_REFRESH_MISSING"] = "缺失时"
 ]]
 L["BUFF_DUTY_ROW_ELIXIRS"] = "合剂和药剂"
 L["BUFF_DUTY_ROW_OTHER"] = "其他增益"
--- Each category's page opens with When to Use, a dropdown of when the window shows that category.
-L["BUFF_DUTY_ROW_WHEN"] = "使用时机"
+-- Each category's page opens with When to Offer, a dropdown of when the window shows that category.
+L["BUFF_DUTY_ROW_WHEN"] = "提供时机"
 L["BUFF_DUTY_ROW_WHEN_DESCRIPTION"] =
 	"设置窗口何时显示这些增益。可选总是、在任何小队或团队中，或仅在团队中。"
 L["BUFF_DUTY_ROW_WHEN_ALWAYS"] = "总是"
@@ -2091,11 +2105,11 @@ L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
 L["BUFF_DUTY_MENU_FONT"] = "字体"
 L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "游戏默认"
 L["BUFF_DUTY_MENU_FONT_SIZE"] = "字体大小"
--- The Options menu's switch for the window's Use Buff Duty Macro row (BUFF_DUTY_KEY_ROW).
+-- The Options menu's switch for the window's Put Buff Duty on Your Bars row (BUFF_DUTY_KEY_ROW).
 L["BUFF_DUTY_MENU_MACRO_REMINDER"] = "显示宏提醒"
 --[[
     The window's category menus, each opened by its category line's arrow:
-    When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
+    When to Offer (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
     the category uses, each On or Off. The Options menu's Show in Window lists
     every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
@@ -2110,7 +2124,7 @@ L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"] = "在这些增益消失或剩余时间达�
 L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"] = "显示缺少物品"
 L["BUFF_DUTY_ROW_OUT_DESCRIPTION"] =
 	'当你没有该增益且背包中没有能提供它的物品时，在窗口中显示"缺少物品！"。'
--- A category's menu: the group over When to Use and Refresh Under, then the group over Use with Cast Next Buff and Show Missing Inventory.
+-- A category's menu: the group over When to Offer and Refresh Under, then the group over Use with Cast Next Buff and Show Missing Inventory.
 L["BUFF_DUTY_MENU_TIMING"] = "时机"
 L["BUFF_DUTY_MENU_EXTRAS"] = "附加"
 L["BUFF_DUTY_MENU_IN_YOUR_BAGS"] = "背包中"
@@ -2174,7 +2188,7 @@ L["BUFF_KEY_OFF"] = "增益值班已关闭。"
     The Buff Duty window's row above Options, shown until the Cast Next Buff key (BUFF_KEY) has a key or the Buff
     Duty macro is on a bar; a click picks the macro up to put on a bar. One row that never wraps.
 ]]
-L["BUFF_DUTY_KEY_ROW"] = "使用增益值班宏"
+L["BUFF_DUTY_KEY_ROW"] = "将增益值班放到你的动作条上"
 -- Printed when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
 L["BUFF_KEY_MACRO_SLOTS_FULL"] =
 	"你的通用宏已满，因此无法创建宏 %s。删除一个不再使用的宏，然后再次点击。"
@@ -2358,7 +2372,7 @@ L["CAST_SEQUENCE_END"] = "最后一步之后"
 L["CAST_SEQUENCE_END_LOOP"] = "重新开始"
 L["CAST_SEQUENCE_END_STOP"] = "停止"
 L["CAST_SEQUENCE_RESET"] = "重新开始的时机"
-L["CAST_SEQUENCE_RESET_NEVER"] = "从不"
+L["CAST_SEQUENCE_RESET_NEVER"] = "关闭"
 L["CAST_SEQUENCE_RESET_TARGET"] = "切换目标"
 L["CAST_SEQUENCE_RESET_COMBAT"] = "战斗结束"
 L["CAST_SEQUENCE_RESET_SHIFT"] = "按住 Shift"
@@ -2369,7 +2383,7 @@ L["CAST_SEQUENCE_RESET_SECONDS_OFF"] = "关闭"
 -- TRANSLATORS: the Seconds Idle row's value, the seconds it waits ("5 Seconds").
 L["CAST_SEQUENCE_RESET_SECONDS_VALUE"] = "%d 秒"
 L["CAST_SEQUENCE_STOP_NO_RESET"] =
-	'永久停止。没有任何东西能让它重新开始，序列会一直停在 NULL，直到宏发生变化或你重载界面。请在"重新开始的时机"中选择一种重置方式。'
+	'永久停止。最后一步之后，此宏不再做任何事，直到你更改它或重载界面。要让它重新开始，请在"重新开始的时机"或"闲置秒数"中选择一项。'
 L["CAST_SEQUENCE_PET_BLOCKED"] =
 	'"宠物已召唤时施放"正在施放%s，它会写入自己的施法行，因此暂不可用。关闭它才能使用施法序列。'
 L["CAST_SEQUENCE_SLOT_DESCRIPTION"] =
@@ -2464,12 +2478,22 @@ L["TOOLTIP_KEY_CLICK_DRAG"] = "点击或拖动"
 L["TOOLTIP_ACTION_PLACE_ON_BAR"] = "放到你的动作条上"
 L["TOOLTIP_KEY_RIGHT_CLICK"] = "右键点击"
 L["TOOLTIP_ACTION_MACRO_OPTIONS"] = "宏选项"
+-- A consumable's tile: what its right-click opens, then that menu's first row, %s its options page's name ("Bandages Settings").
+L["TOOLTIP_ACTION_CONSUMABLE_SETTINGS"] = "设置和忽略列表"
+L["MENU_CONSUMABLE_SETTINGS"] = "%s设置"
 L["TOOLTIP_KEY_MIDDLE_CLICK"] = "中键点击"
 L["TOOLTIP_ACTION_RESET_OPTIONS"] = "重置宏选项"
 -- TRANSLATORS: the category menu's last action; %d and %s as in MENU_CATEGORY_TITLE ("Reset All 6 Heals").
 L["TOOLTIP_ACTION_RESET_CATEGORY"] = "重置全部 %d 个%s"
 L["CHAT_MACRO_OPTIONS_RESET"] = "%s已恢复为默认选项。"
 L["CHAT_CATEGORY_OPTIONS_RESET"] = "%s中的所有宏都已恢复为默认选项。"
+-- The question before a reset, then one of the notes under it; a macro with neither resets without asking.
+L["POPUP_RESET_MACRO"] = "重置%s宏的选项？"
+L["POPUP_RESET_MACRO_BOTH"] = "它的条件和施法序列也会被清除。"
+L["POPUP_RESET_MACRO_CONDITIONALS"] = "它的条件也会被清除。"
+L["POPUP_RESET_MACRO_SEQUENCE"] = "它的施法序列也会被清除。"
+L["POPUP_RESET_CATEGORY"] = "重置%s中所有宏的选项？"
+L["POPUP_RESET_CATEGORY_NOTE"] = "它们的条件和施法序列也会被清除。"
 
 -- TRANSLATORS: %s is a spell's name, the gold title of its macro's part of a tile's tooltip, "GtG" on its right ("Immolate Macro").
 L["TOOLTIP_MACRO_HEADING"] = "%s宏"
@@ -2486,6 +2510,8 @@ L["PAGE_NO_MATCHES"] = "没有匹配的宏。清空筛选框或选择%s。"
 L["PAGE_FILTER"] = "筛选法术"
 L["FILTER_ALL_SCHOOLS"] = "所有系别"
 L["FILTER_ALL_CATEGORIES"] = "所有类别"
+-- The filter's choice of the macros that glow, short for TOOLTIP_NOT_ON_BARS.
+L["FILTER_NOT_ON_BARS"] = "不在动作条上"
 L["PAGE_MACRO_SLOTS"] = "宏栏位"
 L["TOOLTIP_MACRO_SLOTS"] =
 	"你放置的每个宏都会占用一个宏栏位。角色栏位专属于这个角色，并优先占用。通用栏位由你账号中的所有角色共享。"
@@ -2569,7 +2595,7 @@ L["WHATS_NEXT_TOOLTIP_HOW_RUNE"] = "雕刻它的符文即可学会。"
 L["WHATS_NEXT_TOOLTIP_NEEDS"] = "先学会%s。"
 -- TRANSLATORS: %s is a spell's name, the gold title over the list of its ranks, "GtG" on its right ("Immolate Ranks").
 L["WHATS_NEXT_TOOLTIP_RANKS"] = "%s的等级"
-L["TOOLTIP_KEY_SHIFT_CLICK"] = "Shift + 点击"
+L["TOOLTIP_KEY_SHIFT_CLICK"] = "Shift + 左键点击"
 L["TOOLTIP_ACTION_LINK_IN_CHAT"] = "在聊天中链接"
 
 -- What's Next? Tab: the sort dropdown and the settings menu
@@ -2721,10 +2747,9 @@ L["CURRENCY_REPLENISH_RECORDED_AGO"] = "%s前记录"
 -- A gray note atop the bank character's Target Amount list, which holds only Off.
 L["CURRENCY_REPLENISH_BANK_NOTE"] = "银行角色负责寄出金币，因此不会被补充。"
 
--- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch (%s is 1 gold with its coin icon).
+-- The Target Amount list's last row, its popup (%s is the character's name; it takes whole gold, and an empty box means Off), and the Skip Top-Ups Under 1g switch (%s is 1 gold with its coin icon).
 L["CURRENCY_REPLENISH_OTHER_AMOUNT"] = "其他金额"
-L["CURRENCY_REPLENISH_REMOVE_CHARACTER"] = "移除角色"
-L["CURRENCY_REPLENISH_KEEPS_FOR"] = "%s的目标金额"
+L["CURRENCY_REPLENISH_KEEPS_FOR"] = "%s的目标金额（以金币计）\n\n留空即可关闭。"
 L["CURRENCY_REPLENISH_SKIP_SMALL"] = "跳过不足%s的补充"
 L["CURRENCY_REPLENISH_SKIP_SMALL_DESCRIPTION"] =
 	"补充时跳过缺口不足%s的角色，不值得为此寄一封信。"
@@ -2739,6 +2764,8 @@ L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "不超过你的目标金额%s。"
 L["CURRENCY_REPLENISH_REASON_FULL"] = "大家都已满。"
 -- In place of "Everyone is full." while this character is the only one recorded.
 L["CURRENCY_REPLENISH_REASON_ALONE"] = "登录你的其他角色即可将其添加到这里。"
+-- In place of "Everyone is full." while every other character's Target Amount is Off.
+L["CURRENCY_REPLENISH_REASON_NO_TARGETS"] = "请先为某个角色设置目标金额。"
 L["CURRENCY_REPLENISH_REASON_NO_GOLD"] = "金币不足。"
 
 -- Chat after a send. %s is gold and %s a character, except where %d counts characters. OUT_OF_GOLD's %s is a list of SHORT_BY lines.
@@ -2751,7 +2778,8 @@ L["CURRENCY_REPLENISH_STOPPED_FAILED"] = "在%s处停止。邮件未能寄出。
 L["CURRENCY_REPLENISH_STOPPED_MAILBOX"] = "在%s处停止。邮箱已关闭。"
 L["CURRENCY_REPLENISH_STOPPED_GOLD"] = "在%s处停止。金币不够支付邮资。"
 
--- The feature's switch, and the description at the top of its options page.
+-- Its options page's name, the feature's switch, and the description at the top of that page.
+L["TAB_CURRENCY_REPLENISH"] = "货币补充"
 L["SWITCH_CURRENCY_REPLENISH"] = "启用货币补充"
 L["SWITCH_CURRENCY_REPLENISH_DESCRIPTION"] =
 	"在邮箱上添加一个硬币标签。你的角色会把超出保留部分的金币寄给银行角色，银行再把他们补回到该数额。关闭会移除该标签；银行和目标金额仍会保存。"

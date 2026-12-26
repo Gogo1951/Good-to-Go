@@ -71,6 +71,10 @@ L["LIST_MORE_SENTENCE"] = "그 외 %d개가 더 있습니다."
 L["NAME_WITH_DETAIL_FORMAT"] = "%s (%s)"
 -- The decimal mark in a number the code prints, such as the Readiness Report's 2.5-minute choice.
 L["DECIMAL_SEPARATOR"] = "."
+-- Removes another character from the add-on, on the Inventory Report page and in Currency Replenish's menu; the confirm's %s is the character's name.
+L["REMOVE_CHARACTER"] = "캐릭터 제거"
+L["REMOVE_CHARACTER_CONFIRM"] =
+	"%s 캐릭터를 제거할까요?\n\n그 캐릭터의 아이템, 골드, 보충 목록 선택이 Good to Go 전체에서 지워집니다. 그 캐릭터로 다시 접속하면 다시 추가됩니다."
 
 --------------------------------------------------------------------------------
 -- Pet Diets
@@ -135,7 +139,7 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "안전을 위해 전투 중에는 설정 인터�
     Printed when a ready check starts, as a header plus up to three lines. Each
     line is a set of "Label: a, b, c" clauses joined by ". ", and every part of
     it is dropped when it has nothing to say -- a clean character prints nothing
-    at all, so there is no all-clear string here and must not be one.
+    at all. READINESS_ALL_CLEAR is only for a report the player asks for.
 
     The joins are keys of their own so a locale can use its own punctuation:
     READINESS_CLAUSE_FORMAT puts a clause's label before its items, the items
@@ -144,6 +148,10 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "안전을 위해 전투 중에는 설정 인터�
 ]]
 
 L["READINESS_TITLE"] = "준비 보고서"
+-- Under the title when the player asks for the report from the mini-map menu: nothing to fix, or buffs the game won't let add-ons read.
+L["READINESS_ALL_CLEAR"] = "고칠 것이 없습니다. 준비되었습니다."
+L["READINESS_AURAS_HIDDEN"] =
+	"여기서는 게임이 애드온에 버프를 숨기므로 보고서가 확인할 수 없습니다."
 -- { clause label, its items }
 L["READINESS_CLAUSE_FORMAT"] = "%s %s"
 L["READINESS_CLAUSE_SEPARATOR"] = ". "
@@ -241,7 +249,6 @@ L["MINIMAP_IGNORE_LIST"] = "차단 목록"
 L["MINIMAP_IGNORE_LIST_NOTE"] = "아이템을 클릭하면 목록에서 제거합니다."
 L["MENU_IGNORE"] = "차단"
 L["MENU_CLEAR_IGNORE"] = "차단 목록 초기화"
-L["IGNORE_LIST_CLICK_HINT"] = "클릭하면 차단 목록에서 제거합니다."
 
 --[[
     The orders inside the mini-map menu's Restocker block, while it's on: one
@@ -271,19 +278,30 @@ L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "부족하거나 다 떨어진 것이 없�
     list. The Options row is always the menu's last.
 ]]
 L["MENU_RESTOCKER_DESCRIPTION"] = "목록에 있는 아이템을 구매하고 은행에 보관합니다."
+-- The last row of the More Features flyout; the name is READINESS_TITLE's.
+L["MENU_PRINT_READINESS"] = "준비 보고서 출력"
 L["MENU_OPTIONS"] = "GtG 설정"
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
 L["MENU_BUFF_DUTY_PAUSED"] = "일시 중지"
 L["MENU_BUFF_DUTY_PAUSED_NOTE"] =
 	"파티에 참여하거나, 다시 접속하거나, UI를 다시 불러오거나, 켜기/끄기를 클릭할 때까지 일시 중지됩니다."
--- Buff Duty's block on a Paladin while Paladin is unticked under Classes.
-L["MENU_BUFF_DUTY_PALADIN_NOTE"] =
-	"성기사는 꺼져 있습니다. 표시하려면 버프 당번 전체 설정의 직업에서 성기사를 체크하세요."
+-- The same while its When to Show settings hide it here: the word, then the note for the reason. In CONTEXT, %s is Solo, Party, Raid or Battleground.
+L["MENU_BUFF_DUTY_HIDDEN"] = "숨김"
+L["MENU_BUFF_DUTY_HIDDEN_CLASS"] =
+	"이 직업은 꺼져 있습니다. 버프 당번 전체 설정의 직업에서 체크하세요."
+L["MENU_BUFF_DUTY_HIDDEN_CONTEXT"] =
+	"여기서는 숨겨집니다. 버프 당번 전체 설정의 표시 조건에서 %s 항목이 체크되어 있지 않습니다."
+L["MENU_BUFF_DUTY_HIDDEN_SOLO"] =
+	"여기서는 숨겨집니다. 혼자일 때는 인스턴스 안에서만 표시됩니다."
+L["MENU_BUFF_DUTY_HIDDEN_PARTY"] =
+	"여기서는 숨겨집니다. 파티일 때는 인스턴스 안에서만 표시됩니다."
+L["MENU_BUFF_DUTY_HIDDEN_RAID"] =
+	"여기서는 숨겨집니다. 공격대일 때는 인스턴스 안에서만 표시됩니다."
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
 L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
-	"사용 시기와 갱신 기준 시간은 창의 자기 버프 머리글에 있습니다."
+	"제안 시기와 갱신 기준 시간은 창의 자기 버프 머리글에 있습니다."
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -398,7 +416,7 @@ L["MENU_MORE"] = "외 %d개"
 --[[
     More Features, the row that opens the flyout of every feature without a
     block of its own, and its right side: how many of those are on and off,
-    side by side ("4 On, 3 Off"), so the On count can take its own color.
+    side by side ("3 Off | 4 On"), so the On count can take its own color.
 ]]
 L["MENU_MORE_FEATURES"] = "추가 기능"
 L["MENU_FEATURE_COUNT_ON"] = "%d개 켜짐"
@@ -451,7 +469,7 @@ L["GROUP_CONTEXT_BATTLEGROUND_DESCRIPTION"] =
     text of its own. Each level value carries its own "when", since most
     dropdowns sit beside their toggle with no caption. Leveling means below
     the client's max level. OPTIONS_GROUPS_NONE shows in red under the
-    checkboxes while none is ticked.
+    checkboxes while none is checked.
 ]]
 L["OPTIONS_MODE_DESCRIPTION"] =
 	"음식 매크로에서 %s 기능을 사용할 레벨을 선택합니다. 모든 레벨, 레벨업 중일 때만, 또는 최고 레벨일 때만 중에서 고르세요. 아래 체크박스로 그룹을 선택합니다."
@@ -469,17 +487,16 @@ L["LEVEL_FILTER_MAX_LEVEL"] = "최고 레벨일 때"
     The block Features/Inventory-Report/Inventory-Report-Tooltip.lua adds under an item's own tooltip
     lines. Its header is "Inventory Report … GtG": the title in gold, with
     ADDON_SHORT_NAME in gray at its right edge. Under it, one line per
-    character holding some, this one first: the name on the left (the client's own character
-    names, so no keys here), its counts at the right edge. "Total … 37" is the
+    character, this one first and set apart, then the others holding some: the name on the left (the client's
+    own character names, so no keys here), its counts at the right edge. "Total … 37" is the
     last line.
 
     Keep the counts short: they share a line with a name, and the tooltip is
     as wide as its longest line.
 ]]
 L["INVENTORY_REPORT_TITLE"] = "보유량 보고서"
--- A character's bags, then its bank: "39 Bag, 1 Bank". Each count shows white and the words gray.
-L["INVENTORY_REPORT_COUNTS"] = "%s 가방, %s 은행"
--- The same row when only one of the two holds some; a place holding none is left out.
+-- A character's mail, bags and bank, three columns in that order. Each count shows white and the words gray.
+L["INVENTORY_REPORT_MAIL"] = "%s 우편"
 L["INVENTORY_REPORT_BAG"] = "%s 가방"
 L["INVENTORY_REPORT_BANK"] = "%s 은행"
 -- The last line's left, in white: every character on the realm added up, its count white at the right edge.
@@ -538,7 +555,7 @@ L["SWITCH_MACROS_CONFIRM_OFF"] =
 	"소모품 매크로를 끄시겠습니까? 가방 내용이 바뀌어도 매크로가 갱신되지 않으므로, 이미 다 쓴 아이템을 버튼이 계속 사용하려 할 수 있습니다. 매크로가 삭제되지는 않습니다. 지금 모습 그대로 행동 단축바에 남습니다."
 L["SWITCH_INVENTORY_REPORT"] = "보유량 보고서 활성화"
 L["SWITCH_INVENTORY_REPORT_DESCRIPTION"] =
-	"아이템 툴팁에 가방, 은행, 그리고 이 서버의 다른 캐릭터가 가진 개수를 추가합니다. 다른 애드온이 이미 이 개수를 표시한다면 끄세요."
+	"아이템 툴팁에 가방, 은행, 우편함, 그리고 이 서버의 다른 캐릭터가 가진 개수를 추가합니다. 다른 애드온이 이미 이 개수를 표시한다면 끄세요."
 L["SWITCH_READINESS_REPORT"] = "준비 보고서 활성화"
 L["SWITCH_READINESS_REPORT_DESCRIPTION"] =
 	"전투 준비 확인이 시작될 때와 던전이나 공격대에 들어갈 때, 빠진 버프나 물약, 손상된 장비처럼 아직 해결해야 할 것을 나만 볼 수 있게 출력합니다. 준비가 끝났다면 아무것도 출력하지 않습니다."
@@ -999,8 +1016,16 @@ L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] =
 L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "구매"
 L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "나중에"
 -- The popup's gray line under its two switches: where else they live.
-L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "설정 > Restocker에도 있습니다"
+L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "설정 > 애드온 > Good to Go > Restocker에도 있습니다."
 
+--[[
+    Ammo Check: arrows on the Restock List with a gun equipped, or bullets with
+    a bow or crossbow (Restocker-Ammo-Check.lua). In TO_BULLETS and TO_ARROWS %s
+    is the ranged weapon's link. The gray hint under the separator says what
+    Switch does where the player stands: BUYS_HERE's %s is the ammo and its
+    count as RESTOCKER_PURCHASED_ITEM writes it; BANK's first %s is the old
+    ammo, its second the ammo taken out; LATER's %s is the old ammo.
+]]
 L["RESTOCKER_AMMO_CHECK_HEADER"] = "탄약 확인"
 L["RESTOCKER_AMMO_CHECK_TO_BULLETS"] = "%s 장착 중입니다.\n\n화살을 탄환으로 바꿀까요?"
 L["RESTOCKER_AMMO_CHECK_TO_ARROWS"] = "%s 장착 중입니다.\n\n탄환을 화살로 바꿀까요?"
@@ -1009,7 +1034,7 @@ L["RESTOCKER_AMMO_CHECK_KEEP_ARROWS"] = "화살 유지"
 L["RESTOCKER_AMMO_CHECK_KEEP_BULLETS"] = "탄환 유지"
 L["RESTOCKER_AMMO_CHECK_BUYS_HERE"] = "바꾸면 여기서 %s 구매합니다."
 L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] =
-	"이 상인은 팔지 않습니다.\n\n파는 다음 상인에게서 구매합니다."
+	"이 상인은 팔지 않습니다. 바꾸면 파는 다음 상인에게서 구매합니다."
 L["RESTOCKER_AMMO_CHECK_BANK"] = "바꾸면 %s 은행에 넣고 %s 꺼냅니다."
 L["RESTOCKER_AMMO_CHECK_LATER"] = "다음 은행 방문 때 %s 은행에 넣습니다."
 
@@ -1029,7 +1054,8 @@ L["OPTIONS_RESTOCKER_MODE_VERBOSE"] = "자세히"
 L["OPTIONS_RESTOCKER_REMIND_SOUND"] = "소리 재생"
 L["OPTIONS_RESTOCKER_REMIND_SOUND_DESCRIPTION"] =
 	"대화창이 바쁠 때를 위해 알림과 함께 경고음을 재생합니다."
-L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "소리가 켜져 있든 꺼져 있든 이 소리를 지금 재생합니다."
+L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] =
+	"소리가 켜져 있든 꺼져 있든 이 소리를 지금 재생해 보세요."
 
 L["OPTIONS_RESTOCKER_WINDOW_HEADER"] = "보충 목록 창"
 L["OPTIONS_RESTOCKER_WINDOW_DESCRIPTION"] = "보충 목록이 자동으로 열릴 시점을 선택하세요."
@@ -1042,33 +1068,25 @@ L["RESTOCKER_RESET_STAPLES_POSITION"] = "기본 물품 위치"
     description. Its switch is SWITCH_INVENTORY_REPORT, under Features.
 ]]
 L["OPTIONS_INVENTORY_REPORT_SECTION_DESCRIPTION"] =
-	"이 서버에 있는 모든 캐릭터를 통틀어 아이템을 몇 개 가지고 있는지 해당 아이템의 툴팁에 표시합니다."
--- The other characters the Inventory Report remembers, each with a remove icon. In the confirm, %s is the character's name.
+	"이 서버에 있는 모든 캐릭터를 통틀어 아이템을 몇 개 가지고 있는지 해당 아이템의 툴팁에 표시합니다. 캐릭터로 접속하면 그 캐릭터의 가방이 추가됩니다. 은행과 우편함은 한 번씩 열면 추가됩니다."
+-- The other characters the Inventory Report remembers, each with a remove icon (REMOVE_CHARACTER).
 L["INVENTORY_REPORT_RECORDED_CHARACTERS_HEADER"] = "기록된 캐릭터"
-L["INVENTORY_REPORT_FORGET_CHARACTER"] = "잊기"
-L["INVENTORY_REPORT_FORGET_CHARACTER_CONFIRM"] =
-	"%s 캐릭터를 잊을까요? 그 캐릭터의 가방과 은행 정보가 모든 아이템 툴팁에서 사라지고, 보충 목록 선택도 초기화됩니다. 그 캐릭터로 다시 접속하면 다시 기록됩니다."
 
 -- Readiness Report
 L["TAB_READINESS_REPORT"] = "준비 보고서"
-L["TAB_CURRENCY_REPLENISH"] = "골드 보충"
 --[[
     Says what the report does AND that it stays quiet, because the quiet is the
     feature: a player who turns this on and sees nothing for three pulls has to
     know that is the report working rather than the report broken.
 ]]
 L["OPTIONS_READINESS_DESCRIPTION"] =
-	"전투 준비 확인이 시작되면 아직 해결해야 할 항목을 자신만 볼 수 있는 목록으로 출력하고, 준비가 되어 있으면 아무것도 출력하지 않습니다."
+	"전투 준비 확인이 시작될 때와 던전이나 공격대에 들어갈 때, 아직 해결해야 할 항목을 자신만 볼 수 있는 목록으로 출력하고, 준비가 되어 있으면 아무것도 출력하지 않습니다."
 
 --[[
-    The reset button under the master toggle. It needs a control of its own
+    The reset button at the foot of the page. It needs a control of its own
     because these settings are account-wide: the stock Reset Profile reaches
     only the active profile, so nothing else on any panel can return them to
     their defaults.
-
-    The confirm names the one consequence a player would not otherwise predict.
-    Off is what the report ships as, so resetting switches it back off, and a
-    page that emptied itself with no warning would read as a bug.
 ]]
 L["OPTIONS_READINESS_RESET"] = "준비 보고서 설정 초기화"
 L["OPTIONS_READINESS_RESET_DESCRIPTION"] =
@@ -1175,10 +1193,10 @@ L["OPTIONS_RANK_WATCH_DESCRIPTION"] =
 	"그룹에서 시전자가 쓸 수 있는 것보다 낮은 레벨로 시전된 주문을 감시하고, 상급자에게 더 높은 레벨이 기다리고 있다고 알려 줍니다. 레벨이 낮은 플레이어에게 거는 버프처럼 게임이 스스로 낮추는 레벨은 절대 알리지 않습니다."
 --[[
     Printed at login, and when the switch is turned on, while the standalone add-on runs; also shown on the
-    panel. %s is the standalone add-on's title.
+    panel. Both %s are the standalone add-on's title.
 ]]
 L["RANK_WATCH_STANDALONE"] =
-	"%s이(가) 아직 실행 중이므로, 그룹원이 낮은 레벨 알림을 두 번씩 받지 않도록 Good to Go의 주문 레벨 감시는 조용히 있습니다. Good to Go가 그 애드온을 끄고 자체 주문 레벨 감시를 켜 두었습니다. UI를 다시 불러오면 Good to Go의 주문 레벨 감시가 이어서 맡습니다."
+	"%s은(는) 주문 레벨 감시와 같은 일을 하므로 Good to Go가 껐습니다. UI를 다시 불러오면 전환됩니다. 그때까지는 %s만 귓속말을 보냅니다."
 
 -- A rank's number, where the client hasn't loaded the spell's own rank text yet.
 L["RANK_WATCH_RANK"] = "레벨 %d"
@@ -1390,15 +1408,15 @@ L["RESTOCKER_TOWN_REMINDER"] = "마을에 있는 동안 잊지 말고 보충하�
 
     TRANSLATORS: the counts are of Restock List rows ("items"), each short by
     anything from one to a full stack. In SHORT_BUY the first %d is the short
-    rows and the second the ones with Buy on. With none to buy, the rest come
-    from the bank. SHORT_ITEMS_TITLE titles the line's hover, which lists
+    rows and the second the ones with Buy on. With none to buy, Buy is off
+    for them all. SHORT_ITEMS_TITLE titles the line's hover, which lists
     every short item with SHORT_ITEMS_COUNT, { have, keep }, then MENU_MORE
     when the list is longer than it shows.
 ]]
 L["RESTOCKER_SHORT_BUY"] = "아이템 %d개 부족, %d개 구매 예정."
 L["RESTOCKER_SHORT_ONE_BUY"] = "아이템 1개 부족, 1개 구매 예정."
-L["RESTOCKER_SHORT_NONE_TO_BUY"] = "아이템 %d개 부족. 은행에서 꺼내세요."
-L["RESTOCKER_SHORT_ONE_NONE_TO_BUY"] = "아이템 1개 부족. 은행에서 꺼내세요."
+L["RESTOCKER_SHORT_NONE_TO_BUY"] = "아이템 %d개 부족. 구매가 꺼져 있습니다."
+L["RESTOCKER_SHORT_ONE_NONE_TO_BUY"] = "아이템 1개 부족. 구매가 꺼져 있습니다."
 L["RESTOCKER_SHORT_ITEMS_TITLE"] = "부족한 아이템"
 L["RESTOCKER_SHORT_ITEMS_COUNT"] = "%d/%d"
 
@@ -1804,6 +1822,8 @@ L["RESTOCKER_EMPTY_TITLE"] = "아직 이 목록에 아무것도 없습니다"
 L["RESTOCKER_EMPTY_BODY"] =
 	"음식, 물, 직업 재료 같은 기본 물품을 고르거나, 위 메뉴에서 가방에 있는 아이템을 무엇이든 추가하세요. 이 목록에 있는 아이템은 자동으로 계속 채워지거나 은행에 보관되므로 가방이 깔끔하게 유지됩니다."
 L["RESTOCKER_EMPTY_DROP_HINT"] = "이 창의 아무 곳에나 아이템을 끌어다 놓아도 추가됩니다."
+-- Under it while another Restock List has items. List is the picker's own label (RESTOCKER_PROFILE_LABEL), at the window's foot.
+L["RESTOCKER_EMPTY_OTHER_LIST"] = "다른 캐릭터에 이미 목록이 있나요? 아래의 목록에서 고르세요."
 L["RESTOCKER_NO_MATCH_FILTER"] = "이 목록에 필터와 일치하는 항목이 없습니다."
 L["RESTOCKER_NO_MATCH_GROUP"] = "이 분류에 남은 항목이 없습니다."
 
@@ -1994,7 +2014,7 @@ L["BUFF_DUTY_ASK_TARGET_MESSAGE_DESCRIPTION"] =
 L["BUFF_DUTY_ASK_TARGET_TOKENS"] = "토큰: %s 대상 이름, %s 버프"
 L["BUFF_DUTY_ASK_OTHERS"] = "버프 요청"
 L["BUFF_DUTY_ASK_OTHERS_DESCRIPTION"] =
-	"창에 버프 요청 줄을 추가합니다. 파티에 필요한 공격대 버프와 각 버프가 필요한 인원 수를 보여 줍니다. 좌클릭하면 파티에 요청하고, 우클릭하면 그 버프를 걸 수 있는 플레이어에게 귓속말을 보냅니다."
+	"창에 버프 요청 줄을 추가합니다. 파티에 필요한 공격대 버프와 각 버프가 필요한 인원 수를 보여 줍니다. 좌클릭하면 누구에게 없는지 보고 요청할 수 있고, 우클릭하면 그 버프를 걸 수 있는 플레이어에게 귓속말을 보냅니다."
 --[[
     The whispered ask's composer, under Ask for Buffs.
     TRANSLATORS: keep {names} and {spell} exactly as written; they are the tokens players type into the whisper.
@@ -2061,8 +2081,8 @@ L["BUFF_DUTY_SELF_REFRESH_MISSING"] = "없을 때"
 ]]
 L["BUFF_DUTY_ROW_ELIXIRS"] = "영약 및 비약"
 L["BUFF_DUTY_ROW_OTHER"] = "기타 버프"
--- Each category's page opens with When to Use, a dropdown of when the window shows that category.
-L["BUFF_DUTY_ROW_WHEN"] = "사용 시기"
+-- Each category's page opens with When to Offer, a dropdown of when the window shows that category.
+L["BUFF_DUTY_ROW_WHEN"] = "제안 시기"
 L["BUFF_DUTY_ROW_WHEN_DESCRIPTION"] =
 	"창에 이 버프들을 표시할 때를 정합니다. 항상, 파티나 공격대에 있을 때, 또는 공격대에 있을 때만 중에서 고르세요."
 L["BUFF_DUTY_ROW_WHEN_ALWAYS"] = "항상"
@@ -2159,11 +2179,11 @@ L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
 L["BUFF_DUTY_MENU_FONT"] = "글꼴"
 L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "게임 기본값"
 L["BUFF_DUTY_MENU_FONT_SIZE"] = "글꼴 크기"
--- The Options menu's switch for the window's Use Buff Duty Macro row (BUFF_DUTY_KEY_ROW).
+-- The Options menu's switch for the window's Put Buff Duty on Your Bars row (BUFF_DUTY_KEY_ROW).
 L["BUFF_DUTY_MENU_MACRO_REMINDER"] = "매크로 알림 표시"
 --[[
     The window's category menus, each opened by its category line's arrow:
-    When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
+    When to Offer (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
     the category uses, each On or Off. The Options menu's Show in Window lists
     every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
@@ -2179,7 +2199,7 @@ L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"] =
 L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"] = "소지품 없음 표시"
 L["BUFF_DUTY_ROW_OUT_DESCRIPTION"] =
 	'버프가 없고 가방에 그 버프를 주는 것이 없을 때 창에 "소지품 없음!"을 표시합니다.'
--- A category's menu: the group over When to Use and Refresh Under, then the group over Use with Cast Next Buff and Show Missing Inventory.
+-- A category's menu: the group over When to Offer and Refresh Under, then the group over Use with Cast Next Buff and Show Missing Inventory.
 L["BUFF_DUTY_MENU_TIMING"] = "시기"
 L["BUFF_DUTY_MENU_EXTRAS"] = "추가 기능"
 L["BUFF_DUTY_MENU_IN_YOUR_BAGS"] = "가방 안"
@@ -2246,7 +2266,7 @@ L["BUFF_KEY_OFF"] = "버프 당번이 꺼져 있습니다."
     The Buff Duty window's row above Options, shown until the Cast Next Buff key (BUFF_KEY) has a key or the Buff
     Duty macro is on a bar; a click picks the macro up to put on a bar. One row that never wraps.
 ]]
-L["BUFF_DUTY_KEY_ROW"] = "버프 당번 매크로 사용"
+L["BUFF_DUTY_KEY_ROW"] = "버프 당번을 단축바에 배치"
 -- Printed when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
 L["BUFF_KEY_MACRO_SLOTS_FULL"] =
 	"일반 매크로 칸이 가득 차서 %s 매크로를 만들 수 없습니다. 더 이상 쓰지 않는 매크로를 지운 뒤 다시 클릭하세요."
@@ -2439,7 +2459,7 @@ L["CAST_SEQUENCE_END"] = "마지막 단계 이후"
 L["CAST_SEQUENCE_END_LOOP"] = "처음부터 다시"
 L["CAST_SEQUENCE_END_STOP"] = "정지"
 L["CAST_SEQUENCE_RESET"] = "처음부터 다시 시작 조건"
-L["CAST_SEQUENCE_RESET_NEVER"] = "안 함"
+L["CAST_SEQUENCE_RESET_NEVER"] = "끄기"
 L["CAST_SEQUENCE_RESET_TARGET"] = "대상 변경 시"
 L["CAST_SEQUENCE_RESET_COMBAT"] = "전투 종료 시"
 L["CAST_SEQUENCE_RESET_SHIFT"] = "Shift 누름"
@@ -2450,7 +2470,7 @@ L["CAST_SEQUENCE_RESET_SECONDS_OFF"] = "끄기"
 -- TRANSLATORS: the Seconds Idle row's value, the seconds it waits ("5 Seconds").
 L["CAST_SEQUENCE_RESET_SECONDS_VALUE"] = "%d초"
 L["CAST_SEQUENCE_STOP_NO_RESET"] =
-	"완전히 정지합니다. 처음부터 다시 시작할 조건이 없으므로, 매크로가 바뀌거나 UI를 다시 불러올 때까지 순서가 NULL에 머무릅니다. 처음부터 다시 시작 조건에서 초기화 조건을 고르세요."
+	"완전히 정지합니다. 마지막 단계가 끝나면 매크로를 바꾸거나 UI를 다시 불러올 때까지 아무것도 하지 않습니다. 다시 시작하게 하려면 처음부터 다시 시작 조건이나 입력 없음 시간(초)에서 고르세요."
 L["CAST_SEQUENCE_PET_BLOCKED"] =
 	'"소환수가 있으면 시전"이 %s을(를) 시전하는 동안에는 대기합니다. 이 옵션은 자체 시전 줄을 쓰기 때문입니다. 시전 순서를 사용하려면 그 옵션을 끄세요.'
 L["CAST_SEQUENCE_SLOT_DESCRIPTION"] =
@@ -2545,12 +2565,22 @@ L["TOOLTIP_KEY_CLICK_DRAG"] = "클릭 또는 드래그"
 L["TOOLTIP_ACTION_PLACE_ON_BAR"] = "행동 단축바에 배치"
 L["TOOLTIP_KEY_RIGHT_CLICK"] = "우클릭"
 L["TOOLTIP_ACTION_MACRO_OPTIONS"] = "매크로 옵션"
+-- A consumable's tile: what its right-click opens, then that menu's first row, %s its options page's name ("Bandages Settings").
+L["TOOLTIP_ACTION_CONSUMABLE_SETTINGS"] = "설정 및 차단 목록"
+L["MENU_CONSUMABLE_SETTINGS"] = "%s 설정"
 L["TOOLTIP_KEY_MIDDLE_CLICK"] = "휠클릭"
 L["TOOLTIP_ACTION_RESET_OPTIONS"] = "매크로 옵션 초기화"
 -- TRANSLATORS: the category menu's last action; %d and %s as in MENU_CATEGORY_TITLE ("Reset All 6 Heals").
 L["TOOLTIP_ACTION_RESET_CATEGORY"] = "%2$s 전체 %1$d개 초기화"
 L["CHAT_MACRO_OPTIONS_RESET"] = "%s의 옵션이 기본값으로 돌아갔습니다."
 L["CHAT_CATEGORY_OPTIONS_RESET"] = "%s의 모든 매크로가 기본 옵션으로 돌아갔습니다."
+-- The question before a reset, then one of the notes under it; a macro with neither resets without asking.
+L["POPUP_RESET_MACRO"] = "%s 매크로의 옵션을 초기화할까요?"
+L["POPUP_RESET_MACRO_BOTH"] = "조건과 시전 순서도 지워집니다."
+L["POPUP_RESET_MACRO_CONDITIONALS"] = "조건도 지워집니다."
+L["POPUP_RESET_MACRO_SEQUENCE"] = "시전 순서도 지워집니다."
+L["POPUP_RESET_CATEGORY"] = "%s의 모든 매크로 옵션을 초기화할까요?"
+L["POPUP_RESET_CATEGORY_NOTE"] = "각 매크로의 조건과 시전 순서도 지워집니다."
 
 -- TRANSLATORS: %s is a spell's name, the gold title of its macro's part of a tile's tooltip, "GtG" on its right ("Immolate Macro").
 L["TOOLTIP_MACRO_HEADING"] = "%s 매크로"
@@ -2568,6 +2598,8 @@ L["PAGE_NO_MATCHES"] =
 L["PAGE_FILTER"] = "주문 필터"
 L["FILTER_ALL_SCHOOLS"] = "모든 계열"
 L["FILTER_ALL_CATEGORIES"] = "모든 분류"
+-- The filter's choice of the macros that glow, short for TOOLTIP_NOT_ON_BARS.
+L["FILTER_NOT_ON_BARS"] = "단축바에 없음"
 L["PAGE_MACRO_SLOTS"] = "매크로 칸"
 L["TOOLTIP_MACRO_SLOTS"] =
 	"배치하는 매크로마다 매크로 칸을 하나씩 차지합니다. 캐릭터 칸은 이 캐릭터 전용이며 먼저 채워집니다. 일반 칸은 계정의 모든 캐릭터가 함께 씁니다."
@@ -2652,7 +2684,7 @@ L["WHATS_NEXT_TOOLTIP_HOW_RUNE"] = "룬을 각인하면 배웁니다."
 L["WHATS_NEXT_TOOLTIP_NEEDS"] = "먼저 %s을(를) 배우세요."
 -- TRANSLATORS: %s is a spell's name, the gold title over the list of its ranks, "GtG" on its right ("Immolate Ranks").
 L["WHATS_NEXT_TOOLTIP_RANKS"] = "%s 레벨 목록"
-L["TOOLTIP_KEY_SHIFT_CLICK"] = "Shift + 클릭"
+L["TOOLTIP_KEY_SHIFT_CLICK"] = "Shift + 좌클릭"
 L["TOOLTIP_ACTION_LINK_IN_CHAT"] = "대화창에 링크"
 
 -- What's Next? Tab: the sort dropdown and the settings menu
@@ -2812,10 +2844,9 @@ L["CURRENCY_REPLENISH_RECORDED_AGO"] = "%s 전에 기록됨"
 -- A gray note atop the bank character's Target Amount list, which holds only Off.
 L["CURRENCY_REPLENISH_BANK_NOTE"] = "은행 캐릭터가 골드를 보내므로 보충되지 않습니다."
 
--- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch (%s is 1 gold with its coin icon).
+-- The Target Amount list's last row, its popup (%s is the character's name; it takes whole gold, and an empty box means Off), and the Skip Top-Ups Under 1g switch (%s is 1 gold with its coin icon).
 L["CURRENCY_REPLENISH_OTHER_AMOUNT"] = "다른 금액"
-L["CURRENCY_REPLENISH_REMOVE_CHARACTER"] = "캐릭터 제거"
-L["CURRENCY_REPLENISH_KEEPS_FOR"] = "%s의 목표 금액"
+L["CURRENCY_REPLENISH_KEEPS_FOR"] = "%s의 목표 금액(골드 단위)\n\n끄려면 비워 두세요."
 L["CURRENCY_REPLENISH_SKIP_SMALL"] = "%s 미만 보충 건너뛰기"
 L["CURRENCY_REPLENISH_SKIP_SMALL_DESCRIPTION"] =
 	"부족분이 %s 미만인 캐릭터는 우편을 보낼 만하지 않으므로 보충에서 제외합니다."
@@ -2830,6 +2861,8 @@ L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "목표 금액 %s 이하."
 L["CURRENCY_REPLENISH_REASON_FULL"] = "모두 충분합니다."
 -- In place of "Everyone is full." while this character is the only one recorded.
 L["CURRENCY_REPLENISH_REASON_ALONE"] = "다른 캐릭터로 접속하면 여기에 추가됩니다."
+-- In place of "Everyone is full." while every other character's Target Amount is Off.
+L["CURRENCY_REPLENISH_REASON_NO_TARGETS"] = "먼저 다른 캐릭터의 목표 금액을 정하세요."
 L["CURRENCY_REPLENISH_REASON_NO_GOLD"] = "골드가 부족합니다."
 
 -- Chat after a send. %s is gold and %s a character, except where %d counts characters. OUT_OF_GOLD's %s is a list of SHORT_BY lines.
@@ -2842,7 +2875,8 @@ L["CURRENCY_REPLENISH_STOPPED_FAILED"] = "%s에서 멈췄습니다. 우편이 �
 L["CURRENCY_REPLENISH_STOPPED_MAILBOX"] = "%s에서 멈췄습니다. 우체통이 닫혔습니다."
 L["CURRENCY_REPLENISH_STOPPED_GOLD"] = "%s에서 멈췄습니다. 우편을 보낼 골드가 부족합니다."
 
--- The feature's switch, and the description at the top of its options page.
+-- Its options page's name, the feature's switch, and the description at the top of that page.
+L["TAB_CURRENCY_REPLENISH"] = "골드 보충"
 L["SWITCH_CURRENCY_REPLENISH"] = "골드 보충 활성화"
 L["SWITCH_CURRENCY_REPLENISH_DESCRIPTION"] =
 	"우체통에 동전 탭을 추가합니다. 캐릭터들은 남겨 둘 골드를 넘는 만큼을 은행 캐릭터에게 보내고, 은행은 다시 그만큼 채워 줍니다. 끄면 탭이 사라지며, 은행과 목표 금액은 저장된 채로 남습니다."

@@ -14,8 +14,9 @@ local MAX_STUCK_STEPS = ns.RESTOCK_MAX_STUCK_STEPS
     but slower, since the guild bank answers more slowly. A move that doesn't
     land (a withdrawal limit, full bags, a slot another guild member took) is
     tried again each tick, and the run stops once MAX_STUCK_STEPS ticks pass
-    without the shortfall changing. Shift held as the guild bank opens
-    skips the visit.
+    without the shortfall changing. However a run that took something ends, the
+    bags are tidied after it (Restocker-Bank-Tidy.lua). Shift held as the guild
+    bank opens skips the visit.
 ]]
 
 local GUILD_BANKER = Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.GuildBanker
@@ -169,6 +170,10 @@ local function Finish(report)
 	updateFrame:Hide()
 	if run and report then
 		ReportTaken()
+		-- A split lands in a free slot, so what was taken still needs stacking.
+		if next(run.before) ~= nil then
+			ns.StartRestockBagTidy(CurrentList())
+		end
 	end
 	run = nil
 end
@@ -240,6 +245,7 @@ local function StartRun()
 		lastShortfall = nil,
 	}
 	elapsedSinceStep = 0
+	ns.StopRestockBagTidy()
 	updateFrame:Show()
 end
 

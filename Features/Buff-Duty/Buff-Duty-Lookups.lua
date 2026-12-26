@@ -445,7 +445,8 @@ function BuffDuty.BuildLookup()
 	for _, row in ipairs(ns.BUFF_DUTY_RESURRECTIONS) do
 		local live = SortByLevel(LiveIds(row.ranks), LearnedLevel)
 		if live[1] then
-			BuffDuty.resurrections[#BuffDuty.resurrections + 1] = { class = row.class, ranks = live }
+			BuffDuty.resurrections[#BuffDuty.resurrections + 1] =
+				{ class = row.class, ranks = live, noShadowform = row.noShadowform }
 		end
 	end
 end
@@ -499,7 +500,7 @@ function BuffDuty.SelfTypeName(id)
 end
 
 --[[
-    Where a type keeps Show in Buff Duty, When to Use, Show and Use with Cast
+    Where a type keeps Show in Buff Duty, When to Offer, Show and Use with Cast
     Next Buff: per class, since these settings are account-wide and a mage's
     Buffs aren't a priest's.
 ]]
@@ -512,7 +513,7 @@ function BuffDuty.IsSelfTypeRow(row)
 end
 
 local function ByTypeName(a, b)
-	local left, right = a.name:lower(), b.name:lower()
+	local left, right = ns.LowerLatin(a.name), ns.LowerLatin(b.name)
 	if left ~= right then
 		return left < right
 	end

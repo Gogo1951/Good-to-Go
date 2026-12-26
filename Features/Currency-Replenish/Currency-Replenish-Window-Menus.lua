@@ -10,6 +10,7 @@ local KEEPS_CHOICES = { 1, 5, 10, 25, 50, 100, 500, 1000 }
 local MAX_KEEPS_LETTERS = 7
 
 CR.KEEPS_POPUP = "GOODTOGO_CURRENCY_REPLENISH_KEEPS"
+CR.REMOVE_POPUP = "GOODTOGO_CURRENCY_REPLENISH_REMOVE"
 
 function CR.Gold(gold)
 	return CR.Money(gold * GoldMath.COPPER_PER_GOLD)
@@ -36,10 +37,11 @@ function CR.BankEntries()
 	return entries
 end
 
-local function AskOtherAmount(key)
+-- Opens a popup about a character, its text naming them in their class color.
+local function AskAbout(popup, key)
 	local record = CR.Settings().characters[key]
 	if record then
-		StaticPopup_Show(CR.KEEPS_POPUP, ns.ClassColoredName(record.name, record.class), nil, key)
+		StaticPopup_Show(popup, ns.ClassColoredName(record.name, record.class), nil, key)
 	end
 end
 
@@ -102,7 +104,7 @@ function CR.KeepsEntries(menu)
 		end
 		entries[#entries + 1] = { kind = "spacer" }
 		entries[#entries + 1] = Row(L["CURRENCY_REPLENISH_OTHER_AMOUNT"], false, nil, function()
-			AskOtherAmount(key)
+			AskAbout(CR.KEEPS_POPUP, key)
 		end, true)
 		-- Not for the bank, which is never topped up: there it would be a picker with one choice.
 		entries[#entries + 1] = Row(L["MENU_OFF"], keeps == nil, "MUTED", Pick(nil))
@@ -113,11 +115,11 @@ function CR.KeepsEntries(menu)
 		entries[#entries + 1] = { kind = "separator" }
 		entries[#entries + 1] = {
 			kind = "action",
-			left = L["CURRENCY_REPLENISH_REMOVE_CHARACTER"],
+			left = L["REMOVE_CHARACTER"],
 			leftColor = "OFF",
 			closes = true,
 			onClick = function()
-				CR.RemoveCharacter(key)
+				AskAbout(CR.REMOVE_POPUP, key)
 			end,
 		}
 	end
@@ -203,5 +205,23 @@ StaticPopupDialogs[CR.KEEPS_POPUP] = {
 	end,
 	EditBoxOnEscapePressed = function(box)
 		box:GetParent():Hide()
+	end,
+}
+
+--------------------------------------------------------------------------------
+-- Remove Character
+--------------------------------------------------------------------------------
+
+StaticPopupDialogs[CR.REMOVE_POPUP] = {
+	text = L["REMOVE_CHARACTER_CONFIRM"],
+	button1 = ACCEPT,
+	button2 = CANCEL,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+	preferredIndex = 3,
+	OnAccept = function(_, key)
+		ns.RemoveRecordedCharacter(key)
+		ns.RefreshSettings()
 	end,
 }

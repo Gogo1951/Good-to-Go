@@ -122,7 +122,8 @@ end
 
 -- The title as read, for sorting: no icon, no color codes, case folded.
 local function SortKey(title)
-	return (title:gsub("|T.-|t", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("^%s+", ""):lower())
+	local plain = title:gsub("|T.-|t", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("^[ \t\r\n]+", "")
+	return ns.LowerLatin(plain)
 end
 
 --[[

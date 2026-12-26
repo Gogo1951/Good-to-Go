@@ -101,20 +101,31 @@ end
     When to Show: your class ticked, then the group context you are in now
     (ns.GetGroupContext: Solo, Party, Raid or Battleground) ticked, and for
     the first three, In Instance kept to inside an instance. A battleground is
-    always one, so it has no where of its own. The Buff Key asks the same, so
-    it casts nothing the window hides.
+    always one, so it has no where of its own.
+
+    Returns which of the three hides the window here, "class", "context" or
+    "instance", and the group context; nil when none does. The mini-map menu
+    says the reason (Features/Minimap-Menu.lua).
 ]]
-function BuffDuty.ShowsHere()
+function BuffDuty.HiddenReason()
 	local db = ns.db.global.buffWindow
 	local _, class = UnitClass("player")
-	if db.showClasses[class] == false then
-		return false
-	end
 	local context = ns.GetGroupContext()
-	if not ns.IsGroupContextOn(db.showIn, context) then
-		return false
+	if db.showClasses[class] == false then
+		return "class", context
 	end
-	return db.showWhere[context] ~= Data.BUFF_DUTY_WHERE.INSTANCE or (IsInInstance())
+	if not ns.IsGroupContextOn(db.showIn, context) then
+		return "context", context
+	end
+	if db.showWhere[context] == Data.BUFF_DUTY_WHERE.INSTANCE and not IsInInstance() then
+		return "instance", context
+	end
+	return nil
+end
+
+-- The Buff Key asks this too, so it casts nothing the window hides.
+function BuffDuty.ShowsHere()
+	return BuffDuty.HiddenReason() == nil
 end
 
 --[[

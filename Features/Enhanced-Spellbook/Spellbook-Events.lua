@@ -238,14 +238,19 @@ function ns:OnSpellbookBagUpdateDelayed()
 	PetChanged()
 end
 
--- Placing or removing an action only changes the glows; redraw them once per burst.
+--[[
+	Placing or removing an action only changes the glows; redraw them once per burst. Under Not on Your Bars it
+	changes which macros the page lists too, so the page is laid out again.
+]]
 local glowsPending = false
 
 local function RedrawGlows()
 	glowsPending = false
 	local bars
 	for _, page in ipairs(pages) do
-		if page:IsVisible() then
+		if page:IsVisible() and page.groupFilter == ns.SPELLBOOK_FILTER_NOT_ON_BARS then
+			ns.LayoutSpellbookPage(page)
+		elseif page:IsVisible() then
 			bars = bars or ns.ScanActionBars()
 			for i = 1, page.buttons.used do
 				ns.UpdateMacroGlow(page.buttons[i], bars)

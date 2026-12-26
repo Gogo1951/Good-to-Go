@@ -252,7 +252,8 @@ function ns.BuildRankWatchOptions()
 				if StandaloneHidden() then
 					return nil
 				end
-				return L["RANK_WATCH_STANDALONE"]:format(ns.RankWatchStandaloneTitle() or "")
+				local title = ns.RankWatchStandaloneTitle() or ""
+				return L["RANK_WATCH_STANDALONE"]:format(title, title)
 			end, 3.2),
 
 			graceSpace0 = Spacer(4),

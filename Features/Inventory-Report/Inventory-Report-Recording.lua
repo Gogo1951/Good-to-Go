@@ -3,31 +3,35 @@ local _, ns = ...
 --[[
     Inventory Report -- the block item tooltips gain under the game's own lines:
     this character on top, then one line per other character holding some,
-    each with its bags and bank apart, then the total across every character
-    on the realm.
+    each with its mail, bags and bank in columns, then the total across every
+    character on the realm. A blank line sets each part apart.
 
-        Inventory Report                            GtG
-         Gogodruid                         7 Bag, 18 Bank
-         Coinpurse                                30 Bank
-         Thornhoof                          7 Bag, 20 Bank
-         Total                                         82
+        Inventory Report                                GtG
 
-    The shape is the add-on's other tooltip blocks': a gold title with the
-    short name in gray on its right, then double lines, each a space in from
-    the header so the rows read as the block's own, and every name wears its
-    class color.
+          Gogodruid              0 Mail     7 Bag    18 Bank
 
-    Two halves. The recording half, this file, keeps a snapshot of every character's bags
-    and bank on ns.db.global.inventory, so an alt's counts can show while it is
-    logged out. Both are read while the character is playing -- the bags
-    whenever they change, the bank whenever its window is open, which is the
-    only time an add-on can read it -- and written down at logout. The
+          Coinpurse              0 Mail     0 Bag    30 Bank
+          Thornhoof              5 Mail     7 Bag    20 Bank
+
+          Total                                           87
+
+    A gold title with the short name in gray on its right, then double lines,
+    each two spaces in from the header so the rows read as the block's own,
+    and every name wears its class color.
+
+    Two halves. The recording half, this file, keeps a snapshot of every character's bags,
+    bank and mail on ns.db.global.inventory, so an alt's counts can show while it is
+    logged out. All are read while the character is playing -- the bags
+    whenever they change, the bank and the mailbox whenever they are open,
+    which is the only time an add-on can read them -- and written down at
+    logout. Items mailed to an alt go on that alt's mail as they are sent. The
     reporting half adds the lines.
 
     Snapshots, then, for everything but the current character's bags, which are
     read live: an alt's counts are as of its last logout, and a bank's as of its
-    last visit. A bank not seen yet, this character's or an alt's, counts as 0
-    until it has been opened once.
+    last visit. A bank not seen yet, this character's or an alt's, shows a gray
+    "?" and adds 0 to the total until it has been opened once. Mail is as of the last mailbox visit, plus
+    whatever this account's other characters have sent since.
 
     Only characters on the current realm are listed, and only those holding the
     item. Items cannot be mailed across realms, so a count there answers nothing
@@ -41,6 +45,10 @@ local _, ns = ...
 
 -- The bank's contents can still be arriving when BANKFRAME_OPENED fires; one late look catches them.
 local BANK_SETTLE_DELAY = 0.5
+
+-- The most items one mail can carry, sent and received; Blizzard's own numbers for them load with its mail window.
+local SEND_ATTACHMENT_SLOTS = 12
+local INBOX_ATTACHMENT_SLOTS = 16
 
 --------------------------------------------------------------------------------
 -- Saved Format
@@ -122,11 +130,20 @@ local bagsChangedInCombat = false
 --[[
     This character's bank: the last visit's snapshot at login, then each scan
     while the window is open. nil until the bank has been seen at all: the
-    report counts that as 0, and a logout writes no bank line over it.
+    report shows that as "?", and a logout writes no bank line over it.
 ]]
 local bankCounts
 
 local bankIsOpen = false
+
+--[[
+    This character's mail: the saved line at login, then each scan while the
+    mailbox is open. nil until there is either, as with the bank.
+]]
+local mailCounts
+
+-- The inbox is read only between these two: away from a mailbox the client can answer that it is empty.
+local mailIsOpen = false
 
 --[[
     The backpack has slots whenever the bags can be read at all, so a backpack
@@ -141,6 +158,27 @@ end
 
 local function ScanBank()
 	bankCounts = CountItems(BankBagIDs())
+end
+
+--[[
+    Every item waiting in the mailbox. C.O.D. mail is left out: it isn't this
+    character's until it is paid for. The client loads 50 mails at a time, so
+    a fuller mailbox counts what it shows and catches up as mail is taken.
+]]
+local function ScanMail()
+	local counts = {}
+	for index = 1, GetInboxNumItems() or 0 do
+		local _, _, _, _, _, codAmount, _, itemCount = GetInboxHeaderInfo(index)
+		if itemCount and (codAmount or 0) == 0 then
+			for slot = 1, INBOX_ATTACHMENT_SLOTS do
+				local _, itemID, _, count, _, _, isCurrency = GetInboxItem(index, slot)
+				if itemID and not isCurrency then
+					counts[itemID] = (counts[itemID] or 0) + (count or 1)
+				end
+			end
+		end
+	end
+	mailCounts = counts
 end
 
 --[[
@@ -161,7 +199,87 @@ local function SaveSnapshot()
 	if bankCounts then
 		record.bank = Pack(bankCounts)
 	end
+	if mailCounts then
+		record.mail = Pack(mailCounts)
+	end
 end
+
+--------------------------------------------------------------------------------
+-- Mail to Alts
+--------------------------------------------------------------------------------
+
+local function SameName(left, right)
+	if strcmputf8i then
+		return strcmputf8i(left, right) == 0
+	end
+	return ns.LowerLatin(left) == ns.LowerLatin(right)
+end
+
+-- The recorded character on this realm a mail is addressed to, by its name or "Name-Realm", in any case.
+local function AltRecord(recipient)
+	local name = strtrim(recipient or "")
+	local realm = GetRealmName()
+	for key, entry in pairs(ns.db.global.inventory) do
+		if entry ~= record and entry.realm == realm and entry.name then
+			if SameName(name, entry.name) or SameName(name, key) then
+				return entry
+			end
+		end
+	end
+end
+
+-- The mail on its way out, { record, counts }, until the server says whether it went; nil with none to an alt.
+local outgoing
+
+--[[
+    Runs right after every SendMail, whoever called it, while the items are
+    still attached. They go on the alt's record only once the mail has gone
+    (MAIL_SEND_SUCCESS): a refused one never left.
+]]
+local function OnSendMail(recipient)
+	outgoing = nil
+	local alt = ns.db.global.inventoryReport and AltRecord(recipient)
+	if not alt then
+		return
+	end
+	local counts = {}
+	for slot = 1, SEND_ATTACHMENT_SLOTS do
+		local _, itemID, _, count = GetSendMailItem(slot)
+		if itemID then
+			counts[itemID] = (counts[itemID] or 0) + (count or 1)
+		end
+	end
+	if next(counts) then
+		outgoing = { record = alt, counts = counts }
+	end
+end
+
+local function RecordOutgoing()
+	if not outgoing then
+		return
+	end
+	local mail = Unpack(outgoing.record.mail)
+	for itemID, count in pairs(outgoing.counts) do
+		mail[itemID] = (mail[itemID] or 0) + count
+	end
+	outgoing.record.mail = Pack(mail)
+	outgoing = nil
+	ns.ResetInventoryReportOthers()
+end
+
+-- A hook cannot be removed, so it is installed once however often login runs.
+local sendMailHooked = false
+
+local function HookSendMail()
+	if not sendMailHooked then
+		sendMailHooked = true
+		hooksecurefunc("SendMail", OnSendMail)
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Lifecycle
+--------------------------------------------------------------------------------
 
 -- The callback's owner; RegisterCallback replaces an earlier one under the same owner, so a second login adds none.
 local shutdownListener = {}
@@ -175,8 +293,8 @@ local shutdownListener = {}
     once its character logs in under the old key again. The name is the whole
     one, a Forever character's surname included (ns.GetPlayerFullName in
     Utilities). A record under this key with another GUID belonged to a
-    deleted character of the same name, so its bags and bank are dropped, and
-    a bank this character hasn't seen yet counts as 0.
+    deleted character of the same name, so its bags, bank and mail are dropped,
+    and its bank shows "?" until this character opens one.
 
     The class is read by the Restock List as well, which colors the characters
     on a list by it (Features/Restocker/Restocker-Saved-Lists.lua).
@@ -197,6 +315,7 @@ function ns.InitializeInventoryReport()
 		if record.guid and record.guid ~= guid then
 			record.bags = nil
 			record.bank = nil
+			record.mail = nil
 		end
 		record.guid = guid
 		for otherKey, entry in pairs(inventory) do
@@ -209,47 +328,59 @@ function ns.InitializeInventoryReport()
 	bagCounts = nil
 	bagsChangedInCombat = false
 	bankCounts = record.bank and Unpack(record.bank) or nil
+	mailCounts = record.mail and Unpack(record.mail) or nil
+	outgoing = nil
 
 	ns.db.RegisterCallback(shutdownListener, "OnDatabaseShutdown", SaveSnapshot)
+	HookSendMail()
 	ns.HookInventoryReportTooltipsLater()
 end
 
 --[[
     The Inventory Report panel's switch. Off, the recorders stop hearing the bags
     (ns.SyncRestockerEvents); back on, the bags are read at once rather than at
-    their next change.
+    their next change. The bank and mailbox closing aren't heard while it is
+    off, so both count as closed from the moment it goes off.
 ]]
 function ns.SetInventoryReportEnabled(value)
 	ns.db.global.inventoryReport = value
 	ns.SyncRestockerEvents()
 	if value then
 		ScanBags()
+	else
+		bankIsOpen = false
+		mailIsOpen = false
 	end
 end
 
 --[[
-    Drops another character's record, for the Inventory Report panel's Forget: its
-    bags and bank leave every tooltip, and its Restock List choice goes with
-    it, so its name stops reserving list names. Logging in on it records it
-    again.
+    Remove Character, on the Inventory Report panel and in Currency Replenish's
+    menu: clears another character everywhere. Its bags, bank and mail leave every
+    tooltip, its gold leaves Currency Replenish (and it stops being a bank), and
+    its Restock List choice goes with it, so its name stops reserving list names.
+    Works with only one of its two records. Logging in on it records it again.
 ]]
-function ns.ForgetRecordedCharacter(key)
-	local inventory = ns.db.global.inventory
-	local forgotten = inventory[key]
-	if key == ns.GetCharacterKey() or type(forgotten) ~= "table" then
+function ns.RemoveRecordedCharacter(key)
+	if key == ns.GetCharacterKey() then
 		return
 	end
+	local inventory = ns.db.global.inventory
+	local removed = inventory[key]
+	if type(removed) ~= "table" then
+		removed = ns.db.global.currencyReplenish.characters[key]
+	end
 	inventory[key] = nil
-	if forgotten.name and forgotten.realm then
-		ns.db.global.restocker.listChoices[ns.ProfileNameForCharacter(forgotten.name, forgotten.realm)] = nil
+	ns.CurrencyReplenish.RemoveCharacter(key)
+	if removed and removed.name and removed.realm then
+		ns.db.global.restocker.listChoices[ns.ProfileNameForCharacter(removed.name, removed.realm)] = nil
 	end
 	ns.ResetInventoryReportOthers()
 end
 
 --[[
     Handlers keyed by event name, read by the Restocker's dispatcher (Features/Restocker/Restocker-Events.lua),
-    which has no combat guard: every one only reads containers or writes saved
-    variables. The logout save is SaveSnapshot, on AceDB's shutdown callback.
+    which has no combat guard: every one only reads containers and mail or writes
+    saved variables. The logout save is SaveSnapshot, on AceDB's shutdown callback.
 ]]
 ns.inventoryEventHandlers = {
 	-- Login and every loading screen after it: the first read, for a session in which the bags never change.
@@ -298,15 +429,35 @@ ns.inventoryEventHandlers = {
 			ScanBags()
 		end
 	end,
+	MAIL_SHOW = function()
+		mailIsOpen = true
+	end,
+	MAIL_CLOSED = function()
+		mailIsOpen = false
+	end,
+	-- The inbox arriving, and every mail opened, emptied or deleted after that.
+	MAIL_INBOX_UPDATE = function()
+		if mailIsOpen then
+			ScanMail()
+		end
+	end,
+	MAIL_SEND_SUCCESS = RecordOutgoing,
+	MAIL_FAILED = function()
+		outgoing = nil
+	end,
 }
 
--- This character's saved entry, its bank as last read, and the saved counts' format, for the tooltip half.
+-- This character's saved entry, its bank and mail as last read, and the saved counts' format, for the tooltip half.
 function ns.GetInventoryRecord()
 	return record
 end
 
 function ns.GetInventoryBankCounts()
 	return bankCounts
+end
+
+function ns.GetInventoryMailCounts()
+	return mailCounts
 end
 
 ns.UnpackInventoryCounts = Unpack

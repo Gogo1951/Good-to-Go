@@ -158,10 +158,10 @@ local function Layout(page)
 	page.subheaders:ReleaseAll()
 	page.buttons:ReleaseAll()
 	local controls = page.pagingControls
-	-- one read of the action bars serves the Mark Placed button and every tile's glow
+	-- one read of the action bars serves the Mark Placed button, the Not on Your Bars filter and every tile's glow
 	local bars = ns.ScanActionBars()
 	ns.UpdateMarkPlacedButton(page, bars)
-	local categories = SpellbookPageCategories(page)
+	local categories = SpellbookPageCategories(page, bars)
 	if #categories == 0 then
 		local text = page.filterText or ""
 		page.empty:SetText(
@@ -294,7 +294,7 @@ function ns.SpellbookPagesBySpellName()
 	if #ns.macros == 0 then
 		ns.CollectMacros()
 	end
-	local categories = SpellbookPageCategories(page)
+	local categories = SpellbookPageCategories(page, ns.ScanActionBars())
 	for _, category in ipairs(categories) do
 		category.rows = ns.PackSpellbookRows(category.groups)
 	end
