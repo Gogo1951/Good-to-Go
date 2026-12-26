@@ -87,30 +87,6 @@ local function AfterChange()
 	end
 end
 
---[[
-    The kit opens a line's menu to the left once the line's middle is past the
-    middle of the screen. The arrows here are at the right, so a menu with room
-    beside the window goes there; one without stays where the kit put it. It
-    moves after the kit's own Open, since a menu has its width only once drawn.
-]]
-local function OpenRightWhenItFits(menu)
-	local open = menu.Open
-	function menu:Open(line, ...)
-		open(self, line, ...)
-		local state, frame = self.state, self.frame
-		local lineRight = line and line:GetRight()
-		if not (lineRight and state.how == "line" and state.openLeft and frame:IsShown()) then
-			return
-		end
-		local offset = Kit.WINDOW_ROW_INSET - Kit.FLYOUT_OVERLAP
-		if lineRight + offset + frame:GetWidth() <= UIParent:GetRight() then
-			state.openLeft = false
-			frame:ClearAllPoints()
-			frame:SetPoint("TOPLEFT", line, "TOPRIGHT", offset, Kit.FLYOUT_RISE)
-		end
-	end
-end
-
 --------------------------------------------------------------------------------
 -- Building
 --------------------------------------------------------------------------------
@@ -185,8 +161,6 @@ local function Build()
 
 	bankMenu = Kit.CreateMenu({ publish = false, build = CR.BankEntries, afterChange = AfterChange })
 	keepsMenu = Kit.CreateMenu({ publish = false, build = CR.KeepsEntries, afterChange = AfterChange })
-	OpenRightWhenItFits(bankMenu)
-	OpenRightWhenItFits(keepsMenu)
 
 	bankLine = Kit.AddWindowRow(content, bankMenu)
 	bankLine.left:SetText(L["CURRENCY_REPLENISH_BANK"])
@@ -216,7 +190,6 @@ local function Build()
 	reasonText:SetWordWrap(false)
 
 	footer = Kit.AddOptionsLine(content, L["CURRENCY_REPLENISH_OPTIONS"], CR.OptionsEntries, AfterChange)
-	OpenRightWhenItFits(footer.menu)
 	-- The kit shows its edge as the window turns active and hides it as it goes inactive.
 	local edge = content.menuKitFocus.edge
 	edge:HookScript("OnShow", ShowOptionsWhenActive)

@@ -459,30 +459,14 @@ local function AddIgnoreList(entries)
 	return isLoading
 end
 
---[[
-    More Features: ns.FEATURES less its blocks and what this character can't use,
-    then Print Readiness Report while that report is on. The kit takes no rows
-    but its switches, so the action is added to the flyout it hands back.
-]]
-local function AddMoreFeatures(entries)
-	local before = #entries
-	Kit.MoreFeatures(entries)
-	local row = entries[before + 1]
-	local switches = row and row.flyout
-	if not switches then
-		return
+-- More Features' own row under its switches: Print Readiness Report, while that report is on.
+local function MoreFeaturesActions()
+	if not ns.db.global.readinessReportEnabled then
+		return {}
 	end
-	row.flyout = function(...)
-		local rows = switches(...)
-		if ns.db.global.readinessReportEnabled then
-			rows[#rows + 1] = { kind = "spacer" }
-			rows[#rows + 1] = { kind = "separator" }
-			local action = ActionRow(L["MENU_PRINT_READINESS"], ns.PrintReadinessReport)
-			action.closes = true
-			rows[#rows + 1] = action
-		end
-		return rows
-	end
+	local action = ActionRow(L["MENU_PRINT_READINESS"], ns.PrintReadinessReport)
+	action.closes = true
+	return { action }
 end
 
 local function BuildMainEntries()
@@ -497,7 +481,8 @@ local function BuildMainEntries()
 	AddSpellbook(entries)
 	AddClassMacros(entries)
 	local ignoreLoading = AddIgnoreList(entries)
-	AddMoreFeatures(entries)
+	-- ns.FEATURES less its blocks and what this character can't use
+	Kit.MoreFeatures(entries, nil, MoreFeaturesActions)
 
 	entries[#entries + 1] = { kind = "spacer" }
 	entries[#entries + 1] = { kind = "separator" }

@@ -19,7 +19,7 @@ local SettingsKey = ns.SettingsKey
 
 local NO_STEPS = {}
 
--- The most steps after the macro's own, which is what the panel has room for.
+-- The most steps after the macro's own; the panel scrolls them when they don't all fit.
 ns.CAST_SEQUENCE_MAX_STEPS = 7
 
 --[[
