@@ -9,10 +9,29 @@ local OptionNote = ns.MenuOptionNote
 	Features/Enhanced-Spellbook/Macro-Kinds.lua. Its submenu layout and option tables are shared with a category's
 	menu, in Features/Enhanced-Spellbook/Menu-Utilities.lua. The sections from Conditionals to Error Messages are built in
 	Features/Enhanced-Spellbook/Macro-Menu-Sections.lua, and the helpers both use live in Features/Enhanced-Spellbook/Macro-Menu-Utilities.lua.
+	A consumable's macro has no options here; its menu opens the options page with its settings, and the Ignore List.
 ]]
+
+local function ShowConsumableMenu(button)
+	local macro = button.macro
+	local pageKey, pageName = ns.ConsumableSettingsPage(macro.type)
+	ns.OpenMacroMenuPanels(button, function(_, root)
+		root:CreateHeader(macro.name, L["ADDON_SHORT_NAME"])
+		root:CreateButton(L["MENU_CONSUMABLE_SETTINGS"]:format(pageName), function()
+			ns:OpenOptionsPanel(pageKey)
+		end)
+		root:CreateButton(L["TAB_IGNORE_LIST"], function()
+			ns:OpenOptionsPanel("IgnoreList")
+		end)
+	end)
+end
 
 function ns.ShowMacroMenu(button)
 	local macro = button.macro
+	if macro.consumable then
+		ShowConsumableMenu(button)
+		return
+	end
 	if not ns.HasOptions(macro) then
 		return
 	end
@@ -194,7 +213,7 @@ function ns.ShowMacroMenu(button)
 				ns.RefreshSpellbookPage(page)
 			end)
 		end
-		-- acts at once as a tile's middle-click does; blue, so Delete is the one red row
+		-- as a tile's middle-click: at once, or asking first (ns.ResetMacroToDefaults); blue, so Delete is the one red row
 		root:CreateButton(L["TOOLTIP_ACTION_RESET_OPTIONS"], function()
 			ns.ResetMacroToDefaults(macro)
 		end)

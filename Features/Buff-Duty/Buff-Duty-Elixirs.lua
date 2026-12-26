@@ -16,7 +16,7 @@ local L = ns.L
     elixir is passed over while another buff of its slot or group is on you,
     so the section never offers what the game would refuse or what would overwrite
     a buff already up. One the category's menu turns off (elixirOff) is
-    passed over.
+    passed over, and so is one above your level.
 
     Left to their own sections: scrolls (some of whose buffs fill an elixir
     slot on Mists of Pandaria) and any consumable with a dropdown of its own
@@ -48,6 +48,16 @@ local function ElixirBuff(itemId)
 	return buff or nil
 end
 
+-- Whether an item asks for a higher level than yours; false while the client hasn't loaded the item. Diagnostics reads it too.
+function BuffDuty.ItemAboveLevel(itemId)
+	local level = UnitLevel("player")
+	local requiredLevel = select(5, C_Item.GetItemInfo(itemId))
+	if not (ns.IsPlain(level) and level and ns.IsPlain(requiredLevel) and requiredLevel) then
+		return false
+	end
+	return requiredLevel > level
+end
+
 local function GroupOf(spellId)
 	local group = ns.ELIXIR_BUFF_IDS[spellId]
 	return group == true and spellId or group
@@ -65,10 +75,11 @@ end
 
 --[[
     The elixirs in your bags, one per buff, sorted by item name so the
-    section keeps its order as bags change. honorIgnore passes over what the
-    Ignore List holds, as the window does; the Options flyout asks without it.
+    section keeps its order as bags change. forWindow passes over what the
+    Ignore List holds and what's above your level, as the window does; the
+    Options flyout asks without it.
 ]]
-function BuffDuty.CarriedElixirs(honorIgnore)
+function BuffDuty.CarriedElixirs(forWindow)
 	local found, seen = {}, {}
 	if not ns.ELIXIR_BUFF_IDS or not next(ns.ELIXIR_BUFF_IDS) then
 		return found
@@ -80,9 +91,13 @@ function BuffDuty.CarriedElixirs(honorIgnore)
 			local itemId = C_Container.GetContainerItemID(bagId, slot)
 			if itemId and not seen[itemId] then
 				seen[itemId] = true
-				if not ownRow[itemId] and not scrolls[itemId] and not (honorIgnore and ns.IsIgnored(itemId)) then
+				if not ownRow[itemId] and not scrolls[itemId] and not (forWindow and ns.IsIgnored(itemId)) then
 					local spellId = ElixirBuff(itemId)
-					if spellId and not seen["spell" .. spellId] then
+					if
+						spellId
+						and not seen["spell" .. spellId]
+						and not (forWindow and BuffDuty.ItemAboveLevel(itemId))
+					then
 						seen["spell" .. spellId] = true
 						found[#found + 1] = {
 							itemId = itemId,

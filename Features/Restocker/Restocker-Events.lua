@@ -138,6 +138,11 @@ local EVENTS = {
 	"BAG_UPDATE_DELAYED",
 	"BANKFRAME_CLOSED",
 	"BANKFRAME_OPENED",
+	"MAIL_CLOSED",
+	"MAIL_FAILED",
+	"MAIL_INBOX_UPDATE",
+	"MAIL_SEND_SUCCESS",
+	"MAIL_SHOW",
 	"MERCHANT_CLOSED",
 	"MERCHANT_SHOW",
 	"PLAYER_CONTROL_GAINED",
@@ -181,8 +186,8 @@ ns.RegisterEventModule(MODULE, function(event, ...)
 	end
 
 	--[[
-	    The Inventory Report's recorders only read containers and write saved
-	    variables. ns.db is nil at logout when PLAYER_LOGIN's setup errored
+	    The Inventory Report's recorders only read containers and mail, and
+	    write saved variables. ns.db is nil at logout when PLAYER_LOGIN's setup errored
 	    before the database opened, so that logout leaves the file alone.
 	]]
 	local inventoryHandler = ns.inventoryEventHandlers and ns.inventoryEventHandlers[event]

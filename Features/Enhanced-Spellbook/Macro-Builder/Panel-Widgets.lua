@@ -13,6 +13,7 @@ local PixelInset = ns.PixelInset
 ]]
 
 local SLOT_ICON = 20
+local FIELD_HEIGHT = 26 -- every dropdown and spell slot, as tall as the add-on's other windows' dropdowns
 local FIELD_PADDING = 8 + 4 + 8 -- Menu-Kit's field: its text inset at each side and the gap before its arrow
 local ROW_EDGE = 8 -- a row's edge to the grip at its left and the remove button at its right
 local SLOT_TEXT_GAP = 8 -- a slot's icon to its text, and its text to the slot's right edge
@@ -40,6 +41,7 @@ local Widgets = {}
 ns.PanelWidgets = Widgets
 Widgets.SLOT_ICON, Widgets.COLORS = SLOT_ICON, COLORS
 Widgets.ROW_EDGE, Widgets.GRIP_WIDTH = ROW_EDGE, GRIP_WIDTH
+Widgets.FIELD_HEIGHT = FIELD_HEIGHT
 
 --------------------------------------------------------------------------------
 -- Drawing

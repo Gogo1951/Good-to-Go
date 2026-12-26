@@ -147,7 +147,7 @@ function ns.SetRankWatchEnabled(value)
 	end
 	settings.enabled = value and true or false
 	if settings.enabled and standaloneTitle then
-		ns:PrintMessage(L["RANK_WATCH_STANDALONE"]:format(standaloneTitle))
+		ns:PrintMessage(L["RANK_WATCH_STANDALONE"]:format(standaloneTitle, standaloneTitle))
 	end
 	ns.SyncRankWatchEvents()
 	ns.RefreshSettings()
@@ -177,10 +177,10 @@ local POINTED_UNITS = { "target", "focus", "mouseover" }
 
 -- The unit a typed name belongs to, ignoring case: a group member first, then the target, focus or mouseover.
 local function FindNamedUnit(typed)
-	local wanted = typed:lower()
+	local wanted = ns.LowerLatin(typed)
 	local function Matches(unit)
 		local _, name = ns.RankWatchIgnorableUnit(unit)
-		return name ~= nil and (name:lower() == wanted or Ambiguate(name, "short"):lower() == wanted)
+		return name ~= nil and (ns.LowerLatin(name) == wanted or ns.LowerLatin(Ambiguate(name, "short")) == wanted)
 	end
 	local prefix, count = "party", 4
 	if IsInRaid() then
@@ -285,7 +285,7 @@ local function OnPlayerLogin()
 	ns.BuildRankWatchLookups()
 	ns.ResetRankWatchSession()
 	if settings.enabled and standaloneTitle then
-		ns:PrintMessage(L["RANK_WATCH_STANDALONE"]:format(standaloneTitle))
+		ns:PrintMessage(L["RANK_WATCH_STANDALONE"]:format(standaloneTitle, standaloneTitle))
 	end
 	ns.SyncRankWatchEvents()
 	ns.db.RegisterCallback(resetListener, "OnProfileReset")

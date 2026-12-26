@@ -68,7 +68,7 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-	Lua's lower() folds only the Latin letters, so a Russian name typed in lower case would never match its
+	ns.LowerLatin folds A to Z only, so a Russian name typed in lower case would never match its
 	capital. Cyrillic capitals are two UTF-8 bytes: А-П (\208\144-\208\159) step to \208\176-\208\191,
 	Р-Я (\208\160-\208\175) to \209\128-\209\143, and Ё (\208\129) to \209\145.
 ]]
@@ -83,7 +83,7 @@ local function LowerCyrillic(second)
 end
 
 function ns.FilterLower(text)
-	return (text:lower():gsub("\208([\129\144-\175])", LowerCyrillic))
+	return (ns.LowerLatin(text):gsub("\208([\129\144-\175])", LowerCyrillic))
 end
 
 --------------------------------------------------------------------------------

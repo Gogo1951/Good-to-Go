@@ -40,6 +40,7 @@ ns.EVENT_NAMES = {
 	"MAIL_CLOSED",
 	"MAIL_FAILED",
 	"MAIL_INBOX_UPDATE",
+	"MAIL_SEND_SUCCESS",
 	"MAIL_SHOW",
 	"MAIL_SUCCESS",
 	"MERCHANT_CLOSED",
@@ -316,7 +317,7 @@ local function PruneOtherClientGlobals(realmClient)
 		if type(records) == "table" then
 			for key, record in pairs(records) do
 				if type(record) == "table" and type(record.name) == "string" then
-					local hasSurname = record.name:find("%s") ~= nil
+					local hasSurname = record.name:find(" ", 1, true) ~= nil
 					if realmClient and hasSurname or not realmClient and not hasSurname and record.realm ~= realm then
 						records[key] = nil
 					end
@@ -347,57 +348,6 @@ local function PruneOtherClientCharacters()
 		end
 	end
 	PruneOtherClientGlobals(realmClient)
-end
-
---[[
-    MIGRATION (remove after 2026-12-19)
-    The Poisons macro became off by default for new players, now that Buff
-    Duty offers poisons too. An account that already had Good to Go keeps the
-    macro it had: left at the old default (absent from the saved table), it
-    gets an explicit true, so the new default doesn't remove a macro sitting
-    on someone's bar. An account carried over from Connoisseur keeps its
-    macro through the Connoisseur handover itself (TakeOverConnoisseur below),
-    whichever login it lands on. Reads the raw saved table before
-    AceDB fills in defaults. A table holding only the old import's own
-    record (legacyImported) is a fresh install, which gets the new default.
-    Runs once per account, stamped (poisonsDefaultMigrated, right after AceDB
-    opens), fresh installs included, so a later uncheck stays.
-]]
-local function HasSavedSettings(sv)
-	for key in pairs(sv) do
-		if key ~= "global" then
-			return true
-		end
-	end
-	for key in pairs(type(sv.global) == "table" and sv.global or {}) do
-		if key ~= "legacyImported" then
-			return true
-		end
-	end
-	return false
-end
-
-local function KeepPoisonsMacro()
-	local sv = _G[ns.SAVED_VARIABLES_NAME]
-	if type(sv) ~= "table" or not HasSavedSettings(sv) then
-		return
-	end
-	if sv.global ~= nil and type(sv.global) ~= "table" then
-		return
-	end
-	local global = sv.global or {}
-	if global.poisonsDefaultMigrated then
-		return
-	end
-	if global.enabledMacros ~= nil and type(global.enabledMacros) ~= "table" then
-		return
-	end
-	local enabled = global.enabledMacros or {}
-	if enabled["Poisons"] == nil then
-		enabled["Poisons"] = true
-		global.enabledMacros = enabled
-		sv.global = global
-	end
 end
 
 --[[
@@ -697,9 +647,6 @@ end
     ns.db.global, each with its reason (see Data/Default-Settings.lua).
 ]]
 local function InitializeDatabase()
-	-- MIGRATION (remove after 2026-12-19): an account that had Good to Go keeps its Poisons macro.
-	KeepPoisonsMacro()
-
 	-- MIGRATION (remove after 2027-01-11): Use Food & Water in Potion Macros onto its two checkboxes.
 	SplitPotionFoodAndWater()
 
@@ -708,9 +655,6 @@ local function InitializeDatabase()
 	UseOwnProfileWhenUnnamed()
 	-- After the profile switch above, so the profile step lands on this character's own profile.
 	TakeOverConnoisseur()
-
-	-- MIGRATION (remove after 2026-12-19): stamps the account so KeepPoisonsMacro runs once, fresh installs included.
-	ns.db.global.poisonsDefaultMigrated = true
 
 	for _, message in ipairs({ "OnProfileChanged", "OnProfileReset", "OnProfileCopied" }) do
 		ns.db.RegisterCallback(ns, message, "ApplyProfile")

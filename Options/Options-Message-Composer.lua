@@ -116,7 +116,21 @@ local function DefineMessageRows(args, spec, message, key, order)
 		}
 	end
 
-	-- Reset on a row of its own, under the tokens line when there is one, as every other Reset sits.
+	-- Past the ceiling, measured in bytes: say what goes out instead, right under the box and its tokens line.
+	local function FitsHidden()
+		return MessageHidden() or #message.fill(Text()) <= ns.CHAT_MESSAGE_MAX_LENGTH
+	end
+	args[key .. "TooLongIndent"] = Label(" ", order + 0.052, HINT_INDENT, FitsHidden)
+	args[key .. "TooLong"] = {
+		type = "description",
+		name = GetColor("OFF") .. L["WHISPER_TOO_LONG"] .. "|r",
+		width = ns.OPTIONS_ROW_WIDTH - HINT_INDENT,
+		fontSize = "medium",
+		order = order + 0.0521,
+		hidden = FitsHidden,
+	}
+
+	-- Reset on a row of its own, under the tokens line and the warning when they show, as every other Reset sits.
 	args[key .. "ResetSpace"] = Kit.Spacer(order + 0.053, hidden)
 	args[key .. "Reset"] = Kit.ResetRow(
 		order + 0.055,
@@ -130,20 +144,6 @@ local function DefineMessageRows(args, spec, message, key, order)
 			ns.SetMessageText(message.field, nil)
 		end
 	)
-
-	-- Past the ceiling, measured in bytes: say what goes out instead.
-	local function FitsHidden()
-		return MessageHidden() or #message.fill(Text()) <= ns.CHAT_MESSAGE_MAX_LENGTH
-	end
-	args[key .. "TooLongIndent"] = Label(" ", order + 0.06, HINT_INDENT, FitsHidden)
-	args[key .. "TooLong"] = {
-		type = "description",
-		name = GetColor("OFF") .. L["WHISPER_TOO_LONG"] .. "|r",
-		width = ns.OPTIONS_ROW_WIDTH - HINT_INDENT,
-		fontSize = "medium",
-		order = order + 0.061,
-		hidden = FitsHidden,
-	}
 
 	args[key .. "Example"] = Kit.Example(order + 0.071, MessageHidden, function()
 		return Kit.SentLine("WHISPER", message.build(Text()) or "")

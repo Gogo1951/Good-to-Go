@@ -243,8 +243,9 @@ function ns.IsUsingSlot(macro, slot)
 end
 
 --[[
-	Whether a macro has an options menu: every spell macro does, since every one offers stopCast. A
-	consumable's macro is Consumable Macros', set up on its Consumable Macros panel, so the page offers it no menu.
+	Whether a macro has options here: every spell macro does, since every one offers stopCast. A consumable's
+	macro is Consumable Macros', set up on its Consumable Macros panel, so its menu only opens that page and the
+	Ignore List.
 ]]
 function ns.HasOptions(macro)
 	return not macro.consumable

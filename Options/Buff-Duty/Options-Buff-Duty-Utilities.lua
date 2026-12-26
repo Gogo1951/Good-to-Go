@@ -48,7 +48,7 @@ function ns.SpellTooltipLink(ids)
 end
 
 local function EntrySortKey(entry)
-	return (entry.spellName or ""):lower()
+	return ns.LowerLatin(entry.spellName or "")
 end
 
 -- The watched id breaks ties, for a stable order.
@@ -155,7 +155,7 @@ function ns.DefineSpellSelectRow(args, entry, order, desc, select)
 	}
 end
 
--- One checkbox named by the spell's icon and name.
+-- One checkbox named by the spell's icon and name. `toggle` carries its get and set, and optionally hidden.
 function ns.DefineSpellToggleRow(args, entry, order, desc, toggle)
 	local primary = entry.ids[1]
 	local texture = GetSpellTexture(primary)
@@ -167,6 +167,7 @@ function ns.DefineSpellToggleRow(args, entry, order, desc, toggle)
 		desc = desc,
 		width = "full",
 		order = order,
+		hidden = toggle.hidden,
 		get = toggle.get,
 		set = toggle.set,
 	}
@@ -178,7 +179,7 @@ end
 
 --[[
     The settings at the top of a category's page, as its menu in the window
-    has them: Show in Buff Duty; When to Use (Always, In Party or Raid, In
+    has them: Show in Buff Duty; When to Offer (Always, In Party or Raid, In
     Raid) and Show, the category's one timing; Use with Cast Next Buff,
     whether the key casts them too; and Show Missing Inventory, but not on
     Self-Buffs, whose spells need no bags. `row` is one of

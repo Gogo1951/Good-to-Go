@@ -28,7 +28,7 @@ Sample Messages
 * **Pick Your Staples Once** // Every merchant, bank, and guild bank visit tops up your food, water, ammo, and reagents, and never spends your last gold.
 * **Your List Levels with You** // Food, water, ammo, poisons, and reagents climb to the next tier as you level.
 * **A Plan B for Food** // When a merchant doesn't sell the food on your list, it offers one they do.
-* **Rogues Get a Bonus** // List the poison you want, and the ingredients buy themselves.
+* **Rogues and Hunters Get a Bonus** // List a poison, and its ingredients buy themselves. Trade your bow for a gun, and it offers to trade your arrows for bullets (not in Mists of Pandaria Classic).
 * **Never Run Dry** // Get a heads-up in town, or as you leave a merchant or the bank, whenever something on your list is low or out.
 * **Your Rules** // Hold Shift while opening a merchant or the bank to skip restocking that time, or switch it off entirely.
 
@@ -63,7 +63,8 @@ Sample Messages
 
 <img width="800" alt="README-Infographic-Rank-Watch" src="https://github.com/user-attachments/assets/a2822b48-d3d4-4d6f-aaf5-a3ae03962043" />
 
-* **Catch Outdated Action Bars** // Find out when you or a group member casts a spell at a lower rank than you could, with a friendly whisper pointing them to the trainer.
+* ⚠️ This feature does not work in Mists of Pandaria Classic.
+* **Catch Outdated Action Bars** // Find out when you or a group member casts an outdated rank, with a friendly whisper pointing them to the trainer.
 * **No Nagging** // Only one player per group whispers, even alongside RankSentinel, and anyone tired of tips can reply Opt Out.
 * **Off Until You Want It** // Starts off. Turn it on whenever you're ready, and pick which ranks are worth a mention.
 
@@ -77,8 +78,8 @@ Sample Messages
 
 * **Pro Macros, Zero Typing** // Every class spell becomes a smart button in one click, and it stays up to date as you level and train.
 * **One Button, Many Jobs** // Heal whoever your mouse is over, cast the rank that fits a lower-level friend, or pop a trinket and send in your pet, all from one button.
-* **What's Next?** // Each time you level, chat lists the new abilities you can learn, from your trainer or a class quest, and the tab shows what's coming soon.
-* **Train All in One Click** // Learn every new spell at the trainer at once, and the new ranks replace the old ones on your bars.
+* **Know When to Train** // Each time you level, chat lists the new abilities you can learn, from your trainer or a class quest (not in Mists of Pandaria Classic).
+* **Train All in One Click** // See what's coming next, learn every new spell at the trainer at once, and watch the new ranks replace the old ones on your bars.
 * **Your Rules** // Choose what each button does, or hide the tab entirely.
 
 Sample Messages
@@ -113,8 +114,8 @@ The menu shows the food your Food macro will eat, what your Restock List is stil
 
 ### Good to Know
 
-* **Readiness Report** // When a ready check starts, get a private list of anything you still need to fix, like a missing buff, Healthstone, or damaged gear. Silent when you're ready.
-* **Inventory Report** // Item tooltips show how many you have in your bags, your bank, and on your other characters on the same realm.
+* **Readiness Report** // When a ready check starts, or you enter a dungeon or raid, get a private list of anything you still need to fix, like a missing buff, Healthstone, or damaged gear. Silent when you're ready.
+* **Inventory Report** // Item tooltips show how many you have in your bags, your bank, your mail, and on your other characters on the same realm.
 * **Currency Replenish** // Pick a bank character, and one click at the mailbox tops up your alts' gold or sends the extra to the bank.
 * **Druids** // With DruidMacroHelper, your potion and Healthstone buttons hop you out of Bear or Cat Form and back in one press.
 * **Rogues, Forsaken, Night Elves and Trolls** // Rogues and Night Elves can slip into Stealth or Shadowmeld before they eat or drink, Forsaken can Cannibalize instead of eating, and Trolls on WoW Forever can use Rapid Regeneration, even in combat.

@@ -113,8 +113,8 @@ end
 --[[
     The Restock window's status line (Restocker-Window-Footer.lua): how many
     rows are short, Buy on or off, and how many of those a merchant would be
-    asked for ("Short on 3 items, 2 to buy."), or, with none to buy, that the
-    rest come from the bank. The counts are of rows, not of missing units.
+    asked for ("Short on 3 items, 2 to buy."), or, with none to buy, that Buy
+    is off for them. The counts are of rows, not of missing units.
     Every short row counts here, whatever the reminders' threshold: the window
     is the full picture, the reminders the nudge.
 ]]

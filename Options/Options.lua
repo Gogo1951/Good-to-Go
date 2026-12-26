@@ -126,8 +126,8 @@ end
 -- "/gtg ignore Name" hands the rest to Rank Watch where it loads (a README-Notes exception); anything else opens the panel.
 SLASH_GOODTOGO1 = "/gtg"
 SlashCmdList["GOODTOGO"] = function(message)
-	local command, rest = strtrim(message or ""):match("^(%S*)%s*(.-)$")
-	if command:lower() == "ignore" and ns.IgnoreRankWatchPlayer then
+	local command, rest = strtrim(message or ""):match("^([^ ]*) *(.-)$")
+	if ns.LowerLatin(command) == "ignore" and ns.IgnoreRankWatchPlayer then
 		ns.IgnoreRankWatchPlayer(rest)
 		return
 	end

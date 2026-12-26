@@ -28,7 +28,7 @@ local Box, ShowTip = Widgets.Box, Widgets.ShowTip
 
 local INNER_WIDTH = Docked.INNER_WIDTH
 local SLOT_ICON = Widgets.SLOT_ICON
-local ROW_HEIGHT, ROW_GAP = 44, 8 -- a 28 dropdown with 8 above and below
+local ROW_HEIGHT, ROW_GAP = 42, 8 -- a 26 dropdown with 8 above and below
 local OTHERWISE_LABEL_WIDTH = 128
 
 local COLORS = Widgets.COLORS
@@ -135,7 +135,7 @@ local function Update()
 	local own = ns.CastSpellName(macro)
 	panel.otherwise.icon:SetTexture(C_Spell.GetSpellTexture(own) or macro.icon or ns.QUESTION_MARK_ICON)
 	panel.otherwise.text:SetText(GetColor("TITLE") .. own .. "|r")
-	Docked.SetRowPoint(panel, panel.add, y + ROW_HEIGHT + ROW_GAP + 4)
+	Docked.SetRowPoint(panel, panel.add, y + ROW_HEIGHT + ROW_GAP)
 	panel.add:SetEnabled(#conditionals < ns.CONDITIONALS_MAX_ROWS)
 	Docked.UpdateFooter(panel.footer, macro)
 end

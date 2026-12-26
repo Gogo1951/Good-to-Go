@@ -201,9 +201,9 @@ local function ReminderModeRow(settingKey, enabledKey, order)
 end
 
 --[[
-    Page order: the description, the Restocker's master switch, then the Gold Reserve, Reminders and window
-    sections, each laid out spacer, header, spacer, description, spacer, controls, all hidden while the switch is
-    off. The Inventory Report has its own page under this one in the tree (Options/Inventory-Report/Options-Inventory-Report.lua).
+    Page order: the description, the Restocker's master switch, then the Gold Reserve, Substitute Food,
+    Reminders and window sections, each laid out spacer, header, spacer, description, spacer, controls, all
+    hidden while the switch is off. The Inventory Report has its own page under this one in the tree (Options/Inventory-Report/Options-Inventory-Report.lua).
 
     The three reminders are peers under their header. The merchant and bank
     reminders each take a full-width switch with its How Much to Say row

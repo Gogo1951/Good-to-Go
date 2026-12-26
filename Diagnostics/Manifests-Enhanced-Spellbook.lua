@@ -1053,7 +1053,8 @@ local function PageFilterLines(lines)
 			'Spell Book shown %s, text "%s", filter %s, page %s of %s',
 			YesNo(page:IsVisible()),
 			Shown(page.filterText or ""),
-			tostring(page.groupFilter or "all"),
+			page.groupFilter == ns.SPELLBOOK_FILTER_NOT_ON_BARS and "Not on Your Bars"
+				or tostring(page.groupFilter or "all"),
 			tostring(strip and strip:GetCurrentPage()),
 			tostring(strip and strip:GetMaxPages())
 		)

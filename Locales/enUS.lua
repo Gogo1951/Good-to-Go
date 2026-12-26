@@ -71,6 +71,10 @@ L["LIST_MORE_SENTENCE"] = "And %d more."
 L["NAME_WITH_DETAIL_FORMAT"] = "%s (%s)"
 -- The decimal mark in a number the code prints, such as the Readiness Report's 2.5-minute choice.
 L["DECIMAL_SEPARATOR"] = "."
+-- Removes another character from the add-on, on the Inventory Report page and in Currency Replenish's menu; the confirm's %s is the character's name.
+L["REMOVE_CHARACTER"] = "Remove Character"
+L["REMOVE_CHARACTER_CONFIRM"] =
+	"Remove %s?\n\nTheir items, their gold, and their Restock List choice are cleared everywhere in Good to Go. Logging in on them adds them again."
 
 --------------------------------------------------------------------------------
 -- Pet Diets
@@ -135,7 +139,7 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "As a safety precaution, the Options Interface can
     Printed when a ready check starts, as a header plus up to three lines. Each
     line is a set of "Label: a, b, c" clauses joined by ". ", and every part of
     it is dropped when it has nothing to say -- a clean character prints nothing
-    at all, so there is no all-clear string here and must not be one.
+    at all. READINESS_ALL_CLEAR is only for a report the player asks for.
 
     The joins are keys of their own so a locale can use its own punctuation:
     READINESS_CLAUSE_FORMAT puts a clause's label before its items, the items
@@ -144,6 +148,9 @@ L["CHAT_OPTIONS_IN_COMBAT"] = "As a safety precaution, the Options Interface can
 ]]
 
 L["READINESS_TITLE"] = "Readiness Report"
+-- Under the title when the player asks for the report from the mini-map menu: nothing to fix, or buffs the game won't let add-ons read.
+L["READINESS_ALL_CLEAR"] = "Nothing to fix. You're ready."
+L["READINESS_AURAS_HIDDEN"] = "The game hides buffs from add-ons here, so the report can't check them."
 -- { clause label, its items }
 L["READINESS_CLAUSE_FORMAT"] = "%s %s"
 L["READINESS_CLAUSE_SEPARATOR"] = ". "
@@ -241,7 +248,6 @@ L["MINIMAP_IGNORE_LIST"] = "Ignore List"
 L["MINIMAP_IGNORE_LIST_NOTE"] = "Click an item to take it off the list."
 L["MENU_IGNORE"] = "Ignore"
 L["MENU_CLEAR_IGNORE"] = "Clear Ignore List"
-L["IGNORE_LIST_CLICK_HINT"] = "Click to take it off your Ignore List."
 
 --[[
     The orders inside the mini-map menu's Restocker block, while it's on: one
@@ -270,16 +276,23 @@ L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "Nothing is low or out."
     list. The Options row is always the menu's last.
 ]]
 L["MENU_RESTOCKER_DESCRIPTION"] = "Buys and banks the items on your list."
+-- The last row of the More Features flyout; the name is READINESS_TITLE's.
+L["MENU_PRINT_READINESS"] = "Print Readiness Report"
 L["MENU_OPTIONS"] = "GtG Options"
 
 -- Buff Duty's block in the menu while its close button has hidden it: the word on its right, and the note under it.
 L["MENU_BUFF_DUTY_PAUSED"] = "Paused"
 L["MENU_BUFF_DUTY_PAUSED_NOTE"] = "Paused until you join a group, log in again, reload, or click Toggle."
--- Buff Duty's block on a Paladin while Paladin is unticked under Classes.
-L["MENU_BUFF_DUTY_PALADIN_NOTE"] = "Off for Paladins. Tick Paladin under Classes in All Buff Duty Settings to show it."
+-- The same while its When to Show settings hide it here: the word, then the note for the reason. In CONTEXT, %s is Solo, Party, Raid or Battleground.
+L["MENU_BUFF_DUTY_HIDDEN"] = "Hidden"
+L["MENU_BUFF_DUTY_HIDDEN_CLASS"] = "Off for this class. Check it under Classes in All Buff Duty Settings."
+L["MENU_BUFF_DUTY_HIDDEN_CONTEXT"] = "Hidden here. %s is unchecked under When to Show in All Buff Duty Settings."
+L["MENU_BUFF_DUTY_HIDDEN_SOLO"] = "Hidden here. When you're solo, it shows only in instances."
+L["MENU_BUFF_DUTY_HIDDEN_PARTY"] = "Hidden here. In a party, it shows only in instances."
+L["MENU_BUFF_DUTY_HIDDEN_RAID"] = "Hidden here. In a raid, it shows only in instances."
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
-L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] = "When to Use and Refresh Under are on the window's Self-Buffs heading."
+L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] = "When to Offer and Refresh Under are on the window's Self-Buffs heading."
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -392,7 +405,7 @@ L["MENU_MORE"] = "%d more"
 --[[
     More Features, the row that opens the flyout of every feature without a
     block of its own, and its right side: how many of those are on and off,
-    side by side ("4 On, 3 Off"), so the On count can take its own color.
+    side by side ("3 Off | 4 On"), so the On count can take its own color.
 ]]
 L["MENU_MORE_FEATURES"] = "More Features"
 L["MENU_FEATURE_COUNT_ON"] = "%d On"
@@ -444,7 +457,7 @@ L["GROUP_CONTEXT_BATTLEGROUND_DESCRIPTION"] = "While you're inside a battlegroun
     text of its own. Each level value carries its own "when", since most
     dropdowns sit beside their toggle with no caption. Leveling means below
     the client's max level. OPTIONS_GROUPS_NONE shows in red under the
-    checkboxes while none is ticked.
+    checkboxes while none is checked.
 ]]
 L["OPTIONS_MODE_DESCRIPTION"] =
 	"Chooses the levels at which your Food macro offers %s. Pick any level, only while leveling, or only at max level. The checkboxes below choose which groups."
@@ -462,17 +475,16 @@ L["LEVEL_FILTER_MAX_LEVEL"] = "When at Max Level"
     The block Features/Inventory-Report/Inventory-Report-Tooltip.lua adds under an item's own tooltip
     lines. Its header is "Inventory Report … GtG": the title in gold, with
     ADDON_SHORT_NAME in gray at its right edge. Under it, one line per
-    character holding some, this one first: the name on the left (the client's own character
-    names, so no keys here), its counts at the right edge. "Total … 37" is the
+    character, this one first and set apart, then the others holding some: the name on the left (the client's
+    own character names, so no keys here), its counts at the right edge. "Total … 37" is the
     last line.
 
     Keep the counts short: they share a line with a name, and the tooltip is
     as wide as its longest line.
 ]]
 L["INVENTORY_REPORT_TITLE"] = "Inventory Report"
--- A character's bags, then its bank: "39 Bag, 1 Bank". Each count shows white and the words gray.
-L["INVENTORY_REPORT_COUNTS"] = "%s Bag, %s Bank"
--- The same row when only one of the two holds some; a place holding none is left out.
+-- A character's mail, bags and bank, three columns in that order. Each count shows white and the words gray.
+L["INVENTORY_REPORT_MAIL"] = "%s Mail"
 L["INVENTORY_REPORT_BAG"] = "%s Bag"
 L["INVENTORY_REPORT_BANK"] = "%s Bank"
 -- The last line's left, in white: every character on the realm added up, its count white at the right edge.
@@ -531,7 +543,7 @@ L["SWITCH_MACROS_CONFIRM_OFF"] =
 	"Turn off Consumable Macros? Your macros stop updating as your bags change, so a button may keep reaching for an item you've used up. This doesn't delete them. They stay on your action bars as they are now."
 L["SWITCH_INVENTORY_REPORT"] = "Enable Inventory Report"
 L["SWITCH_INVENTORY_REPORT_DESCRIPTION"] =
-	"Adds to an item's tooltip how many you have in your bags, in your bank, and on your other characters on this realm. Turn it off if another add-on already shows these counts."
+	"Adds to an item's tooltip how many you have in your bags, in your bank, in your mail, and on your other characters on this realm. Turn it off if another add-on already shows these counts."
 L["SWITCH_READINESS_REPORT"] = "Enable Readiness Report"
 L["SWITCH_READINESS_REPORT_DESCRIPTION"] =
 	"When a ready check starts, and when you enter a dungeon or raid, prints a private list of anything you still need to fix, like a missing buff, potion, or damaged gear. Says nothing when you're ready."
@@ -977,7 +989,7 @@ L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "This merchant doesn't sell %s.\n\nBuy
 L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "Buy"
 L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "Not Now"
 -- The popup's gray line under its two switches: where else they live.
-L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "Also under Options > Restocker"
+L["RESTOCKER_SUBSTITUTE_FOOD_ALSO_IN_OPTIONS"] = "Also under Options > AddOns > Good to Go > Restocker."
 
 --[[
     Ammo Check: arrows on the Restock List with a gun equipped, or bullets with
@@ -994,7 +1006,8 @@ L["RESTOCKER_AMMO_CHECK_SWITCH"] = "Switch"
 L["RESTOCKER_AMMO_CHECK_KEEP_ARROWS"] = "Keep Arrows"
 L["RESTOCKER_AMMO_CHECK_KEEP_BULLETS"] = "Keep Bullets"
 L["RESTOCKER_AMMO_CHECK_BUYS_HERE"] = "Switching buys %s here."
-L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] = "This merchant doesn't sell them.\n\nThe next one that does will."
+L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] =
+	"This merchant doesn't sell them. Switching buys them from the next one that does."
 L["RESTOCKER_AMMO_CHECK_BANK"] = "Switching stores your %s in the bank and takes out %s."
 L["RESTOCKER_AMMO_CHECK_LATER"] = "Your next bank visit stores your %s."
 
@@ -1013,7 +1026,7 @@ L["OPTIONS_RESTOCKER_MODE_VERBOSE"] = "Verbose"
 
 L["OPTIONS_RESTOCKER_REMIND_SOUND"] = "Play Sound"
 L["OPTIONS_RESTOCKER_REMIND_SOUND_DESCRIPTION"] = "Plays an alert alongside the reminder, for when chat is busy."
-L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "Plays this sound now, whether or not the sound is turned on."
+L["OPTIONS_SOUND_PREVIEW_DESCRIPTION"] = "Play this sound now, whether or not the sound is turned on."
 
 L["OPTIONS_RESTOCKER_WINDOW_HEADER"] = "Restock List Window"
 L["OPTIONS_RESTOCKER_WINDOW_DESCRIPTION"] = "Choose when your Restock List opens on its own."
@@ -1026,33 +1039,25 @@ L["RESTOCKER_RESET_STAPLES_POSITION"] = "Staples Position"
     description. Its switch is SWITCH_INVENTORY_REPORT, under Features.
 ]]
 L["OPTIONS_INVENTORY_REPORT_SECTION_DESCRIPTION"] =
-	"Shows how many of an item you own, across your characters on this realm, in its tooltip."
--- The other characters the Inventory Report remembers, each with a remove icon. In the confirm, %s is the character's name.
+	"Shows how many of an item you own, across your characters on this realm, in its tooltip. Log in on a character to add their bags. Open their bank and mailbox once to add those."
+-- The other characters the Inventory Report remembers, each with a remove icon (REMOVE_CHARACTER).
 L["INVENTORY_REPORT_RECORDED_CHARACTERS_HEADER"] = "Recorded Characters"
-L["INVENTORY_REPORT_FORGET_CHARACTER"] = "Forget"
-L["INVENTORY_REPORT_FORGET_CHARACTER_CONFIRM"] =
-	"Forget %s? Their bags and bank leave every item tooltip, and their Restock List choice is cleared. Logging in on them records them again."
 
 -- Readiness Report
 L["TAB_READINESS_REPORT"] = "Readiness Report"
-L["TAB_CURRENCY_REPLENISH"] = "Currency Replenish"
 --[[
     Says what the report does AND that it stays quiet, because the quiet is the
     feature: a player who turns this on and sees nothing for three pulls has to
     know that is the report working rather than the report broken.
 ]]
 L["OPTIONS_READINESS_DESCRIPTION"] =
-	"When a ready check starts, prints a private list of what still needs fixing, and says nothing at all when you are ready."
+	"When a ready check starts, and when you enter a dungeon or raid, prints a private list of what still needs fixing, and says nothing at all when you are ready."
 
 --[[
-    The reset button under the master toggle. It needs a control of its own
+    The reset button at the foot of the page. It needs a control of its own
     because these settings are account-wide: the stock Reset Profile reaches
     only the active profile, so nothing else on any panel can return them to
     their defaults.
-
-    The confirm names the one consequence a player would not otherwise predict.
-    Off is what the report ships as, so resetting switches it back off, and a
-    page that emptied itself with no warning would read as a bug.
 ]]
 L["OPTIONS_READINESS_RESET"] = "Reset Readiness Report Settings"
 L["OPTIONS_READINESS_RESET_DESCRIPTION"] = "Returns every checkbox and both thresholds on this page to their defaults."
@@ -1156,10 +1161,10 @@ L["OPTIONS_RANK_WATCH_DESCRIPTION"] =
 	"Watches your group for spells cast at a lower rank than the caster could have, and lets them know a higher rank is waiting at their trainer. A rank the game lowers on its own, like a buff on a low-level player, is never reported."
 --[[
     Printed at login, and when the switch is turned on, while the standalone add-on runs; also shown on the
-    panel. %s is the standalone add-on's title.
+    panel. Both %s are the standalone add-on's title.
 ]]
 L["RANK_WATCH_STANDALONE"] =
-	"%s is still running, so Good to Go's Rank Watch stays quiet to keep your group from hearing about every low rank twice. Good to Go has turned that add-on off and its own Rank Watch on; reload to let Good to Go's Rank Watch take over."
+	"%s does the same job as Rank Watch, so Good to Go turned it off. Reload to switch over; until then, only %s whispers."
 
 -- A rank's number, where the client hasn't loaded the spell's own rank text yet.
 L["RANK_WATCH_RANK"] = "Rank %d"
@@ -1355,15 +1360,15 @@ L["RESTOCKER_TOWN_REMINDER"] = "Remember to restock while you're in town! %s"
 
     TRANSLATORS: the counts are of Restock List rows ("items"), each short by
     anything from one to a full stack. In SHORT_BUY the first %d is the short
-    rows and the second the ones with Buy on. With none to buy, the rest come
-    from the bank. SHORT_ITEMS_TITLE titles the line's hover, which lists
+    rows and the second the ones with Buy on. With none to buy, Buy is off
+    for them all. SHORT_ITEMS_TITLE titles the line's hover, which lists
     every short item with SHORT_ITEMS_COUNT, { have, keep }, then MENU_MORE
     when the list is longer than it shows.
 ]]
 L["RESTOCKER_SHORT_BUY"] = "Short on %d items, %d to buy."
 L["RESTOCKER_SHORT_ONE_BUY"] = "Short on 1 item, 1 to buy."
-L["RESTOCKER_SHORT_NONE_TO_BUY"] = "Short on %d items. Take them from your bank."
-L["RESTOCKER_SHORT_ONE_NONE_TO_BUY"] = "Short on 1 item. Take it from your bank."
+L["RESTOCKER_SHORT_NONE_TO_BUY"] = "Short on %d items. Buy is off for them."
+L["RESTOCKER_SHORT_ONE_NONE_TO_BUY"] = "Short on 1 item. Buy is off for it."
 L["RESTOCKER_SHORT_ITEMS_TITLE"] = "Short Items"
 L["RESTOCKER_SHORT_ITEMS_COUNT"] = "%d/%d"
 
@@ -1755,6 +1760,8 @@ L["RESTOCKER_EMPTY_TITLE"] = "Nothing on This List Yet"
 L["RESTOCKER_EMPTY_BODY"] =
 	"Pick staples like food, water, or class reagents, or add anything from your bags with the menu above. Items on this list are automatically kept stocked or deposited into your bank, keeping your bags clean."
 L["RESTOCKER_EMPTY_DROP_HINT"] = "Dropping an item anywhere on this window adds it too."
+-- Under it while another Restock List has items. List is the picker's own label (RESTOCKER_PROFILE_LABEL), at the window's foot.
+L["RESTOCKER_EMPTY_OTHER_LIST"] = "Already have a list on another character? Pick it under List below."
 L["RESTOCKER_NO_MATCH_FILTER"] = "Nothing on this list matches your filter."
 L["RESTOCKER_NO_MATCH_GROUP"] = "Nothing left in this category."
 
@@ -1932,7 +1939,7 @@ L["BUFF_DUTY_ASK_TARGET_MESSAGE_DESCRIPTION"] =
 L["BUFF_DUTY_ASK_TARGET_TOKENS"] = "Tokens: %s their name, %s the buffs"
 L["BUFF_DUTY_ASK_OTHERS"] = "Ask for Buffs"
 L["BUFF_DUTY_ASK_OTHERS_DESCRIPTION"] =
-	"Adds an Ask for Buffs row to the window. It shows the raid buffs your group needs and how many players need each. Left-Click one to ask your group for it, or Right-Click to whisper the players who can cast it."
+	"Adds an Ask for Buffs row to the window. It shows the raid buffs your group needs and how many players need each. Left-Click one to see who's missing it and ask for it, or Right-Click to whisper the players who can cast it."
 --[[
     The whispered ask's composer, under Ask for Buffs.
     TRANSLATORS: keep {names} and {spell} exactly as written; they are the tokens players type into the whisper.
@@ -1998,8 +2005,8 @@ L["BUFF_DUTY_SELF_REFRESH_MISSING"] = "When Missing"
 ]]
 L["BUFF_DUTY_ROW_ELIXIRS"] = "Flasks & Elixirs"
 L["BUFF_DUTY_ROW_OTHER"] = "Other Buffs"
--- Each category's page opens with When to Use, a dropdown of when the window shows that category.
-L["BUFF_DUTY_ROW_WHEN"] = "When to Use"
+-- Each category's page opens with When to Offer, a dropdown of when the window shows that category.
+L["BUFF_DUTY_ROW_WHEN"] = "When to Offer"
 L["BUFF_DUTY_ROW_WHEN_DESCRIPTION"] =
 	"Sets when the window shows these buffs. Pick always, in any party or raid, or only in a raid."
 L["BUFF_DUTY_ROW_WHEN_ALWAYS"] = "Always"
@@ -2092,11 +2099,11 @@ L["BUFF_DUTY_MENU_OPACITY_PERCENT"] = "%d%%"
 L["BUFF_DUTY_MENU_FONT"] = "Font"
 L["BUFF_DUTY_MENU_FONT_DEFAULT"] = "Game Default"
 L["BUFF_DUTY_MENU_FONT_SIZE"] = "Font Size"
--- The Options menu's switch for the window's Use Buff Duty Macro row (BUFF_DUTY_KEY_ROW).
+-- The Options menu's switch for the window's Put Buff Duty on Your Bars row (BUFF_DUTY_KEY_ROW).
 L["BUFF_DUTY_MENU_MACRO_REMINDER"] = "Show Macro Reminder"
 --[[
     The window's category menus, each opened by its category line's arrow:
-    When to Use (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
+    When to Offer (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
     the category uses, each On or Off. The Options menu's Show in Window lists
     every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
@@ -2111,7 +2118,7 @@ L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"] = "Shows these buffs once they wear off, or 
 L["BUFF_DUTY_MENU_SHOW_MISSING_INVENTORY"] = "Show Missing Inventory"
 L["BUFF_DUTY_ROW_OUT_DESCRIPTION"] =
 	'Shows "Missing Inventory!" in the window when the buff isn\'t on you and nothing in your bags gives it.'
--- A category's menu: the group over When to Use and Refresh Under, then the group over Use with Cast Next Buff and Show Missing Inventory.
+-- A category's menu: the group over When to Offer and Refresh Under, then the group over Use with Cast Next Buff and Show Missing Inventory.
 L["BUFF_DUTY_MENU_TIMING"] = "Timing"
 L["BUFF_DUTY_MENU_EXTRAS"] = "Extras"
 L["BUFF_DUTY_MENU_IN_YOUR_BAGS"] = "In Your Bags"
@@ -2159,7 +2166,7 @@ L["BUFF_DUTY_CLOSED"] =
 L["BUFF_KEY"] = "Cast Next Buff"
 -- %s is a player's name.
 L["BUFF_KEY_WAITING"] = "Waiting for %s to come into range."
-L["BUFF_KEY_DONE"] = "Everyone's buffed. Good to go!"
+L["BUFF_KEY_DONE"] = "Everyone's buffed. Good to Go!"
 --[[
     Shown when a press's cast fails for line of sight or range, and the key moves that player to
     the end of its list. %s is a player's name. MOVING_ON follows after a space, naming who the
@@ -2175,7 +2182,7 @@ L["BUFF_KEY_OFF"] = "Buff Duty is off."
     The Buff Duty window's row above Options, shown until the Cast Next Buff key (BUFF_KEY) has a key or the Buff
     Duty macro is on a bar; a click picks the macro up to put on a bar. One row that never wraps.
 ]]
-L["BUFF_DUTY_KEY_ROW"] = "Use Buff Duty Macro"
+L["BUFF_DUTY_KEY_ROW"] = "Put Buff Duty on Your Bars"
 -- Printed when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
 L["BUFF_KEY_MACRO_SLOTS_FULL"] =
 	"Couldn't make the %s macro because your General macros are full. Delete one you no longer use, then click again."
@@ -2356,7 +2363,7 @@ L["CAST_SEQUENCE_END"] = "After the Last Step"
 L["CAST_SEQUENCE_END_LOOP"] = "Start Over"
 L["CAST_SEQUENCE_END_STOP"] = "Stop"
 L["CAST_SEQUENCE_RESET"] = "Start Over When"
-L["CAST_SEQUENCE_RESET_NEVER"] = "Never"
+L["CAST_SEQUENCE_RESET_NEVER"] = "Off"
 L["CAST_SEQUENCE_RESET_TARGET"] = "Target Changes"
 L["CAST_SEQUENCE_RESET_COMBAT"] = "Combat Ends"
 L["CAST_SEQUENCE_RESET_SHIFT"] = "Shift Held"
@@ -2367,7 +2374,7 @@ L["CAST_SEQUENCE_RESET_SECONDS_OFF"] = "Off"
 -- TRANSLATORS: the Seconds Idle row's value, the seconds it waits ("5 Seconds").
 L["CAST_SEQUENCE_RESET_SECONDS_VALUE"] = "%d Seconds"
 L["CAST_SEQUENCE_STOP_NO_RESET"] =
-	"Stops for good. With nothing to start it over, the sequence stays on NULL until the macro changes or you reload your UI. Pick a reset under Start Over When."
+	"Stops for good. After the last step, this macro does nothing until you change it or reload. To start it over, pick something under Start Over When or Seconds Idle."
 L["CAST_SEQUENCE_PET_BLOCKED"] =
 	"Waits while Cast If Summoned casts %s, which writes a cast line of its own. Turn that off to use the sequence."
 L["CAST_SEQUENCE_SLOT_DESCRIPTION"] =
@@ -2462,12 +2469,22 @@ L["TOOLTIP_KEY_CLICK_DRAG"] = "Click or Drag"
 L["TOOLTIP_ACTION_PLACE_ON_BAR"] = "Place on Your Action Bars"
 L["TOOLTIP_KEY_RIGHT_CLICK"] = "Right-Click"
 L["TOOLTIP_ACTION_MACRO_OPTIONS"] = "Macro Options"
+-- A consumable's tile: what its right-click opens, then that menu's first row, %s its options page's name ("Bandages Settings").
+L["TOOLTIP_ACTION_CONSUMABLE_SETTINGS"] = "Settings and Ignore List"
+L["MENU_CONSUMABLE_SETTINGS"] = "%s Settings"
 L["TOOLTIP_KEY_MIDDLE_CLICK"] = "Middle-Click"
 L["TOOLTIP_ACTION_RESET_OPTIONS"] = "Reset Macro Options"
 -- TRANSLATORS: the category menu's last action; %d and %s as in MENU_CATEGORY_TITLE ("Reset All 6 Heals").
 L["TOOLTIP_ACTION_RESET_CATEGORY"] = "Reset All %d %s"
 L["CHAT_MACRO_OPTIONS_RESET"] = "%s is back to its default options."
 L["CHAT_CATEGORY_OPTIONS_RESET"] = "Every macro in %s is back to its default options."
+-- The question before a reset, then one of the notes under it; a macro with neither resets without asking.
+L["POPUP_RESET_MACRO"] = "Reset the options on %s's macro?"
+L["POPUP_RESET_MACRO_BOTH"] = "Its Conditionals and Cast Sequence are cleared too."
+L["POPUP_RESET_MACRO_CONDITIONALS"] = "Its Conditionals are cleared too."
+L["POPUP_RESET_MACRO_SEQUENCE"] = "Its Cast Sequence is cleared too."
+L["POPUP_RESET_CATEGORY"] = "Reset the options on every macro in %s?"
+L["POPUP_RESET_CATEGORY_NOTE"] = "Their Conditionals and Cast Sequences are cleared too."
 
 -- TRANSLATORS: %s is a spell's name, the gold title of its macro's part of a tile's tooltip, "GtG" on its right ("Immolate Macro").
 L["TOOLTIP_MACRO_HEADING"] = "%s Macro"
@@ -2484,6 +2501,8 @@ L["PAGE_NO_MATCHES"] = "No macros match. Clear the filter box or pick %s."
 L["PAGE_FILTER"] = "Filter Spells"
 L["FILTER_ALL_SCHOOLS"] = "All Schools"
 L["FILTER_ALL_CATEGORIES"] = "All Categories"
+-- The filter's choice of the macros that glow, short for TOOLTIP_NOT_ON_BARS.
+L["FILTER_NOT_ON_BARS"] = "Not on Your Bars"
 L["PAGE_MACRO_SLOTS"] = "Macro Slots"
 L["TOOLTIP_MACRO_SLOTS"] =
 	"Each macro you place takes a macro slot. Character slots belong to this character and fill first. General slots are shared by every character on your account."
@@ -2567,7 +2586,7 @@ L["WHATS_NEXT_TOOLTIP_HOW_RUNE"] = "Engrave its rune to learn it."
 L["WHATS_NEXT_TOOLTIP_NEEDS"] = "Learn %s first."
 -- TRANSLATORS: %s is a spell's name, the gold title over the list of its ranks, "GtG" on its right ("Immolate Ranks").
 L["WHATS_NEXT_TOOLTIP_RANKS"] = "%s Ranks"
-L["TOOLTIP_KEY_SHIFT_CLICK"] = "Shift + Click"
+L["TOOLTIP_KEY_SHIFT_CLICK"] = "Shift + Left-Click"
 L["TOOLTIP_ACTION_LINK_IN_CHAT"] = "Link in Chat"
 
 -- What's Next? Tab: the sort dropdown and the settings menu
@@ -2720,10 +2739,9 @@ L["CURRENCY_REPLENISH_RECORDED_AGO"] = "Recorded %s ago"
 -- A gray note atop the bank character's Target Amount list, which holds only Off.
 L["CURRENCY_REPLENISH_BANK_NOTE"] = "Your bank sends the gold, so it's never topped up."
 
--- The Target Amount list's last row, its popup (%s is the character's name), and the Skip Top-Ups Under 1g switch (%s is 1 gold with its coin icon).
+-- The Target Amount list's last row, its popup (%s is the character's name; it takes whole gold, and an empty box means Off), and the Skip Top-Ups Under 1g switch (%s is 1 gold with its coin icon).
 L["CURRENCY_REPLENISH_OTHER_AMOUNT"] = "Other Amount"
-L["CURRENCY_REPLENISH_REMOVE_CHARACTER"] = "Remove Character"
-L["CURRENCY_REPLENISH_KEEPS_FOR"] = "Target Amount for %s"
+L["CURRENCY_REPLENISH_KEEPS_FOR"] = "Target Amount for %s, in gold\n\nLeave it empty to turn it off."
 L["CURRENCY_REPLENISH_SKIP_SMALL"] = "Skip Top-Ups Under %s"
 L["CURRENCY_REPLENISH_SKIP_SMALL_DESCRIPTION"] =
 	"Replenish leaves out a character short by less than %s, which isn't worth a mail."
@@ -2738,6 +2756,8 @@ L["CURRENCY_REPLENISH_REASON_AT_KEEPS"] = "At or under your Target Amount of %s.
 L["CURRENCY_REPLENISH_REASON_FULL"] = "Everyone is full."
 -- In place of "Everyone is full." while this character is the only one recorded.
 L["CURRENCY_REPLENISH_REASON_ALONE"] = "Log in on your other characters to add them here."
+-- In place of "Everyone is full." while every other character's Target Amount is Off.
+L["CURRENCY_REPLENISH_REASON_NO_TARGETS"] = "Set someone's Target Amount first."
 L["CURRENCY_REPLENISH_REASON_NO_GOLD"] = "Not enough gold."
 
 -- Chat after a send. %s is gold and %s a character, except where %d counts characters. OUT_OF_GOLD's %s is a list of SHORT_BY lines.
@@ -2750,7 +2770,8 @@ L["CURRENCY_REPLENISH_STOPPED_FAILED"] = "Stopped at %s. The mail didn't go thro
 L["CURRENCY_REPLENISH_STOPPED_MAILBOX"] = "Stopped at %s. The mailbox closed."
 L["CURRENCY_REPLENISH_STOPPED_GOLD"] = "Stopped at %s. Not enough gold for the mail."
 
--- The feature's switch, and the description at the top of its options page.
+-- Its options page's name, the feature's switch, and the description at the top of that page.
+L["TAB_CURRENCY_REPLENISH"] = "Currency Replenish"
 L["SWITCH_CURRENCY_REPLENISH"] = "Enable Currency Replenish"
 L["SWITCH_CURRENCY_REPLENISH_DESCRIPTION"] =
 	"Adds a coins tab to the mailbox. Your characters mail your bank character the gold over what they keep, and the bank mails them back up to it. Off removes the tab; your bank and Target Amounts stay saved."

@@ -177,7 +177,7 @@ end
 
 -- "Opt Out", "opt out", " OPT OUT ", never "opt out please".
 local function SaysOptOut(text)
-	return text:match("^%s*(.-)%s*$"):lower() == OPT_OUT_WORDS
+	return ns.LowerLatin(ns.TrimText(text)) == OPT_OUT_WORDS
 end
 
 local function OnChatMsgWhisper(text, sender, ...)

@@ -57,19 +57,21 @@ local function Settings()
 end
 
 -- A caption beside its dropdown. The tree's pane is narrower than the panel: its own caption and control widths.
-local function TreeRow(order, caption, control)
+local function TreeRow(order, hidden, caption, control)
 	control.name = ""
 	control.width = Kit.TREE_CONTROL_WIDTH
-	return Kit.Row(order, nil, { Kit.Label(caption, nil, Kit.TREE_LABEL_WIDTH, control.desc), control })
+	return Kit.Row(order, hidden, { Kit.Label(caption, nil, Kit.TREE_LABEL_WIDTH, control.desc), control })
 end
 
 --[[
-    A type's own Show in Buff Duty, When to Use, Show and Use with Cast Next
+    A type's own Show in Buff Duty, When to Offer, Show and Use with Cast Next
     Buff, as its menu in the window has them, keyed by `prefix`, a spacer
     between each as a category's page has them (ns.AddBuffDutyRowControls).
-    Takes the orders `order` to `order` + 0.4.
+    `hidden` is true while the type's Show in Buff Duty is off: everything under
+    that switch hides, here and in the type's spells, so the page shows only
+    what does something. Takes the orders `order` to `order` + 0.4.
 ]]
-local function AddTypeControls(args, prefix, row, order)
+local function AddTypeControls(args, prefix, row, order, hidden)
 	local BuffDuty = ns.BuffDuty
 	args[prefix .. "rowOn"] = {
 		type = "toggle",
@@ -85,12 +87,12 @@ local function AddTypeControls(args, prefix, row, order)
 			ns.RefreshBuffDuty()
 		end,
 	}
-	args[prefix .. "spaceRowOn"] = Kit.Spacer(order + 0.05)
+	args[prefix .. "spaceRowOn"] = Kit.Spacer(order + 0.05, hidden)
 	local values = {}
 	for _, value in ipairs(Data.BUFF_DUTY_ROW_WHEN_ORDER) do
 		values[value] = L["BUFF_DUTY_ROW_WHEN_" .. value]
 	end
-	args[prefix .. "rowWhen"] = TreeRow(order + 0.1, L["BUFF_DUTY_ROW_WHEN"], {
+	args[prefix .. "rowWhen"] = TreeRow(order + 0.1, hidden, L["BUFF_DUTY_ROW_WHEN"], {
 		type = "select",
 		desc = L["BUFF_DUTY_ROW_WHEN_DESCRIPTION"],
 		values = values,
@@ -103,8 +105,8 @@ local function AddTypeControls(args, prefix, row, order)
 			ns.RefreshBuffDuty()
 		end,
 	})
-	args[prefix .. "spaceRowWhen"] = Kit.Spacer(order + 0.12)
-	args[prefix .. "rowShow"] = TreeRow(order + 0.2, L["BUFF_DUTY_REFRESH"], {
+	args[prefix .. "spaceRowWhen"] = Kit.Spacer(order + 0.12, hidden)
+	args[prefix .. "rowShow"] = TreeRow(order + 0.2, hidden, L["BUFF_DUTY_REFRESH"], {
 		type = "select",
 		desc = L["BUFF_DUTY_ROW_SHOW_DESCRIPTION"],
 		values = ns.BuffDutyRefreshValues(Data.BUFF_DUTY_ROW_SHOW_CHOICES),
@@ -117,13 +119,14 @@ local function AddTypeControls(args, prefix, row, order)
 			ns.RefreshBuffDuty()
 		end,
 	})
-	args[prefix .. "spaceRowShow"] = Kit.Spacer(order + 0.25)
+	args[prefix .. "spaceRowShow"] = Kit.Spacer(order + 0.25, hidden)
 	args[prefix .. "rowKey"] = {
 		type = "toggle",
 		name = L["BUFF_DUTY_ROW_KEY"]:format(L["BUFF_KEY"]),
 		desc = L["BUFF_DUTY_ROW_KEY_DESCRIPTION"]:format(L["BUFF_KEY"]),
 		width = "full",
 		order = order + 0.3,
+		hidden = hidden,
 		get = function()
 			return Settings().rowKey[row] ~= false
 		end,
@@ -137,7 +140,7 @@ end
 local PICK_NONE = "NONE"
 
 -- A pick-one family (the druid forms) as one dropdown: None, then each of them.
-local function AddPickRow(args, prefix, picks, order)
+local function AddPickRow(args, prefix, picks, order, hidden)
 	local family = picks[1].pickOne
 	local values, sorting = { [PICK_NONE] = L["BUFF_DUTY_MENU_PICK_NONE"] }, { PICK_NONE }
 	local byValue = {}
@@ -148,7 +151,7 @@ local function AddPickRow(args, prefix, picks, order)
 		sorting[#sorting + 1] = value
 		byValue[value] = entry.key
 	end
-	args[prefix .. "pick"] = TreeRow(order, L["BUFF_DUTY_SELF_FORM_PICK"], {
+	args[prefix .. "pick"] = TreeRow(order, hidden, L["BUFF_DUTY_SELF_FORM_PICK"], {
 		type = "select",
 		desc = L["BUFF_DUTY_SELF_FORM_PICK_DESCRIPTION"],
 		values = values,
@@ -224,20 +227,24 @@ function ns.BuildBuffDutySelfBuffsOptions()
 			end
 			page.args[prefix .. "header"] = Kit.Header(selfType.name, entryOrder - 0.45)
 			page.args[prefix .. "spaceHeader"] = Kit.Spacer(entryOrder - 0.42)
-			AddTypeControls(page.args, prefix, ns.BuffDuty.SelfTypeRow(selfType.id, category.id), entryOrder - 0.4)
-			page.args[prefix .. "spaceControls"] = Kit.Spacer(entryOrder - 0.05)
+			local row = ns.BuffDuty.SelfTypeRow(selfType.id, category.id)
+			local function Hidden()
+				return not ns.BuffDuty.RowOn(row)
+			end
+			AddTypeControls(page.args, prefix, row, entryOrder - 0.4, Hidden)
+			page.args[prefix .. "spaceControls"] = Kit.Spacer(entryOrder - 0.05, Hidden)
 			local picks, toggles = {}, {}
 			for _, entry in ipairs(ns.SortedEntries(selfType.entries)) do
 				table.insert(entry.pickOne and picks or toggles, entry)
 			end
 			if picks[1] then
-				AddPickRow(page.args, prefix, picks, entryOrder)
+				AddPickRow(page.args, prefix, picks, entryOrder, Hidden)
 				entryOrder = entryOrder + 1
 			end
 			for index, entry in ipairs(toggles) do
 				-- A blank line between rows, so each checkbox has room around it.
 				if index > 1 or picks[1] then
-					page.args["space" .. entry.key] = Kit.Spacer(entryOrder - 0.25)
+					page.args["space" .. entry.key] = Kit.Spacer(entryOrder - 0.25, Hidden)
 				end
 				ns.DefineSpellToggleRow(
 					page.args,
@@ -252,6 +259,7 @@ function ns.BuildBuffDutySelfBuffsOptions()
 							ns.BuffDuty.SetSelfItemOn(entry.key, value)
 							ns.RefreshBuffDuty()
 						end,
+						hidden = Hidden,
 					}
 				)
 				entryOrder = entryOrder + 1

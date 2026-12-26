@@ -18,7 +18,7 @@ local INNER_WIDTH = ns.DockedPanel.INNER_WIDTH
 local ROW_HEIGHT, ROW_GAP = UI.ROW_HEIGHT, UI.ROW_GAP
 local SLOT_ICON, TEXTURE_ARROW = Widgets.SLOT_ICON, UI.TEXTURE_ARROW
 local DROPDOWN_MIN_WIDTH = 64
-local SLOT_HEIGHT = 28 -- as tall as the dropdowns beside it
+local SLOT_HEIGHT = Widgets.FIELD_HEIGHT -- as tall as the dropdowns beside it
 
 local COLORS = Widgets.COLORS
 local ROW_FILL, ROW_EDGE = COLORS.ROW_FILL, COLORS.ROW_EDGE
@@ -132,6 +132,7 @@ local function CreateDropdown(row, place)
 	local dropdown = Kit.CreateDropdownField(row, DROPDOWN_MIN_WIDTH, function()
 		return ConditionEntries(row.index, place)
 	end)
+	dropdown:SetHeight(Widgets.FIELD_HEIGHT)
 	dropdown:HookScript("OnClick", HideTooltip)
 	dropdown:SetScript("OnEnter", function(self)
 		local macro, conditional = RowAt(row.index)

@@ -1,14 +1,13 @@
 local _, ns = ...
 local L = ns.L
 local GetColor = ns.GetColor
-local CountPartialStacks = ns.CountRestockPartialStacks
-local ConsolidateOne = ns.ConsolidateRestockStacks
 local MAX_STUCK_STEPS = ns.RESTOCK_MAX_STUCK_STEPS
 
 --[[
     Restocker-Bank-Visit -- the bank restock run itself: one stash or pull per
     tick, the watchdogs that end it, the tidy phase once every item is at
-    target, and the OnUpdate timer that paces the moves to the connection.
+    target or the run is stuck, and the OnUpdate timer that paces the moves to
+    the connection.
     What the run knows about the bags and bank, and the bank window's open and
     close, are Restocker-Bank-State.lua.
 ]]
@@ -144,12 +143,20 @@ local function FinishRestocking(message)
 	end
 end
 
---[[
-    The bank window closing, from outside this file. The run is abandoned rather
-    than finished, so it says nothing: the closing handler reports the shortfall.
-]]
+-- Ends the run from outside this file: abandoned rather than finished, so it says nothing.
 function ns.StopBankRestock()
 	FinishRestocking(nil)
+end
+
+--[[
+    The bank window closing. A run still going never reached the end of its tidy, so the
+    bags are tidied without the bank; stacks left in pieces in the bank wait for the next
+    visit's tidy. The closing handler reports the shortfall.
+]]
+function ns.CloseBankRestock()
+	local list = currentlyRestocking and restockState.currentList or nil
+	FinishRestocking(nil)
+	ns.StartRestockBagTidy(list)
 end
 
 --[[
@@ -226,8 +233,8 @@ local function RunRestockLogic()
 
 	local remaining = state:RemainingWork()
 
-	if remaining > 0 then
-		state.consolidating = false -- still moving; tidy phase (below) hasn't started
+	if remaining > 0 and not state.gaveUp then
+		state.tidy = nil -- still moving; tidy phase (below) hasn't started
 
 		--[[
 		    Watchdog. We normally get here with locks already settled (OnBankRestockUpdate gates on
@@ -237,15 +244,17 @@ local function RunRestockLogic()
 		    changed rather than stalled: the bank's contents arriving a beat late, or a whole
 		    stack overshooting into stash work. Retry a few times to absorb
 		    transient races, then give up with a clear message. With it the run neither spins
-		    forever on a move that never lands nor reports success while still short.
+		    forever on a move that never lands nor reports success while still short. Giving up
+		    ends the moves, not the run: what did move still gets its tidy phase.
 		]]
 		if remaining ~= state.lastRemainingWork then
 			state.stuckSteps = 0
 		else
 			state.stuckSteps = state.stuckSteps + 1
 			if state.stuckSteps >= MAX_STUCK_STEPS then
-				FinishRestocking(state:StuckMessage())
-				return true
+				state.gaveUp = true
+				ns:PrintMessage(state:StuckMessage())
+				return false
 			end
 		end
 		state.lastRemainingWork = remaining
@@ -276,40 +285,20 @@ local function RunRestockLogic()
 	end
 
 	--[[
-	    All items are at target. TIDY PHASE (best-effort): merge the partial stacks that
-	    free-slot-first placement and exact splits leave behind, in the bags and then the bank. This can never leave an item short (totals are
-	    already correct) -- the worst case is that a merge doesn't take and we simply stop.
+	    All items are at target, or the watchdog gave up on the rest. TIDY PHASE (best-effort):
+	    merge the partial stacks that free-slot-first placement and exact splits leave behind,
+	    in the bags and then the bank. A merge changes no totals, so this can never leave an
+	    item short -- the worst case is that one doesn't take and its stacks stay apart, which
+	    is still a normal "Finished", not a problem to report.
 	]]
 	-- Tidies every item on the list, whatever its Take and Store settings: the maintainer's choice.
-	if not state.consolidating then
-		state.consolidating = true -- entering tidy phase; start its watchdog fresh
-		state.lastStackCount = math.huge
-		state.tidySteps = 0
-	end
-
-	--[[
-	    Tidy watchdog: each successful merge leaves one fewer partial stack, so the partial
-	    stack count strictly drops while we're making progress. If it stops dropping (fully
-	    consolidated, or a merge got bounced), finish cleanly -- restocking already succeeded,
-	    so this is a normal "Finished", not a problem to report.
-	]]
-	local stacks = CountPartialStacks(state.playerInventory, state.bankInventory)
-	if stacks < state.lastStackCount then
-		state.tidySteps = 0
-	else
-		state.tidySteps = state.tidySteps + 1
-		if state.tidySteps >= MAX_STUCK_STEPS then
-			FinishRestocking(CompletionMessage())
-			return true
-		end
-	end
-	state.lastStackCount = stacks
-
-	if ConsolidateOne(state.playerInventory) or ConsolidateOne(state.bankInventory) then
+	state.tidy = state.tidy or ns.NewRestockTidy()
+	if ns.StepRestockTidy(state.tidy, { state.playerInventory, state.bankInventory }) then
 		return false -- merged a pair; re-scan next tick and keep tidying
 	end
 
-	FinishRestocking(CompletionMessage())
+	-- A run that gave up has already said why.
+	FinishRestocking(not state.gaveUp and CompletionMessage() or nil)
 	return true
 end
 
@@ -410,6 +399,7 @@ function ns.RestartBankRestock()
 	end
 	currentlyRestocking = true
 	updateInterval = ComputeUpdateInterval()
+	ns.StopRestockBagTidy()
 	restockCoroutine = coroutine.create(RunRestockCoroutine)
 	restockUpdateFrame:Show()
 end

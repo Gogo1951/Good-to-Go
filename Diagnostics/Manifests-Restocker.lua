@@ -87,6 +87,26 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 			return type(NUM_REAGENTBAG_SLOTS) == "number" and NUM_REAGENTBAG_SLOTS > 0
 		end,
 	},
+	-- The Inventory Report counts the inbox, and what a mail to an alt carries (Inventory-Report-Recording.lua).
+	{
+		"GetInboxItem",
+		function()
+			return type(GetInboxItem) == "function"
+		end,
+	},
+	{
+		"GetSendMailItem",
+		function()
+			return type(GetSendMailItem) == "function"
+		end,
+	},
+	-- A mail's recipient is matched to a recorded character in any case with it, by ns.LowerLatin without (Inventory-Report-Recording.lua).
+	{
+		"strcmputf8i (guarded)",
+		function()
+			return type(strcmputf8i) == "function"
+		end,
+	},
 	-- The Inventory Report's Example picks a consumable from the bags (Inventory-Report-Tooltip.lua).
 	{
 		"C_Container.GetContainerItemID",
@@ -353,6 +373,91 @@ local function RowsDueUpgrade(list, level)
 	return due
 end
 
+--[[
+    The Ammo Check (Restocker-Ammo-Check.lua): the ranged weapon worn and what
+    it fires, the list's ammo a merchant, bank or guild bank run passes over
+    because of it, and why nothing asks. Keep's answer is saved for the weapon
+    it was given for. held is nil until login binds the feature's settings.
+]]
+local PROJECTILE_CLASS = 6 -- Enum.ItemClass.Projectile
+local AMMO_SUBCLASSES = { [2] = true, [3] = true } -- Arrows and bullets
+
+local function AmmoCheckLines(lines, list)
+	if not (ns.AmmoCheckState and list) then
+		lines[#lines + 1] = "Ammo Check: " .. (list and "not loaded" or "(no list)")
+		return {}
+	end
+	local fires, held, asked, askAfterCombat = ns.AmmoCheckState(list)
+	local weaponID = GetInventoryItemID("player", 18)
+	local keptID = ns.db.char.ammoCheckKeptWeapon or 0
+	local kept = weaponID ~= nil and weaponID == keptID
+	local heldNames, waiting = {}, 0
+	for itemID in pairs(held) do
+		heldNames[#heldNames + 1] = ItemText(itemID)
+		waiting = waiting + ((list[itemID].amount or 0) > 0 and 1 or 0)
+	end
+	table.sort(heldNames)
+	local why = "list and weapon agree, or the list keeps no ammo"
+	if not fires then
+		why = "this weapon fires no ammo, so none is bought or taken out and nothing asks"
+	elseif kept then
+		why = "Keep was the answer for this weapon, so nothing is held or asked"
+	elseif waiting > 0 then
+		why = "wrong kind for the weapon, held until Switch or Keep"
+	end
+	lines[#lines + 1] = string.format(
+		"Ammo Check: ranged weapon %s fires %s // Keep saved for %s // held back: %s (%s)",
+		ItemText(weaponID),
+		tostring(fires or "nothing"),
+		keptID ~= 0 and ItemText(keptID) or "(no weapon)",
+		#heldNames > 0 and table.concat(heldNames, ", ") or "(none)",
+		why
+	)
+	lines[#lines + 1] = string.format(
+		"Ammo Check asking: asked this visit %s // waiting for combat to end %s // popup open %s",
+		YesNo(asked),
+		YesNo(askAfterCombat),
+		YesNo(FrameShown("GoodToGoAmmoCheckPopup"))
+	)
+	return held
+end
+
+-- Whether the open vendor sells arrows or bullets for gold: the Ammo Check asks at no other.
+local function SellsAmmo(goldStock)
+	for itemID in pairs(goldStock) do
+		local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+		if classID == PROJECTILE_CLASS and AMMO_SUBCLASSES[subclassID] then
+			return true
+		end
+	end
+	return false
+end
+
+--[[
+    Each list food short of its Keep, with the food in the bags standing in for
+    it: enough of those, or as many of the food itself as the Offer a
+    Substitute count, and no substitute is offered.
+]]
+local function FoodStandIns(shortRows, list)
+	local parts = {}
+	for _, row in ipairs(shortRows) do
+		local standIns = ns.SubstituteFoodStandIns and ns.SubstituteFoodStandIns(row.itemID, list)
+		if standIns then
+			parts[#parts + 1] =
+				string.format("%s %d/%d, stand-ins %d", ItemText(row.itemID), row.have, row.wanted, standIns)
+		end
+	end
+	return #parts > 0 and table.concat(parts, "; ") or "(none)"
+end
+
+-- A saved "itemID:count" line as how much it holds; one never recorded shows as "?" on tooltips.
+local function RecordedText(text)
+	if type(text) ~= "string" then
+		return "never seen"
+	end
+	return CountKeys(ns.UnpackInventoryCounts(text)) .. " kinds"
+end
+
 function ns:BuildRestockerContextReport()
 	local lines = { GetClientHeader(), "" }
 	local global = ns.db and ns.db.global
@@ -476,6 +581,7 @@ function ns:BuildRestockerContextReport()
 		YesNo(ns.HasPendingStarterAdds and ns.HasPendingStarterAdds()),
 		IsCached and tostring(notCached) or "(no API)"
 	)
+	local heldAmmo = AmmoCheckLines(lines, list)
 
 	--[[
 	    Plain bags take anything; a specialty bag takes only its own kind
@@ -613,8 +719,9 @@ function ns:BuildRestockerContextReport()
 		end
 		table.sort(ladderFoods)
 		lines[#lines + 1] = string.format(
-			"Ladder foods this vendor sells for gold: %s",
-			#ladderFoods > 0 and table.concat(ladderFoods, ", ") or "(none)"
+			"Ladder foods this vendor sells for gold: %s // sells ammo for gold (the Ammo Check asks only then): %s",
+			#ladderFoods > 0 and table.concat(ladderFoods, ", ") or "(none)",
+			YesNo(SellsAmmo(goldStock))
 		)
 	end
 
@@ -640,7 +747,8 @@ function ns:BuildRestockerContextReport()
 		    The work a run finds, read with its own container scans
 		    (RestockState:RemainingWork in Restocker-Bank-State.lua): a Take row
 		    pulls only while the bags hold less than Keep and the bank holds
-		    some, and a Store row stores only above Keep.
+		    some, and a Store row stores only above Keep. Ammo the Ammo Check
+		    holds back is never taken.
 		]]
 		local function OnList(itemID)
 			return list[itemID] ~= nil
@@ -651,7 +759,7 @@ function ns:BuildRestockerContextReport()
 		for itemID, row in pairs(list) do
 			if type(row) == "table" then
 				local wanted, bagCount = row.amount or 0, inBags[itemID] or 0
-				if row.restockFromBank and wanted > bagCount and (inBank[itemID] or 0) > 0 then
+				if row.restockFromBank and not heldAmmo[itemID] and wanted > bagCount and (inBank[itemID] or 0) > 0 then
 					canTake = canTake + 1
 				end
 				if row.stashToBank and bagCount > wanted then
@@ -719,7 +827,7 @@ function ns:BuildRestockerContextReport()
 		end
 		local canTake = {}
 		for itemID, row in pairs(list or {}) do
-			if type(row) == "table" and row.restockFromBank then
+			if type(row) == "table" and row.restockFromBank and not heldAmmo[itemID] then
 				local short = (row.amount or 0) - (C_Item.GetItemCount(itemID, false, false) or 0)
 				if short > 0 and (inGuildBank[itemID] or 0) > 0 then
 					canTake[#canTake + 1] =
@@ -807,6 +915,7 @@ function ns:BuildRestockerContextReport()
 	lines[#lines + 1] = string.format("Reminders call a row low under: %s%%", tostring(settings.restockLowThreshold))
 	-- With both counts 0 no reminder prints.
 	local shortRows = ShortRows(list)
+	lines[#lines + 1] = "Short foods a substitute could cover: " .. FoodStandIns(shortRows, list)
 	local out, low = ns.SplitRestockShortfall(shortRows, settings.restockLowThreshold)
 	lines[#lines + 1] = string.format(
 		"A reminder now would name: %d out, %d low // short but at or above the low line, never named: %d",
@@ -927,7 +1036,13 @@ function ns:BuildRestockerContextReport()
 	local short = {}
 	for _, entry in ipairs(shortRows) do
 		if entry.buys then
-			short[#short + 1] = string.format("%s %d/%d", ItemText(entry.itemID), entry.have, entry.wanted)
+			short[#short + 1] = string.format(
+				"%s %d/%d%s",
+				ItemText(entry.itemID),
+				entry.have,
+				entry.wanted,
+				heldAmmo[entry.itemID] and " HELD by the Ammo Check" or ""
+			)
 		end
 	end
 	lines[#lines + 1] =
@@ -954,9 +1069,10 @@ function ns:BuildRestockerContextReport()
 		YesNo(type(GameTooltip.IsForbidden) == "function" and GameTooltip:IsForbidden())
 	)
 	lines[#lines + 1] = string.format(
-		"Record bound this session: %s // bank items held this session: %d",
+		"Record bound this session: %s // bank items held this session: %d // mail items held this session: %d",
 		YesNo(ns.GetInventoryRecord and ns.GetInventoryRecord()),
-		CountKeys(ns.GetInventoryBankCounts and ns.GetInventoryBankCounts() or nil)
+		CountKeys(ns.GetInventoryBankCounts and ns.GetInventoryBankCounts() or nil),
+		CountKeys(ns.GetInventoryMailCounts and ns.GetInventoryMailCounts() or nil)
 	)
 	-- The block the hook would add for the first item in the bags, through its own builder: nil adds nothing.
 	local sampleID
@@ -980,7 +1096,7 @@ function ns:BuildRestockerContextReport()
 	)
 	--[[
 	    Only characters on this realm are listed, and a bank never opened yet
-	    counts as 0 (Inventory-Report-Recording.lua).
+	    shows "?" and adds 0 (Inventory-Report-Recording.lua).
 	]]
 	local realm = GetRealmName()
 	local onRealm = 0
@@ -991,13 +1107,33 @@ function ns:BuildRestockerContextReport()
 	end
 	local own = inventory[characterKey]
 	lines[#lines + 1] = string.format(
-		"This character recorded: %s (%s) // bags saved: %s // bank saved by an earlier session: %s",
+		"This character recorded: %s (%s) // bags saved: %s // bank saved by an earlier session: %s // mail saved: %s",
 		YesNo(own),
 		characterKey,
 		YesNo(own and own.bags),
-		YesNo(own and own.bank)
+		YesNo(own and own.bank),
+		YesNo(own and own.mail)
 	)
 	lines[#lines + 1] = string.format("Characters recorded: %d // on this realm: %d", CountKeys(inventory), onRealm)
+	-- What each of the others on this realm can add to a tooltip, as saved: a bank or mailbox never seen has nothing to add.
+	if ns.UnpackInventoryCounts then
+		local others = {}
+		for key, entry in pairs(inventory) do
+			if key ~= characterKey and entry.realm == realm and entry.name then
+				others[#others + 1] = string.format(
+					"  %s: bags %s, bank %s, mail %s",
+					tostring(key),
+					RecordedText(entry.bags),
+					RecordedText(entry.bank),
+					RecordedText(entry.mail)
+				)
+			end
+		end
+		table.sort(others)
+		for _, line in ipairs(others) do
+			lines[#lines + 1] = line
+		end
+	end
 	--[[
 	    Login drops another record holding this GUID (a rename) and clears this
 	    record's bags and bank when it held another GUID (a deleted namesake);

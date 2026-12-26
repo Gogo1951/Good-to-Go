@@ -175,8 +175,7 @@ local function SendStateText(CR)
 	if CR.IsBank() then
 		local sends, _, short = CR.ReplenishPlan()
 		if #sends == 0 then
-			return "Replenish, disabled: "
-				.. (#short > 0 and "CURRENCY_REPLENISH_REASON_NO_GOLD" or "CURRENCY_REPLENISH_REASON_FULL")
+			return "Replenish, disabled: " .. CR.NothingToSendReason(short)
 		end
 		return "Replenish, can be pressed"
 	end

@@ -82,11 +82,62 @@ local function MenuOpen()
 	return ns.IsMacroMenuPanelsShown() or (Menu ~= nil and Menu.GetManager ~= nil and Menu.GetManager():IsAnyMenuOpen())
 end
 
--- Middle-click's reset and the spell menu's Reset Macro Options: at once, with one chat line saying so.
+-- Asks before a reset that clears what was built by hand; the reset itself is the popup's data.
+StaticPopupDialogs.GOODTOGO_RESET_MACRO = {
+	text = "%s",
+	button1 = RESET,
+	button2 = CANCEL,
+	OnAccept = function(_self, reset)
+		reset()
+	end,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+	preferredIndex = 3,
+}
+
+-- The question and what else goes with it, a blank line between; reset runs on Reset.
+function ns.AskBeforeMacroReset(question, note, reset)
+	StaticPopup_Show("GOODTOGO_RESET_MACRO", question .. "\n\n" .. note, nil, reset)
+end
+
+-- What a reset clears that the player built by hand, as the popup's note; nil for neither.
+local function BuiltByHandNote(macro)
+	local conditionals = #ns.Conditionals(macro) > 0
+	local sequence = #ns.CastSequenceSteps(macro) > 0
+	if conditionals and sequence then
+		return L["POPUP_RESET_MACRO_BOTH"]
+	elseif conditionals then
+		return L["POPUP_RESET_MACRO_CONDITIONALS"]
+	elseif sequence then
+		return L["POPUP_RESET_MACRO_SEQUENCE"]
+	end
+	return nil
+end
+
+--[[
+	Middle-click's reset and the spell menu's Reset Macro Options: at once, with one chat line saying so. A macro
+	with Conditionals or a Cast Sequence asks first, and is found again on the answer (ns.PageMacroByKey).
+]]
 function ns.ResetMacroToDefaults(macro)
-	ns.ResetMacroSettings(macro)
-	ns:RefreshMacros()
-	ns:PrintMessage(L["CHAT_MACRO_OPTIONS_RESET"]:format(macro.label or macro.name))
+	local name = macro.label or macro.name
+	local function reset(target)
+		ns.ResetMacroSettings(target)
+		ns:RefreshMacros()
+		ns:PrintMessage(L["CHAT_MACRO_OPTIONS_RESET"]:format(name))
+	end
+	local note = BuiltByHandNote(macro)
+	if not note then
+		reset(macro)
+		return
+	end
+	local key = ns.SettingsKey(macro)
+	ns.AskBeforeMacroReset(L["POPUP_RESET_MACRO"]:format(name), note, function()
+		local target = ns.PageMacroByKey(key)
+		if target then
+			reset(target)
+		end
+	end)
 end
 
 -- Tiles are reused across refreshes; SetMacro points one at a macro.
@@ -283,6 +334,8 @@ local function CreateMacroButton(parent)
 		if ns.HasOptions(self.macro) then
 			ns.AddSpellbookClickLine(L["TOOLTIP_ACTION_MACRO_OPTIONS"], L["TOOLTIP_KEY_RIGHT_CLICK"])
 			ns.AddSpellbookClickLine(L["TOOLTIP_ACTION_RESET_OPTIONS"], L["TOOLTIP_KEY_MIDDLE_CLICK"])
+		elseif self.macro.consumable then
+			ns.AddSpellbookClickLine(L["TOOLTIP_ACTION_CONSUMABLE_SETTINGS"], L["TOOLTIP_KEY_RIGHT_CLICK"])
 		end
 		GameTooltip:Show()
 	end)

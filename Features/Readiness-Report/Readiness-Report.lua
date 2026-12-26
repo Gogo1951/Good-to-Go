@@ -5,15 +5,18 @@ local GroupHasClass = ns.GroupHasClass
 local PartyHasClass = ns.PartyHasClass
 
 --[[
-    Readiness -- the Readiness Report. When a ready check starts, prints a
-    private list of what still needs fixing. Nothing is ever sent to group chat:
-    every line is a print to the player alone.
+    Readiness -- the Readiness Report. When a ready check starts, and when you
+    enter a dungeon or raid, prints a private list of what still needs fixing.
+    The mini-map menu's Print Readiness Report prints it on demand. Nothing is
+    ever sent to group chat: every line is a print to the player alone.
 
-    SILENCE IS THE DEFAULT OUTPUT. A section with nothing wrong is not printed,
-    and a report with no sections is not printed at all -- there is no all-clear
-    line. That is the whole reason the report can afford to cover this much: a
+    SILENCE IS THE DEFAULT OUTPUT of the automatic reports. A section with
+    nothing wrong is not printed, and a report with no sections is not printed at
+    all. That is the whole reason the report can afford to cover this much: a
     prepared player sees nothing, so the only reports anyone reads are the ones
-    that need reading. Never add a line that fires when something is FINE.
+    that need reading. Never add a line to them that fires when something is FINE.
+    The all-clear prints only when the player asks, since silence would then read
+    as a button that did nothing.
 
     Shape, one print per line, each dropped when empty:
 
@@ -397,9 +400,9 @@ function ns.BuildReadinessLines(inArena)
 
 	--[[
 	    Nothing wrong, nothing said. nil rather than an empty table, so a caller
-	    cannot accidentally print a header over no lines -- a prepared player
-	    gets no output at all rather than an all-clear. See the note at the top
-	    of this file before adding one.
+	    cannot accidentally print a header over no lines. The all-clear is
+	    PrintReport's, for a report the player asked for; see the note at the
+	    top of this file.
 	]]
 	if not (buffsLine or itemsLine or characterLine) then
 		return nil
@@ -428,7 +431,8 @@ end
 --[[
     Called on READY_CHECK and once per dungeon or raid entry
     (ns.OnReadinessEnteringWorld), both from this file's own event module
-    below. Owns the master switch, the gate that decides whether the report is
+    below, and with asked from the mini-map menu (ns.PrintReadinessReport).
+    Owns the master switch, the gate that decides whether the report is
     allowed to speak at all, and hands ns.BuildReadinessLines the live arena
     test; what it would say is that function's business.
 
@@ -438,25 +442,39 @@ end
     While the client restricts aura data (Forever, typically a ready check
     fired mid-pull), every aura field comes back secret and comparing one
     errors, so the report stays silent and the next ready check reports.
+
+    A report the player asked for always answers: with nothing to fix it says
+    so, and while auras are secret it says why it can't check them.
 ]]
-local function PrintReport()
+local function PrintReport(asked)
 	local reports = ns.db and ns.db.global
 	if not (reports and reports.readinessReportEnabled) then
 		return
 	end
-	if ns.AreAurasSecret() then
-		return
-	end
 
-	local lines = ns.BuildReadinessLines(select(2, IsInInstance()) == "arena")
+	local lines, answer
+	if ns.AreAurasSecret() then
+		answer = L["READINESS_AURAS_HIDDEN"]
+	else
+		lines = ns.BuildReadinessLines(select(2, IsInInstance()) == "arena")
+		answer = L["READINESS_ALL_CLEAR"]
+	end
 	if not lines then
-		return
+		if not asked then
+			return
+		end
+		lines = { answer }
 	end
 
 	ns:PrintMessage(L["READINESS_TITLE"])
 	for _, line in ipairs(lines) do
 		ns:PrintMessage(line)
 	end
+end
+
+-- The mini-map menu's Print Readiness Report (Features/Minimap-Menu.lua).
+function ns.PrintReadinessReport()
+	PrintReport(true)
 end
 
 function ns.OnReadyCheck()

@@ -34,9 +34,10 @@ function ns.NewRestockState()
 	local state = {}
 	state.lastRemainingWork = math.huge
 	state.stuckSteps = 0
-	state.consolidating = false
-	state.lastStackCount = math.huge
-	state.tidySteps = 0
+	-- Set once the watchdog stops the moves: the run only tidies from there.
+	state.gaveUp = false
+	-- The tidy phase's bookkeeping while the run is in it (ns.NewRestockTidy).
+	state.tidy = nil
 	state.lastTotals = nil
 	state.suspectSteps = 0
 	state.cursorSteps = 0
@@ -309,7 +310,7 @@ function ns.OnRestockerBankFrameClosed()
 	ns.bankIsOpen = false
 	bankRestockSkipped = false
 	bankRestockStarted = false
-	ns.StopBankRestock()
+	ns.CloseBankRestock()
 	ns.EndAmmoCheckVisit()
 	if bankWasOpen then
 		ns.HideRestockWindowAfterVisit()
@@ -324,6 +325,7 @@ end
 -- The Restocker switched off mid-visit: no _CLOSED event will reach the switched-off handlers.
 function ns.EndRestockBankVisit()
 	ns.StopBankRestock()
+	ns.StopRestockBagTidy()
 	ns.EndAmmoCheckVisit()
 	ns.bankIsOpen = false
 	bankRestockSkipped = false

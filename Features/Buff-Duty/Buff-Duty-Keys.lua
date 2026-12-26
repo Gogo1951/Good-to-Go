@@ -416,8 +416,8 @@ keyButton:Hide()
 --------------------------------------------------------------------------------
 
 --[[
-    The window's Use Buff Duty Macro row (Buff-Duty-Frame.lua) puts this
-    macro on the cursor, ready for a bar, making it first in the shared
+    The window's Put Buff Duty on Your Bars row (Buff-Duty-Frame.lua) puts
+    this macro on the cursor, ready for a bar, making it first in the shared
     General tab when it's missing. A macro of that name already there is
     picked up as it is, whatever the player changed in it. The row shows
     while Show Macro Reminder is on (macroReminder), until the key has a

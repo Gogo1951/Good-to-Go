@@ -46,10 +46,15 @@ function ns.OptionsProfileSettings()
 	return ns.db and ns.db.profile
 end
 
--- A label or hover text that names a spell, formatKey's %s, read from the client when it shows.
+--[[
+    A label or hover text that names a spell, formatKey's %s, read from the
+    client when it shows. AceConfigDialog reads a hidden option's name too, so a
+    spell this client's data folder doesn't carry arrives here as nil, and
+    C_Spell.GetSpellName errors on nil.
+]]
 function ns.OptionsSpellDescription(formatKey, spellID)
 	return function()
-		return string.format(L[formatKey], C_Spell.GetSpellName(spellID) or "")
+		return string.format(L[formatKey], spellID and C_Spell.GetSpellName(spellID) or "")
 	end
 end
 

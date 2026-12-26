@@ -99,7 +99,7 @@ function Element:SetLabel(label)
 	self.labelFunction = label
 end
 
--- A row that destroys something (Delete, Reset Macro Options, Reset All): red, among the actions under the line.
+-- A row that destroys something (Delete): red, among the actions under the line.
 function Element:SetDestructive()
 	self.isDestructive = true
 end

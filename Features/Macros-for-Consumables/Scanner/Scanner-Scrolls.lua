@@ -11,14 +11,15 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 
 --[[
-    Finds the best scroll for a type in the bags: the strongest one carried.
-    Scroll entries: {[1] itemID, [2] buffID, [3] requiredLevel, [4] amount,
-    [5] class token or nil}. The required level only orders the list
-    (Scanner-Auras.lua sorts it highest first); it never gates a scroll, so
-    a scroll in the bags is a scroll Buff Duty offers, at any level. A scroll
-    with a class token is skipped for every other class, since anyone can
-    carry one but only that class can read it. Returns itemID, amount (or
-    nil, nil if nothing usable is found). Diagnostics reads the same pick.
+    Finds the best scroll for a type in the bags: the strongest one carried
+    that the player's level can read. Scroll entries: {[1] itemID,
+    [2] buffID, [3] requiredLevel, [4] amount, [5] class token or nil}.
+    Scanner-Auras.lua sorts them by required level, highest first. A scroll
+    above the player's level is skipped, so a lower one in the bags is
+    offered instead. A scroll with a class token is skipped for every other
+    class, since anyone can carry one but only that class can read it.
+    Returns itemID, amount (or nil, nil if nothing usable is found).
+    Diagnostics reads the same pick.
 
     currentSnapshot, when given, skips past a scroll a conflicting buff
     already covers to the strongest one it doesn't (a scroll in its type's
@@ -33,13 +34,19 @@ function ns.FindBestScroll(scrollType, bagItemCounts, currentSnapshot)
 
 	local entrySnapshot = currentSnapshot and currentSnapshot.scrolls[scrollType]
 	local _, playerClass = UnitClass("player")
+	local level = UnitLevel("player")
+	local levelKnown = ns.IsPlain(level) and level ~= nil
 	local firstID, firstAmount
 	for _, entry in ipairs(data.items or {}) do
 		--[[
 		    Scrolls never pass the scanner's ignore filter (callers hand raw
 		    bag counts), so this honors the Ignore List itself.
 		]]
-		if (entry[5] == nil or entry[5] == playerClass) and not ns.IsIgnored(entry[1]) then
+		if
+			(not levelKnown or level >= entry[3])
+			and (entry[5] == nil or entry[5] == playerClass)
+			and not ns.IsIgnored(entry[1])
+		then
 			if bagItemCounts[entry[1]] and bagItemCounts[entry[1]] > 0 then
 				if not entrySnapshot then
 					return entry[1], entry[4]

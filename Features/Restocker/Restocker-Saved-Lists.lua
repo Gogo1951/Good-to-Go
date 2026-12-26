@@ -179,7 +179,7 @@ function ns.GetRestockListUsers(listName, othersOnly)
 		local name, realm = ns.SplitCharacterProfileName(characterKey)
 		if name and characterKey ~= ownKey and characterKey ~= ns.db.keys.char and chosen == listName then
 			if realm and realm ~= ownRealm then
-				name = name .. "-" .. (realm:gsub("%s+", ""))
+				name = name .. "-" .. (realm:gsub(" ", ""))
 			end
 			users[#users + 1] = { key = characterKey, name = name, class = classes[characterKey] }
 		end
@@ -323,7 +323,7 @@ function ns.RenameCurrentRestockList(newName)
 	    Trim; ignore empty names and no-ops, and never clobber an existing list
 	    or take a name another character still points at.
 	]]
-	newName = (newName or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	newName = ns.TrimText(newName or "")
 	if newName == "" or newName == currentListName then
 		ns.UpdateRestockListWidgets()
 		return
@@ -353,14 +353,14 @@ function ns.RenameCurrentRestockList(newName)
 	ns.UpdateRestockListWidgets()
 	--[[
 	    ns.UseRestockList just retired the "New" flags and any undo on offer, and
-	    both are drawn: the rows still sit in the New group and the status line
-	    still offers the undo until the window is repainted.
+	    both are drawn: the rows still sit in the New group and a removed row
+	    still offers its undo until the window is repainted.
 	]]
 	ns.UpdateRestockList()
 end
 
 --[[
-    The "New List" entry, on the list selector's menu and the Manage Lists menu. Starts a
+    The Manage Lists menu's "New List" entry. Starts a
     fresh list seeded with the class name (numbered on collision, like every
     new list), switches to it, then opens the rename over it so a different
     name is one line of typing away. The rename is told the list the character

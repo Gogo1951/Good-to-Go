@@ -711,8 +711,8 @@ function ns.CreateBuffDutyFrame()
 	title:SetHeight(0)
 
 	--[[
-	    Use Buff Duty Macro: a row above Options, flush with it. A click puts
-	    the Buff Duty macro on the cursor for a bar (ns.PickUpBuffDutyMacro).
+	    Put Buff Duty on Your Bars: a row above Options, flush with it. A click
+	    puts the Buff Duty macro on the cursor for a bar (ns.PickUpBuffDutyMacro).
 	    It shows until Cast Next Buff has a key or the macro is on a bar, while
 	    Show Macro Reminder is on (ns.ShowsBuffDutyMacroRow); UPDATE_BINDINGS
 	    asks for a redraw (Features/Key-Bindings.lua), as a bar change does.

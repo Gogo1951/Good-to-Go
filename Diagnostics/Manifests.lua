@@ -118,7 +118,7 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 		{
 			id = "context",
 			title = "Consumable Macros Context",
-			description = "Shows every reason a macro can sit still: its switches, combat, the macro book, each macro's tab and body length, your group, level and skills, scroll buffs already on you, class and race extras, the Fishing Lure macro's gear, food and lure steps and whether it says you're all set, a replaced add-on's settings import, what the last scan picked, what the mini-map button's icon, rows and clicks would show and do, and the spells it checks.",
+			description = "Shows every reason a macro can sit still: its switches, combat, whether you're moving, the macro book, each macro's tab and body length, your group, level and skills, scroll buffs already on you, class and race extras, the Fishing Lure macro's gear, food and lure steps and whether it says you're all set, a replaced add-on's settings import, what the last scan picked, what the mini-map button's icon, rows and clicks would show and do, and the spells it checks.",
 			build = function()
 				return ns:BuildConnoisseurContextReport()
 			end,
@@ -134,7 +134,7 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 		{
 			id = "restocker",
 			title = "Restocker Context",
-			description = "Shows where the Restocker and the Inventory Report stand: their switches, the list in use and its rows, the rows due an upgrade, what a merchant would buy and an open bank would move, your gold and bag space, open windows, items not yet loaded, the reminders, what one would name now and the sound settings that could silence them, the Staples offer, /restock and which handler runs it, the tooltip hook, the lines it would add and this character's record.",
+			description = "Shows where the Restocker and the Inventory Report stand: their switches, the list in use and its rows, the rows due an upgrade, ammo the Ammo Check is holding back and why, what a merchant would buy and an open bank would move, food in your bags standing in for a list food, your gold and bag space, open windows, items not yet loaded, the reminders, what one would name now and the sound settings that could silence them, the Staples offer, /restock and which handler runs it, the tooltip hook, the lines it would add, this character's record and what's recorded for your others on this realm.",
 			build = function()
 				return ns:BuildRestockerContextReport()
 			end,
@@ -158,7 +158,7 @@ ns.DIAGNOSTIC_REPORTS_OWN = {
 		{
 			id = "buffDuty",
 			title = "Buff Duty Context",
-			description = "Shows every switch and gate that can keep the Buff Duty window hidden, whether its Options flyout is open, each buff your class can give with who it's offered to, the ranks you know, their mana cost and whether the Buff Key would find it ready, your self buffs and a warrior's Bloodrage, each weapon with what fits it and what your bags hold for it, the Soulstone and who already carries one, your consumables (Well Fed's buff food, each scroll type, a Mage's scrolls with the level and Comprehension each needs, and your flasks or elixirs, what you carry, what you've turned off and why each shows or doesn't), each category's settings, the Buff Key's binding, anything overriding it, what its last press set it to cast, whether a cast, a spell awaiting a target or a meal is holding it back, and who it is passing over for now, the Raid Groups and Skip Offline Players choices, every group member, their pet and your target as the window reads them, who of them and you is PvP-flagged, with which of your buffs each has on or is missing, any campfire perk standing in for one and where the window counts one differently, what a pet or friendly NPC is held off or takes, which of a stranger target's buffs you'd ask them for, what Missing Party Buffs would show, and how many strangers Return the Favor is keeping.",
+			description = "Shows every switch and gate that can keep the Buff Duty window hidden, whether its Options flyout is open, each buff your class can give with who it's offered to, the ranks you know, their mana cost and whether the Buff Key would find it ready, your self buffs and a warrior's Bloodrage, each weapon with what fits it and what your bags hold for it, the Soulstone and who already carries one, your consumables (Well Fed's buff food, each scroll type, a Mage's scrolls with the level and Comprehension each needs, and your flasks or elixirs, what you carry, what you've turned off and why each shows or doesn't), each category's settings, the Buff Key's binding, anything overriding it, what its last press set it to cast, whether a cast, a spell awaiting a target, a meal or moving is holding it back, what a priest's Shadowform shuts out, and who it is passing over for now, the Raid Groups and Skip Offline Players choices, every group member, their pet and your target as the window reads them, who of them and you is PvP-flagged, with which of your buffs each has on or is missing, any campfire perk standing in for one and where the window counts one differently, what a pet or friendly NPC is held off or takes, which of a stranger target's buffs you'd ask them for, what Missing Party Buffs would show, and how many strangers Return the Favor is keeping.",
 			build = function()
 				return ns:BuildBuffDutyContextReport()
 			end,

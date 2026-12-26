@@ -27,11 +27,17 @@ local function ApplyElvUISkin(page)
 	pcall(skins.HandleButton, skins, page.trainAll)
 end
 
--- setup(owner, root) lists the choices with root:CreateRadio(label, isOn, onPick), as the game's menus are described.
+--[[
+	setup(owner, root) lists the choices with root:CreateRadio(label, isOn, onPick), and root:CreateSpacer() for a gap
+	between them, as the game's menus are described.
+]]
 local function Choices(owner, setup)
 	local entries, root = {}, {}
 	function root.CreateRadio(_, label, isOn, onPick)
 		entries[#entries + 1] = { kind = "choice", left = label, selected = isOn() and true or false, onClick = onPick }
+	end
+	function root.CreateSpacer()
+		entries[#entries + 1] = { kind = "spacer" }
 	end
 	setup(owner, root)
 	return entries
@@ -77,7 +83,7 @@ local function CreateFilterBox(page, hint, onChange)
 		if instructions and self:HasFocus() then
 			instructions:Hide()
 		end
-		onChange(self:GetText():match("^%s*(.-)%s*$"))
+		onChange(ns.TrimText(self:GetText()))
 	end)
 	return filterBox
 end

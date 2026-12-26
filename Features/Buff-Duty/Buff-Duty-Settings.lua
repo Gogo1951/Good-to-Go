@@ -123,7 +123,7 @@ local function PopulateBuffDutyAudience()
 		end
 	end
 
-	-- A row's When to Use the dropdown doesn't offer, or a Buff Key answer that isn't one, reads as its default again.
+	-- A row's When to Offer the dropdown doesn't offer, or a Buff Key answer that isn't one, reads as its default again.
 	for key, value in pairs(settings.rowWhen) do
 		if not Data.BUFF_DUTY_ROW_WHEN[value] then
 			settings.rowWhen[key] = nil
@@ -167,7 +167,7 @@ end
 
 --[[
     Whether a category (one of Data.BUFF_DUTY_ROWS) shows here, by its
-    When to Use: always, in any party or raid, or only in a raid. A
+    When to Offer: always, in any party or raid, or only in a raid. A
     battleground's group is a raid.
 ]]
 function BuffDuty.RowShows(row)

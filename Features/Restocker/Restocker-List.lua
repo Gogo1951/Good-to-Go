@@ -139,7 +139,7 @@ function ns.AddRestockItem(text)
 	local settings = ns.restockSettings
 	local currentList = settings.lists[settings.currentList]
 
-	if type(text) == "string" and text:match("^%s*$") then
+	if type(text) == "string" and text:match("^[ \t\r\n]*$") then
 		return
 	end
 

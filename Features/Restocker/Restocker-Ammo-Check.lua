@@ -16,7 +16,9 @@ local Kit = ns.MenuKit
     in a fight), and again at every merchant that sells ammo and every bank
     visit until the list matches. Until it does, the wrong ammo is held back:
     the merchant run doesn't buy it and the bank run doesn't take it out.
-    Keep buys or takes it out anyway, for that visit; walking away buys none.
+    Keep buys or takes it out anyway, and holds for that weapon: nothing asks
+    again until another ranged weapon goes on. Walking away without an answer
+    buys none, and the next visit asks again.
 
     Switch gives the new ammo the old ammo's amount and keeps the old ammo on
     the list at 0 with Bank on, as the maintainer asked: nothing more of it is
@@ -46,9 +48,8 @@ local LAUNCHER_AMMO = { [2] = "arrow", [18] = "arrow", [3] = "bullet" }
 -- What an ammo kind is switched from.
 local OTHER_KIND = { arrow = "bullet", bullet = "arrow" }
 
--- Asked once a visit, whatever the answer; the merchant or bank closing resets both.
+-- Asked once a visit; the merchant or bank closing resets it. Keep's answer is saved per character (KeptForWeapon).
 local askedThisVisit = false
-local keptThisVisit = false
 -- The ammo this merchant visit held back, bought by Keep or by a weapon swap that makes it right.
 local heldAtMerchant = {}
 -- A ranged weapon put on in combat: asked once the fight ends.
@@ -74,6 +75,12 @@ local function EquippedAmmoKind()
 		return LAUNCHER_AMMO[subclassID]
 	end
 	return nil
+end
+
+-- Whether Keep was the answer for the ranged weapon worn now (ammoCheckKeptWeapon, its item ID).
+local function KeptForWeapon()
+	local weaponID = GetInventoryItemID("player", RANGED_SLOT)
+	return weaponID ~= nil and weaponID == ns.db.char.ammoCheckKeptWeapon
 end
 
 local function CurrentList()
@@ -121,7 +128,7 @@ local function HeldAmmo(list)
 		end
 		return held
 	end
-	if keptThisVisit then
+	if KeptForWeapon() then
 		return held
 	end
 	local _, wrong = Mismatch(list)
@@ -642,13 +649,13 @@ function OnSwitch(pending)
 	end
 end
 
+-- Holds for the weapon worn now, wherever it was answered, until a different one goes on.
 function OnKeep(pending)
+	ns.db.char.ammoCheckKeptWeapon = GetInventoryItemID("player", RANGED_SLOT) or 0
 	if pending.context == "merchant" then
-		keptThisVisit = true
 		BuyRows(SortedKeys(heldAtMerchant))
 		heldAtMerchant = {}
 	elseif pending.context == "bank" and ns.bankIsOpen then
-		keptThisVisit = true
 		ns.StartRestockBankRun()
 	end
 end
@@ -668,13 +675,14 @@ local function MerchantSellsAmmo()
 end
 
 --[[
-    Asks, when the list's ammo is the wrong kind for the weapon. context is
-    "merchant", "bank" or "field" (anywhere else), and says what Switch does.
+    Asks, when the list's ammo is the wrong kind for the weapon and Keep wasn't
+    already the answer for it. context is "merchant", "bank" or "field"
+    (anywhere else), and says what Switch does.
 ]]
 local function Offer(context)
 	local list = CurrentList()
 	local need, wrong = Mismatch(list)
-	if not need then
+	if not need or KeptForWeapon() then
 		return
 	end
 	if context ~= "field" and askedThisVisit then
@@ -725,14 +733,17 @@ end
 
 --[[
     A new ranged weapon starts the question over, here or at an open merchant or
-    bank: what was answered was about the weapon before.
+    bank: Keep was the answer for the weapon before, so it's forgotten. Taking
+    the weapon off forgets nothing, so putting it back doesn't ask again.
 ]]
 function ns.OnRestockerEquipmentChanged(slot)
 	if slot ~= RANGED_SLOT then
 		return
 	end
+	if GetInventoryItemID("player", RANGED_SLOT) and not KeptForWeapon() then
+		ns.db.char.ammoCheckKeptWeapon = 0
+	end
 	askedThisVisit = false
-	keptThisVisit = false
 	HidePopup()
 
 	if ns.merchantIsOpen then
@@ -764,12 +775,16 @@ function ns.OnRestockerRegenEnabled()
 	end
 end
 
--- The merchant or bank closed: its question goes with it, and the next visit asks again.
+-- The merchant or bank closed: its question goes with it, and the next visit asks again unless Keep was the answer.
 function ns.EndAmmoCheckVisit()
 	askedThisVisit = false
-	keptThisVisit = false
 	heldAtMerchant = {}
 	if popup and popup.pending and popup.pending.context ~= "field" then
 		HidePopup()
 	end
+end
+
+-- The kind of ammo the ranged weapon fires, the rows of list held back now, and the two asking flags. Diagnostics reads it.
+function ns.AmmoCheckState(list)
+	return EquippedAmmoKind(), HeldAmmo(list), askedThisVisit, askAfterCombat
 end
