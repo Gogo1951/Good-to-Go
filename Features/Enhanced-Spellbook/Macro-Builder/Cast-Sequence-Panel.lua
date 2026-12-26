@@ -17,21 +17,29 @@ local Box, ShowTip = Widgets.Box, Widgets.ShowTip
 	rewrites the macro; the panel holds its macro's settings key and finds it again after each refresh.
 	The frame, its heading and footer are Features/Enhanced-Spellbook/Macro-Builder/Docked-Panel.lua, shared with the
 	Conditionals panel, as are the controls in Features/Enhanced-Spellbook/Macro-Builder/Panel-Widgets.lua.
+
+	The panel is as tall as the window and its footer grows with the macro text, so when the added steps don't all
+	fit between the two, whole steps scroll by the mouse wheel, with a thumb beside them, as a long menu's rows do.
 ]]
 
 local INNER_WIDTH = Docked.INNER_WIDTH
 local SLOT_ICON = Widgets.SLOT_ICON
 -- a 26 slot with 8 above and below; a tighter gap than a Conditionals row's, to leave the footer more room
 local ROW_HEIGHT, ROW_GAP = 42, 4
+local ROW_PITCH = ROW_HEIGHT + ROW_GAP
 local NUMBER_WIDTH = 16
 local SLOT_HEIGHT = Widgets.FIELD_HEIGHT -- as tall as the dropdowns under the steps
-local SETTING_HEIGHT, SETTING_LABEL_WIDTH = 44, 160
+local SETTING_HEIGHT, SETTING_GAP, SETTING_LABEL_WIDTH = Widgets.FIELD_HEIGHT, 8, 160
 local ADD_HEIGHT = 24
+local ADD_TOP, ADD_BOTTOM = 4, 16 -- around the add button, the first on top of the last step's ROW_GAP
+local WARNING_GAP = 8 -- the last setting to the warning under it
+local FOOTER_CLEAR = 8 -- kept clear above the footer
+local THUMB_WIDTH = 4
 
 local COLORS = Widgets.COLORS
 local PANEL_FILL = COLORS.PANEL_FILL
 local ROW_FILL, ROW_EDGE = COLORS.ROW_FILL, COLORS.ROW_EDGE
-local MUTED_INK = COLORS.MUTED_INK
+local MUTED_INK, THUMB_INK = COLORS.MUTED_INK, COLORS.ARROW_INK
 local BLOCKED_ALPHA = 0.5 -- the steps while something keeps the sequence from writing (ns.CastSequenceBlockReason)
 
 local panel
@@ -277,7 +285,6 @@ local function CreateStep(parent, index)
 	local row = CreateFrame("Frame", nil, parent)
 	row.index = index
 	row:SetSize(INNER_WIDTH, ROW_HEIGHT)
-	Docked.SetRowPoint(parent, row, index * (ROW_HEIGHT + ROW_GAP))
 	Box(row, ROW_FILL, ROW_EDGE)
 	row.drop = Widgets.CreateDropWash(row)
 	row.grip = Widgets.CreateGrip(row, panel, "CAST_SEQUENCE_REORDER_DESCRIPTION", function(from, to)
@@ -311,6 +318,42 @@ local function UpdateStep(row, step, blocked)
 	end
 end
 
+--[[
+	Places the steps the panel has room for, from panel.scroll on, and hides the rest. below is the height of what
+	sits between the steps and the footer. Returns how many it shows; all of them until the panel has been laid out.
+]]
+local function LayoutSteps(count, below)
+	local shown = count
+	local top, bottom = panel.first:GetTop(), panel.footer:GetTop()
+	if top and bottom then
+		local room = top - bottom - ROW_PITCH - below
+		shown = math.min(count, math.max(1, math.floor(room / ROW_PITCH)))
+	end
+	local first = math.max(1, math.min(panel.scroll, count - shown + 1))
+	panel.scroll = first
+	for i, row in ipairs(panel.rows) do
+		local visible = i >= first and i < first + shown
+		row:SetShown(visible)
+		if visible then
+			Docked.SetRowPoint(panel, row, (i - first + 1) * ROW_PITCH)
+		end
+	end
+	panel.scrolls = shown < count
+	panel.thumb:SetShown(panel.scrolls)
+	if panel.scrolls then
+		local view = shown * ROW_PITCH - ROW_GAP
+		panel.thumb:SetPoint(
+			"TOPLEFT",
+			panel.first,
+			"BOTTOMRIGHT",
+			(Docked.PADDING - THUMB_WIDTH) / 2,
+			-(ROW_GAP + view * (first - 1) / count)
+		)
+		panel.thumb:SetHeight(view * shown / count)
+	end
+	return shown
+end
+
 --------------------------------------------------------------------------------
 -- Panel
 --------------------------------------------------------------------------------
@@ -331,31 +374,33 @@ Update = function()
 	panel.first.icon:SetTexture(C_Spell.GetSpellTexture(own) or macro.icon or ns.QUESTION_MARK_ICON)
 	panel.first.text:SetText(GetColor("TITLE") .. own .. "|r")
 	local steps = ns.CastSequenceSteps(macro)
-	for i, row in ipairs(panel.rows) do
-		row:SetShown(steps[i] ~= nil)
-		if steps[i] then
-			UpdateStep(row, steps[i], blocked)
-		end
+	for i, step in ipairs(steps) do
+		UpdateStep(panel.rows[i], step, blocked)
 	end
-	local y = (#steps + 1) * (ROW_HEIGHT + ROW_GAP) + 4
-	Docked.SetRowPoint(panel, panel.add, y)
-	panel.add:SetEnabled(#steps < ns.CAST_SEQUENCE_MAX_STEPS)
-	y = y + ADD_HEIGHT + 16
-	Docked.SetRowPoint(panel, panel.finish, y)
-	panel.finish:SetLabel(L[ns.CastSequenceStops(macro) and "CAST_SEQUENCE_END_STOP" or "CAST_SEQUENCE_END_LOOP"])
-	y = y + SETTING_HEIGHT + 4
-	Docked.SetRowPoint(panel, panel.reset, y)
-	panel.reset:SetLabel(ResetLabel(macro))
-	y = y + SETTING_HEIGHT + 4
-	Docked.SetRowPoint(panel, panel.seconds, y)
-	panel.seconds:SetLabel(SecondsLabel(ns.CastSequenceSeconds(macro)))
-	y = y + SETTING_HEIGHT + 8
 	local warning = blocked
 		or (ns.CastSequenceStops(macro) and not ns.CastSequenceResetText(macro) and L["CAST_SEQUENCE_STOP_NO_RESET"])
-	Docked.SetRowPoint(panel, panel.warning, y)
 	panel.warning:SetShown(warning ~= nil and warning ~= false)
 	panel.warning:SetText(warning and GetColor("OFF") .. warning .. "|r" or "")
+	-- before the steps, which get the room it leaves
 	Docked.UpdateFooter(panel.footer, macro)
+
+	local below = ADD_TOP + ADD_HEIGHT + ADD_BOTTOM + 3 * SETTING_HEIGHT + 2 * SETTING_GAP + FOOTER_CLEAR
+	if warning then
+		below = below + WARNING_GAP + math.ceil(panel.warning:GetStringHeight())
+	end
+	local y = (LayoutSteps(#steps, below) + 1) * ROW_PITCH + ADD_TOP
+	Docked.SetRowPoint(panel, panel.add, y)
+	panel.add:SetEnabled(#steps < ns.CAST_SEQUENCE_MAX_STEPS)
+	y = y + ADD_HEIGHT + ADD_BOTTOM
+	Docked.SetRowPoint(panel, panel.finish, y)
+	panel.finish:SetLabel(L[ns.CastSequenceStops(macro) and "CAST_SEQUENCE_END_STOP" or "CAST_SEQUENCE_END_LOOP"])
+	y = y + SETTING_HEIGHT + SETTING_GAP
+	Docked.SetRowPoint(panel, panel.reset, y)
+	panel.reset:SetLabel(ResetLabel(macro))
+	y = y + SETTING_HEIGHT + SETTING_GAP
+	Docked.SetRowPoint(panel, panel.seconds, y)
+	panel.seconds:SetLabel(SecondsLabel(ns.CastSequenceSeconds(macro)))
+	Docked.SetRowPoint(panel, panel.warning, y + SETTING_HEIGHT + WARNING_GAP)
 end
 
 local function CreatePanel(page)
@@ -367,6 +412,18 @@ local function CreatePanel(page)
 	for i = 1, ns.CAST_SEQUENCE_MAX_STEPS do
 		panel.rows[i] = CreateStep(panel, i)
 	end
+	panel.scroll = 1 -- the first added step shown
+	panel.thumb = panel:CreateTexture(nil, "ARTWORK")
+	panel.thumb:SetWidth(THUMB_WIDTH)
+	panel.thumb:SetColorTexture(unpack(THUMB_INK))
+	panel:EnableMouseWheel(true)
+	-- not while a step is dragged, whose row would move out from under the cursor
+	panel:SetScript("OnMouseWheel", function(self, delta)
+		if self.scrolls and not self.dragFrom then
+			self.scroll = self.scroll - delta
+			Update()
+		end
+	end)
 	panel.add = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
 	panel.add:SetSize(160, ADD_HEIGHT)
 	panel.add:SetText(L["CAST_SEQUENCE_ADD"])
@@ -374,6 +431,7 @@ local function CreatePanel(page)
 	-- the new step has no spell yet, so pick mode starts for it at once
 	panel.add:SetScript("OnClick", function()
 		ns.CancelSpellPick()
+		panel.scroll = ns.CAST_SEQUENCE_MAX_STEPS -- the end, so the new step is in view
 		Change(ns.AddCastSequenceStep)
 		local macro = CurrentMacro()
 		local steps = macro and ns.CastSequenceSteps(macro) or {}
@@ -413,6 +471,7 @@ function ns.ShowCastSequencePanel(macro, page)
 	-- one panel docks at a time: the Conditionals panel makes way
 	ns.HideConditionalsPanel()
 	panel.key = SettingsKey(macro)
+	panel.scroll = 1
 	panel:Show()
 	RedrawPage()
 	Update()
