@@ -240,11 +240,10 @@ L["MINIMAP_BEST_FOOD"] = "Comida atual"
 L["MINIMAP_NO_FOOD"] = "Nenhuma comida nas suas bolsas que a macro de Comida possa usar."
 
 --[[
-    The Ignore List block: its heading, the row that ignores the current food,
-    the row that clears the list, and the line under each listed item's own tooltip.
+    The Ignore List block: its heading, the note under it and the row that
+    clears the list. MENU_IGNORE is the row under Current Food that ignores it.
 ]]
 L["MINIMAP_IGNORE_LIST"] = "Lista de Ignorados"
--- The note under the Ignore List heading.
 L["MINIMAP_IGNORE_LIST_NOTE"] = "Clique em um item para tirá-lo da lista."
 L["MENU_IGNORE"] = "Ignorar"
 L["MENU_CLEAR_IGNORE"] = "Limpar Lista de Ignorados"
@@ -271,7 +270,7 @@ L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "Nada está com pouco estoque nem em falta.
 
 --[[
     The mini-map menu's Restocker block: a line saying what the list is
-    for, then its Open row.
+    for, then its Toggle row and, while it's on, Open or Close.
     "Your list" in the description and in MINIMAP_RESTOCKER_EMPTY is this
     list. The Options row is always the menu's last.
 ]]
@@ -290,13 +289,13 @@ L["MENU_BUFF_DUTY_HIDDEN_CLASS"] =
 	"Desligado para esta classe. Marque-a em Classes, em Todas as configurações do Plantão de buffs."
 L["MENU_BUFF_DUTY_HIDDEN_CONTEXT"] =
 	"Oculto aqui. %s está desmarcado em Quando mostrar, em Todas as configurações do Plantão de buffs."
-L["MENU_BUFF_DUTY_HIDDEN_SOLO"] = "Oculto aqui. Quando você está sozinho, só aparece em instâncias."
-L["MENU_BUFF_DUTY_HIDDEN_PARTY"] = "Oculto aqui. Em grupo, só aparece em instâncias."
-L["MENU_BUFF_DUTY_HIDDEN_RAID"] = "Oculto aqui. Em raide, só aparece em instâncias."
+-- TRANSLATORS: %s is Solo, Party or Raid; the rest names BUFF_DUTY_WHERE_INSTANCE, BUFF_DUTY_WHEN_HEADER and BUFF_DUTY_MENU_ALL_SETTINGS.
+L["MENU_BUFF_DUTY_HIDDEN_INSTANCE"] =
+	"Oculto aqui. %s está definido como Em instância em Quando mostrar, em Todas as configurações do Plantão de buffs."
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
 L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
-	"Quando oferecer e Renovar abaixo de ficam no cabeçalho Buffs próprios da janela."
+	"Defina Quando oferecer e Renovar abaixo de na página Buffs próprios, em Todas as configurações do Plantão de buffs."
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -393,10 +392,11 @@ L["LABEL_WATER"] = "Água"
 -- UI Labels
 --------------------------------------------------------------------------------
 
--- Generic labels used in the mini-map menu: the Toggle and Open rows, and the button clicks rows name on their right.
+-- Generic labels used in the mini-map menu: the Toggle row, a window's Open or Close row, and the button clicks rows name on their right.
 
 L["MENU_TOGGLE"] = "Alternar"
 L["MENU_OPEN"] = "Abrir"
+L["MENU_CLOSE"] = "Fechar"
 L["MENU_CLICK_LEFT"] = "Clique esquerdo"
 L["MENU_CLICK_RIGHT"] = "Clique direito"
 L["MENU_CLICK_MIDDLE"] = "Clique do meio"
@@ -419,7 +419,7 @@ L["MENU_FEATURE_COUNT_OFF"] = "%d desativados"
 
 --[[
     The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
-    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK and MENU_CLOSE_SPELLBOOK are the Open or Close row of
+    Open or Close while it's on. MENU_OPEN_SPELLBOOK and MENU_CLOSE_SPELLBOOK are the Open or Close row of
     the spellbook tab's hover menu.
 ]]
 L["MENU_SPELLBOOK_DESCRIPTION"] = "Macros de um clique para cada feitiço, sempre atualizadas."
@@ -665,8 +665,9 @@ L["OPTIONS_MACRO_TOGGLE_DESCRIPTION"] = "Cria e mantém esta macro, e a remove q
     Food & Drinks, the page under Consumable Macros (Options-Food-Drinks.lua).
     OPTIONS_FOOD_WATER_HEADER is its label in the settings tree and the end of
     its title. Its sections: Which Food Comes First (Use Conjured Food & Water
-    First, Use Restock List Food & Water Last, Eat Buff Food When Already Well
-    Fed), then the class and race options that change how you eat and drink.
+    First, Use Restock List Food & Water Last, Eat Buff Food When Missing Well
+    Fed, Eat Buff Food When Already Well Fed), then the class and race options
+    that change how you eat and drink.
 ]]
 L["OPTIONS_FOOD_WATER_HEADER"] = "Comida e bebida"
 L["OPTIONS_FOOD_DRINKS_DESCRIPTION"] =
@@ -676,13 +677,16 @@ L["OPTIONS_FOOD_ORDER_DESCRIPTION"] =
 	"Entre duas comidas ou bebidas, suas macros usam a que mais restaura. Estas opções mudam essa ordem."
 
 --[[
-    Eat Buff Food When Already Well Fed, last under Which Food Comes First,
-    and in Buff Duty's Buff Food flyout. %s in its hover text is the client's
-    name for the Well Fed buff.
+    Eat Buff Food When Missing Well Fed and Eat Buff Food When Already Well
+    Fed, last under Which Food Comes First, and in Buff Duty's Buff Food
+    flyout. %s in their hover text is the client's name for the Well Fed buff.
 ]]
+L["OPTIONS_BUFF_FOOD_WHEN_MISSING"] = "Comer comida com buff quando não estiver Bem Alimentado"
+L["OPTIONS_BUFF_FOOD_WHEN_MISSING_DESCRIPTION_FORMAT"] =
+	'Sua macro de Comida come a comida com buff antes de qualquer outra coisa enquanto você estiver sem "%s", então comer para se curar também dá o buff. Desativado, ela fica guardada para o Plantão de buffs oferecer, a menos que seja tudo o que você carrega.'
 L["OPTIONS_BUFF_FOOD_WHEN_FED"] = "Comer comida com buff mesmo já Bem Alimentado"
 L["OPTIONS_BUFF_FOOD_AS_FOOD_DESCRIPTION_FORMAT"] =
-	'Suas macros de Comida e Água tratam a comida com buff como qualquer outra comida e comem o que mais restaura. Desativado, ela fica guardada para o Plantão de buffs oferecer quando você precisar de "%s", a menos que seja tudo o que você carrega.'
+	'Enquanto você tiver "%s", suas macros de Comida e Água tratam a comida com buff como qualquer outra comida e comem o que mais restaura. Desativado, ela fica guardada até faltar o buff, a menos que seja tudo o que você carrega.'
 
 -- The Protection scroll type's label on Buff Duty's Scrolls page. The other five use the client's stat names (SPELL_STAT1_NAME to SPELL_STAT5_NAME).
 L["OPTIONS_SCROLL_PROTECTION"] = "Proteção"
@@ -692,7 +696,7 @@ L["OPTIONS_BUFF_TYPE_DESCRIPTION"] = "Inclui %s na verificação de buffs faltan
 -- Use Conjured Food & Water First, the first option under Which Food Comes First.
 L["OPTIONS_CONJURED_FIRST"] = "Usar primeiro comida e água conjuradas"
 L["OPTIONS_CONJURED_FIRST_DESCRIPTION_FORMAT"] =
-	'Suas macros de Comida e Água usam comida e água conjuradas antes de qualquer outra coisa, mesmo quando algo nas suas bolsas restaurar mais, já que elas não custam nada e somem pouco depois que você sai do jogo. Enquanto você estiver sem "%s", sua macro de Comida come primeiro a comida com buff.'
+	'Suas macros de Comida e Água usam comida e água conjuradas antes de qualquer outra coisa, mesmo quando algo nas suas bolsas restaurar mais, já que elas não custam nada e somem pouco depois que você sai do jogo. Enquanto você estiver sem "%s", sua macro de Comida come primeiro a comida com buff se a opção "Comer comida com buff quando não estiver Bem Alimentado" estiver marcada.'
 L["OPTIONS_CONJURED_FIRST_MODE_DESCRIPTION"] =
 	"Escolhe em quais níveis comida e água conjuradas vêm primeiro. Escolha qualquer nível, só subindo de nível ou só no nível máximo. As caixas abaixo escolhem em quais grupos."
 
@@ -714,8 +718,10 @@ L["TAB_BANDAGES"] = "Bandagens"
 L["OPTIONS_BANDAGES_DESCRIPTION"] =
 	"Sua macro de Bandagem usa a bandagem que mais cura entre as que sua perícia em Primeiros Socorros permite."
 -- The Bandages page's line under its description, pointing at the settings that change the Bandage macro.
-L["OPTIONS_BANDAGES_SUMMARY"] =
-	"Para deixar uma bandagem fora da macro, adicione-a à Lista de Ignorados. A opção de Regeneração Rápida dos trolls fica na página Comida e bebida."
+L["OPTIONS_BANDAGES_SUMMARY"] = "Para deixar uma bandagem fora da macro, adicione-a à Lista de Ignorados."
+-- Follows it on WoW Forever, the one game with the spell.
+L["OPTIONS_BANDAGES_RAPID_REGENERATION"] =
+	"A opção de Regeneração Rápida dos trolls fica na página Comida e bebida."
 L["TAB_HEALTHSTONE"] = "Pedra de Vida"
 L["OPTIONS_HEALTHSTONE_DESCRIPTION"] =
 	"Sua macro de Pedra de Vida usa sua melhor Pedra de Vida, com pedras reservas. Em um bruxo, o clique direito cria uma e o clique do meio cria um Poço das Almas, se você o conhecer. Selecione como alvo um jogador de nível mais baixo para criar uma para o nível dele."
@@ -750,7 +756,7 @@ L["OPTIONS_COMBINE_HEALTHSTONES_DESCRIPTION"] =
 -- Refresh Food Buffs Under, after the buff food rows on Food & Drinks: "Refresh Under", as Buff Duty names its timing.
 L["OPTIONS_REAPPLY"] = "Renovar buffs de comida abaixo de"
 L["OPTIONS_REAPPLY_DESCRIPTION_FORMAT"] =
-	"Considera expirados %s, o buff de comida do seu ajudante e os buffs de pergaminhos quando restar menos tempo que o seu limite, para que suas macros ofereçam um novo antes do combate."
+	'Considera expirados "%s" e o buff de comida do seu ajudante quando restar menos tempo que o seu limite, para que suas macros ofereçam um novo antes do combate.'
 --[[
     Threshold dropdown, beside the Refresh Food Buffs Under toggle, whose label
     carries the "under", so the values are plain durations.
@@ -989,7 +995,7 @@ L["OPTIONS_RESTOCKER_GOLD_RESERVE_AMOUNT_DESCRIPTION"] = "Define quanto ouro o r
 ]]
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"] = "Comida substituta"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_SECTION_DESCRIPTION"] =
-	"Se um mercador não vende uma comida da sua lista de reabastecimento, oferece outra que ele vende."
+	"Se um mercador não vende uma comida da sua lista de reabastecimento, oferece outra que ele vende e que cura o mesmo tanto."
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD"] = "Oferecer substituição"
 -- The switch's dropdown: how few of the missing food the bags hold before it asks. %d is the count.
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_UNDER"] = "Quando restarem menos de %d"
@@ -1000,7 +1006,7 @@ L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_THRESHOLD_DESCRIPTION"] =
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"] = "Sempre comprar substitutos"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"] = "Compra a comida substituta sem perguntar."
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION"] =
-	"Pergunta se deve comprar outra comida quando um mercador não vende a da sua lista de reabastecimento."
+	"Pergunta se deve comprar outra comida que cura o mesmo tanto quando um mercador não vende a da sua lista de reabastecimento."
 L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "Este mercador não vende %s.\n\nComprar %s no lugar?"
 L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "Comprar"
 L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "Agora não"
@@ -1024,8 +1030,8 @@ L["RESTOCKER_AMMO_CHECK_KEEP_BULLETS"] = "Manter balas"
 L["RESTOCKER_AMMO_CHECK_BUYS_HERE"] = "Trocar compra %s aqui."
 L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] =
 	"Este mercador não as vende. Ao trocar, elas são compradas no próximo que as venda."
-L["RESTOCKER_AMMO_CHECK_BANK"] = "Trocar guarda %s no banco e retira %s."
-L["RESTOCKER_AMMO_CHECK_LATER"] = "Na próxima visita ao banco, %s será guardado."
+L["RESTOCKER_AMMO_CHECK_BANK"] = "Trocar guarda %s no banco e retira %s se você tiver lá."
+L["RESTOCKER_AMMO_CHECK_LATER"] = "Trocar guarda %s na sua próxima visita ao banco."
 
 --[[
     How much each reminder says. Simple is the headline alone; Verbose adds a
@@ -1668,14 +1674,13 @@ L["RESTOCKER_ADD_FROM_BAGS_ALL_LISTED"] = "Tudo nas suas bolsas já está nesta 
     the title of its tooltip.
 ]]
 L["RESTOCKER_PROFILE_LABEL"] = "Lista"
-L["RESTOCKER_PROFILE_TOOLTIP"] = "Troca este personagem para outra lista de reabastecimento, ou começa uma nova."
+L["RESTOCKER_PROFILE_TOOLTIP"] = "Troca este personagem para outra lista de reabastecimento."
 L["RESTOCKER_USED_BY"] = "Usada por %s"
 L["RESTOCKER_MANAGE"] = "Gerenciar listas"
 L["RESTOCKER_MANAGE_TOOLTIP"] = "Comece uma nova lista, ou copie, renomeie ou exclua esta."
 --[[
     The Manage Lists menu, top to bottom. Menu entries take title case and no
-    terminal punctuation, like every title in the window. New List is also the
-    last entry on the selector's own menu.
+    terminal punctuation, like every title in the window.
 ]]
 L["RESTOCKER_NEW_PROFILE"] = "Nova lista"
 L["RESTOCKER_MANAGE_COPY"] = "Copiar esta lista para uma nova"
@@ -1719,13 +1724,14 @@ L["RESTOCKER_DELETE_LIST_FINAL"] = "Isso não pode ser desfeito."
 
     The categories are exactly the ladder kinds in each flavor folder's
     Consumable-Upgrade-Paths-{Game}.lua: food, water, arrow and bullet, poison,
-    healing and mana potion, and the class reagents. Naming anything else here
+    healing and mana potion, and the class reagents, plus the stat scrolls
+    Restocker-Upgrade.lua adds from Scrolls-{Game}.lua. Naming anything else here
     promises an upgrade that never arrives, since the toggle is disabled on any
     item that is not on a ladder -- which on a real list is most of them.
 ]]
 L["RESTOCKER_UPGRADE_TOOLTIP_TITLE"] = "Melhorar conforme você sobe de nível"
 L["RESTOCKER_UPGRADE_TOOLTIP_BODY"] =
-	"Permite que o Good to Go substitua comida, água, munição, venenos, poções e reagentes de classe por itens melhores conforme você sobe de nível."
+	"Permite que o Good to Go substitua comida, água, munição, venenos, poções, pergaminhos e reagentes de classe por itens melhores conforme você sobe de nível."
 
 --[[
     The Upgrade column's caption. The Bank and Merchant bands over the other
@@ -1888,6 +1894,9 @@ L["RESTOCKER_EXTRA_NOT_APPLICABLE"] =
 L["RESTOCKER_REPUTATION_NOT_APPLICABLE"] =
 	"Comprar está desativado para este item, então nenhuma reputação se aplica."
 L["RESTOCKER_UPGRADE_NOT_APPLICABLE"] = "Este item não tem uma versão melhor para substituí-lo."
+-- The Upgrade cell on a row of buff food.
+L["RESTOCKER_UPGRADE_BUFF_FOOD"] =
+	"Comida com buff nunca é aprimorada automaticamente, para que o buff que você escolheu continue o mesmo."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =
@@ -1941,13 +1950,14 @@ L["BUFF_DUTY_CLASS_DESCRIPTION"] = "Mostra a janela quando você joga com esta c
 L["BUFF_DUTY_HEADER"] = "Janela"
 L["BUFF_DUTY_WINDOW_DESCRIPTION"] = "Mantenha a janela onde você a deixou, ou tire-a do caminho em combate."
 L["BUFF_DUTY_LOCK"] = "Travar janela"
-L["BUFF_DUTY_LOCK_DESCRIPTION"] = "Impede que a janela seja movida. Destravada, arraste-a pelo fundo."
+L["BUFF_DUTY_LOCK_DESCRIPTION"] = "Impede que a janela seja movida. Destravada, arraste-a por qualquer ponto."
 L["BUFF_DUTY_HIDE_IN_COMBAT"] = "Ocultar em combate"
 L["BUFF_DUTY_HIDE_IN_COMBAT_DESCRIPTION"] =
 	"Oculta a janela durante o combate. A lista não pode ser atualizada em combate, então uma janela deixada à mostra mantém o último estado até o combate terminar."
 L["BUFF_DUTY_SHOW_HEADER"] = "Mostrar na janela"
 L["BUFF_DUTY_SHOW_DESCRIPTION"] = "Adicione à janela os seus próprios buffs."
-L["BUFF_DUTY_OTHERS_DESCRIPTION"] = "Adicione à janela os estranhos que buffaram você e o seu alvo."
+L["BUFF_DUTY_OTHERS_DESCRIPTION"] =
+	"Peça buffs ao seu grupo e adicione à janela o seu alvo e os estranhos que buffaram você."
 -- Return the Favor, Your Target and Ask for Buffs each name both their switch and the window row it adds.
 L["BUFF_DUTY_FAVOR_ENABLE"] = "Retribuir o favor"
 L["BUFF_DUTY_FAVOR_ENABLE_DESCRIPTION"] =
@@ -2058,9 +2068,9 @@ L["BUFF_DUTY_ROW_WHEN_RAID"] = "Em raide"
 -- Then a checkbox for whether the key uses the category's icons. %s is the key's name, BUFF_KEY.
 L["BUFF_DUTY_ROW_KEY"] = "Usar com %s"
 L["BUFF_DUTY_ROW_KEY_DESCRIPTION"] = "Sua tecla %s também os lança. Desligado, eles são só um clique na janela."
--- The Well Fed page's description.
-L["BUFF_DUTY_FOOD_PAGE_DESCRIPTION"] =
-	"Comida com buff que você carrega, oferecida na janela quando falta o buff dela."
+-- The Well Fed page's description. %s is the client's name for Well Fed.
+L["BUFF_DUTY_FOOD_PAGE_DESCRIPTION_FORMAT"] =
+	"Comida com buff que você carrega, oferecida na janela quando falta o buff dela. Para deixar uma de fora, desative-a em %s, nas Opções da janela."
 --[[
     Hover text on the Well Fed page's Well Fed row, whose buff food is
     whichever the Food macro would eat. %s is the client's name for Well Fed.
@@ -2076,7 +2086,7 @@ L["BUFF_DUTY_SCROLLS"] = "Pergaminhos"
 L["BUFF_DUTY_CONSUMABLES"] = "Consumíveis"
 L["BUFF_DUTY_SCROLL_TYPES"] = "Tipos de Pergaminho"
 L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] =
-	"Pergaminhos que você carrega, oferecidos na janela quando falta o buff deles."
+	"Pergaminhos que você carrega, oferecidos na janela quando falta o buff deles. Para deixar um de fora, desative-o em Pergaminhos, nas Opções da janela."
 L["BUFF_DUTY_SCROLLS_DESCRIPTION"] =
 	"Mostra um pergaminho para cada buff de pergaminho que estiver faltando enquanto você carregar esse pergaminho. Clique em um na janela para lê-lo. Os tipos de pergaminho observados são os marcados abaixo."
 -- The Mage Scrolls category (a Mage's, on WoW Forever): its name, its page's description, and its row's hover text.
@@ -2087,7 +2097,7 @@ L["BUFF_DUTY_MAGE_SCROLLS_DESCRIPTION"] =
 	"Mostra cada pergaminho de mago nas suas bolsas que você consegue ler enquanto falta o encantamento, o familiar ou o buff dele. Clique em um na janela para lê-lo."
 -- The Flasks & Elixirs page's description, and its Elixirs row: one icon per elixir in your bags whose buff you're missing.
 L["BUFF_DUTY_ELIXIRS_PAGE_DESCRIPTION"] =
-	"Elixires que você carrega, oferecidos na janela quando falta o buff deles. Para deixar um de fora, desative-o em Frascos e elixires, nas Opções da janela."
+	"Frascos e elixires que você carrega, oferecidos na janela quando falta o buff deles. Para deixar um de fora, desative-o em Frascos e elixires, nas Opções da janela."
 L["BUFF_DUTY_ELIXIRS"] = "Elixires"
 L["BUFF_DUTY_ELIXIRS_DESCRIPTION"] =
 	"Mostra cada elixir nas suas bolsas cujo buff está faltando, a menos que um buff que você já tem ocupe o lugar dele. Clique em um na janela para bebê-lo."
@@ -2126,6 +2136,9 @@ L["BUFF_DUTY_TOOLTIP_TAKE_OFF"] = "Remover da lista"
 L["BUFF_DUTY_TOOLTIP_WEAPON"] = "Aplica na sua arma (%s)."
 L["BUFF_DUTY_TOOLTIP_USE"] = "Ninguém no seu grupo tem uma Pedra da Alma ainda. Usa uma em %s."
 L["BUFF_DUTY_TOOLTIP_CREATE"] = "Ninguém no seu grupo tem uma Pedra da Alma ainda. Cria uma."
+-- The same two while the group's Soulstone is running low.
+L["BUFF_DUTY_TOOLTIP_USE_LOW"] = "A Pedra da Alma do seu grupo está prestes a acabar. Usa uma em %s."
+L["BUFF_DUTY_TOOLTIP_CREATE_LOW"] = "A Pedra da Alma do seu grupo está prestes a acabar. Cria uma."
 -- A Firestone or Spellstone icon with none in the bags conjures one.
 L["BUFF_DUTY_TOOLTIP_CREATE_WEAPON"] = "Nenhuma nas suas bolsas. Cria uma."
 -- A Self-Buffs consumable's icon (Winterfall Firewater).
@@ -2133,7 +2146,7 @@ L["BUFF_DUTY_TOOLTIP_USE_ITEM"] = "Usa um das suas bolsas."
 L["BUFF_DUTY_TOOLTIP_READ"] = "Lê um das suas bolsas."
 --[[
     The Options line at the foot of the Buff Duty window, and the menu it opens: the window's switches, its
-    consumables and weapon buffs. %s in the weapon row's hover is the poison, imbue, oil, stone or lure.
+    consumables and weapon buffs.
 ]]
 L["BUFF_DUTY_MENU_OPTIONS"] = "Opções"
 L["BUFF_DUTY_MENU_ALL_SETTINGS"] = "Todas as configurações do Plantão de buffs"
@@ -2150,11 +2163,11 @@ L["BUFF_DUTY_MENU_MACRO_REMINDER"] = "Mostrar lembrete de macro"
     The window's category menus, each opened by its category line's arrow:
     When to Offer (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
-    the category uses, each On or Off. The Options menu's Show in Window lists
-    every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
-    as its hover.
-    Missing Inventory! is the red line in the window. %s in the item hover is
-    the spell, food, scroll or elixir.
+    the category uses, each On or Off. Every *_DESCRIPTION here is hover text on
+    the category's page in All Buff Duty Settings, which carries the same
+    settings, and BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY is that page's own switch.
+    Missing Inventory! is the red line in the window. %s in
+    BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT is the spell, food, scroll or elixir.
 ]]
 L["BUFF_DUTY_MISSING_INVENTORY"] = "Inventário em falta!"
 L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY"] = "Mostrar no Plantão de buffs"
@@ -2202,7 +2215,7 @@ L["BUFF_DUTY_OTHERS_HINT_ASK"] = "Pedir (%s)"
 L["BUFF_DUTY_OTHERS_HINT_WHISPER"] = "Sussurrar para %s"
 -- An Ask for Buffs menu's name row, on the right, once that player's buff is gone (the minutes left are the client's own wording).
 L["BUFF_DUTY_OTHERS_MISSING"] = "Faltando"
--- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
+-- BUFF_DUTY_OTHERS_HINT_WHISPER's %s past two players ("Whisper 3 People"). %d is how many. A whisper's own count of players is askPeople in Data/Message-Languages.lua.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d pessoas"
 -- The window's close button.
 L["BUFF_DUTY_CLOSED"] =
@@ -2230,7 +2243,7 @@ L["BUFF_KEY_OFF"] = "O Plantão de buffs está desativado."
     Duty macro is on a bar; a click picks the macro up to put on a bar. One row that never wraps.
 ]]
 L["BUFF_DUTY_KEY_ROW"] = "Colocar o Plantão de buffs nas suas barras"
--- Printed when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
+-- Shown in the middle of the screen when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
 L["BUFF_KEY_MACRO_SLOTS_FULL"] =
 	"Não foi possível criar a macro %s porque suas macros gerais estão cheias. Apague uma que você não usa mais e clique de novo."
 
@@ -2315,7 +2328,7 @@ L["MENU_UNIT_MOUSEOVER"] = "Sob o mouse"
 L["MENU_TARGET_THEN"] = "Depois, %s."
 L["MENU_TARGET_THEN_NEXT"] = ", depois %s"
 L["MENU_OPTIONS_COUNT"] = "%d opções"
--- the Conditionals row's value: how many rows are set
+-- the Conditionals row's value and a tile's note: how many rows are set
 L["MENU_CONDITIONS_COUNT_ONE"] = "%d condicional"
 L["MENU_CONDITIONS_COUNT"] = "%d condicionais"
 L["MENU_HIGHEST"] = "Grau máximo"
@@ -2392,8 +2405,6 @@ L["CONDITION_COMBAT_BLOCKED"] =
 	"Indisponível enquanto Quando estiver definido como Em combate ou Fora de combate. A macro já não faz nada na outra situação, então isto sempre corresponderia, ou nunca."
 L["CONDITION_RIGHT_CLICK_BLOCKED"] =
 	"Indisponível enquanto Feitiços agrupados estiver com Clique direito para %s ativado, que já ocupa o clique direito. Desative isso para usar o clique direito aqui."
-L["SUBTEXT_CONDITIONALS_ONE"] = "1 condicional"
-L["SUBTEXT_CONDITIONALS"] = "%d condicionais"
 
 -- Page: Cast Sequence
 L["MENU_GROUP_CAST_SEQUENCE"] = "Sequência de lançamento"
@@ -2494,7 +2505,6 @@ L["SUBTEXT_TARGET_PRIORITY"] = "Alvo"
 L["SUBTEXT_GROUPED_SPELLS"] = "Agrupado"
 L["SUBTEXT_ONCE_PER_COMBAT"] = "1 por combate"
 L["SUBTEXT_ONCE_PER_TARGET"] = "1 por alvo"
-L["SUBTEXT_COMBAT_ONLY"] = "Só em combate"
 L["SUBTEXT_NO_COMBAT"] = "Fora de combate"
 L["SUBTEXT_LEAVE_FORM"] = "Sai da forma"
 L["SUBTEXT_NO_TOGGLE"] = "Nunca desativa"
@@ -2539,6 +2549,8 @@ L["POPUP_RESET_MACRO"] = "Redefinir as opções da macro de %s?"
 L["POPUP_RESET_MACRO_BOTH"] = "As condicionais e a sequência de lançamento dela também são apagadas."
 L["POPUP_RESET_MACRO_CONDITIONALS"] = "As condicionais dela também são apagadas."
 L["POPUP_RESET_MACRO_SEQUENCE"] = "A sequência de lançamento dela também é apagada."
+-- The question before a delete, then the same notes; one with neither note asks only when the macro is a Duplicate.
+L["POPUP_DELETE_MACRO"] = "Excluir a macro de %s?"
 L["POPUP_RESET_CATEGORY"] = "Redefinir as opções de todas as macros em %s?"
 L["POPUP_RESET_CATEGORY_NOTE"] = "As condicionais e sequências de lançamento delas também são apagadas."
 
@@ -2554,6 +2566,8 @@ L["WHATS_NEXT_CLICK_PET"] = "Mostrar no Grimório do Ajudante"
 L["PAGE_EMPTY"] = "Ainda não há macros. Visite seu instrutor de classe para aprender seus primeiros feitiços."
 -- TRANSLATORS: %s is the filter's show-everything choice, FILTER_ALL_CATEGORIES or FILTER_ALL_SCHOOLS.
 L["PAGE_NO_MATCHES"] = "Nenhuma macro corresponde. Limpe a caixa do filtro ou escolha %s."
+-- TRANSLATORS: the page while FILTER_NOT_ON_BARS is picked and every macro is placed; %s as in PAGE_NO_MATCHES.
+L["PAGE_ALL_ON_BARS"] = "Tudo aqui já está nas suas barras. Escolha %s para ver todos os feitiços."
 L["PAGE_FILTER"] = "Filtrar feitiços"
 L["FILTER_ALL_SCHOOLS"] = "Todas as escolas"
 L["FILTER_ALL_CATEGORIES"] = "Todas as categorias"
@@ -2666,11 +2680,14 @@ L["PET_SPELLBOOK_AUTOCAST_OFF"] = "Automático desativado"
 -- Pet What's Next? Tab: a hunter's or warlock's fourth tab and its title before "// GtG"
 L["WHATS_NEXT_PET_TITLE"] = "Próximos Passos do Ajudante"
 L["WHATS_NEXT_PET_EMPTY"] = "Nenhuma habilidade de ajudante para listar."
+-- The same page while Show Known Abilities is off: %s is that toggle's name (WHATS_NEXT_PET_SHOW_KNOWN).
+L["WHATS_NEXT_PET_EMPTY_KNOWN_HIDDEN"] =
+	"Nada novo para aprender agora. Marque %s no menu da engrenagem para ver o que seu ajudante já sabe."
 -- the footer's right: the pet out, or that there's none
 -- TRANSLATORS: the first %s is the pet's name, %d its level, the second %s its family ("Fang, Level 23 Wolf").
 L["WHATS_NEXT_PET_FOOTER"] = "%s, nível %d, %s"
--- TRANSLATORS: the first %d is the training points the pet has left, the second its total.
-L["WHATS_NEXT_PET_FOOTER_TRAINING_POINTS"] = "Pontos de treinamento: %d de %d"
+-- TRANSLATORS: %s is the game's own "Training Points", the first %d the points left, the second the total.
+L["WHATS_NEXT_PET_FOOTER_TRAINING_POINTS"] = "%s: %d de %d"
 L["WHATS_NEXT_PET_NO_PET"] = "Nenhum ajudante invocado. Mostrando o que você aprendeu com Treinamento de Feras."
 L["WHATS_NEXT_PET_NO_PET_SUMMON"] = "Nenhum ajudante invocado. Invoque seu ajudante para ver o que ele já conhece."
 L["WHATS_NEXT_PET_NO_DEMON"] = "Nenhum demônio invocado. Invoque um para ver o que ele já conhece."
@@ -2689,7 +2706,6 @@ L["WHATS_NEXT_PET_SOURCE_DEMON_TRAINER"] = "Instrutor de demônios"
 
 -- Pet What's Next? Tab: a row's tooltip, under the ability's own
 L["WHATS_NEXT_PET_TOOLTIP_LEVEL"] = "Nível de ajudante necessário"
-L["WHATS_NEXT_PET_TOOLTIP_TRAINING_POINTS"] = "Pontos de treinamento"
 L["WHATS_NEXT_PET_TOOLTIP_HOW_TRAINER"] =
 	"Um instrutor de ajudantes a ensina a você. Depois ensine-a ao seu ajudante com Treinamento de Feras."
 L["WHATS_NEXT_PET_TOOLTIP_HOW_HUNTER_TRAINER"] =
@@ -2708,7 +2724,7 @@ L["WHATS_NEXT_PET_TOOLTIP_GRIMOIRE_IN_BAGS"] =
 L["WHATS_NEXT_PET_TOOLTIP_OTHER"] = "Seu ajudante não pode aprendê-la."
 L["WHATS_NEXT_PET_TOOLTIP_BEASTS"] = "Feras que a conhecem"
 
--- Pet What's Next? Tab: the sort's tooltip and the settings menu
+-- Pet What's Next? Tab: the settings menu (its sort is the What's Next? tab's)
 L["WHATS_NEXT_PET_SHOW_KNOWN"] = "Mostrar habilidades conhecidas"
 L["WHATS_NEXT_PET_SHOW_OTHER"] = "Mostrar habilidades de outras famílias"
 
@@ -2776,6 +2792,10 @@ L["CHAT_MACRO_TOO_LONG"] =
 	'A macro "%s" tem %d bytes com as opções ativadas, acima dos %d que cabem em uma macro. Desative uma opção para encurtá-la.'
 L["CHAT_CONSUMABLE_MACRO_TOO_LONG"] =
 	'A macro "%s" tem %d bytes, acima dos %d que cabem em uma macro, então a última linha dela é cortada.'
+
+--------------------------------------------------------------------------------
+-- Currency Replenish
+--------------------------------------------------------------------------------
 
 --[[
     Currency Replenish: the coins tab on the mailbox and its window

@@ -367,7 +367,7 @@ ns.CONSUMABLE_UPGRADE_CHAINS = {
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
+	2026-12-30, wago.tools, WoW Forever 1.60.1.71619
 
 Notes
 	- The staple ladders, read by Features/Restocker/Restocker-Upgrade.lua and the Starter List (Restocker-Starter-List.lua). Each family goes up in fixed steps, so a Restock List entry can follow the player instead of going stale: at level 45 "Soft Banana Bread" is what you want, at 55 it is not.
@@ -377,6 +377,7 @@ Notes
 	- Which folders hold a tier is decided by hand, and has to be. A Wrath database can't say when an item was added: the ID blocks interleave (the Northrend food staples are 33443-33454, below TBC's Naaru Ration at 34780), and vendor maps describe 3.3.5, where Azeroth vendors already stock Northrend food. It changes an outcome only at required levels 55-60, where Classic Era would otherwise reach for Outland goods, and at 65, where TBC and Wrath offer equivalents.
 	- Every food, water and ammo tier is gold-buyable and unlimited stock (no extended cost, no stock limit, a buy price). That drops the arena and token foods (Star's Tears, Marsh Lichen) and the limited-stock ones (Blackened Basilisk, Steaming Chicken Soup), none of which a restock list can rely on. Where a tier had several candidates the one on the most vendors won.
 	- Homemade Cherry Pie is bread, not fruit: the database files it under FoodType 6 and is simply wrong, and the pet-food table carries the same correction. Taking the SQL at its word would leave bread with no tier at 45 and give fruit two, so Deep Fried Plantains takes fruit's 45.
+	- The fish ladder never upgrades on WoW Forever (the maintainer's call, 2026-12-29, issue #135): every fish on it but Striped Yellowtail gives a Well Fed buff, and Restocker-Upgrade.lua leaves a ladder holding buff food alone. Staples still offers fish, at the tier for the player's level.
 	- Arrows and bullets are separate ladders on purpose: a hunter's weapon decides which they can fire, so upgrading an arrow into a bullet would leave them holding ammo they can't use. The two mirror each other tier for tier and damage for damage. Engineering ammo (Thorium Headed Arrow, Mithril Gyro-Shot) beats both and appears in neither, since no vendor sells it.
 	- Reputation and token ammo is left out. The intended filter, npc_vendor's condition_id, is empty in the source database, so vendor count separates them instead, and cleanly: the staples sit on 54 to 120 vendors and every rep, token or quartermaster line on 1 to 4. Left out on that basis: Scout's Arrow, Halaani Razorshaft, Halaani Grimshot, Warden's Arrow, Hellfire Shot, Felbane Slugs, Mysterious Arrow, Mysterious Shell, Timeless Arrow, Timeless Shell. A player who switches to rep ammo holds something with no chain entry, so its Upgrade button grays out and Connoisseur leaves it alone.
 	- The poison ladders mirror ns.POISON_DATA (Poisons-Camelot.lua), which the Poisons macro ships: keep the two in step. group is ns.POISON_GROUPS' numbering (Data/Data.lua), which is how the Starter List finds each ladder. Poisons are crafted, never sold, so the Restocker buys the reagents for a listed rank instead (Restocker-Crafting-Reagents.lua). Which folders hold a rank is decided by hand from release history: Anesthetic is TBC's new poison, so the Classic Era folders hold its chain empty; the 22xxx ranks came with TBC, and the 43xxx ranks are Wrath's, carried by the Wrath folder alone.
@@ -446,6 +447,9 @@ wago.tools
 	https://wago.tools/db2/Item?build=1.60.1.71542
 	https://wago.tools/db2/ItemSparse?build=1.60.1.71542
 	https://wago.tools/db2/SpellName?build=1.60.1.71542
+	https://wago.tools/db2/Item?build=1.60.1.71619
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71619
+	https://wago.tools/db2/SpellName?build=1.60.1.71619
 
 QuestieDB
 	None.

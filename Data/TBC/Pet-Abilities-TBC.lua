@@ -793,7 +793,7 @@ ns.DEMON_ABILITIES = {
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, TBC Anniversary 2.5.6.71321
+	2026-12-30, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- Every hunter pet ability rank this client's pets can learn, for the Pet What's Next? tab (Features/Enhanced-Spellbook/Whats-Next/Whats-Next-Pet.lua): one row per rank, with the beasts that teach the ranks learned by taming.
@@ -830,6 +830,7 @@ wago.tools
 	https://wago.tools/db2/Item?build=2.5.6.71321
 	https://wago.tools/db2/SpellName?build=2.5.6.71321
 	https://wago.tools/db2/AreaTable?build=2.5.6.71321
+	https://wago.tools/db2/ItemSparse?build=2.5.6.71321
 
 QuestieDB
 	None.

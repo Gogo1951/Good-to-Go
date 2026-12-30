@@ -138,7 +138,7 @@ function ns.PickSpell(macro)
 	local index, who = picking, owner
 	local pick = who and who.pickOf(macro)
 	if not pick then
-		ns.ShowUIError(L["ADDON_SHORT_NAME"] .. " // " .. L[who and who.cannotPickKey or "CONDITIONALS_CANNOT_PICK"])
+		ns.ShowUIError(L[who and who.cannotPickKey or "CONDITIONALS_CANNOT_PICK"])
 		return
 	end
 	SetPicking(nil, who)

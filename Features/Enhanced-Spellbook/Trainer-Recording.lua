@@ -344,6 +344,16 @@ function RefreshTrainAll()
 	end
 end
 
+--[[
+	Called as the Enhanced Spellbook is turned off, since TRAINER_CLOSED then goes unheard: the button goes, and
+	no Train All is left to buy on at a later trainer. This visit's new ranks aren't swapped onto the bars.
+]]
+function ns.ForgetTrainerVisit()
+	trainerOpen, training, pendingKey, run, shortStatus = false, false, nil, nil, nil
+	offered, learned = {}, {}
+	RefreshTrainAll()
+end
+
 --------------------------------------------------------------------------------
 -- Events
 --------------------------------------------------------------------------------

@@ -120,29 +120,24 @@ function ns.ScanBags()
 
 	--[[
 	    How the Food and Water ladders treat buff food (RANKING_PRIORITY).
-	    Eating it for the buff is Buff Duty's job (its Well Fed icon), so
-	    while you have Well Fed the macros never put it first: false while Eat
+	    While you have Well Fed the macros never put it first: false while Eat
 	    Buff Food When Already Well Fed is on, so it competes on what it
 	    restores, or "last", so plain food wins and buff food is still eaten
-	    when it's all the bags hold. While you don't, ns.buffFoodFirst below
-	    puts buff food first instead.
+	    when it's all the bags hold. While you're missing Well Fed the Food
+	    macro eats it first, ahead of conjured food too (ns.buffFoodFirst), so
+	    eating to heal also lands the buff; with Eat Buff Food When Missing
+	    Well Fed off, it's "last" for both macros, Well Fed or not, and Buff
+	    Duty's Well Fed icon still offers it.
+	    ns.wellFedState is read at the top of every scan
+	    (ns.UpdateAuraTracking). Hidden auras keep the Well Fed order rather
+	    than acting on the last Well Fed seen.
 	    Targeting yourself is the plain-food testing aid above, so it keeps
 	    buff food out entirely (the Food and Water accepts hooks read
 	    ns.excludeBuffFood). Arenas need nothing here: the usable gate below
 	    already drops food that can't be eaten there, buff food included.
 	]]
-	ns.buffFoodRank = (not settings.useBuffFoodWhenFed) and "last" or false
+	ns.buffFoodFirst, ns.buffFoodRank = Ranking.BuffFoodPreference(settings, not ns.wellFedState and not aurasHidden)
 	ns.excludeBuffFood = targetingSelf and true or false
-
-	--[[
-	    While you're missing Well Fed the Food macro eats buff food first,
-	    ahead of conjured food too (BuffFoodRank in Scanner-Ranking.lua), so
-	    eating to heal also lands the buff. ns.wellFedState is read at the top
-	    of every scan (ns.UpdateAuraTracking). Hidden auras keep the usual
-	    order rather than acting on the last Well Fed seen; targeting yourself
-	    and arenas already keep buff food out of the macro.
-	]]
-	ns.buffFoodFirst = not ns.wellFedState and not aurasHidden
 
 	--[[
 	    Use Conjured Food & Water First: the setting and its When to Use

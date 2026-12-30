@@ -240,11 +240,10 @@ L["MINIMAP_BEST_FOOD"] = "當前食物"
 L["MINIMAP_NO_FOOD"] = "背包中沒有食物巨集可以使用的食物。"
 
 --[[
-    The Ignore List block: its heading, the row that ignores the current food,
-    the row that clears the list, and the line under each listed item's own tooltip.
+    The Ignore List block: its heading, the note under it and the row that
+    clears the list. MENU_IGNORE is the row under Current Food that ignores it.
 ]]
 L["MINIMAP_IGNORE_LIST"] = "忽略列表"
--- The note under the Ignore List heading.
 L["MINIMAP_IGNORE_LIST_NOTE"] = "點擊物品即可將其移出列表。"
 L["MENU_IGNORE"] = "忽略"
 L["MENU_CLEAR_IGNORE"] = "清除忽略列表"
@@ -271,7 +270,7 @@ L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "沒有快用完或已用完的物品。"
 
 --[[
     The mini-map menu's Restocker block: a line saying what the list is
-    for, then its Open row.
+    for, then its Toggle row and, while it's on, Open or Close.
     "Your list" in the description and in MINIMAP_RESTOCKER_EMPTY is this
     list. The Options row is always the menu's last.
 ]]
@@ -288,13 +287,13 @@ L["MENU_BUFF_DUTY_PAUSED_NOTE"] =
 L["MENU_BUFF_DUTY_HIDDEN"] = "已隱藏"
 L["MENU_BUFF_DUTY_HIDDEN_CLASS"] = "此職業已關閉。請在所有增益值班設定的職業下勾選它。"
 L["MENU_BUFF_DUTY_HIDDEN_CONTEXT"] = "在此處隱藏。所有增益值班設定的顯示時機下未勾選%s。"
-L["MENU_BUFF_DUTY_HIDDEN_SOLO"] = "在此處隱藏。單人時僅在副本中顯示。"
-L["MENU_BUFF_DUTY_HIDDEN_PARTY"] = "在此處隱藏。在隊伍中時僅在副本中顯示。"
-L["MENU_BUFF_DUTY_HIDDEN_RAID"] = "在此處隱藏。在團隊中時僅在副本中顯示。"
+-- TRANSLATORS: %s is Solo, Party or Raid; the rest names BUFF_DUTY_WHERE_INSTANCE, BUFF_DUTY_WHEN_HEADER and BUFF_DUTY_MENU_ALL_SETTINGS.
+L["MENU_BUFF_DUTY_HIDDEN_INSTANCE"] =
+	'在此處隱藏。所有增益值班設定的顯示時機下，%s已設為"在副本中"。'
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
 L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
-	"提供時機和剩餘低於此值時補充位於視窗的自身增益標題上。"
+	"請在所有增益值班設定的自身增益頁面中設定提供時機和剩餘低於此值時補充。"
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -389,10 +388,11 @@ L["LABEL_WATER"] = "水"
 -- UI Labels
 --------------------------------------------------------------------------------
 
--- Generic labels used in the mini-map menu: the Toggle and Open rows, and the button clicks rows name on their right.
+-- Generic labels used in the mini-map menu: the Toggle row, a window's Open or Close row, and the button clicks rows name on their right.
 
 L["MENU_TOGGLE"] = "切換"
 L["MENU_OPEN"] = "開啟"
+L["MENU_CLOSE"] = "關閉"
 L["MENU_CLICK_LEFT"] = "左鍵點擊"
 L["MENU_CLICK_RIGHT"] = "右鍵點擊"
 L["MENU_CLICK_MIDDLE"] = "中鍵點擊"
@@ -415,7 +415,7 @@ L["MENU_FEATURE_COUNT_OFF"] = "%d 項關閉"
 
 --[[
     The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
-    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK and MENU_CLOSE_SPELLBOOK are the Open or Close row of
+    Open or Close while it's on. MENU_OPEN_SPELLBOOK and MENU_CLOSE_SPELLBOOK are the Open or Close row of
     the spellbook tab's hover menu.
 ]]
 L["MENU_SPELLBOOK_DESCRIPTION"] = "為每個法術提供一鍵巨集，並始終保持最新。"
@@ -655,8 +655,9 @@ L["OPTIONS_MACRO_TOGGLE_DESCRIPTION"] = "建立並維護此巨集，取消勾選
     Food & Drinks, the page under Consumable Macros (Options-Food-Drinks.lua).
     OPTIONS_FOOD_WATER_HEADER is its label in the settings tree and the end of
     its title. Its sections: Which Food Comes First (Use Conjured Food & Water
-    First, Use Restock List Food & Water Last, Eat Buff Food When Already Well
-    Fed), then the class and race options that change how you eat and drink.
+    First, Use Restock List Food & Water Last, Eat Buff Food When Missing Well
+    Fed, Eat Buff Food When Already Well Fed), then the class and race options
+    that change how you eat and drink.
 ]]
 L["OPTIONS_FOOD_WATER_HEADER"] = "食物與飲料"
 L["OPTIONS_FOOD_DRINKS_DESCRIPTION"] =
@@ -666,13 +667,16 @@ L["OPTIONS_FOOD_ORDER_DESCRIPTION"] =
 	"在兩種食物或飲料之間，你的巨集會使用恢復量更高的那種。這些選項會改變這個順序。"
 
 --[[
-    Eat Buff Food When Already Well Fed, last under Which Food Comes First,
-    and in Buff Duty's Buff Food flyout. %s in its hover text is the client's
-    name for the Well Fed buff.
+    Eat Buff Food When Missing Well Fed and Eat Buff Food When Already Well
+    Fed, last under Which Food Comes First, and in Buff Duty's Buff Food
+    flyout. %s in their hover text is the client's name for the Well Fed buff.
 ]]
+L["OPTIONS_BUFF_FOOD_WHEN_MISSING"] = "缺少充分進食時食用增益食物"
+L["OPTIONS_BUFF_FOOD_WHEN_MISSING_DESCRIPTION_FORMAT"] =
+	'在你沒有"%s"時，你的食物巨集會最先食用增益食物，這樣進食回血的同時也能獲得增益。關閉後會把它留給增益值班來提供，除非你身上只有它。'
 L["OPTIONS_BUFF_FOOD_WHEN_FED"] = "已充分進食時仍食用增益食物"
 L["OPTIONS_BUFF_FOOD_AS_FOOD_DESCRIPTION_FORMAT"] =
-	'你的食物和水巨集會像對待其他食物一樣對待增益食物，食用恢復量最高的那種。關閉後會把它留給增益值班，在你需要"%s"時提供，除非你身上只有它。'
+	'在你有"%s"時，你的食物和水巨集會像對待其他食物一樣對待增益食物，食用恢復量最高的那種。關閉後會把它留到你缺少該增益時，除非你身上只有它。'
 
 -- The Protection scroll type's label on Buff Duty's Scrolls page. The other five use the client's stat names (SPELL_STAT1_NAME to SPELL_STAT5_NAME).
 L["OPTIONS_SCROLL_PROTECTION"] = "保護"
@@ -682,7 +686,7 @@ L["OPTIONS_BUFF_TYPE_DESCRIPTION"] = '檢查缺少的增益時包含"%s"。'
 -- Use Conjured Food & Water First, the first option under Which Food Comes First.
 L["OPTIONS_CONJURED_FIRST"] = "優先使用魔法製造的食物與水"
 L["OPTIONS_CONJURED_FIRST_DESCRIPTION_FORMAT"] =
-	'魔法製造的食物和水不花錢，並會在你離線後不久消失，因此你的食物和水巨集會優先使用它們，即使背包裡有恢復量更高的物品。在你沒有"%s"時，你的食物巨集會先吃增益食物。'
+	'魔法製造的食物和水不花錢，並會在你離線後不久消失，因此你的食物和水巨集會優先使用它們，即使背包裡有恢復量更高的物品。勾選"缺少充分進食時食用增益食物"後，在你沒有"%s"時，你的食物巨集會先吃增益食物。'
 L["OPTIONS_CONJURED_FIRST_MODE_DESCRIPTION"] =
 	"選擇魔法製造的食物和水在哪些等級優先。可選任何等級、僅練等時或僅滿等時。下方的核取方塊選擇在哪些隊伍中。"
 
@@ -704,8 +708,9 @@ L["TAB_BANDAGES"] = "繃帶"
 L["OPTIONS_BANDAGES_DESCRIPTION"] =
 	"你的繃帶巨集會在你的急救技能允許的繃帶中，使用治療量最高的那種。"
 -- The Bandages page's line under its description, pointing at the settings that change the Bandage macro.
-L["OPTIONS_BANDAGES_SUMMARY"] =
-	"要讓某種繃帶不進入巨集，請將其加入忽略列表。食人妖的快速再生選項位於食物與飲料頁面。"
+L["OPTIONS_BANDAGES_SUMMARY"] = "要讓某種繃帶不進入巨集，請將其加入忽略列表。"
+-- Follows it on WoW Forever, the one game with the spell.
+L["OPTIONS_BANDAGES_RAPID_REGENERATION"] = "食人妖的快速再生選項位於食物與飲料頁面。"
 L["TAB_HEALTHSTONE"] = "治療石"
 L["OPTIONS_HEALTHSTONE_DESCRIPTION"] =
 	"你的治療石巨集會使用你最好的治療石，並備有備用的治療石。術士右鍵點擊可製造一顆，中鍵點擊可製造靈魂之井（如果你已學會）。以等級較低的玩家為目標，可製造適合其等級的治療石。"
@@ -740,7 +745,7 @@ L["OPTIONS_COMBINE_HEALTHSTONES_DESCRIPTION"] =
 -- Refresh Food Buffs Under, after the buff food rows on Food & Drinks: "Refresh Under", as Buff Duty names its timing.
 L["OPTIONS_REAPPLY"] = "食物增益剩餘低於此值時補充"
 L["OPTIONS_REAPPLY_DESCRIPTION_FORMAT"] =
-	"當%s、你寵物的食物增益和卷軸增益的剩餘時間低於你所設門檻時，將其視為已到期，讓你的巨集在開怪前提供新的增益。"
+	'當"%s"和你寵物的食物增益的剩餘時間低於你所設門檻時，將其視為已到期，讓你的巨集在開怪前提供新的增益。'
 --[[
     Threshold dropdown, beside the Refresh Food Buffs Under toggle, whose label
     carries the "under", so the values are plain durations.
@@ -971,7 +976,7 @@ L["OPTIONS_RESTOCKER_GOLD_RESERVE_AMOUNT_DESCRIPTION"] = "設定補貨始終為�
 ]]
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"] = "替代食物"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_SECTION_DESCRIPTION"] =
-	"商人不販售你補貨清單上的某種食物時，提議購買他販售的其他食物。"
+	"商人不販售你補貨清單上的某種食物時，提議購買他販售的恢復量相同的其他食物。"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD"] = "提供替代品"
 -- The switch's dropdown: how few of the missing food the bags hold before it asks. %d is the count.
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_UNDER"] = "剩餘少於%d個時"
@@ -982,7 +987,7 @@ L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_THRESHOLD_DESCRIPTION"] =
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"] = "總是購買替代品"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"] = "不詢問，直接購買替代食物。"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION"] =
-	"當商人不販售你補貨清單上的食物時，詢問是否購買其他食物。"
+	"當商人不販售你補貨清單上的食物時，詢問是否購買恢復量相同的其他食物。"
 L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] = "這個商人不販售%s。\n\n改為購買%s嗎？"
 L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "購買"
 L["RESTOCKER_SUBSTITUTE_FOOD_NOT_NOW"] = "暫不"
@@ -1006,8 +1011,8 @@ L["RESTOCKER_AMMO_CHECK_KEEP_BULLETS"] = "保留子彈"
 L["RESTOCKER_AMMO_CHECK_BUYS_HERE"] = "更換後將在這裡購買%s。"
 L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] =
 	"這個商人不販售。更換後將在下一個販售它們的商人處購買。"
-L["RESTOCKER_AMMO_CHECK_BANK"] = "更換後會把%s存入銀行，並取出%s。"
-L["RESTOCKER_AMMO_CHECK_LATER"] = "下次造訪銀行時會存入%s。"
+L["RESTOCKER_AMMO_CHECK_BANK"] = "更換後會把%s存入銀行，並取出銀行裡已有的%s。"
+L["RESTOCKER_AMMO_CHECK_LATER"] = "更換後會在下次造訪銀行時存入%s。"
 
 --[[
     How much each reminder says. Simple is the headline alone; Verbose adds a
@@ -1638,14 +1643,13 @@ L["RESTOCKER_ADD_FROM_BAGS_ALL_LISTED"] = "背包中的所有物品都已在此�
     the title of its tooltip.
 ]]
 L["RESTOCKER_PROFILE_LABEL"] = "清單"
-L["RESTOCKER_PROFILE_TOOLTIP"] = "為此角色切換到其他補貨清單，或新建一個清單。"
+L["RESTOCKER_PROFILE_TOOLTIP"] = "為此角色切換到其他補貨清單。"
 L["RESTOCKER_USED_BY"] = "使用者：%s"
 L["RESTOCKER_MANAGE"] = "管理清單"
 L["RESTOCKER_MANAGE_TOOLTIP"] = "新建一個清單，或複製、重新命名、刪除此清單。"
 --[[
     The Manage Lists menu, top to bottom. Menu entries take title case and no
-    terminal punctuation, like every title in the window. New List is also the
-    last entry on the selector's own menu.
+    terminal punctuation, like every title in the window.
 ]]
 L["RESTOCKER_NEW_PROFILE"] = "新清單"
 L["RESTOCKER_MANAGE_COPY"] = "將此清單複製為新清單"
@@ -1689,13 +1693,14 @@ L["RESTOCKER_DELETE_LIST_FINAL"] = "此操作無法復原。"
 
     The categories are exactly the ladder kinds in each flavor folder's
     Consumable-Upgrade-Paths-{Game}.lua: food, water, arrow and bullet, poison,
-    healing and mana potion, and the class reagents. Naming anything else here
+    healing and mana potion, and the class reagents, plus the stat scrolls
+    Restocker-Upgrade.lua adds from Scrolls-{Game}.lua. Naming anything else here
     promises an upgrade that never arrives, since the toggle is disabled on any
     item that is not on a ladder -- which on a real list is most of them.
 ]]
 L["RESTOCKER_UPGRADE_TOOLTIP_TITLE"] = "隨等級升級"
 L["RESTOCKER_UPGRADE_TOOLTIP_BODY"] =
-	"允許 Good to Go 在你升級時，將食物、水、彈藥、毒藥、藥水和職業施法材料升級為更好的物品。"
+	"允許 Good to Go 在你升級時，將食物、水、彈藥、毒藥、藥水、卷軸和職業施法材料升級為更好的物品。"
 
 --[[
     The Upgrade column's caption. The Bank and Merchant bands over the other
@@ -1854,6 +1859,8 @@ L["RESTOCKER_REPUTATION_TOOLTIP_DISCOUNTS"] =
 L["RESTOCKER_EXTRA_NOT_APPLICABLE"] = '此物品的"購買"已關閉，因此無法額外購買。'
 L["RESTOCKER_REPUTATION_NOT_APPLICABLE"] = '此物品的"購買"已關閉，因此聲望要求不適用。'
 L["RESTOCKER_UPGRADE_NOT_APPLICABLE"] = "此物品沒有可升級的更好版本。"
+-- The Upgrade cell on a row of buff food.
+L["RESTOCKER_UPGRADE_BUFF_FOOD"] = "增益食物絕不會自動升級，因此你選擇的增益保持不變。"
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =
@@ -1906,13 +1913,14 @@ L["BUFF_DUTY_CLASS_DESCRIPTION"] = "在玩此職業時顯示視窗。"
 L["BUFF_DUTY_HEADER"] = "視窗"
 L["BUFF_DUTY_WINDOW_DESCRIPTION"] = "讓視窗留在你放置的位置，或在戰鬥中不擋視線。"
 L["BUFF_DUTY_LOCK"] = "鎖定視窗"
-L["BUFF_DUTY_LOCK_DESCRIPTION"] = "使視窗無法移動。解鎖後，可拖曳其背景來移動視窗。"
+L["BUFF_DUTY_LOCK_DESCRIPTION"] = "使視窗無法移動。解鎖後，可拖曳視窗的任意位置來移動它。"
 L["BUFF_DUTY_HIDE_IN_COMBAT"] = "戰鬥中隱藏"
 L["BUFF_DUTY_HIDE_IN_COMBAT_DESCRIPTION"] =
 	"在戰鬥中隱藏視窗。戰鬥中列表無法更新，因此保持顯示的視窗會停留在最後的狀態，直到戰鬥結束。"
 L["BUFF_DUTY_SHOW_HEADER"] = "在視窗中顯示"
 L["BUFF_DUTY_SHOW_DESCRIPTION"] = "將你自己的增益加入視窗。"
-L["BUFF_DUTY_OTHERS_DESCRIPTION"] = "將為你施放增益的陌生人以及你的目標加入視窗。"
+L["BUFF_DUTY_OTHERS_DESCRIPTION"] =
+	"向你的隊伍請求增益，並將你的目標以及為你施放增益的陌生人加入視窗。"
 -- Return the Favor, Your Target and Ask for Buffs each name both their switch and the window row it adds.
 L["BUFF_DUTY_FAVOR_ENABLE"] = "禮尚往來"
 L["BUFF_DUTY_FAVOR_ENABLE_DESCRIPTION"] =
@@ -2022,8 +2030,9 @@ L["BUFF_DUTY_ROW_WHEN_RAID"] = "團隊中"
 -- Then a checkbox for whether the key uses the category's icons. %s is the key's name, BUFF_KEY.
 L["BUFF_DUTY_ROW_KEY"] = "用於%s"
 L["BUFF_DUTY_ROW_KEY_DESCRIPTION"] = "你的%s按鍵也會施放這些。關閉時，只能在視窗中點擊使用。"
--- The Well Fed page's description.
-L["BUFF_DUTY_FOOD_PAGE_DESCRIPTION"] = "你攜帶的增益食物，在你缺少其增益時顯示在視窗中。"
+-- The Well Fed page's description. %s is the client's name for Well Fed.
+L["BUFF_DUTY_FOOD_PAGE_DESCRIPTION_FORMAT"] =
+	'你攜帶的增益食物，在你缺少其增益時顯示在視窗中。要排除某種食物，請在視窗選項的"%s"下將它關閉。'
 --[[
     Hover text on the Well Fed page's Well Fed row, whose buff food is
     whichever the Food macro would eat. %s is the client's name for Well Fed.
@@ -2038,7 +2047,8 @@ L["BUFF_DUTY_SCROLLS"] = "卷軸"
 -- The heading over Well Fed, Scrolls, Flasks & Elixirs and Other Buffs in the window.
 L["BUFF_DUTY_CONSUMABLES"] = "消耗品"
 L["BUFF_DUTY_SCROLL_TYPES"] = "卷軸類型"
-L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] = "你攜帶的卷軸，在你缺少其增益時顯示在視窗中。"
+L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] =
+	'你攜帶的卷軸，在你缺少其增益時顯示在視窗中。要排除某個卷軸，請在視窗選項的"卷軸"下將它關閉。'
 L["BUFF_DUTY_SCROLLS_DESCRIPTION"] =
 	"對於你缺少的每種卷軸增益，只要身上帶有該卷軸，就顯示一個卷軸。在視窗中點擊即可閱讀。監視的卷軸類型為下方勾選的那些。"
 -- The Mage Scrolls category (a Mage's, on WoW Forever): its name, its page's description, and its row's hover text.
@@ -2049,7 +2059,7 @@ L["BUFF_DUTY_MAGE_SCROLLS_DESCRIPTION"] =
 	"在缺少灌注、魔寵或增益時，顯示你背包中每個能閱讀的法師卷軸。在視窗中點擊一個即可閱讀。"
 -- The Flasks & Elixirs page's description, and its Elixirs row: one icon per elixir in your bags whose buff you're missing.
 L["BUFF_DUTY_ELIXIRS_PAGE_DESCRIPTION"] =
-	'你攜帶的藥劑，在你缺少其增益時顯示在視窗中。要排除某個藥劑，請在視窗選項的"精煉藥劑和藥劑"下將它關閉。'
+	'你攜帶的精煉藥劑和藥劑，在你缺少其增益時顯示在視窗中。要排除其中一種，請在視窗選項的"精煉藥劑和藥劑"下將它關閉。'
 L["BUFF_DUTY_ELIXIRS"] = "藥劑"
 L["BUFF_DUTY_ELIXIRS_DESCRIPTION"] =
 	"為背包中每個你缺少其增益的藥劑顯示一個圖示，除非你身上已有的增益佔據了它的位置。在視窗中點擊即可飲用。"
@@ -2088,6 +2098,9 @@ L["BUFF_DUTY_TOOLTIP_TAKE_OFF"] = "從清單中移除"
 L["BUFF_DUTY_TOOLTIP_WEAPON"] = "施加到你的%s武器。"
 L["BUFF_DUTY_TOOLTIP_USE"] = "你的隊伍中還沒有人有靈魂石。對 %s 使用一顆。"
 L["BUFF_DUTY_TOOLTIP_CREATE"] = "你的隊伍中還沒有人有靈魂石。製造一顆。"
+-- The same two while the group's Soulstone is running low.
+L["BUFF_DUTY_TOOLTIP_USE_LOW"] = "你隊伍的靈魂石效果即將到期。對 %s 使用一顆。"
+L["BUFF_DUTY_TOOLTIP_CREATE_LOW"] = "你隊伍的靈魂石效果即將到期。製造一顆。"
 -- A Firestone or Spellstone icon with none in the bags conjures one.
 L["BUFF_DUTY_TOOLTIP_CREATE_WEAPON"] = "你的背包裡沒有。製造一顆。"
 -- A Self-Buffs consumable's icon (Winterfall Firewater).
@@ -2095,7 +2108,7 @@ L["BUFF_DUTY_TOOLTIP_USE_ITEM"] = "從你的背包中使用一個。"
 L["BUFF_DUTY_TOOLTIP_READ"] = "從背包中閱讀一個。"
 --[[
     The Options line at the foot of the Buff Duty window, and the menu it opens: the window's switches, its
-    consumables and weapon buffs. %s in the weapon row's hover is the poison, imbue, oil, stone or lure.
+    consumables and weapon buffs.
 ]]
 L["BUFF_DUTY_MENU_OPTIONS"] = "選項"
 L["BUFF_DUTY_MENU_ALL_SETTINGS"] = "所有增益值班設定"
@@ -2112,11 +2125,11 @@ L["BUFF_DUTY_MENU_MACRO_REMINDER"] = "顯示巨集提醒"
     The window's category menus, each opened by its category line's arrow:
     When to Offer (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
-    the category uses, each On or Off. The Options menu's Show in Window lists
-    every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
-    as its hover.
-    Missing Inventory! is the red line in the window. %s in the item hover is
-    the spell, food, scroll or elixir.
+    the category uses, each On or Off. Every *_DESCRIPTION here is hover text on
+    the category's page in All Buff Duty Settings, which carries the same
+    settings, and BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY is that page's own switch.
+    Missing Inventory! is the red line in the window. %s in
+    BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT is the spell, food, scroll or elixir.
 ]]
 L["BUFF_DUTY_MISSING_INVENTORY"] = "缺少物品！"
 L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY"] = "在增益值班中顯示"
@@ -2162,7 +2175,7 @@ L["BUFF_DUTY_OTHERS_HINT_ASK"] = "在%s中請求"
 L["BUFF_DUTY_OTHERS_HINT_WHISPER"] = "密語%s"
 -- An Ask for Buffs menu's name row, on the right, once that player's buff is gone (the minutes left are the client's own wording).
 L["BUFF_DUTY_OTHERS_MISSING"] = "缺少"
--- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
+-- BUFF_DUTY_OTHERS_HINT_WHISPER's %s past two players ("Whisper 3 People"). %d is how many. A whisper's own count of players is askPeople in Data/Message-Languages.lua.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d 名玩家"
 -- The window's close button.
 L["BUFF_DUTY_CLOSED"] =
@@ -2190,7 +2203,7 @@ L["BUFF_KEY_OFF"] = "增益值班已關閉。"
     Duty macro is on a bar; a click picks the macro up to put on a bar. One row that never wraps.
 ]]
 L["BUFF_DUTY_KEY_ROW"] = "將增益值班放到你的快捷列上"
--- Printed when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
+-- Shown in the middle of the screen when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
 L["BUFF_KEY_MACRO_SLOTS_FULL"] =
 	"你的通用巨集已滿，因此無法建立巨集 %s。刪除一個不再使用的巨集，然後再次點擊。"
 
@@ -2273,7 +2286,7 @@ L["MENU_UNIT_MOUSEOVER"] = "滑鼠指向"
 L["MENU_TARGET_THEN"] = "然後是%s。"
 L["MENU_TARGET_THEN_NEXT"] = "，然後是%s"
 L["MENU_OPTIONS_COUNT"] = "%d 個選項"
--- the Conditionals row's value: how many rows are set
+-- the Conditionals row's value and a tile's note: how many rows are set
 L["MENU_CONDITIONS_COUNT_ONE"] = "%d 個條件"
 L["MENU_CONDITIONS_COUNT"] = "%d 個條件"
 L["MENU_HIGHEST"] = "最高等級"
@@ -2348,8 +2361,6 @@ L["CONDITION_COMBAT_BLOCKED"] =
 	'"時機"設為"戰鬥中"或"非戰鬥時"時無法使用。巨集在另一種情況下本來就不做任何事，因此這個條件會永遠符合，或永遠不符合。'
 L["CONDITION_RIGHT_CLICK_BLOCKED"] =
 	'同組法術已開啟"右鍵點擊：%s"，右鍵點擊已被佔用，因此無法使用。關閉該選項即可在此使用右鍵點擊。'
-L["SUBTEXT_CONDITIONALS_ONE"] = "1 個條件"
-L["SUBTEXT_CONDITIONALS"] = "%d 個條件"
 
 -- Page: Cast Sequence
 L["MENU_GROUP_CAST_SEQUENCE"] = "施法序列"
@@ -2448,7 +2459,6 @@ L["SUBTEXT_TARGET_PRIORITY"] = "目標"
 L["SUBTEXT_GROUPED_SPELLS"] = "同組"
 L["SUBTEXT_ONCE_PER_COMBAT"] = "每戰一次"
 L["SUBTEXT_ONCE_PER_TARGET"] = "每目標一次"
-L["SUBTEXT_COMBAT_ONLY"] = "僅戰鬥中"
 L["SUBTEXT_NO_COMBAT"] = "非戰鬥時"
 L["SUBTEXT_LEAVE_FORM"] = "取消形態"
 L["SUBTEXT_NO_TOGGLE"] = "永不關閉"
@@ -2493,6 +2503,8 @@ L["POPUP_RESET_MACRO"] = "重設%s巨集的選項？"
 L["POPUP_RESET_MACRO_BOTH"] = "它的條件和施法序列也會被清除。"
 L["POPUP_RESET_MACRO_CONDITIONALS"] = "它的條件也會被清除。"
 L["POPUP_RESET_MACRO_SEQUENCE"] = "它的施法序列也會被清除。"
+-- The question before a delete, then the same notes; one with neither note asks only when the macro is a Duplicate.
+L["POPUP_DELETE_MACRO"] = "刪除%s巨集？"
 L["POPUP_RESET_CATEGORY"] = "重設%s中所有巨集的選項？"
 L["POPUP_RESET_CATEGORY_NOTE"] = "它們的條件和施法序列也會被清除。"
 
@@ -2508,6 +2520,8 @@ L["WHATS_NEXT_CLICK_PET"] = "在寵物法術書中顯示"
 L["PAGE_EMPTY"] = "還沒有巨集。去找你的職業訓練師學習第一批法術。"
 -- TRANSLATORS: %s is the filter's show-everything choice, FILTER_ALL_CATEGORIES or FILTER_ALL_SCHOOLS.
 L["PAGE_NO_MATCHES"] = "沒有符合的巨集。清空篩選框或選擇%s。"
+-- TRANSLATORS: the page while FILTER_NOT_ON_BARS is picked and every macro is placed; %s as in PAGE_NO_MATCHES.
+L["PAGE_ALL_ON_BARS"] = "這裡的巨集都已在你的快捷列上。選擇%s可查看所有法術。"
 L["PAGE_FILTER"] = "篩選法術"
 L["FILTER_ALL_SCHOOLS"] = "所有系別"
 L["FILTER_ALL_CATEGORIES"] = "所有類別"
@@ -2620,11 +2634,14 @@ L["PET_SPELLBOOK_AUTOCAST_OFF"] = "自動施放：關"
 -- Pet What's Next? Tab: a hunter's or warlock's fourth tab and its title before "// GtG"
 L["WHATS_NEXT_PET_TITLE"] = "寵物接下來學什麼？"
 L["WHATS_NEXT_PET_EMPTY"] = "沒有可列出的寵物技能。"
+-- The same page while Show Known Abilities is off: %s is that toggle's name (WHATS_NEXT_PET_SHOW_KNOWN).
+L["WHATS_NEXT_PET_EMPTY_KNOWN_HIDDEN"] =
+	'目前沒有新的可學內容。在齒輪選單中勾選"%s"即可查看你的寵物已會的技能。'
 -- the footer's right: the pet out, or that there's none
 -- TRANSLATORS: the first %s is the pet's name, %d its level, the second %s its family ("Fang, Level 23 Wolf").
 L["WHATS_NEXT_PET_FOOTER"] = "%s，%d級%s"
--- TRANSLATORS: the first %d is the training points the pet has left, the second its total.
-L["WHATS_NEXT_PET_FOOTER_TRAINING_POINTS"] = "訓練點數：剩餘 %d / 共 %d"
+-- TRANSLATORS: %s is the game's own "Training Points", the first %d the points left, the second the total.
+L["WHATS_NEXT_PET_FOOTER_TRAINING_POINTS"] = "%s：剩餘 %d / 共 %d"
 L["WHATS_NEXT_PET_NO_PET"] = "寵物未召喚。顯示你透過訓練野獸學會的技能。"
 L["WHATS_NEXT_PET_NO_PET_SUMMON"] = "寵物未召喚。召喚你的寵物以查看牠已經會的技能。"
 L["WHATS_NEXT_PET_NO_DEMON"] = "惡魔未召喚。召喚一隻以查看牠已經會的技能。"
@@ -2643,7 +2660,6 @@ L["WHATS_NEXT_PET_SOURCE_DEMON_TRAINER"] = "惡魔訓練師"
 
 -- Pet What's Next? Tab: a row's tooltip, under the ability's own
 L["WHATS_NEXT_PET_TOOLTIP_LEVEL"] = "需要寵物等級"
-L["WHATS_NEXT_PET_TOOLTIP_TRAINING_POINTS"] = "訓練點數"
 L["WHATS_NEXT_PET_TOOLTIP_HOW_TRAINER"] =
 	"由寵物訓練師傳授給你。之後再用訓練野獸傳授給你的寵物。"
 L["WHATS_NEXT_PET_TOOLTIP_HOW_HUNTER_TRAINER"] = "由獵人訓練師直接傳授給你召喚出的寵物。"
@@ -2660,7 +2676,7 @@ L["WHATS_NEXT_PET_TOOLTIP_GRIMOIRE_IN_BAGS"] = "它的魔典在你的背包中�
 L["WHATS_NEXT_PET_TOOLTIP_OTHER"] = "你的寵物無法學會它。"
 L["WHATS_NEXT_PET_TOOLTIP_BEASTS"] = "會此技能的野獸"
 
--- Pet What's Next? Tab: the sort's tooltip and the settings menu
+-- Pet What's Next? Tab: the settings menu (its sort is the What's Next? tab's)
 L["WHATS_NEXT_PET_SHOW_KNOWN"] = "顯示已會的技能"
 L["WHATS_NEXT_PET_SHOW_OTHER"] = "顯示其他家族的技能"
 
@@ -2726,6 +2742,10 @@ L["CHAT_MACRO_TOO_LONG"] =
 	'"%s"巨集在開啟選項後為 %d 位元組，超過了巨集能容納的 %d 位元組。關閉一個選項來縮短它。'
 L["CHAT_CONSUMABLE_MACRO_TOO_LONG"] =
 	'"%s"巨集長度為 %d 位元組，超過了巨集能容納的 %d 位元組，因此最後一行被截斷。'
+
+--------------------------------------------------------------------------------
+-- Currency Replenish
+--------------------------------------------------------------------------------
 
 --[[
     Currency Replenish: the coins tab on the mailbox and its window

@@ -231,14 +231,7 @@ local function AsksByCount(names, count)
 	return count > ASK_MAX_NAMES or #names ~= count or count == 0
 end
 
---[[
-    The ask said to the group, in the Send Messages In language like the
-    whispers. names are without realms. "Could someone give 7 people
-    [Arcane Intellect], please?" past ASK_MAX_NAMES.
-]]
--- The ask built without sending, for the panel's Example and the diagnostics to measure.
-function ns:BuildBuffRequestMessage(names, count, link)
-	names = names or {}
+local function FillBuffRequest(names, count, link)
 	local field, values = "partyAskNames", { spell = link or "" }
 	if AsksByCount(names, count) then
 		field, values.count = "partyAskCount", count
@@ -248,6 +241,23 @@ function ns:BuildBuffRequestMessage(names, count, link)
 		values.names = JoinSent(names)
 	end
 	return SignOff(FillTokens(ns.GetDefaultMessage(field), values))
+end
+
+--[[
+    The ask said to the group, in the Send Messages In language like the
+    whispers. names are without realms. "Could someone give 7 people
+    [Arcane Intellect], please?" past ASK_MAX_NAMES, and when the names run
+    the line past the chat ceiling (Cyrillic takes two bytes a letter), since
+    the game rejects it. Built without sending, for the panel's Example and
+    the diagnostics to measure.
+]]
+function ns:BuildBuffRequestMessage(names, count, link)
+	names = names or {}
+	local message = FillBuffRequest(names, count, link)
+	if #message > ns.CHAT_MESSAGE_MAX_LENGTH and names[1] then
+		return FillBuffRequest({}, count, link)
+	end
+	return message
 end
 
 -- A Party-Buffs icon's click: the ask said to the whole group.
@@ -309,10 +319,14 @@ function ns.FillBuffAskWhisper(template, names, count, link)
 	return SignOff(FillTokens(template, values))
 end
 
+-- Counts its players instead when even the default text can't hold their names. Emptied text still sends nothing.
 function ns:BuildBuffAskWhisper(template, names, count, link)
-	return BuildEditable(template, function(text)
-		return ns.FillBuffAskWhisper(text, names, count, link)
-	end, "buffAsk")
+	local function Build(named)
+		return BuildEditable(template, function(text)
+			return ns.FillBuffAskWhisper(text, named, count, link)
+		end, "buffAsk")
+	end
+	return Build(names) or (names and names[1] and Build({})) or nil
 end
 
 function ns.FillBuffAskTargetWhisper(template, name, spells)

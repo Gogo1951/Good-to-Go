@@ -28,8 +28,8 @@ end
 
 --[[
 	Off closes the window and hides its tab in the game's spellbook, and the events below are dropped, so
-	nothing rewrites its macros: they stay as they last were. On brings the macros up to date at once,
-	as the events missed while off would have.
+	nothing rewrites its macros: they stay as they last were. An open trainer visit is dropped with them.
+	On brings the macros up to date at once, as the events missed while off would have.
 ]]
 function ns.SetSpellbookEnabled(value)
 	ns.db.global.spellbookEnabled = value
@@ -41,6 +41,7 @@ function ns.SetSpellbookEnabled(value)
 		ns:RefreshMacros()
 	else
 		ns.HideSpellbookWindow()
+		ns.ForgetTrainerVisit()
 	end
 	if ns.SyncSpellbookHost then
 		ns.SyncSpellbookHost()

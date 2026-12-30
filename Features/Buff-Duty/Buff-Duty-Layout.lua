@@ -43,7 +43,7 @@ local pool = ns.buffDutyIconPool
 ]]
 local function Signature(sections, otherBuffs)
 	local parts = {}
-	-- The names too: the hover list is read off the spec the last redraw set.
+	-- The names too: the menu's list, and a counted icon's tooltip, are read off the spec the last redraw set.
 	for _, spec in ipairs(otherBuffs) do
 		parts[#parts + 1] = "!" .. spec.key .. ":" .. table.concat(spec.recipients, ",")
 		for _, group in ipairs(spec.groups) do
@@ -63,6 +63,7 @@ local function Signature(sections, otherBuffs)
 				.. (spec.buffExpires or "")
 				.. "x"
 				.. (spec.count or "")
+				.. (spec.needs and table.concat(spec.needs, ",") or "")
 				.. "p"
 				.. tostring(ns.BuffDuty.PvPFlaggedTarget(spec) or "")
 		end

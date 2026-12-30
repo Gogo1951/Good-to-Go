@@ -87,8 +87,10 @@ ns.DATABASE_DEFAULTS = {
 		]]
 		earlyReapply = true,
 		earlyReapplyThreshold = 180,
+		-- Eat Buff Food When Missing Well Fed: on, so eating to heal lands the buff too.
+		useBuffFoodWhenMissing = true,
 		--[[
-		    Eat Buff Food When Already Well Fed: on for WoW Forever, where buff food
+		    Its sub-option, Eat Buff Food When Already Well Fed: on for WoW Forever, where buff food
 		    is cheap and nearly all anyone carries; off elsewhere, where it's worth
 		    saving for the buff.
 		]]
@@ -121,15 +123,16 @@ ns.DATABASE_DEFAULTS = {
 		explosivesClickMode = "atplayer",
 		enableDruidMacroHelper = false,
 		druidReturnForm = "bear",
-		enableShadowmeldDrinking = false,
 		--[[
 		    Stealth Eating appends the character's stealth ability to the Food
-		    macro -- Stealth for Rogues, Shadowmeld for other Night Elves. One
-		    key serves both; the class/race gate lives in Food.lua's appendBlock.
-		    Per-character, so a Night Elf Druid enabling it never switches it
-		    on for the account's Rogues.
+		    macro: Stealth for Rogues, Shadowmeld for Night Elves. A key each,
+		    so characters sharing a profile keep their own choice; the
+		    class/race gate lives in Food.lua's StealthEatingSpell. The panel
+		    lets only one of the two Shadowmeld keys be on.
 		]]
-		enableStealthEating = false,
+		enableRogueStealthEating = false,
+		enableShadowmeldEating = false,
+		enableShadowmeldDrinking = false,
 		--[[
 		    Forsaken: the Food and Water macros try Cannibalize first while the
 		    target is a Humanoid or Undead and the spell is off cooldown, and

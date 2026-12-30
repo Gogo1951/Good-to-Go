@@ -82,7 +82,7 @@ ns.PROFESSION_SPECIALIZATIONS = {
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
+	2026-12-30, wago.tools, WoW Forever 1.60.1.71619
 
 Notes
 	- SHARED_PAGE_SPELLS holds the spells every class shares, which the Spell Book page files under its own headings whatever their spellbook tab: each race's spells (racials, which Sort By Category gives a Racials section), the profession and tracking spells the General tab lists (professions, tracking), and its Attack (attacks). ns.PageCategory and the page-tag lookup in Features/Enhanced-Spellbook/Macro-Builder/Macro-Builder.lua read it.
@@ -125,6 +125,9 @@ wago.tools
 	https://wago.tools/db2/Item?build=1.60.1.71542
 	https://wago.tools/db2/ItemSparse?build=1.60.1.71542
 	https://wago.tools/db2/SpellName?build=1.60.1.71542
+	https://wago.tools/db2/Item?build=1.60.1.71619
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71619
+	https://wago.tools/db2/SpellName?build=1.60.1.71619
 
 QuestieDB
 	None.

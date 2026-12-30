@@ -26,8 +26,8 @@ Sample Messages
 <img width="800" alt="README-Infographic-Restocker" src="https://github.com/user-attachments/assets/827f7e0f-1293-4cd5-800c-7602053cbf71" />
 
 * **Pick Your Staples Once** // Every merchant, bank, and guild bank visit tops up your food, water, ammo, and reagents, and never spends your last gold.
-* **Your List Levels with You** // Food, water, ammo, poisons, and reagents climb to the next tier as you level.
-* **A Plan B for Food** // When a merchant doesn't sell the food on your list, it offers one they do.
+* **Your List Levels with You** // Food, water, ammo, poisons, potions, scrolls, and reagents climb to the next tier as you level.
+* **A Plan B for Food** // When a merchant doesn't sell the food on your list, it offers one they do that heals just as much.
 * **Rogues and Hunters Get a Bonus** // List a poison, and its ingredients buy themselves. Trade your bow for a gun, and it offers to trade your arrows for bullets (not in Mists of Pandaria Classic).
 * **Never Run Dry** // Get a heads-up in town, or as you leave a merchant or the bank, whenever something on your list is low or out.
 * **Your Rules** // Hold Shift while opening a merchant or the bank to skip restocking that time, or switch it off entirely.

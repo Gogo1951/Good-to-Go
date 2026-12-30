@@ -13,7 +13,7 @@ ns.QUESTIONABLE_EQUIPMENT = {
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, Season of Discovery 1.15.9.71313
+	2026-12-30, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- Items that are fine to own and wrong to be wearing when a pull starts, read by the Non-combat Gear Equipped check in Features/Readiness-Report/Readiness-Report-Probes.lua.
@@ -34,6 +34,7 @@ wago.tools
 	https://wago.tools/db2/SpellEffect?build=1.15.9.70576
 	https://wago.tools/db2/Item?build=1.15.9.71313
 	https://wago.tools/db2/SpellName?build=1.15.9.71313
+	https://wago.tools/db2/ItemSparse?build=1.15.9.71313
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicItemDB.lua

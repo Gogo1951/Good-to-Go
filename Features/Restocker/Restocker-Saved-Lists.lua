@@ -315,6 +315,11 @@ local function SameValue(a, b)
 	return true
 end
 
+--[[
+    Renames the list in use. A name already taken changes nothing and returns
+    the line saying so, for the caller to show where the name was typed: beside
+    the rename field, or in chat for /restock.
+]]
 function ns.RenameCurrentRestockList(newName)
 	local settings = ns.restockSettings
 	local currentListName = settings.currentList
@@ -326,12 +331,10 @@ function ns.RenameCurrentRestockList(newName)
 	newName = ns.TrimText(newName or "")
 	if newName == "" or newName == currentListName then
 		ns.UpdateRestockListWidgets()
-		return
+		return nil
 	end
 	if IsListNameTaken(settings, newName) then
-		ns:PrintMessage(string.format(L["RESTOCKER_PROFILE_EXISTS"], newName))
-		ns.UpdateRestockListWidgets()
-		return
+		return string.format(L["RESTOCKER_PROFILE_EXISTS"], newName)
 	end
 
 	madeList = nil
@@ -357,6 +360,7 @@ function ns.RenameCurrentRestockList(newName)
 	    still offers its undo until the window is repainted.
 	]]
 	ns.UpdateRestockList()
+	return nil
 end
 
 --[[

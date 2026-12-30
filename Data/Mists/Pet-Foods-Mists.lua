@@ -186,13 +186,13 @@ ns.PET_FOOD_DATA = {
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-30, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- The foods a hunter's pet eats, for Feed Pet support (Features/Macros-for-Consumables/Macros/Tools-Hunters-Pet-Food.lua). Diet IDs follow ns.PET_DIET_MAP in Data/Data.lua: 1 Meat, 2 Fish, 3 Bread, 4 Cheese, 5 Fruit, 6 Fungus. On this client Feed Pet (6991) restores a share of the pet's health; there is no happiness.
 	- itemLevel is the client's item level. From Cataclysm on a plain food's item level equals its required level, so most foods sit ten levels lower than on the TBC client (Haunch of Meat 5, not 15). sellPrice is the vendor sell value per unit in copper. questIDs lists the quests in QuestieDB's MoP quest table that take the item as an objective, or nil.
 	- This client's tables carry no pet diet, and QuestieDB's MoP item table leaves foodType empty, so nothing here can name a diet for a food the TBC client didn't have. Every row is a TBC row whose item still exists on this client under the same name (ignoring case), still has a source, and keeps the diet the TBC file gives it. Item level, sell price and quests are re-read from this client.
-	- Left out for having no source in QuestieDB's MoP tables and no spell that creates them: Darkshore Grouper (12238), Raw Mithril Head Trout (8365), Raw Glossy Mightfish (13754), Winter Squid (13755), Raw Summer Bass (13756), Raw Nightfin Snapper (13759), Raw Sunscale Salmon (13760), Darkclaw Lobster (13888), Large Raw Mightfish (13893), Jaggal Clam Meat (24477), Ripe Watermelon (5057) and the conjured breads from Conjured Bread up (1113, 1114, 1487, 8075, 8076, 22895, 22019). The fish are fishing catches, which QuestieDB doesn't record, so some may still be obtainable.
+	- Left out for having no source in QuestieDB's MoP tables and no spell that creates them: Darkshore Grouper (12238), Raw Mithril Head Trout (8365), Raw Glossy Mightfish (13754), Winter Squid (13755), Raw Summer Bass (13756), Raw Nightfin Snapper (13759), Raw Sunscale Salmon (13760), Darkclaw Lobster (13888), Large Raw Mightfish (13893), Jaggal Clam Meat (24477), Ripe Watermelon (5057) and the conjured breads from Conjured Bread up (1113, 1114, 1487, 8075, 8076, 22895, 22019). The fish are fishing catches, which QuestieDB doesn't record, so some may still be obtainable. Wowhead refused requests during the 2026-12-30 check, so their pages are unchecked.
 	- Not added: the Wrath, Cataclysm and Pandaria plain foods (no Well Fed buff, sell for something, no zone limit), for want of a diet. There are 63 of them on this client, from Northern Stew (34747) to Frybread (82451); the full list is in the notes that came with this file. Without them the highest food here is level 65, so the Feed Pet macro's ten-level bracket finds nothing for a pet above level 75.
 	- Left out on purpose, as on every client: foods that give the player a Well Fed buff, special foods that sell for nothing, and battleground or zone rations. Feed Pet feeds the cheapest food first, so it would spend those before ordinary food.
 
@@ -217,6 +217,7 @@ wago.tools
 	https://wago.tools/db2/ItemSparse?build=5.5.4.71089
 	https://wago.tools/db2/Item?build=5.5.4.71317
 	https://wago.tools/db2/SpellName?build=5.5.4.71317
+	https://wago.tools/db2/ItemSparse?build=5.5.4.71317
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/MoP/mopItemDB.lua

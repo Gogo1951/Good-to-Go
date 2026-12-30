@@ -43,11 +43,32 @@ local function StoneInRange(itemId, unit)
 end
 
 --[[
+    The first healer in range the Buff Key won't pass over, for a use that
+    just failed on them for line of sight or range or for their PvP flag. With
+    none, the first in range, then the first; nil in a group without healers.
+    Looked up at call time: Buff-Duty-Keys.lua loads after this file.
+]]
+local function PickHealer(itemId, healers)
+	local inRange
+	for _, unit in ipairs(healers) do
+		if StoneInRange(itemId, unit) then
+			local spec = { unit = unit }
+			if not BuffDuty.BuffKeyDeferred(spec) and not BuffDuty.PvPFlaggedTarget(spec) then
+				return unit
+			end
+			inRange = inRange or unit
+		end
+	end
+	return inRange or healers[1]
+end
+
+--[[
     Nothing while anyone in your group carries a Soulstone, yours or another
-    warlock's. Otherwise the stone in your bags goes on a healer, one in range
-    if any is, or on you when the group has none (or you have no group). With
-    no stone in your bags, the button makes one. A stone running low on
-    someone shows its time left on the icon.
+    warlock's. Otherwise the stone in your bags goes on a healer (PickHealer),
+    or on you when the group has none (or you have no group). With no stone in
+    your bags, the button makes one. A stone running low on
+    someone shows its time left on the icon, and its tooltip says it is about
+    to run out rather than that nobody has one.
 ]]
 local function SoulstoneIcon()
 	local buff = BuffDuty.soulstoneBuff
@@ -74,7 +95,6 @@ local function SoulstoneIcon()
 	end
 
 	local itemId = BestStone(buff.items)
-	-- The Buff Key casts this one on purpose, making a stone when none exists; only using one is left to its icon (hasCooldown below).
 	if not itemId then
 		return BuffDuty.WithTimeLeft({
 			spellId = buff.create.id,
@@ -83,30 +103,23 @@ local function SoulstoneIcon()
 			castSpell = buff.create.name,
 			unit = "player",
 			targetName = GetUnitName("player", false) or "",
-			hint = L["BUFF_DUTY_TOOLTIP_CREATE"],
+			hint = L[lowExpires and "BUFF_DUTY_TOOLTIP_CREATE_LOW" or "BUFF_DUTY_TOOLTIP_CREATE"],
 		}, lowExpires, lowDuration)
 	end
-	local target = "player"
-	for _, unit in ipairs(healers) do
-		if StoneInRange(itemId, unit) then
-			target = unit
-			break
-		end
-	end
-	if target == "player" and healers[1] then
-		target = healers[1]
-	end
+	local target = PickHealer(itemId, healers) or "player"
 	local targetName = GetUnitName(target, false) or ""
 	return BuffDuty.WithTimeLeft({
 		itemId = itemId,
 		item = "item:" .. itemId,
-		-- Every stone shares a long cooldown, so the Buff Key leaves this one to its icon.
-		hasCooldown = true,
+		-- Lets the Buff Key hear that a healer is out of sight and move on (ns.NoteBuffCastAttempt).
+		buffKey = buff.key,
 		column = buff.column,
 		unit = target,
 		targetName = targetName,
 		-- The tooltip names a player by first name only, as the rows do.
-		hint = L["BUFF_DUTY_TOOLTIP_USE"]:format(BuffDuty.FirstName(targetName)),
+		hint = L[lowExpires and "BUFF_DUTY_TOOLTIP_USE_LOW" or "BUFF_DUTY_TOOLTIP_USE"]:format(
+			BuffDuty.FirstName(targetName)
+		),
 	}, lowExpires, lowDuration)
 end
 

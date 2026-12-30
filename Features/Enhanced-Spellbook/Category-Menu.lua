@@ -335,12 +335,13 @@ function ns.BuildCategoryMenu(root, name, macros, onChange)
 	local resetLabel = #macros == 1 and L["TOOLTIP_ACTION_RESET_OPTIONS"]
 		or L["TOOLTIP_ACTION_RESET_CATEGORY"]:format(#macros, name)
 	root:CreateButton(resetLabel, function()
-		local keys = {}
+		local keys, builtByHand = {}, false
 		for _, macro in ipairs(list) do
 			keys[#keys + 1] = ns.SettingsKey(macro)
+			builtByHand = builtByHand or #ns.Conditionals(macro) > 0 or #ns.CastSequenceSteps(macro) > 0
 		end
 		local question = L["POPUP_RESET_CATEGORY"]:format(name)
-		ns.AskBeforeMacroReset(question, L["POPUP_RESET_CATEGORY_NOTE"], function()
+		ns.AskBeforeMacroReset(question, builtByHand and L["POPUP_RESET_CATEGORY_NOTE"] or nil, function()
 			for _, key in ipairs(keys) do
 				local macro = ns.PageMacroByKey(key)
 				if macro then

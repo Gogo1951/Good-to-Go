@@ -81,11 +81,12 @@ end
 --[[
     A line in the middle of the screen, where the game puts its own "can't do
     that" messages: ns.ShowUIError in OFF red for something refused, and
-    ns.ShowUINotice in TITLE gold for a plain status.
+    ns.ShowUINotice in TITLE gold for a plain status. Each opens with
+    "GtG // ", added here, so callers pass the message alone.
 ]]
 local function ShowUIMessage(text, key)
 	local color = ns.COLORS_RGB[key]
-	UIErrorsFrame:AddMessage(text, color.r, color.g, color.b)
+	UIErrorsFrame:AddMessage(ns.L["ADDON_SHORT_NAME"] .. " // " .. text, color.r, color.g, color.b)
 end
 
 function ns.ShowUIError(text)

@@ -273,7 +273,7 @@ end
 --[[
 	Just before combat locks the macros: the Dynamic Rank macros are written for the units there now, a pick
 	in progress ends, since its slot can't be filled until combat is over, and the window closes, since its
-	tiles make and edit macros (it opens again once combat ends, ns.ToggleSpellbookWindow).
+	tiles make and edit macros (asked for in combat, it opens once combat ends, ns.OpenSpellbookAfterCombat).
 ]]
 function ns:OnPlayerRegenDisabled()
 	ns.RewriteRanksBeforeCombat()

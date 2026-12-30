@@ -27,6 +27,11 @@ local function ConjuredFirstActive()
 	return settings and settings.useConjuredFirst
 end
 
+local function BuffFoodWhenMissingOff()
+	local settings = GetSettings()
+	return not (settings and settings.useBuffFoodWhenMissing)
+end
+
 local function ReapplyActive()
 	local settings = GetSettings()
 	return settings and settings.earlyReapply
@@ -66,7 +71,8 @@ end
     page of its own under Consumable Macros:
 
       Which Food Comes First -- conjured food and water first, Restock List
-        food and water last, and buff food with the rest or kept for last.
+        food and water last, and whether buff food comes first while you're
+        missing Well Fed, with a sub-option for eating it once fed.
       Refresh Food Buffs Under -- when Well Fed, a pet's food buff and scroll
         buffs count as worn off, on every flavor.
       Stealth and racial eating -- Rogue and Night Elf Stealth Eating,
@@ -116,11 +122,21 @@ function ns.BuildFoodDrinksOptions()
 			23
 		),
 		spaceRestockLast = Spacer(24),
-		toggleBuffFoodWhenFed = MacroOptions.Toggle(
-			"useBuffFoodWhenFed",
-			L["OPTIONS_BUFF_FOOD_WHEN_FED"],
-			SpellDescription("OPTIONS_BUFF_FOOD_AS_FOOD_DESCRIPTION_FORMAT", ns.WELL_FED_SPELL_ID),
-			25
+		toggleBuffFoodWhenMissing = MacroOptions.Toggle(
+			"useBuffFoodWhenMissing",
+			L["OPTIONS_BUFF_FOOD_WHEN_MISSING"],
+			SpellDescription("OPTIONS_BUFF_FOOD_WHEN_MISSING_DESCRIPTION_FORMAT", ns.WELL_FED_SPELL_ID),
+			24.5
+		),
+		-- Shown only while the box above is on: with it off, buff food is always last.
+		toggleBuffFoodWhenFed = Kit.SubToggleRow(
+			25,
+			BuffFoodWhenMissingOff,
+			MacroOptions.Toggle(
+				"useBuffFoodWhenFed",
+				L["OPTIONS_BUFF_FOOD_WHEN_FED"],
+				SpellDescription("OPTIONS_BUFF_FOOD_AS_FOOD_DESCRIPTION_FORMAT", ns.WELL_FED_SPELL_ID)
+			)
 		),
 		spaceReapply = Spacer(26),
 		-- Its dropdown keys are the threshold in seconds, stored directly in earlyReapplyThreshold.
@@ -149,27 +165,20 @@ function ns.BuildFoodDrinksOptions()
 					MacroOptions.Changed()
 				end,
 			},
+			title = L["OPTIONS_REAPPLY"],
 		}),
 
-		--[[
-		    Rogues: Stealth Eating. Its Night Elf twin below writes the same
-		    setting, read as Stealth or Shadowmeld. Eating or drinking after
-		    you stealth breaks it, so Stealth Eating and Shadowmeld Drinking
-		    are a pair only one of which can be on: checking either unchecks
-		    the other, here and below.
-		]]
+		-- Rogues: Stealth Eating, a setting of its own, apart from the Night Elf pair below.
 		spaceRogue0 = Spacer(30),
 		headerRogue = Header(L["OPTIONS_CLASS_HEADER_FORMAT"]:format(LOCALIZED_CLASS_NAMES_MALE.ROGUE), 31),
 		spaceRogue1 = Spacer(32),
 		descRogue = Desc(GetColor("BODY") .. L["OPTIONS_FOOD_DRINKS_ROGUE_SUMMARY"] .. "|r", 32.3),
 		spaceRogue2 = Spacer(32.6),
 		toggleStealthEatingRogue = MacroOptions.Toggle(
-			"enableStealthEating",
+			"enableRogueStealthEating",
 			L["OPTIONS_STEALTH_EATING"],
 			SpellDescription("OPTIONS_STEALTH_EATING_SPELL_DESCRIPTION", ns.STEALTH_SPELL_ID),
-			33,
-			nil,
-			"enableShadowmeldDrinking"
+			33
 		),
 
 		--[[
@@ -204,18 +213,23 @@ function ns.BuildFoodDrinksOptions()
 			NoCannibalizeDrinking
 		),
 
-		-- The Night Elf header and pick-one summary are added below, at 50.
+		--[[
+		    Night Elves: Shadowmeld while drinking or eating. Eating or
+		    drinking after you stealth breaks it, so only one of the two can be
+		    on: checking either unchecks the other. The header and pick-one
+		    summary are added below, at 50.
+		]]
 		toggleShadowmeldDrinking = MacroOptions.Toggle(
 			"enableShadowmeldDrinking",
 			L["OPTIONS_STEALTH_DRINKING"],
 			SpellDescription("OPTIONS_STEALTH_DRINKING_SPELL_DESCRIPTION", ns.SHADOWMELD_SPELL_ID),
 			55,
 			nil,
-			"enableStealthEating"
+			"enableShadowmeldEating"
 		),
 		spaceStealthNightElf = Spacer(55.5),
 		toggleStealthEatingNightElf = MacroOptions.Toggle(
-			"enableStealthEating",
+			"enableShadowmeldEating",
 			L["OPTIONS_STEALTH_EATING"],
 			SpellDescription("OPTIONS_STEALTH_EATING_SPELL_DESCRIPTION", ns.SHADOWMELD_SPELL_ID),
 			56,

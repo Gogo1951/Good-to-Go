@@ -38,7 +38,7 @@ end)
 
 -- Heard only while the feature is on; the send events only during a send.
 local FEATURE_EVENTS = { "PLAYER_ENTERING_WORLD", "PLAYER_MONEY", "MAIL_SHOW", "MAIL_CLOSED", "MAIL_INBOX_UPDATE" }
-local SEND_EVENTS = { "MAIL_SUCCESS", "MAIL_FAILED", "UI_ERROR_MESSAGE" }
+local SEND_EVENTS = { "MAIL_SEND_SUCCESS", "MAIL_FAILED", "UI_ERROR_MESSAGE" }
 
 function CR.HearSendResults(enabled)
 	for _, event in ipairs(SEND_EVENTS) do
@@ -217,6 +217,35 @@ function CR.RemoveCharacter(key)
 			settings.banks[factionKey] = nil
 		end
 	end
+	CR.Changed()
+end
+
+--[[
+    This character was renamed or transferred, so its record moves to its new
+    key (ns.InitializeInventoryReport finds the old one by GUID). Left behind,
+    the old name would be mailed, fail, and end every Replenish there. A bank
+    stays the bank on this realm and faction, but not on the realm it left.
+]]
+function CR.RenameCharacter(oldKey, newKey)
+	local settings = CR.Settings()
+	local old = settings and settings.characters[oldKey]
+	if not old then
+		return
+	end
+	local record = settings.characters[newKey] or Record()
+	if record.keeps == nil then
+		record.keeps = old.keeps
+	end
+	if not record.transit then
+		record.transit, record.transitBase = old.transit, old.transitBase
+	end
+	local ownFactionKey = OwnFactionKey()
+	for factionKey, bankKey in pairs(settings.banks) do
+		if bankKey == oldKey then
+			settings.banks[factionKey] = factionKey == ownFactionKey and newKey or nil
+		end
+	end
+	settings.characters[oldKey] = nil
 	CR.Changed()
 end
 

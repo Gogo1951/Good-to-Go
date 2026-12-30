@@ -258,6 +258,9 @@ local function CreateWindow()
 	SelectTab(selectedTab)
 end
 
+-- Asked for in combat; the window opens when the fight ends (ns.OpenSpellbookAfterCombat).
+local openAfterCombat = false
+
 function ns.ToggleSpellbookWindow()
 	if not ns.IsSpellbookEnabled() then
 		ns:PrintMessage(L["SPELLBOOK_IS_OFF"])
@@ -265,6 +268,7 @@ function ns.ToggleSpellbookWindow()
 	end
 	-- Its tiles make and edit macros, which combat locks, so it opens only out of combat; closing always works.
 	if not (window and window:IsShown()) and InCombatLockdown() then
+		openAfterCombat = true
 		ns:PrintMessage(L["SPELLBOOK_IN_COMBAT"])
 		return
 	end
@@ -276,6 +280,26 @@ end
 
 function ns.IsSpellbookWindowShown()
 	return window ~= nil and window:IsShown()
+end
+
+-- Read-only, for Diagnostics: whether the window waits for the fight to end to open.
+function ns.IsSpellbookOpeningAfterCombat()
+	return openAfterCombat
+end
+
+-- Opens the window a player asked for during the fight that just ended (ns:OnPlayerRegenEnabled, Macro-Sync.lua).
+function ns.OpenSpellbookAfterCombat()
+	if not openAfterCombat then
+		return
+	end
+	openAfterCombat = false
+	if not ns.IsSpellbookEnabled() then
+		return
+	end
+	if not window then
+		CreateWindow()
+	end
+	window:Show()
 end
 
 -- Calls fn whenever the window shows or hides, so a host's tab can show it as selected.
@@ -349,6 +373,7 @@ ns.OnSpellbookWindowToggled(ns.SyncSpellbookTab)
 
 -- Closes the window, for the Spellbook's switch turning off (ns.SetSpellbookEnabled) and for combat starting.
 function ns.HideSpellbookWindow()
+	openAfterCombat = false
 	if window then
 		window:Hide()
 	end

@@ -42,7 +42,6 @@ ns.EVENT_NAMES = {
 	"MAIL_INBOX_UPDATE",
 	"MAIL_SEND_SUCCESS",
 	"MAIL_SHOW",
-	"MAIL_SUCCESS",
 	"MERCHANT_CLOSED",
 	"MERCHANT_SHOW",
 	"PET_BAR_UPDATE",
@@ -375,6 +374,29 @@ local function SplitPotionFoodAndWater()
 	end
 end
 
+--[[
+    MIGRATION (remove after 2027-01-29)
+    Stealth Eating was one setting behind both the Rogue and the Night Elf
+    checkbox, and is one each now. Every profile that had it on gets both on,
+    since the saved table doesn't say who used it, and the old key goes. Raw
+    and unstamped, as SplitPotionFoodAndWater above.
+]]
+local function SplitStealthEating()
+	local sv = _G[ns.SAVED_VARIABLES_NAME]
+	if type(sv) ~= "table" or type(sv.profiles) ~= "table" then
+		return
+	end
+	for _, profile in pairs(sv.profiles) do
+		if type(profile) == "table" and profile.enableStealthEating ~= nil then
+			if profile.enableStealthEating == true then
+				profile.enableRogueStealthEating = true
+				profile.enableShadowmeldEating = true
+			end
+			profile.enableStealthEating = nil
+		end
+	end
+end
+
 --------------------------------------------------------------------------------
 -- Connoisseur & Restocker Handover
 --------------------------------------------------------------------------------
@@ -390,8 +412,8 @@ end
     because the migrations that reshape them expire: the When to Use
     dropdowns onto their checkboxes and level filter, the profile's Restock
     List onto the character's list choice, every restock reminder onto Simple,
-    and Use Food & Water in Potion Macros onto its two checkboxes. Profile
-    keys Good to Go no longer has
+    and Use Food & Water in Potion Macros and Stealth Eating onto two
+    checkboxes each. Profile keys Good to Go no longer has
     (Prioritize Buff Food, Scroll Buffs and their modes, the item cache) stay
     behind.
 ]]
@@ -614,6 +636,11 @@ local function ApplyConnoisseurProfile(data, oldProfileName)
 		profile.potionsUseFood = old.potionsUseFoodAndWater == true
 		profile.potionsUseWater = old.potionsUseFoodAndWater == true
 	end
+	-- Stealth Eating is one checkbox for Rogues and one for Night Elves now.
+	if old.enableStealthEating ~= nil then
+		profile.enableRogueStealthEating = old.enableStealthEating == true
+		profile.enableShadowmeldEating = old.enableStealthEating == true
+	end
 	-- The Restock List this profile used becomes this character's choice, once the account step has brought it.
 	local restocker = ns.db.global.restocker
 	local lists = type(restocker) == "table" and restocker.lists
@@ -649,6 +676,8 @@ end
 local function InitializeDatabase()
 	-- MIGRATION (remove after 2027-01-11): Use Food & Water in Potion Macros onto its two checkboxes.
 	SplitPotionFoodAndWater()
+	-- MIGRATION (remove after 2027-01-29): Stealth Eating onto a Rogue and a Night Elf checkbox.
+	SplitStealthEating()
 
 	ns.db = LibStub("AceDB-3.0"):New(ns.SAVED_VARIABLES_NAME, ns.DATABASE_DEFAULTS)
 	PruneOtherClientCharacters()

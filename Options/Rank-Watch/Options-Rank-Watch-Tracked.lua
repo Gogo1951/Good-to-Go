@@ -209,6 +209,7 @@ function ns.BuildRankWatchTrackedOptions()
 		childGroups = "tree",
 		args = {
 			description = Kit.Desc(L["RANK_WATCH_TRACKED_DESCRIPTION"], 1),
+			spaceIntro = Kit.Spacer(1.5),
 		},
 	}
 	ns.AddFeatureOffLine(options.args, "rankWatch.enabled")

@@ -30,7 +30,7 @@ local OPTION_SUBTEXTS = {
 	{ "groupedSpells", "SUBTEXT_GROUPED_SPELLS" },
 	{ "oncePerCombat", "SUBTEXT_ONCE_PER_COMBAT", "MENU_ONCE_PER_COMBAT" },
 	{ "oncePerTarget", "SUBTEXT_ONCE_PER_TARGET", "MENU_ONCE_PER_TARGET" },
-	{ "combatOnly", "SUBTEXT_COMBAT_ONLY", "MENU_IN_COMBAT" },
+	{ "combatOnly", "MENU_IN_COMBAT", "MENU_IN_COMBAT" },
 	{ "noCombat", "SUBTEXT_NO_COMBAT", "SUBTEXT_NO_COMBAT" },
 	{ "cancelForm", "SUBTEXT_LEAVE_FORM", "MENU_LEAVE_FORM_BEFORE" },
 	{ "noToggle", "SUBTEXT_NO_TOGGLE", "MENU_NEVER_TURN_OFF" },
@@ -89,9 +89,10 @@ local function TargetPrioritySubText(macro)
 	return L["SUBTEXT_TARGET_PRIORITY"]
 end
 
+-- Worded as the menu's Conditionals row counts them.
 local function ConditionalsSubText(macro)
 	local count = ns.ConditionalCount(macro)
-	return count == 1 and L["SUBTEXT_CONDITIONALS_ONE"] or L["SUBTEXT_CONDITIONALS"]:format(count)
+	return L[count == 1 and "MENU_CONDITIONS_COUNT_ONE" or "MENU_CONDITIONS_COUNT"]:format(count)
 end
 
 -- MAX_NOTES names fit on a tile's note line ("Max Rank, Grouped, Hide Errors"); more are counted instead.

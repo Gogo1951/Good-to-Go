@@ -79,3 +79,122 @@ function ns.SetBuffButtonAttributes(button, spec)
 		button:SetAttribute("macrotext", nil)
 	end
 end
+
+--------------------------------------------------------------------------------
+-- Fewest Charges
+--------------------------------------------------------------------------------
+
+--[[
+    The client's charges line ("%d |4Charge:Charges;") as patterns: one per
+    plural form, and one for the line as written, since a hidden tooltip may
+    hand it back with the plural unresolved.
+]]
+local function ChargePatterns(line)
+	local texts = { line }
+	local before, forms, after = line:match("^(.-)|4(.-);(.*)$")
+	for form in (forms or ""):gmatch("[^:]+") do
+		texts[#texts + 1] = before .. form .. after
+	end
+	local patterns = {}
+	for index, text in ipairs(texts) do
+		local escaped = text:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")
+		patterns[index] = "^" .. escaped:gsub("%%%%d", "(%%d+)") .. "$"
+	end
+	return patterns
+end
+
+local chargePatterns = ChargePatterns(ITEM_SPELL_CHARGES or "")
+
+-- The charges left on the item in a bag slot, by its tooltip: no bag call gives them. Nil when it shows none.
+local function ReadCharges(bag, slot)
+	local ok, lines = pcall(ns.ReadTooltipLines, "GetBagItem", "SetBagItem", bag, slot)
+	for _, text in ipairs(ok and lines or {}) do
+		for _, pattern in ipairs(chargePatterns) do
+			local charges = tonumber(text:match(pattern))
+			if charges then
+				return charges
+			end
+		end
+	end
+	return nil
+end
+
+--[[
+    The bag and slot of the copy with the fewest charges left. Nil when there
+    is nothing to choose: one copy, all of them equal, or any whose charges
+    can't be read.
+]]
+local function FewestChargesSlot(itemId)
+	if C_Item.GetItemCount(itemId) < 2 then
+		return nil
+	end
+	local fewest, most, fewestBag, fewestSlot
+	for _, bag in ipairs(ns.CARRIED_BAG_IDS) do
+		for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+			local info = C_Container.GetContainerItemInfo(bag, slot)
+			if info and info.itemID == itemId and not info.isLocked then
+				local charges = ReadCharges(bag, slot)
+				if not charges then
+					return nil
+				end
+				if not fewest or charges < fewest then
+					fewest, fewestBag, fewestSlot = charges, bag, slot
+				end
+				most = math.max(most or charges, charges)
+			end
+		end
+	end
+	if fewest == most then
+		return nil
+	end
+	return fewestBag, fewestSlot
+end
+
+--[[
+    Whether using a bag slot might move the item instead of using it: at a
+    vendor it sells, at a bank it deposits, and mail and trades take it too.
+    True as well where the client can't say.
+]]
+local function BagUseMovesItems()
+	if ns.merchantIsOpen or ns.bankIsOpen or ns.guildBankIsOpen then
+		return true
+	end
+	local manager = C_PlayerInteractionManager
+	local kinds = Enum and Enum.PlayerInteractionType
+	if not (manager and manager.IsInteractingWithNpcOfType and kinds) then
+		return true
+	end
+	for _, kind in pairs(kinds) do
+		if kind ~= kinds.None then
+			local ok, interacting = pcall(manager.IsInteractingWithNpcOfType, kind)
+			if not ok or interacting then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+--[[
+    Points a weapon item's button at the copy with the fewest charges, so a
+    part-used Mana Oil is finished before a full one is opened. "item:<id>"
+    leaves the copy to the game. Called from PreClick and undone after the
+    click, never left on a button: bags can change while combat locks it, and
+    the slot could then hold something else. Returns true when it wrote one.
+]]
+function ns.AimAtFewestCharges(button, spec)
+	if not spec or not spec.item or not spec.targetSlot or InCombatLockdown() or BagUseMovesItems() then
+		return false
+	end
+	local bag, slot = FewestChargesSlot(spec.itemId)
+	if not bag then
+		return false
+	end
+	button:SetAttribute("item", bag .. " " .. slot)
+	return true
+end
+
+-- Whether an open window holds the aim off (BagUseMovesItems), then FewestChargesSlot's answer. Diagnostics reads it.
+function ns.FewestChargesAim(itemId)
+	return BagUseMovesItems(), FewestChargesSlot(itemId)
+end

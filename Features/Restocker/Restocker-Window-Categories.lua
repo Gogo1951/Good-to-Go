@@ -67,6 +67,39 @@ ns.restockGroupPaneWidth = 144
 ns.RESTOCK_GROUP_PANE_GAP = 16 -- pane to table, space rather than a line
 ns.RESTOCK_GROUP_ROW_INSET = GROUP_ROW_INSET -- where a type name starts
 
+-- Style Guide → WINDOWS → Tables: every second type striped, the picked one filled and edged in gold.
+local STRIPE_ALPHA = 0.045
+local SELECTED_ALPHA = 0.18
+local SELECTED_EDGE_ALPHA = 0.85
+local MIN_STRIPED_ROWS = 3
+
+-- The picked row's gold fill and its 1-point edge, as the textures to show together.
+local function CreateSelection(row)
+	local fill = row:CreateTexture(nil, "BACKGROUND", nil, 1)
+	fill:SetAllPoints(row)
+	fill:SetColorTexture(GOLD.r, GOLD.g, GOLD.b, SELECTED_ALPHA)
+
+	local function Edge(from, to, horizontal)
+		local edge = row:CreateTexture(nil, "BORDER")
+		edge:SetPoint(from)
+		edge:SetPoint(to)
+		if horizontal then
+			edge:SetHeight(1)
+		else
+			edge:SetWidth(1)
+		end
+		edge:SetColorTexture(GOLD.r, GOLD.g, GOLD.b, SELECTED_EDGE_ALPHA)
+		return edge
+	end
+	return {
+		fill,
+		Edge("TOPLEFT", "TOPRIGHT", true),
+		Edge("BOTTOMLEFT", "BOTTOMRIGHT", true),
+		Edge("TOPLEFT", "BOTTOMLEFT"),
+		Edge("TOPRIGHT", "BOTTOMRIGHT"),
+	}
+end
+
 local function GetCategoryRow()
 	for _, row in ipairs(ns.restockCategoryRowPool) do
 		if not row.isInUse then
@@ -77,17 +110,16 @@ local function GetCategoryRow()
 	local row = CreateFrame("Button", nil, ns.restockHiddenFrame)
 	row:SetHeight(GROUP_ROW_HEIGHT)
 
-	local selection = row:CreateTexture(nil, "BACKGROUND")
-	selection:SetAllPoints(row)
-	selection:SetColorTexture(GOLD.r, GOLD.g, GOLD.b, 0.14)
-	selection:Hide()
-	row.selected = selection
+	row.stripe = row:CreateTexture(nil, "BACKGROUND")
+	row.stripe:SetAllPoints(row)
+	row.stripe:SetColorTexture(1, 1, 1, STRIPE_ALPHA)
+	row.selected = CreateSelection(row)
 
-	row:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2", "ADD")
-	local highlight = row:GetHighlightTexture()
-	if highlight then
-		highlight:SetVertexColor(GOLD.r, GOLD.g, GOLD.b, 0.25)
-	end
+	-- The strength is in the color: ns.MatchRestockHighlight sets the texture's own alpha to 1 or 0.
+	local highlight = row:CreateTexture(nil, "HIGHLIGHT")
+	highlight:SetAllPoints(row)
+	highlight:SetColorTexture(GOLD.r, GOLD.g, GOLD.b, ns.RESTOCK_ROW_HOVER_ALPHA)
+	row:SetHighlightTexture(highlight)
 
 	local count = row:CreateFontString(nil, "OVERLAY")
 	count:SetFontObject(BUTTON_FONT)
@@ -123,7 +155,9 @@ local function SetCategoryRow(row, label, count, group, isSelected)
 	row.group = group
 	row.name:SetText(label)
 	row.count:SetText(tostring(count))
-	row.selected:SetShown(isSelected)
+	for _, texture in ipairs(row.selected) do
+		texture:SetShown(isSelected)
+	end
 	-- A zero-count category draws only while selected, so it needs no third state.
 	if isSelected then
 		row.name:SetTextColor(GOLD.r, GOLD.g, GOLD.b)
@@ -202,6 +236,7 @@ function ns.UpdateRestockGroupPane(items, view)
 		width = ns.restockGroupPaneWidth
 	end
 	local offset = 0
+	local typeRows = {} -- the rows under All, striped once they're all placed
 
 	local function Place(label, count, group)
 		local row = GetCategoryRow()
@@ -211,8 +246,12 @@ function ns.UpdateRestockGroupPane(items, view)
 		row:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -offset)
 		row:SetWidth(width)
 		SetCategoryRow(row, label, count, group, ns.restockSelectedGroup == group)
+		row.stripe:Hide()
 		row:Show()
 		offset = offset + GROUP_ROW_HEIGHT
+		if group ~= nil then
+			typeRows[#typeRows + 1] = row
+		end
 	end
 
 	Place(L["RESTOCKER_GROUP_ALL"], total, nil)
@@ -235,6 +274,12 @@ function ns.UpdateRestockGroupPane(items, view)
 	]]
 	if not selectedShown then
 		Place(ns.GetRestockGroupLabel(ns.restockSelectedGroup), 0, ns.restockSelectedGroup)
+	end
+
+	if #typeRows >= MIN_STRIPED_ROWS then
+		for index, row in ipairs(typeRows) do
+			row.stripe:SetShown(index % 2 == 0)
+		end
 	end
 
 	child:SetWidth(width)

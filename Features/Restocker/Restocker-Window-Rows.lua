@@ -22,6 +22,7 @@ local ICON_TEXT_GAP = ns.RESTOCK_ICON_TEXT_GAP
 local NAME_COLUMN_GAP = ns.RESTOCK_NAME_COLUMN_GAP
 local KEEP_GAP = ns.RESTOCK_KEEP_GAP
 local WHITE = ns.RESTOCK_CELL_WHITE
+local GOLD = ns.RESTOCK_CELL_GOLD
 local KEEP_SHORT = ns.RESTOCK_CELL_KEEP_SHORT
 local LayoutColumns = ns.LayoutRestockColumns
 local ApplyColumnWidths = ns.ApplyRestockColumnWidths
@@ -264,6 +265,13 @@ function ns.CreateRestockListRow(item)
 	stripe:SetColorTexture(WHITE.r, WHITE.g, WHITE.b, ROW_STRIPE_ALPHA)
 	frame.stripe = stripe
 
+	-- Over the stripe, under the icon and the text; shown by ns.LightRestockRowOnHover.
+	local hoverLight = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+	hoverLight:SetAllPoints(frame)
+	hoverLight:SetColorTexture(GOLD.r, GOLD.g, GOLD.b, ns.RESTOCK_ROW_HOVER_ALPHA)
+	hoverLight:Hide()
+	frame.hoverLight = hoverLight
+
 	local icon = frame:CreateTexture(nil, "ARTWORK")
 	icon:SetSize(ICON_SIZE, ICON_SIZE)
 	icon:SetPoint("LEFT", frame, "LEFT", ICON_INSET, 0)
@@ -320,6 +328,12 @@ function ns.CreateRestockListRow(item)
 		GameTooltip:Hide()
 	end)
 	frame.nameButton = nameButton
+
+	local controls = { nameButton, frame.amountBox, frame.removeButton, frame.undoButton }
+	for _, cell in pairs(frame.cells) do
+		controls[#controls + 1] = cell
+	end
+	ns.LightRestockRowOnHover(frame, controls)
 
 	table.insert(ns.restockRowPool, frame)
 	return frame

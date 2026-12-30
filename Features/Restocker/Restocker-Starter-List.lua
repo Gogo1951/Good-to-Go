@@ -389,7 +389,8 @@ end
 
 --[[
     The checkbox's sentence and the item it describes. Ladder items mention the
-    upgrading; single-tier reagents, which never move, get the plain form.
+    upgrading; what never moves (single-tier reagents, a ladder with buff food
+    on it) gets the plain form.
 
     Nil until the item resolves, tested with C_Item.GetItemInfo because
     ns.GetItemLabel names a cold item from a hand-built link. The name wears no
@@ -402,7 +403,7 @@ function ns.DescribeStarterCategory(category)
 	if not (amount and name) then
 		return nil
 	end
-	local template = (#category.chain.tiers > 1) and L["STARTER_POPUP_ITEM_DESCRIPTION"]
+	local template = ns.CanUpgradeRestockItem(itemID) and L["STARTER_POPUP_ITEM_DESCRIPTION"]
 		or L["STARTER_POPUP_ITEM_DESCRIPTION_STATIC"]
 	return string.format(template, ns.GetItemLabel(itemID, nil), amount), itemID
 end

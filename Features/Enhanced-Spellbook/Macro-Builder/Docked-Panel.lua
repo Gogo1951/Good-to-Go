@@ -32,7 +32,6 @@ local METER_WARNING = 0.9 -- the share of what a macro holds past which the mete
 local INNER_WIDTH = PANEL_WIDTH - 2 * PADDING
 
 local COLORS = Widgets.COLORS
-local PANEL_FILL, PANEL_EDGE = COLORS.PANEL_FILL, COLORS.PANEL_EDGE
 local FIELD_FILL = COLORS.FIELD_FILL
 local FOOTER_EDGE, METER_TRACK = COLORS.FOOTER_EDGE, COLORS.METER_TRACK
 local MUTED_INK = COLORS.MUTED_INK
@@ -190,7 +189,8 @@ local function Create(page, name, hintKey)
 		window:StopMovingOrSizing()
 		ns.SaveSpellbookWindowPosition()
 	end)
-	Box(panel, PANEL_FILL, PANEL_EDGE)
+	-- the window's own dark plate
+	ns.MenuKit.AddPlate(panel)
 
 	panel.icon = panel:CreateTexture(nil, "ARTWORK")
 	panel.icon:SetSize(HEADER_ICON, HEADER_ICON)

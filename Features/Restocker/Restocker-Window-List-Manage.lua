@@ -68,7 +68,9 @@ StaticPopupDialogs["GOODTOGO_RESTOCKER_DELETE_LIST"] = {
     named here while the player can still say no. This character's own landing
     place is named with them: the top list, which may be one another character
     uses and so is worth seeing before agreeing, or -- when this is the last
-    list -- a new, empty one.
+    list -- a new, empty one. Only deleting the list in use moves this
+    character, so another list (/restock profile delete) names no landing
+    place, and with no one else on it the paragraph is left out.
 ]]
 local function DeleteConfirmText(listName)
 	local consequences = {}
@@ -77,20 +79,22 @@ local function DeleteConfirmText(listName)
 		local key = (#others == 1) and "RESTOCKER_DELETE_LIST_SHARED_ONE" or "RESTOCKER_DELETE_LIST_SHARED_MANY"
 		consequences[#consequences + 1] = string.format(L[key], JoinUsers(others, GetColor("TEXT")))
 	end
-	local landing = ns.GetRestockListAfterDelete(listName)
-	if landing then
-		consequences[#consequences + 1] =
-			string.format(L["RESTOCKER_DELETE_LIST_SWITCH"], GetColor("TITLE") .. landing .. "|r")
-	else
-		consequences[#consequences + 1] = L["RESTOCKER_DELETE_LIST_LAST"]
+	if listName == ns.restockSettings.currentList then
+		local landing = ns.GetRestockListAfterDelete(listName)
+		if landing then
+			consequences[#consequences + 1] =
+				string.format(L["RESTOCKER_DELETE_LIST_SWITCH"], GetColor("TITLE") .. landing .. "|r")
+		else
+			consequences[#consequences + 1] = L["RESTOCKER_DELETE_LIST_LAST"]
+		end
 	end
 
-	return table.concat({
-		L["RESTOCKER_DELETE_LIST_QUESTION"],
-		GetColor("TITLE") .. listName .. "|r",
-		table.concat(consequences, " "),
-		L["RESTOCKER_DELETE_LIST_FINAL"],
-	}, "|n|n")
+	local paragraphs = { L["RESTOCKER_DELETE_LIST_QUESTION"], GetColor("TITLE") .. listName .. "|r" }
+	if #consequences > 0 then
+		paragraphs[#paragraphs + 1] = table.concat(consequences, " ")
+	end
+	paragraphs[#paragraphs + 1] = L["RESTOCKER_DELETE_LIST_FINAL"]
+	return table.concat(paragraphs, "|n|n")
 end
 
 -- Also asked by /restock profile delete (Restocker-Slash-Command.lua), so both ways in ask the same question.
@@ -227,7 +231,8 @@ end
     discard, and so does any list event, since ns.RefreshRestockListBar ends
     the rename before it repaints. A Button click does not pull keyboard focus
     off an EditBox, so pressing Rename does not trip the discard -- its OnClick
-    reads what was typed.
+    reads what was typed. A name another list has keeps the field open as typed,
+    with a red line beside the buttons saying so.
 
     New List and Copy both land here: each makes a list under a generated name
     and opens the rename over it, so the real name is one line of typing away.
@@ -248,6 +253,7 @@ local function SetRenameShown(bar, shown)
 	bar.renameBox:SetShown(shown)
 	bar.renameButton:SetShown(shown)
 	bar.cancelButton:SetShown(shown)
+	bar.renameRefusal:SetText("")
 end
 
 ns.SetRestockRenameShown = SetRenameShown
@@ -284,9 +290,14 @@ function ns.BeginRestockListRename(previousList)
 	bar.renameBox:HighlightText()
 end
 
--- Every path through ns.RenameCurrentRestockList repaints the bar, which ends the rename.
+-- ns.RenameCurrentRestockList repaints the bar, which ends the rename, unless the name is taken: then the field stays.
 local function CommitRename()
-	ns.RenameCurrentRestockList(ns.restockWindow.listBar.renameBox:GetText())
+	local bar = ns.restockWindow.listBar
+	local refusal = ns.RenameCurrentRestockList(bar.renameBox:GetText())
+	if refusal then
+		bar.renameRefusal:SetText(GetColor("OFF") .. refusal .. "|r")
+		bar.renameBox:SetFocus()
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -314,6 +325,11 @@ local function CreateRenameControls(bar)
 	box:SetScript("OnEnterPressed", CommitRename)
 	box:SetScript("OnEscapePressed", CancelRename)
 	box:SetScript("OnEditFocusLost", EndRename)
+	box:SetScript("OnTextChanged", function(_self, userInput)
+		if userInput then
+			bar.renameRefusal:SetText("")
+		end
+	end)
 
 	local renameButton = ns.CreateRestockerHeaderButton(bar, L["RESTOCKER_RENAME_LABEL"])
 	renameButton:SetPoint("LEFT", box, "RIGHT", BUTTON_GAP, 0)
@@ -324,9 +340,17 @@ local function CreateRenameControls(bar)
 	cancelButton:SetPoint("LEFT", renameButton, "RIGHT", BUTTON_GAP, 0)
 	ns.SetRestockControlClick(cancelButton, CancelRename)
 
+	-- Why a name was refused; it truncates short of the status at the bar's right (Restocker-Window-Footer.lua).
+	local refusal = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	refusal:SetJustifyH("LEFT")
+	refusal:SetWordWrap(false)
+	refusal:SetPoint("LEFT", cancelButton, "RIGHT", BAR_ITEM_GAP, 0)
+	refusal:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
+
 	bar.renameBox = box
 	bar.renameButton = renameButton
 	bar.cancelButton = cancelButton
+	bar.renameRefusal = refusal
 end
 
 function ns.CreateRestockManageControls(bar)

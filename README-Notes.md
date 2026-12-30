@@ -133,3 +133,4 @@
 - **The substitute food offered at a vendor follows a hunter pet's diet:** declined 2026-12-17. Food restocking is for the player and has nothing to do with pets.
 - **Buff Duty shared with Thanks for the Buff as a Buff-Duty-Kit folder:** declined 2026-12-19. Thanks for the Buff keeps its own lite version of Good to Go, and the two stay apart.
 - **The Restock List window grows with the list:** declined in the UX Review of 2026-12-26. It keeps its eight rows and scrolls past them.
+- **The Restocker upgrades fish on WoW Forever:** declined 2026-12-29. Most fish there are buff food, so fish stay in Staples and never upgrade.

@@ -85,14 +85,14 @@ local pending -- { key, reachKey, ids, seconds, expires, targetName }: the last 
 
 --[[
     What a press remembers a cast by: who it went on (a party, for a group
-    buff) and the spell's name. An item the key uses on you (a scroll, buff
-    food, a poison) by the item and the weapon slot it went on, so a scroll
-    read a moment ago isn't read again before its aura shows.
+    buff) and the spell's name. An item the key uses (a scroll, buff food, a
+    poison, a Soulstone) by the item and the weapon slot it went on, so a
+    scroll read a moment ago isn't read again before its aura shows.
 ]]
 local function SkipKey(spec)
 	local name = spec.spellName
 	if not name then
-		if spec.itemId and (spec.selfItem or spec.weapon) then
+		if spec.itemId then
 			return "item:" .. spec.itemId .. ":" .. tostring(spec.targetSlot or "")
 		end
 		return nil
@@ -353,6 +353,7 @@ local function OnKeyPreClick(self, _, down)
 	end
 	local spec, waitingOn, flagged, askSpec, movingFood = PickForPress(down)
 	ns.SetBuffButtonAttributes(self, spec)
+	ns.AimAtFewestCharges(self, spec)
 	self.lastSpec = spec
 	if not acting then
 		return
@@ -586,7 +587,7 @@ function ns.PickUpBuffDutyMacro()
 	end
 	local index = FindOrMakeMacro()
 	if not index or index == 0 then
-		ns:PrintMessage(L["BUFF_KEY_MACRO_SLOTS_FULL"]:format(ns.BUFF_KEY_MACRO_NAME))
+		ns.ShowUIError(L["BUFF_KEY_MACRO_SLOTS_FULL"]:format(ns.BUFF_KEY_MACRO_NAME))
 		return
 	end
 	PickupMacro(index)

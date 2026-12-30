@@ -125,7 +125,7 @@ function ns.SetMacroTab(macro, tab)
 		return
 	end
 	if ns.IsMacroUIOpen() then
-		ns.ShowUIError(L["ADDON_SHORT_NAME"] .. " // " .. L["ERROR_MACRO_WINDOW_OPEN"])
+		ns.ShowUIError(L["ERROR_MACRO_WINDOW_OPEN"])
 		return
 	end
 	local moving, indexes = {}, ns.ReadMacroIndexes()
@@ -136,7 +136,7 @@ function ns.SetMacroTab(macro, tab)
 		end
 	end
 	if #moving > FreeSlots(tab) then
-		ns.ShowUIError(L["ADDON_SHORT_NAME"] .. " // " .. L["ERROR_MACRO_SLOTS_FULL"])
+		ns.ShowUIError(L["ERROR_MACRO_SLOTS_FULL"])
 		return
 	end
 	ns.StoreMacroSetting(macro, "macroTab", tab == GENERAL and GENERAL or nil)

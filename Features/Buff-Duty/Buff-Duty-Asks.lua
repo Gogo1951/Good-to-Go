@@ -111,7 +111,11 @@ local function Outranked(entry, level)
 	return best ~= nil and rival >= best
 end
 
--- Shaped like a castable buff for Wants and Has, its one rank the one they'd give.
+--[[
+    Shaped like a castable buff for Wants and Has, its one rank the one
+    they'd give. A buff you're too low for in every rank is left out: it can't
+    land on you, and as a Blessing it would take the one ask from another that can.
+]]
 local function Candidates(class, level)
 	local audience = ns.db.global.buffWindow.audience
 	local candidates = {}
@@ -126,18 +130,21 @@ local function Candidates(class, level)
 			and LevelAllows(entry, level)
 		then
 			local rank = BestRank(entry, level)
-			candidates[#candidates + 1] = {
-				entry = entry,
-				buff = {
-					key = entry.key,
-					audience = who,
-					auraIds = entry.auraIds,
-					rankLevels = VersionLevels(entry),
-					ranks = { rank },
-					manaOnly = row.manaOnly,
-					noCasters = row.noCasters,
-				},
-			}
+			if rank then
+				candidates[#candidates + 1] = {
+					entry = entry,
+					buff = {
+						key = entry.key,
+						audience = who,
+						auraIds = entry.auraIds,
+						rankLevels = VersionLevels(entry),
+						ranks = { rank },
+						manaOnly = row.manaOnly,
+						noCasters = row.noCasters,
+						yieldsToImp = row.yieldsToImp,
+					},
+				}
+			end
 		end
 	end
 	return candidates

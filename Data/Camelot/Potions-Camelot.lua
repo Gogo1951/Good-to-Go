@@ -38,7 +38,7 @@ ns.POTIONS = {
 	[3928] = { 875, 0, nil, nil, 35, 250, 5, 0 }, -- Superior Healing Potion
 	[17352] = { 0, 560, { 1459, 1460, 1461 }, nil, 35, 125, 10, 1 }, -- Superior Mana Draught
 	[13443] = { 0, 900, nil, nil, 41, 400, 5, 0 }, -- Superior Mana Potion
-	[274935] = { 720, 720, nil, nil, 35, 150, 5, 1 }, -- Tessa's Tonic
+	[274935] = { 900, 720, nil, nil, 35, 150, 5, 1 }, -- Tessa's Tonic
 	[23579] = { 1313, 0, nil, nil, 45, 0, 10, 0 }, -- The McWeaksauce Classic
 	[9144] = { 1, 1, nil, nil, 35, 250, 5, 0 }, -- Wildvine Potion
 	[255663] = { 32, 21, { 2521 }, nil, 0, 4, 50, 0 }, -- Windstone
@@ -59,7 +59,7 @@ ns.POTION_SIDE_EFFECTS = {
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
+	2026-12-30, wago.tools, WoW Forever 1.60.1.71619
 
 Notes
 	- Every potion this client knows that restores health or mana instantly on the potion cooldown, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Health Potion and Mana Potion macros. Healing Amount and Mana Amount are each effect's low end (SpellEffect's EffectBasePointsF times 1 minus half its Variance, to the nearest whole point); requiredAlchemy is the Alchemy rank the tooltip requires.
@@ -67,16 +67,18 @@ Notes
 	- Holy Spring Water (737) is left out on purpose, an oddball on the potion cooldown. Potions that do something else (rage, speed, protection, invisibility) are not in this table.
 	- Windstone's spell requires area 16593 (Zephras Isle), which UiMapAssignment maps to uiMap 2521; its text says it can't be used outside Skywall. Wildvine Potion's 0 to 1,875 health and mana is entered as 1 and 1, as in Vanilla and TBC, so it ranks below every other potion.
 	- Minor and Lesser Healing, Minor and Lesser Mana, and Greater Healing (287966-287969, 287977) are WoW Forever's level-1 copies of the originals, with the same use spells and the originals' values, which Validate Data confirmed on build 1.60.1.70450.
-	- Superior Healing Potion (288896) and Superior Mana Potion (288897) are WoW Forever level-1 copies like the ones above, but no spell on this client creates them and QuestieDB's Forever item base lists no drop, vendor or quest for them, so they are left out as likely unobtainable. (It lists none for the copies above either; those rows predate this test.)
+	- Superior Healing Potion (288896) and Superior Mana Potion (288897) are WoW Forever level-1 copies like the ones above, but no spell on this client creates them and QuestieDB's Forever item base lists no drop, vendor or quest for them, so they are left out as likely unobtainable. Their Wowhead pages (read 2026-12-30) list no source either. (QuestieDB lists none for the copies above either; those rows predate this test.)
 	- Season of Discovery items are left out even though this client knows many of their IDs (any ID of 200000 or more that the Classic Era tables also hold): they live only in Data/Discovery/. Where a table would otherwise pick one up, a deliberately-absent line in the table says so.
-	- 17350, a nameless item that restores mana on the potion cooldown, is left out as likely unobtainable: it has no ItemSparse row on this build, no spell makes it, and QuestieDB lists no source.
+	- 17350, a nameless item that restores mana on the potion cooldown, is left out as likely unobtainable: it has no ItemSparse row on this build, no spell makes it, QuestieDB lists no source, and Wowhead has no page for it (2026-12-30).
 	- POTION_SIDE_EFFECTS lists the potions in POTIONS whose use spell's text says it also harms you or has side effects. Features/Macros-for-Consumables/Item-Cache.lua reads it (hasSideEffects), and the Health Potion and Mana Potion macros leave these out unless Include Potions with Side Effects is on in that macro's section. The Discolored Healing Potions' use spells say they heal, then hurt you over time as a poison or disease; SpellEffect's second effect puts that at 75% of the heal.
 
 SQL (CMaNGOS)
 	TODO: Add SQL Query
 
 Wowhead
-	None.
+	https://www.wowhead.com/forever/item=288896
+	https://www.wowhead.com/forever/item=288897
+	https://www.wowhead.com/forever/item=274935
 
 wago.tools
 	https://wago.tools/db2/Item?build=1.60.1.70450
@@ -130,6 +132,17 @@ wago.tools
 	https://wago.tools/db2/Item?build=1.60.1.71542
 	https://wago.tools/db2/ItemSparse?build=1.60.1.71542
 	https://wago.tools/db2/SpellName?build=1.60.1.71542
+	https://wago.tools/db2/Item?build=1.60.1.71619
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71619
+	https://wago.tools/db2/SpellName?build=1.60.1.71619
+	https://wago.tools/db2/ItemEffect?build=1.60.1.71619
+	https://wago.tools/db2/Spell?build=1.60.1.71619
+	https://wago.tools/db2/SpellEffect?build=1.60.1.71619
+	https://wago.tools/db2/SpellMisc?build=1.60.1.71619
+	https://wago.tools/db2/SpellDuration?build=1.60.1.71619
+	https://wago.tools/db2/SpellCastingRequirements?build=1.60.1.71619
+	https://wago.tools/db2/AreaGroupMember?build=1.60.1.71619
+	https://wago.tools/db2/ItemXItemEffect?build=1.60.1.71619
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Forever/foreverItemDB.lua

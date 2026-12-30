@@ -227,6 +227,7 @@ function ns.BuildClassMacrosOptions()
 					MacroOptions.Changed()
 				end,
 			},
+			title = L["OPTIONS_DRUID_MACRO_HELPER"],
 		}),
 
 		spaceHunter0 = Spacer(20, NoHunterOptions),

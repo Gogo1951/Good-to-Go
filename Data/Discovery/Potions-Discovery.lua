@@ -12,7 +12,7 @@ ns.POTIONS = {
 	[4596] = { 140, 0, nil, nil, 5, 25, 5, 0 }, -- Discolored Healing Potion
 	[1072] = { 0, 280, nil, nil, 0, 62, 10, 0 }, -- Full Moonshine
 	[1710] = { 455, 0, nil, nil, 21, 125, 5, 0 }, -- Greater Healing Potion
-	[223914] = { 585, 0, nil, nil, 20, 125, 5, 1 }, -- Greater Healing Potion
+	[223914] = { 585, 0, { 1425, 1431, 1440, 1444 }, nil, 20, 125, 5, 1 }, -- Greater Healing Potion
 	[6149] = { 0, 700, nil, nil, 31, 120, 5, 0 }, -- Greater Mana Potion
 	[929] = { 280, 0, nil, nil, 12, 75, 5, 0 }, -- Healing Potion
 	[858] = { 140, 0, nil, nil, 3, 25, 5, 0 }, -- Lesser Healing Potion
@@ -20,7 +20,7 @@ ns.POTIONS = {
 	[241650] = { 3750, 0, nil, nil, 60, 25, 5, 0 }, -- Major Discolored Healing Potion
 	[17348] = { 980, 0, { 1459, 1460, 1461 }, nil, 45, 250, 10, 1 }, -- Major Healing Draught
 	[13446] = { 1050, 0, nil, nil, 45, 1000, 5, 0 }, -- Major Healing Potion
-	[223913] = { 1350, 0, nil, nil, 40, 750, 5, 1 }, -- Major Healing Potion
+	[223913] = { 1350, 0, { 1425, 1431, 1440, 1444 }, nil, 40, 750, 5, 1 }, -- Major Healing Potion
 	[17351] = { 0, 980, { 1459, 1460, 1461 }, nil, 45, 250, 10, 1 }, -- Major Mana Draught
 	[13444] = { 0, 1350, nil, nil, 49, 1500, 5, 0 }, -- Major Mana Potion
 	[18253] = { 1440, 1440, nil, nil, 50, 15, 5, 0 }, -- Major Rejuvenation Potion
@@ -47,11 +47,11 @@ ns.POTION_SIDE_EFFECTS = {
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, Season of Discovery 1.15.9.71313
+	2026-12-30, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- Every potion this client knows that restores health or mana instantly on the potion cooldown, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Health Potion and Mana Potion macros. Healing Amount and Mana Amount are each effect's low end; requiredAlchemy is the Alchemy rank the tooltip requires.
-	- Allowed Zones are uiMapIDs. The draughts' text says they work only in PvP battlegrounds: 1459 Alterac Valley, 1460 Warsong Gulch, 1461 Arathi Basin.
+	- Allowed Zones are uiMapIDs. The draughts' text says they work only in PvP battlegrounds: 1459 Alterac Valley, 1460 Warsong Gulch, 1461 Arathi Basin. Season of Discovery's Greater and Major Healing Potions (223914, 223913) carry a required area group (8228) their text doesn't mention: 1425 The Hinterlands, 1431 Duskwood, 1440 Ashenvale, 1444 Feralas.
 	- Holy Spring Water (737) is left out on purpose, an oddball on the potion cooldown. Potions that do something else (rage, speed, protection, invisibility) are not in this table.
 	- The family is every item whose use spell is on the potion cooldown (category 4) and heals or restores mana. Beyond these rows that finds Holy Spring Water, the rage potions, Deprecated Potion of Lesser Invulnerability (Fix) (2462), and 17350, a mana potion with no ItemSparse row (no name) and no source in QuestieDB's Classic items or Season of Discovery item base, so likely unobtainable; none is added.
 	- Eye of the Storm (1956) is not a zone here: this client has none, and the draughts' text says only PvP battlegrounds.
@@ -88,6 +88,10 @@ wago.tools
 	https://wago.tools/db2/ItemEffect?build=1.15.9.71313
 	https://wago.tools/db2/Spell?build=1.15.9.71313
 	https://wago.tools/db2/SpellEffect?build=1.15.9.71313
+	https://wago.tools/db2/SpellMisc?build=1.15.9.71313
+	https://wago.tools/db2/SpellDuration?build=1.15.9.71313
+	https://wago.tools/db2/SpellCastingRequirements?build=1.15.9.71313
+	https://wago.tools/db2/AreaGroupMember?build=1.15.9.71313
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Classic/classicItemDB.lua

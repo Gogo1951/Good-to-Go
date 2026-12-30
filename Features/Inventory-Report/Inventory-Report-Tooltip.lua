@@ -52,8 +52,10 @@ local function OtherCharacters()
 				name = entry.name,
 				class = entry.class,
 				bags = ns.UnpackInventoryCounts(entry.bags),
-				bank = entry.bank and ns.UnpackInventoryCounts(entry.bank), -- nil while never opened
-				mail = ns.UnpackInventoryCounts(entry.mail),
+				-- Each nil while never opened.
+				bank = entry.bank and ns.UnpackInventoryCounts(entry.bank),
+				mail = entry.mail and ns.UnpackInventoryCounts(entry.mail),
+				mailSentOnly = entry.mailSentOnly,
 			}
 		end
 	end
@@ -131,7 +133,7 @@ end
 
 --[[
     Each row's counts as one text, "3 Mail    12 Bag     0 Bank", every place
-    shown even at 0, and a bank never opened as "? Bank". Each count is padded
+    shown even at 0, and a bank or mailbox never opened as "?". Each count is padded
     on its left to its column's widest, and to two digits at least, so the
     columns line up from row to row at the tooltip's right edge.
 ]]
@@ -153,11 +155,24 @@ local function CountColumns(rows)
 	return texts
 end
 
--- How many of an item another character holds in all its places, then in each; the bank's is nil while never opened.
+--[[
+    How many of an item a character's mail holds, or nil when that isn't known:
+    the mailbox was never opened, and nothing of it was sent from here. sentOnly
+    marks counts that are only what this account's characters sent.
+]]
+local function MailCount(counts, sentOnly, itemID)
+	if not counts then
+		return nil
+	end
+	return counts[itemID] or (not sentOnly and 0 or nil)
+end
+
+-- How many of an item another character holds in all its places, then in each; bank and mail are nil while unknown.
 local function Held(character, itemID)
-	local mail, bags = character.mail[itemID] or 0, character.bags[itemID] or 0
+	local mail = MailCount(character.mail, character.mailSentOnly, itemID)
+	local bags = character.bags[itemID] or 0
 	local bank = character.bank and (character.bank[itemID] or 0)
-	return mail + bags + (bank or 0), mail, bags, bank
+	return (mail or 0) + bags + (bank or 0), mail, bags, bank
 end
 
 -- A blank line between the block's parts.
@@ -191,11 +206,12 @@ function ns.GetInventoryReportLines(itemID, always)
 	local own = {
 		name = record.name,
 		class = record.class,
-		mail = mailCounts and mailCounts[itemID] or 0,
+		-- Mail and bank are nil while never opened.
+		mail = MailCount(mailCounts, record.mailSentOnly, itemID),
 		bags = C_Item.GetItemCount(itemID, false) or 0,
-		bank = bankCounts and (bankCounts[itemID] or 0), -- nil while never opened
+		bank = bankCounts and (bankCounts[itemID] or 0),
 	}
-	local total = own.mail + own.bags + (own.bank or 0)
+	local total = (own.mail or 0) + own.bags + (own.bank or 0)
 
 	local rows = { own }
 	for _, other in ipairs(OtherCharacters()) do

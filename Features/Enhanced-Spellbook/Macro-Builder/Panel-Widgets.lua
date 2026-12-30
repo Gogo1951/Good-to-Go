@@ -27,8 +27,8 @@ local TEXTURE_REMOVE_DOWN = "Interface\\Buttons\\UI-GroupLoot-Pass-Down"
 local TEXTURE_REMOVE_HIGHLIGHT = "Interface\\Buttons\\UI-GroupLoot-Pass-Highlight"
 
 --[[
-	The panels' own dark leather (Data/Data.lua), so they read as part of the window rather than the parchment, as
-	the {r, g, b} lists the texture calls unpack.
+	The dark leather of the panels' rows, fields and footer (Data/Data.lua), as the {r, g, b} lists the texture
+	calls unpack. The panels themselves sit on Menu-Kit's plate, as the window does.
 ]]
 local COLORS = {}
 for key, hex in pairs(ns.CONDITIONALS_COLORS) do

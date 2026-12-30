@@ -381,6 +381,7 @@ local function AddReportRow(args, row, order, isLast)
 	if threshold then
 		args["toggle" .. key] = Kit.ToggleRow(order, toggle, {
 			hidden = hidden,
+			title = toggle.name,
 			control = {
 				type = "select",
 				desc = L[threshold.description],

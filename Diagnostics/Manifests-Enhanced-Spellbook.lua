@@ -681,6 +681,12 @@ local function HostLines(lines)
 		ClassicBookLine(lines)
 	end
 	WindowLine(lines)
+	-- Asked for in combat, the window opens when the fight ends (Spellbook-Window.lua).
+	lines[#lines + 1] = string.format(
+		"In combat %s; window waiting for combat to end %s",
+		YesNo(InCombatLockdown()),
+		ns.IsSpellbookOpeningAfterCombat and YesNo(ns.IsSpellbookOpeningAfterCombat()) or "not loaded"
+	)
 	lines[#lines + 1] = string.format(
 		"Window tabs: What's Next? loaded %s; Pet Spell Book offered to this class %s; Pet What's Next? offered (data for this class's pets) %s",
 		YesNo(ns.BuildWhatsNextPage ~= nil),

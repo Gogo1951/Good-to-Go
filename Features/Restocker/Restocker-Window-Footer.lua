@@ -105,7 +105,8 @@ end
 
 --[[
     On the List row (ns.CreateRestockListBar, made first), whose characters'
-    line now stops short of it, ending at the row's right, the plate's text edge.
+    line, and a refused rename's, now stop short of it, ending at the row's
+    right, the plate's text edge.
 ]]
 function ns.CreateRestockWindowFooter(addonFrame)
 	local bar = addonFrame.listBar
@@ -123,6 +124,7 @@ function ns.CreateRestockWindowFooter(addonFrame)
 	local statusText = status:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	statusText:SetPoint("RIGHT", status, "RIGHT", 0, 0)
 	bar.users:SetPoint("RIGHT", status, "LEFT", -ns.RESTOCK_LIST_BAR_ITEM_GAP, 0)
+	bar.renameRefusal:SetPoint("RIGHT", status, "LEFT", -ns.RESTOCK_LIST_BAR_ITEM_GAP, 0)
 	status:SetScript("OnEnter", ShowOrdersTooltip)
 	status:SetScript("OnLeave", function()
 		GameTooltip:Hide()

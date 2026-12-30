@@ -42,7 +42,8 @@ local function BuildPage(title, intro, row, addExtras)
 end
 
 function ns.BuildBuffDutyFoodOptions()
-	return BuildPage(ns.BuffDuty.WellFedLabel(), L["BUFF_DUTY_FOOD_PAGE_DESCRIPTION"], "food")
+	local label = ns.BuffDuty.WellFedLabel()
+	return BuildPage(label, L["BUFF_DUTY_FOOD_PAGE_DESCRIPTION_FORMAT"]:format(label), "food")
 end
 
 --[[

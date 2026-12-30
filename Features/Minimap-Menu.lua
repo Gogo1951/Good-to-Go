@@ -121,7 +121,7 @@ local function ClearIgnoreList()
 	end)
 end
 
--- What the Enhanced Spellbook's key binding does; opening a window closes the menu.
+-- What the Enhanced Spellbook's key binding does; opening or closing a window closes the menu.
 local function OpenSpellbook()
 	ns.HideMenu()
 	GoodToGo_ToggleSpellbook()
@@ -132,8 +132,9 @@ local function OpenOptions()
 	ns:OpenOptionsPanel()
 end
 
--- The same as a bare /restock: while the Restocker is off it only says so in chat.
+-- The same as a bare /restock, which opens or closes the window; either closes the menu.
 local function OpenRestockList()
+	ns.HideMenu()
 	ns.ToggleRestockWindow()
 end
 
@@ -154,6 +155,11 @@ local function ActionRow(label, run, click)
 		click = click,
 		onClick = run,
 	}
+end
+
+-- A window's last row: Open, or Close while it is showing.
+local function WindowRow(shown, toggle)
+	return ActionRow(shown and L["MENU_CLOSE"] or L["MENU_OPEN"], toggle)
 end
 
 local function ToggleRow(flip)
@@ -196,7 +202,7 @@ setmetatable(FLYOUTS, {
 --[[
     Self-Buffs sits a level deeper here than in the window, so a type's own menu
     would hold arrows past the kit's last level. Each type is a plain toggle
-    instead, with a note pointing to the window's Self-Buffs heading.
+    instead, with a note pointing to Self-Buffs in All Buff Duty Settings.
 ]]
 function FLYOUTS.selftypes()
 	local entries = ns.BuffDutyOptionsEntries and ns.BuffDutyOptionsEntries("selftypes") or {}
@@ -253,12 +259,7 @@ local function AddCurrentFood(entries)
 	entries[#entries + 1] = ActionRow(L["MENU_IGNORE"], IgnoreCurrentFood, "RightButton")
 end
 
--- Why When to Show hides the window here (BuffDuty.HiddenReason), by group context where it's kept to instances.
-local HIDDEN_IN_INSTANCES = {
-	solo = "MENU_BUFF_DUTY_HIDDEN_SOLO",
-	party = "MENU_BUFF_DUTY_HIDDEN_PARTY",
-	raid = "MENU_BUFF_DUTY_HIDDEN_RAID",
-}
+-- The When to Show row that hides the window here (BuffDuty.HiddenReason), by group context.
 local CONTEXT_LABELS = {
 	solo = "GROUP_CONTEXT_SOLO",
 	party = "GROUP_CONTEXT_PARTY",
@@ -272,7 +273,7 @@ local function HiddenNote(reason, context)
 	elseif reason == "context" then
 		return format(L["MENU_BUFF_DUTY_HIDDEN_CONTEXT"], L[CONTEXT_LABELS[context]])
 	end
-	return L[HIDDEN_IN_INSTANCES[context]]
+	return format(L["MENU_BUFF_DUTY_HIDDEN_INSTANCE"], L[CONTEXT_LABELS[context]])
 end
 
 --[[
@@ -363,7 +364,7 @@ local function AddRestocker(entries)
 		feature.apply(not enabled)
 	end)
 	if enabled then
-		entries[#entries + 1] = ActionRow(L["MENU_OPEN"], OpenRestockList)
+		entries[#entries + 1] = WindowRow(ns.restockWindow and ns.restockWindow:IsShown(), OpenRestockList)
 	end
 	return isLoading
 end
@@ -380,7 +381,7 @@ local function AddSpellbook(entries)
 		FlipFeature(feature, enabled)
 	end)
 	if enabled then
-		entries[#entries + 1] = ActionRow(L["MENU_OPEN"], OpenSpellbook)
+		entries[#entries + 1] = WindowRow(ns.IsSpellbookWindowShown(), OpenSpellbook)
 	end
 end
 
