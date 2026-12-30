@@ -6,7 +6,7 @@ Auto-updating macros for your best food, water, potions, and healthstones, a Res
 
 ### Buff Duty
 
-<img width="800" alt="README-Infographic-Buff-Duty" src="https://github.com/user-attachments/assets/45aa6e7a-d550-4a8f-81e0-ad667eda7f06" />
+<img width="800" alt="README-Infographic-Buff-Duty" src="https://github.com/user-attachments/assets/c53e555a-2c9b-4b9a-857c-266dbfc6ebf2" />
 
 * **Every Buff You Owe** // One click-to-cast window, or a single key or macro, covers your group, yourself, your weapons, and the stranger who just buffed you.
 * **Never Let a Buff Drop** // Missing or fading buffs, from Well Fed to scrolls and elixirs, show up right away, and one click puts them back.
@@ -23,7 +23,7 @@ Sample Messages
 
 ### Restocker
 
-<img width="800" alt="README-Infographic-Restocker" src="https://github.com/user-attachments/assets/827f7e0f-1293-4cd5-800c-7602053cbf71" />
+<img width="800" alt="README-Infographic-Restocker" src="https://github.com/user-attachments/assets/1264a722-fac6-494c-a67d-eda2aaf2ebcd" />
 
 * **Pick Your Staples Once** // Every merchant, bank, and guild bank visit tops up your food, water, ammo, and reagents, and never spends your last gold.
 * **Your List Levels with You** // Food, water, ammo, poisons, potions, scrolls, and reagents climb to the next tier as you level.
@@ -38,7 +38,7 @@ Sample Messages
 
 ### Consumable Macros
 
-<img width="800" alt="README-Infographic-Consumable-Macros" src="https://github.com/user-attachments/assets/f73844be-c6e4-4771-a3f8-4b4365d29205" />
+<img width="800" alt="README-Infographic-Consumable-Macros" src="https://github.com/user-attachments/assets/13ea9576-f6c3-4ea2-902a-0013cd208ec5" />
 
 * **Always the Best Item** // One button each for food, water, potions, and more, always using the best thing in your bags.
 * **Mages and Warlocks** // Right-Click the same button to conjure more, even sized for a lower-level friend.
@@ -61,7 +61,7 @@ Sample Messages
 
 ### Rank Watch
 
-<img width="800" alt="README-Infographic-Rank-Watch" src="https://github.com/user-attachments/assets/bc03c787-c7e6-4ea0-b39e-06e779b70a2a" />
+<img width="800" alt="README-Infographic-Rank-Watch" src="https://github.com/user-attachments/assets/700085ab-fa10-40ed-8081-d665f53312e5" />
 
 * ⚠️ This feature does not work in Mists of Pandaria Classic.
 * **Catch Outdated Action Bars** // Find out when you or a group member casts an outdated rank, with a friendly whisper pointing them to the trainer.
@@ -74,7 +74,7 @@ Sample Messages
 
 ### Enhanced Spellbook
 
-<img width="800" alt="README-Infographic-Enhanced-Spellbook" src="https://github.com/user-attachments/assets/e81b7174-825e-4d11-a949-191c89c997e1" />
+<img width="800" alt="README-Infographic-Enhanced-Spellbook" src="https://github.com/user-attachments/assets/bb269f56-e9c0-464a-816a-6307e35e36e4" />
 
 * **Pro Macros, Zero Typing** // Every class spell becomes a smart button in one click, and it stays up to date as you level and train.
 * **One Button, Many Jobs** // Heal whoever your mouse is over, cast the rank that fits a lower-level friend, or pop a trinket and send in your pet, all from one button.
