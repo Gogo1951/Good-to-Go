@@ -188,7 +188,7 @@ Notes
 	- A row may carry a fifth column, a class token, for a scroll only that class can read; FindBestScroll skips it for every other class. No row uses it today.
 	- stacksWith is optional on any type: items lists the scrolls, spells the conflictSpells they stack with. Every other conflict still covers those scrolls, and the listed spells still cover the type's other scrolls. No type uses it today.
 	- MAGE_SCROLL_DATA lists the Mage scrolls from https://www.warcrafttavern.com/forever/guides/mage-scrolls/ (read 2026-12-10) whose use leaves something that lasts, read by Features/Buff-Duty/Buff-Duty-Scrolls.lua. requiredLevel is ItemSparse RequiredLevel. requiredComprehension is the guide's tier: 1 (the skill learned), 15, 50 or 175; the items name no RequiredSkill, so the tier is the guide's word, not the client's. The Imbue scrolls' use spell is SpellEffect 360 on the caster with the enchant in EffectMiscValue_0, a SpellItemEnchantment lasting 3600 seconds; the familiars' is a summon and a Mod Stat aura (29) on Intellect for an hour; Scroll of Comprehension's is a Mod Skill aura (30) on skill line 3012 for an hour. The familiars moved here from Intellect at the maintainer's word, so they show whatever other Intellect buff is up.
-	- Left out: the Mage scrolls whose use leaves nothing to see afterward, as SpellEffect shows. Cryoblast and Greater Cryoblast deal damage (2), Confuse Beast and Rebuke Elemental put a 20-second aura on the target, Khadgar's Unlocking opens a lock (33), Liminal Passage teleports (3), Minor Evocation channels for 4 seconds, and Saber, Blade and Wit create an item (24). Scroll of Imbue Spellbreak (277503) is left out too: the guide doesn't list it, QuestieDB names no source, and on this build its use spell is Imbue Lesser Flame's (1295720), which reads as a placeholder. Its Wowhead page is unchecked: Wowhead refused it on 2026-12-30.
+	- Left out: the Mage scrolls whose use leaves nothing to see afterward, as SpellEffect shows. Cryoblast and Greater Cryoblast deal damage (2), Confuse Beast and Rebuke Elemental put a 20-second aura on the target, Khadgar's Unlocking opens a lock (33), Liminal Passage teleports (3), Minor Evocation channels for 4 seconds, and Saber, Blade and Wit create an item (24). Scroll of Imbue Spellbreak (277503) is left out too: the guide doesn't list it, QuestieDB names no source, and on this build its use spell is Imbue Lesser Flame's (1295720), which reads as a placeholder. Its Wowhead page, checked on 2026-12-30, lists no source either.
 	- weaponSubclassMask is the weapon an Imbue scroll's spell needs, from SpellEquippedItems EquippedItemSubclass, one bit per weapon subclass; Buff Duty offers the scroll only while the main hand holds that weapon. A staff (1024) for Lesser Flame, Baleflame, Frost, Striking, Accuracy, Balefrost, Flame, Quickening, Greater Flame, Greater Frost and Precision; a dagger (32768) for Chillknife, Iceknife and Manablade; a one-handed sword (128) for Spark.
 	- Unchecked in game: that a weapon holds one Mage imbue at a time, and that one familiar replaces another. Either way a scroll whose kind is already up stays hidden, which never builds a line that fails.
 	- WoW Forever raised Power Word: Fortitude and Prayer of Fortitude (4/10/26/42/56/70 by rank); the conflict amounts follow.
@@ -198,7 +198,7 @@ SQL (CMaNGOS)
 	TODO: Add SQL Query
 
 Wowhead
-	None.
+	https://www.wowhead.com/forever/item=277503
 
 wago.tools
 	https://wago.tools/db2/Item?build=1.60.1.70450

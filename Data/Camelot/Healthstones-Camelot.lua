@@ -27,7 +27,7 @@ Notes
 	- Night Dragon's Breath (11952) is left out on purpose, an oddball that shares the cooldown.
 	- Crystal Flake Throat Lozenge (23683), a Vanilla row, is left out: this client has an Item row for it but no ItemSparse row, and QuestieDB's Forever item base doesn't list it, so it looks unreleased here. Ankh of Life (1713), which shares the cooldown and heals, is left out the same way: no ItemSparse row on this client, and an armor piece on Classic Era.
 	- WoW Forever has no Improved Healthstone talent, so the talent stones (19004-19013) are left out; their deliberately-absent line in the table says so.
-	- Lily Root (14894) is left out: it heals 875 to 1,125 (build 1.60.1.71619), but its tooltip says it needs Lei of Lillies equipped to be eaten, and the table has no column for that requirement. Lei of Lilies (1315) has an Item row on build 1.60.1.71619 but no ItemSparse row (no name), and QuestieDB lists no source for it (its Wowhead page is unchecked), so players almost certainly can't get it, and a macro offering Lily Root would do nothing. Every other folder keeps its Lily Root row; their clients state no such requirement.
+	- Lily Root (14894) is left out: it heals 875 to 1,125 (build 1.60.1.71619), but its tooltip says it needs Lei of Lillies equipped to be eaten, and the table has no column for that requirement. Lei of Lilies (1315) has an Item row on build 1.60.1.71619 but no ItemSparse row (no name), and QuestieDB lists no source for it, but on 2026-12-30 its Wowhead page listed it as a level 48 to 54 world drop. So players can get it, and a macro offering Lily Root would do nothing for anyone not wearing it. Every other folder keeps its Lily Root row; their clients state no such requirement.
 	- Sprouted Frond's heal scales with the player's level; its row holds the heal at the spell's base level, which on this client is the base points times one minus half the variance (wago.tools, build 1.60.1.71619).
 	- Between builds 1.60.1.71309 and 1.60.1.71542 every heal here but Sprouted Frond's went up by a quarter (Major Healthstone 1,440 to 1,800); the rows followed on 2026-12-30, when every amount matched build 1.60.1.71619.
 	- Season of Discovery items are left out even though this client knows many of their IDs (any ID of 200000 or more that the Classic Era tables also hold): they live only in Data/Discovery/. Where a table would otherwise pick one up, a deliberately-absent line in the table says so.
@@ -65,7 +65,7 @@ SQL (CMaNGOS)
 	ORDER BY (st.EffectBasePoints1 + 1) DESC, s.RequiredLevel DESC, s.entry DESC;
 
 Wowhead
-	None.
+	https://www.wowhead.com/forever/item=1315
 
 wago.tools
 	https://wago.tools/db2/Item?build=1.60.1.70450

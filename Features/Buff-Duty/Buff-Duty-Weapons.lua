@@ -346,8 +346,9 @@ end
 
 --[[
     One row per hand holding a weapon, with the picks it can still take, for
-    the Weapon Buffs section (BuffDuty.AddSelfSection). Nothing while the
-    weapons' switch is off, which leaves weaponBuffs empty.
+    the Weapon Buffs section (BuffDuty.AddSelfSection), less any scroll a
+    Mage is offered under Mage Scrolls. Nothing while the weapons' switch is
+    off, which leaves weaponBuffs empty.
 ]]
 function BuffDuty.AddWeaponRows(rows)
 	if #weaponBuffs == 0 then
@@ -360,7 +361,11 @@ function BuffDuty.AddWeaponRows(rows)
 		if subclass then
 			local specs = {}
 			for _, pick in ipairs(PicksToOffer(hand, worn)) do
-				if PickFits(pick, subclass) and (pick.items or hand.slot == imbueSlot) then
+				if
+					PickFits(pick, subclass)
+					and (pick.items or hand.slot == imbueSlot)
+					and not BuffDuty.IsMageScrollRowItem(pick.key)
+				then
 					specs[#specs + 1] = WeaponIcon(hand, pick)
 				end
 			end
