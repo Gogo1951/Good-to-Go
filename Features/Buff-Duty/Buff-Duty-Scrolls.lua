@@ -94,6 +94,25 @@ function BuffDuty.MageScrollState()
 	return ComprehensionRank(), MageScrollsUp(GetTime())
 end
 
+--[[
+    Whether an item is the Mage Scrolls row's to offer: a Mage with the row
+    on, whose level and Comprehension reach the scroll's tier. Weapon Buffs
+    leaves such a scroll out, since WoW Forever's data lists four Scrolls of
+    Imbue as weapon items too, for the other classes.
+]]
+function BuffDuty.IsMageScrollRowItem(itemId)
+	if select(2, UnitClass("player")) ~= "MAGE" or not BuffDuty.RowOn("mageScrolls") then
+		return false
+	end
+	for _, entry in ipairs(MAGE_SCROLLS or {}) do
+		if entry[1] == itemId then
+			local skill = ComprehensionRank()
+			return (UnitLevel("player") or 1) >= entry[2] and (skill == nil or (skill > 0 and skill >= entry[3]))
+		end
+	end
+	return false
+end
+
 -- Whether an imbue scroll takes the main-hand weapon: any weapon when its row names no weapon type.
 local function ImbueFits(weaponMask, weaponSubclass)
 	if not weaponSubclass then

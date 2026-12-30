@@ -48,12 +48,21 @@ local function LearnLevels()
 end
 
 --[[
-	Trainer rank ids whose names weren't loaded when the spellbook was last read, so their ranks were left out;
-	SPELL_DATA_LOAD_RESULT redraws the open page as each arrives (see ns.TakePendingRank).
+	Trainer rank ids whose name or rank text wasn't loaded when the spellbook was last read, so their ranks were
+	left out; SPELL_DATA_LOAD_RESULT redraws the open page as each arrives (see ns.TakePendingRank).
 ]]
 local pendingRanks = {}
 
--- Whether id is a rank ReadSpellbook left out for want of its name; clears it, so it redraws the page once.
+-- A trainer rank's text, asked for and marked pending while its data isn't loaded.
+local function RankText(id)
+	local text = ns.SpellSubtext(id)
+	if (text == nil or text == "") and not C_Spell.IsSpellDataCached(id) then
+		pendingRanks[id] = true
+	end
+	return text
+end
+
+-- Whether id is a rank ReadSpellbook left out for want of its name or text; clears it, so it redraws the page once.
 function ns.TakePendingRank(id)
 	local pending = pendingRanks[id] == true
 	pendingRanks[id] = nil
@@ -83,23 +92,23 @@ local function ReadSpellbook()
 		end
 		addRank(name, subName, id and (levels[id] or C_Spell.GetSpellLevelLearned(id)), id)
 	end)
+	wipe(pendingRanks)
 	for id, level in pairs(levels) do
 		if ns.IsPlayerSpell(id) then
 			local name = SpellName(id)
 			if learned[name] then
-				addRank(name, C_Spell.GetSpellSubtext(id), level, id)
+				addRank(name, RankText(id), level, id)
 			end
 		end
 	end
 	-- after the known ranks, so a known rank's text is never taken by an unknown id of the same name
-	wipe(pendingRanks)
 	for id, level in pairs(levels) do
 		if not ns.IsPlayerSpell(id) then
 			local name = SpellName(id)
 			if not name then
 				pendingRanks[id] = true
 			elseif learned[name] then
-				addRank(name, C_Spell.GetSpellSubtext(id), level, id, true)
+				addRank(name, RankText(id), level, id, true)
 			end
 		end
 	end

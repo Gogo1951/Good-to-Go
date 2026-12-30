@@ -20,7 +20,7 @@ function ns.ConditionalSpellName(row)
 		return C_Spell.GetSpellName(ns.SHOOT_SPELL_ID), nil
 	end
 	local name = row.spellID and C_Spell.GetSpellName(row.spellID)
-	local rank = name and row.fixed and C_Spell.GetSpellSubtext(row.spellID)
+	local rank = name and row.fixed and ns.SpellSubtext(row.spellID)
 	return name, rank ~= "" and rank or nil
 end
 

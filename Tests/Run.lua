@@ -1267,6 +1267,241 @@ do
 end
 
 --------------------------------------------------------------------------------
+-- Scrolls of Imbue
+--------------------------------------------------------------------------------
+
+--[[
+    Buff-Duty-Weapons.lua and Buff-Duty-Scrolls.lua over a dagger and one
+    Scroll of Imbue Chillknife, which WoW Forever's data lists both as a
+    weapon item and as a Mage scroll. Offered answers how many icons each
+    row shows, as "weapon icons/Mage Scrolls icons".
+]]
+do
+	local SCROLL, ENCHANT, DAGGER, DAGGER_ITEM = 275067, 8698, 15, 1
+	local function Offered(options)
+		local class, level, comprehension = options.class or "MAGE", options.level or 60, options.comprehension or 1
+		local entry = {
+			key = SCROLL,
+			row = {},
+			items = { { id = SCROLL, level = 5, itemLevel = 15 } },
+			enchants = { [ENCHANT] = true },
+			types = 2 ^ DAGGER,
+			kind = "OIL",
+			layer = "IMBUE",
+		}
+		local BuffDuty = {
+			weaponBuffs = {},
+			weaponByEnchant = { [ENCHANT] = entry },
+			weaponEntries = {},
+			weaponItemEntries = { entry },
+			RowOn = function(row)
+				return row ~= "mageScrolls" or not options.rowOff
+			end,
+			RowOut = function()
+				return false
+			end,
+			RowShowSeconds = function()
+				return 0
+			end,
+			WeaponChoiceOn = function()
+				return true
+			end,
+		}
+		local ns = {
+			BuffDuty = BuffDuty,
+			L = setmetatable({}, {
+				__index = function()
+					return "%s"
+				end,
+			}),
+			Data = {
+				WEAPON_LAYERS = { IMBUE = "IMBUE", TEMPORARY = "TEMPORARY" },
+				WEAPON_HAND_SLOTS = { MAIN = 16, OFF = 17 },
+				WEAPON_HAND_ORDER = { "MAIN", "OFF" },
+				WEAPON_ITEM_KIND_HANDS = {},
+			},
+			db = { global = { buffWindow = { weaponEnabled = true, scrollOff = {} } } },
+			WEAPON_ENCHANTS_STACK = true,
+			BUFF_DUTY_WEAPON_HANDS = {},
+			MAGE_SCROLL_DATA = { { SCROLL, 5, 1, "imbue", ENCHANT, 2 ^ DAGGER } },
+			COMPREHENSION_SKILL_LINE_ID = 3012,
+			IsPlain = function()
+				return true
+			end,
+			IsIgnored = function()
+				return false
+			end,
+			AreAurasSecret = function()
+				return false
+			end,
+			GetWeaponEnchants = function()
+				return { main = {}, off = {} }
+			end,
+			SetBuffDutyEventHandler = function() end,
+		}
+		local environment = {
+			ipairs = ipairs,
+			pairs = pairs,
+			next = next,
+			select = select,
+			setmetatable = setmetatable,
+			table = table,
+			type = type,
+			wipe = function(list)
+				for key in pairs(list) do
+					list[key] = nil
+				end
+			end,
+			-- single-bit masks only, all this data holds
+			bit = {
+				lshift = function(value, count)
+					return value * 2 ^ count
+				end,
+				band = function(mask, single)
+					return math.floor(mask / single) % 2 == 1 and single or 0
+				end,
+			},
+			Enum = {},
+			INVTYPE_WEAPONMAINHAND = "Main Hand",
+			INVTYPE_WEAPONOFFHAND = "Off Hand",
+			UnitClass = function()
+				return class, class
+			end,
+			UnitLevel = function()
+				return level
+			end,
+			GetUnitName = function()
+				return "Player"
+			end,
+			GetTime = function()
+				return 0
+			end,
+			GetInventoryItemID = function(_, slot)
+				return slot == 16 and DAGGER_ITEM or nil
+			end,
+			GetInventoryItemTexture = function() end,
+			C_Item = {
+				GetItemCount = function()
+					return 1
+				end,
+				GetItemInfoInstant = function()
+					return nil, nil, nil, nil, nil, 2, DAGGER
+				end,
+			},
+			C_SkillInfo = {
+				GetSkillLineInfoByID = function()
+					return { rank = comprehension }
+				end,
+			},
+			C_UnitAuras = { GetBuffDataByIndex = function() end },
+		}
+		for _, name in ipairs({ "Weapons", "Scrolls" }) do
+			local path = "Features/Buff-Duty/Buff-Duty-" .. name .. ".lua"
+			local chunk = assert(loadstring(ReadFile(path), path))
+			setfenv(chunk, environment)
+			chunk("Good-to-Go", ns)
+		end
+		local rows, mageIcons = {}, {}
+		BuffDuty.BuildWeaponBuffs(class)
+		BuffDuty.AddWeaponRows(rows)
+		-- Buff-Duty-Self.lua asks for this row only for a Mage with it on.
+		if class == "MAGE" and not options.rowOff then
+			BuffDuty.AddMageScrollIcons({ column = 1, refreshSeconds = 0 }, mageIcons)
+		end
+		return (rows[1] and #rows[1].icons or 0) .. "/" .. #mageIcons
+	end
+
+	Check("a Mage is offered a Scroll of Imbue once, under Mage Scrolls", Offered({}) == "0/1")
+	Check("a Mage with Mage Scrolls off is offered it under Weapon Buffs", Offered({ rowOff = true }) == "1/0")
+	Check(
+		"a Mage who can't read it as a Mage scroll is offered it under Weapon Buffs",
+		Offered({ comprehension = 0 }) == "1/0"
+	)
+	Check("another class is offered it under Weapon Buffs", Offered({ class = "WARLOCK" }) == "1/0")
+end
+
+--------------------------------------------------------------------------------
+-- Ranks Still Loading
+--------------------------------------------------------------------------------
+
+--[[
+    Spell-Ranks.lua over a spell known at Rank 1 whose Rank 2 is at the
+    trainer, with Rank 2's text not loaded on the first read.
+]]
+do
+	local KNOWN, UNKNOWN = 1, 2
+	local loaded, requests = { [KNOWN] = true }, 0
+	local ns = {
+		HexToRGB = function()
+			return { r = 1, g = 1, b = 1 }
+		end,
+		TRAINER_SPELLS = { MAGE = { { id = KNOWN, level = 1 }, { id = UNKNOWN, level = 6 } } },
+		RecordedTrainerSpellLevels = function()
+			return {}
+		end,
+		IsPlayerSpell = function(id)
+			return id == KNOWN
+		end,
+		ForEachClassSpell = function(read)
+			read("Fireball", nil, KNOWN, nil, nil, "Rank 1")
+		end,
+	}
+	local environment = {
+		ipairs = ipairs,
+		pairs = pairs,
+		select = select,
+		table = table,
+		tonumber = tonumber,
+		string = string,
+		wipe = function(list)
+			for key in pairs(list) do
+				list[key] = nil
+			end
+		end,
+		UnitFactionGroup = function()
+			return "Horde"
+		end,
+		UnitRace = function()
+			return "Troll", "Troll", 8
+		end,
+		UnitClass = function()
+			return "Mage", "MAGE"
+		end,
+		C_Spell = {
+			GetSpellName = function()
+				return "Fireball"
+			end,
+			GetSpellSubtext = function(id)
+				return loaded[id] and "Rank " .. id or ""
+			end,
+			IsSpellDataCached = function(id)
+				return loaded[id] == true
+			end,
+			RequestLoadSpellData = function()
+				requests = requests + 1
+			end,
+		},
+	}
+	for _, name in ipairs({ "Spellbook-Utilities", "Spell-Ranks" }) do
+		local path = "Features/Enhanced-Spellbook/" .. name .. ".lua"
+		local chunk = assert(loadstring(ReadFile(path), path))
+		setfenv(chunk, environment)
+		chunk("Good-to-Go", ns)
+	end
+	local first = ns.ReadSpellbook()
+	Check(
+		"a rank whose text isn't loaded is asked for and waited on",
+		first.Fireball == nil and requests == 1 and ns.TakePendingRank(UNKNOWN)
+	)
+	loaded[UNKNOWN] = true
+	local second = ns.ReadSpellbook()
+	Check(
+		"once its text loads, the rank shows as one to learn and nothing is waited on",
+		second.Fireball and second.Fireball.unknown[1].text == "Rank 2" and not ns.TakePendingRank(UNKNOWN)
+	)
+end
+
+--------------------------------------------------------------------------------
 
 print(failures == 0 and "All tests passed." or string.format("%d test(s) failed.", failures))
 if failures > 0 then
