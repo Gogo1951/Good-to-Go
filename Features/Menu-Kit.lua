@@ -2129,7 +2129,10 @@ local function WatchWindow(window, elapsed)
 			-- The line under the cursor had its hover turned away while inactive, and no new one comes.
 			for _, row in ipairs(focus.rows) do
 				if row:IsVisible() and Kit.IsCursorOver(row) then
-					Kit.HoverRowMenu(row, row.menu)
+					local onEnter = row:GetScript("OnEnter")
+					if onEnter then
+						onEnter(row)
+					end
 					break
 				end
 			end
