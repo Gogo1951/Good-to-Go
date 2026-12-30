@@ -47,7 +47,7 @@ ns.FISHING_WELL_FED_BUFF_IDS = {}
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, TBC Anniversary 2.5.6.71321
+	2026-12-30, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- What the Fishing Lure macro (Features/Macros-for-Consumables/Macros/Fishing-Lure.lua) puts on and applies, each table ranked by its Fishing Bonus.
@@ -76,6 +76,7 @@ wago.tools
 	https://wago.tools/db2/SpellName?build=2.5.6.70577
 	https://wago.tools/db2/Item?build=2.5.6.71321
 	https://wago.tools/db2/SpellName?build=2.5.6.71321
+	https://wago.tools/db2/ItemSparse?build=2.5.6.71321
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/TBC/tbcItemDB.lua

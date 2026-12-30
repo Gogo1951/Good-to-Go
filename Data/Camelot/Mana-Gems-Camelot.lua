@@ -18,7 +18,7 @@ ns.MANA_RUNES = {
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
+	2026-12-30, wago.tools, WoW Forever 1.60.1.71619
 
 Notes
 	- ns.MANA_GEMS holds the mage's mana gems, read by the item cache (Features/Macros-for-Consumables/Item-Cache.lua) for the Mana Gem macro and by the Readiness Report. Mana Amount is the low end of the restore.
@@ -96,6 +96,17 @@ wago.tools
 	https://wago.tools/db2/Item?build=1.60.1.71542
 	https://wago.tools/db2/ItemSparse?build=1.60.1.71542
 	https://wago.tools/db2/SpellName?build=1.60.1.71542
+	https://wago.tools/db2/Item?build=1.60.1.71619
+	https://wago.tools/db2/ItemSparse?build=1.60.1.71619
+	https://wago.tools/db2/SpellName?build=1.60.1.71619
+	https://wago.tools/db2/ItemEffect?build=1.60.1.71619
+	https://wago.tools/db2/Spell?build=1.60.1.71619
+	https://wago.tools/db2/SpellEffect?build=1.60.1.71619
+	https://wago.tools/db2/SpellMisc?build=1.60.1.71619
+	https://wago.tools/db2/SpellDuration?build=1.60.1.71619
+	https://wago.tools/db2/SpellCastingRequirements?build=1.60.1.71619
+	https://wago.tools/db2/AreaGroupMember?build=1.60.1.71619
+	https://wago.tools/db2/ItemXItemEffect?build=1.60.1.71619
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/Forever/foreverItemDB.lua

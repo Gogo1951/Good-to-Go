@@ -186,14 +186,22 @@ function ns.UpdateRestockList()
 	    first, or the next keystroke would set that other item's amount; the box
 	    now showing the item being typed into takes the focus back below, with the
 	    cursor at the end and nothing selected, so the next digit adds to the number.
+	    The item goes before the focus: an emptied box losing its focus with an item
+	    puts the old amount back and redraws the list, inside this redraw. The old
+	    amount is put back here instead.
 	]]
 	local typingItem
 	for _, row in ipairs(ns.restockRowPool) do
-		if row.amountBox:HasFocus() then
-			typingItem = row.amountBox.item
-			row.amountBox:ClearFocus()
+		local amountBox = row.amountBox
+		if amountBox:HasFocus() then
+			typingItem = amountBox.item
+			if typingItem and amountBox:GetText() == "" then
+				typingItem.amount = amountBox.amountBefore or typingItem.amount or 0
+			end
+			amountBox.item = nil
+			amountBox:ClearFocus()
 		end
-		row.amountBox.item = nil
+		amountBox.item = nil
 		row.isInUse = false
 		row:SetParent(ns.restockHiddenFrame)
 		row:Hide()

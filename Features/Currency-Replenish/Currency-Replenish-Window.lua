@@ -30,6 +30,9 @@ local NAME_START = CHECK_COLUMN + CHECK_GAP
 -- 10,000g 99s 99c: the amount columns hold still so the window doesn't resize as gold changes.
 local WIDEST_AMOUNT = (10000 * 100 + 99) * 100 + 99
 local KEEPS_ARROW_GAP = 4
+-- Every second character, on a list of three or more (Style Guide → WINDOWS → Tables).
+local STRIPE_ALPHA = 0.045
+local MIN_STRIPED_ROWS = 3
 
 local anchor, content
 local bankLine, bankValue
@@ -111,6 +114,10 @@ local function Row(index)
 	local row = Kit.AddWindowRow(content, keepsMenu)
 	row.left:Hide()
 	row.right:Hide()
+
+	row.stripe = row:CreateTexture(nil, "BACKGROUND")
+	row.stripe:SetAllPoints()
+	row.stripe:SetColorTexture(1, 1, 1, STRIPE_ALPHA)
 
 	row.check = Text(row)
 	row.check:SetPoint("LEFT", TEXT_INSET, 0)
@@ -299,6 +306,7 @@ function CR.RenderWindow()
 		local record = item.record
 		local isSelf = item.key == ownKey
 		y = Kit.PlaceWindowRow(row, y)
+		row.stripe:SetShown(#roster >= MIN_STRIPED_ROWS and index % 2 == 0)
 		row.check:SetShown(isSelf)
 		row.name:SetWidth(nameWidth - NAME_START)
 		row.name:SetText(cells.names[index])

@@ -76,7 +76,7 @@ ns.RESTOCK_TOWN_AREAS = {
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, WoW Forever 1.60.1.71542
+	2026-12-30, wago.tools, WoW Forever 1.60.1.71619
 
 Notes
 	- Where the Restocker's in-town reminder counts as town (Features/Restocker/Restocker-Town-Reminder.lua). A city counts anywhere inside it; a town counts inside its own area. Resting alone can't tell: a Sleeping Bag rests you anywhere in the world.
@@ -93,6 +93,7 @@ Wowhead
 wago.tools
 	https://wago.tools/db2/AreaTable?build=1.60.1.71346
 	https://wago.tools/db2/AreaTable?build=1.60.1.71542
+	https://wago.tools/db2/AreaTable?build=1.60.1.71619
 
 QuestieDB
 	None.

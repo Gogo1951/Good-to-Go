@@ -65,7 +65,7 @@ ns.FISHING_WELL_FED_BUFF_IDS = {}
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-30, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- What the Fishing Lure macro (Features/Macros-for-Consumables/Macros/Fishing-Lure.lua) puts on and applies, each table ranked by its Fishing Bonus.
@@ -93,6 +93,7 @@ wago.tools
 	https://wago.tools/db2/SpellName?build=5.5.4.71089
 	https://wago.tools/db2/Item?build=5.5.4.71317
 	https://wago.tools/db2/SpellName?build=5.5.4.71317
+	https://wago.tools/db2/ItemSparse?build=5.5.4.71317
 
 QuestieDB
 	https://raw.githubusercontent.com/Questie/QuestieDB/master/data/MoP/mopItemDB.lua

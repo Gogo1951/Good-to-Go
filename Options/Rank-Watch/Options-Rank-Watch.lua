@@ -17,7 +17,7 @@ local Spacer = Kit.Spacer
     whisper toggle, while it is on: who whispers for the group right now, the tip's composer, and how a player
     opts out with the opt-out offer and reply's composer (Options/Options-Message-Composer.lua). The tip has its
     own form for a hunter's pet and a warlock's demon; the print is fixed. Ability Alerts While Leveling has
-    its own switch and a panel under Enhanced Spellbook
+    its own switch and its own page, right after Enhanced Spellbook's
     (Options/Enhanced-Spellbook/Options-Ability-Alerts.lua). Which ranks it watches and the players it leaves
     alone are the Reported Ranks and Ignored Players panels under this one. Every setting is account-wide
     (ns.db.global.rankWatch; Data/Default-Settings.lua says why).

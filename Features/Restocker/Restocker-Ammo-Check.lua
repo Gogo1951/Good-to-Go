@@ -25,7 +25,8 @@ local Kit = ns.MenuKit
     bought, and the next bank visit stores every one in the bags. The new row
     takes the old row's toggles; a row of the new kind already on the list at
     0, left by an earlier switch, takes the amount instead, so switching back
-    and forth trades the two rows' amounts. At a merchant Switch buys what the
+    and forth trades the two rows' amounts, unless a level gained since has
+    outgrown that row: its next tier is added and takes it. At a merchant Switch buys what the
     new row still needs there; at the bank the new row is the best ammo of
     the new kind the bags and bank already hold (Thorium Shells over Accurate
     Slugs), and the old ammo goes into the bank there and then.
@@ -277,12 +278,13 @@ local function BuyRows(itemIDs)
 		return
 	end
 	local stock = MerchantGoldStock()
+	local amounts = {}
 	for _, itemID in ipairs(itemIDs) do
-		local amount = StillToBuy(list[itemID], itemID)
-		if stock[itemID] and amount > 0 then
-			ns.BuyFromMerchant(itemID, amount)
+		if stock[itemID] then
+			amounts[itemID] = StillToBuy(list[itemID], itemID)
 		end
 	end
+	ns.BuyItemsFromMerchant(amounts)
 end
 
 local function SortedKeys(set)
@@ -318,6 +320,15 @@ local function SetAsideRow(list, need)
 		end
 	end
 	return bestID
+end
+
+-- The set-aside row's ammo, moved on to this character's tier when its Upgrade is on: a row at 0 doesn't upgrade.
+local function SetAsideTarget(list, need)
+	local itemID = SetAsideRow(list, need)
+	if itemID and list[itemID].upgrade ~= false then
+		return ns.CurrentTierItemID(itemID, UnitLevel("player") or 1)
+	end
+	return itemID
 end
 
 --[[
@@ -361,7 +372,7 @@ end
     On the menu plate, spaced as Buff Duty is (Style Guide → WINDOWS), top to
     bottom:
 
-      Ammo Check // GtG                                the window title (Kit.WindowTitle)
+      Ammo Check // GtG                          [x]   the window's header (Kit.AddWindowHeader)
       You have [Gun] equipped.                         a row each, as the locale sets the
       Would you like to ...?                           sentences apart with a blank line
       Jagged Arrow x2000 > Accurate Slugs x2000        what the list row becomes, the menu's arrow between
@@ -375,7 +386,8 @@ end
     the buttons sit a group's gap under the last text, and the plate ends
     Kit.WINDOW_EDGE under them.
 
-    Escape closes it, which buys or takes out none of the held ammo.
+    The X and Escape close it with no answer, which buys or takes out none of
+    the held ammo and remembers nothing.
 ]]
 local POPUP_NAME = "GoodToGoAmmoCheckPopup"
 local POPUP_WIDTH = 352 -- A multiple of 16 (Kit.WindowWidth), so the text wraps at 320
@@ -414,10 +426,9 @@ local function BuildPopup()
 	Kit.AddPlate(frame)
 	table.insert(UISpecialFrames, POPUP_NAME)
 
-	local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	title:SetPoint("TOPLEFT", edge, -edge)
-	title:SetHeight(LINE_HEIGHT)
-	title:SetText(Kit.WindowTitle(L["RESTOCKER_AMMO_CHECK_HEADER"]))
+	Kit.AddWindowHeader(frame, L["RESTOCKER_AMMO_CHECK_HEADER"], function()
+		frame:Hide()
+	end)
 
 	frame.rows = {}
 
@@ -640,7 +651,22 @@ end
 -- Answers
 --------------------------------------------------------------------------------
 
+-- Whether the list still asks for any of the old ammo, which can change while the popup is up.
+local function StillAsksFor(wrong)
+	local list = CurrentList()
+	for _, itemID in ipairs(wrong) do
+		local row = list and list[itemID]
+		if row and (row.amount or 0) > 0 then
+			return true
+		end
+	end
+	return false
+end
+
 function OnSwitch(pending)
+	if not StillAsksFor(pending.wrong) then
+		return
+	end
 	SwitchRows(pending.wrong, pending.target)
 	if pending.context == "merchant" then
 		BuyRows({ pending.target })
@@ -699,7 +725,7 @@ local function Offer(context)
 		askedThisVisit = true
 	end
 
-	local target = (context == "bank" and HeldTarget(need)) or SetAsideRow(list, need) or LadderTarget(wrong, need)
+	local target = (context == "bank" and HeldTarget(need)) or SetAsideTarget(list, need) or LadderTarget(wrong, need)
 	if not target then
 		return
 	end
@@ -782,6 +808,12 @@ function ns.EndAmmoCheckVisit()
 	if popup and popup.pending and popup.pending.context ~= "field" then
 		HidePopup()
 	end
+end
+
+-- The Restocker was turned off (ns.SetRestockerEnabled): the question goes wherever it was asked, and none waits on combat.
+function ns.StopAmmoCheck()
+	askAfterCombat = false
+	HidePopup()
 end
 
 -- The kind of ammo the ranged weapon fires, the rows of list held back now, and the two asking flags. Diagnostics reads it.

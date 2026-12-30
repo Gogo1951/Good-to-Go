@@ -80,7 +80,7 @@ function ns.BuildBuffDutyOptions()
 		return { ns.SAMPLE_NAMES.PRIEST, ns.SAMPLE_NAMES.SHAMAN }
 	end
 
-	-- The Example line for the ask the Party-Buffs hover menu's Ask row sends, as the group reads it.
+	-- The Example line for the ask the Party-Buffs menu's Ask row sends, as the group reads it.
 	local function AskExample()
 		local names = SampleAskNames()
 		return Kit.SentLine("PARTY", ns:BuildBuffRequestMessage(names, #names, SampleAskLink() or ""))
@@ -145,7 +145,7 @@ function ns.BuildBuffDutyOptions()
 			end,
 		}
 		local toggle = ns.OptionsGroupContextToggle(context, nil, nil, ShowIn, ns.RefreshBuffDuty)
-		return Kit.ToggleRow(order, toggle, { control = where, hidden = Hidden })
+		return Kit.ToggleRow(order, toggle, { control = where, title = toggle.name, hidden = Hidden })
 	end
 
 	-- How long a stranger who buffed you stays listed: Return the Favor's setting.
@@ -333,7 +333,7 @@ function ns.BuildBuffDutyOptions()
 			favorEnabled = Kit.ToggleRow(
 				12.5,
 				Toggle("favorEnabled", L["BUFF_DUTY_FAVOR_ENABLE"], L["BUFF_DUTY_FAVOR_ENABLE_DESCRIPTION"]),
-				{ control = FavorSeconds(), hidden = Hidden }
+				{ control = FavorSeconds(), title = L["BUFF_DUTY_FAVOR_ENABLE"], hidden = Hidden }
 			),
 			spacePvP = Kit.Spacer(12.6, Hidden),
 			buffPvPFlagged = Toggle(
@@ -382,7 +382,7 @@ function ns.BuildBuffDutyOptions()
 
 	-- Cast Next Buff's macro line, in a read-only box to copy into a macro of the player's own.
 	Kit.Section(options.args, "buffKeyMacro", 20, L["BUFF_KEY"], nil, Hidden)
-	options.args.buffKeyMacroDesc = Kit.Desc(Kit.Color("HELP", L["OPTIONS_BUFF_KEY_MACRO_DESCRIPTION"]), 20.3, Hidden)
+	options.args.buffKeyMacroDesc = Kit.Desc(L["OPTIONS_BUFF_KEY_MACRO_DESCRIPTION"], 20.3, Hidden)
 	options.args.buffKeyMacroSpace2 = Kit.Spacer(20.4, Hidden)
 	options.args.buffKeyMacroInput = {
 		type = "input",

@@ -80,7 +80,7 @@ ns.RESTOCK_TOWN_AREAS = {
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, Season of Discovery 1.15.9.71313
+	2026-12-30, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- Where the Restocker's in-town reminder counts as town (Features/Restocker/Restocker-Town-Reminder.lua). A city counts anywhere inside it; a town counts inside its own area. Resting alone can't tell: a Sleeping Bag rests you anywhere in the world.

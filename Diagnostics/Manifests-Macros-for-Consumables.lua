@@ -1253,9 +1253,11 @@ local function AppendChoices(lines)
 	local global = ns.db.global
 	lines[#lines + 1] = "-- Choices that steer the picks --"
 	lines[#lines + 1] = string.format(
-		"Eat buff food when already Well Fed: %s // buff food ranks now: %s",
+		"Eat buff food when missing Well Fed: %s // when already Well Fed: %s // buff food ranks now: %s // first in the Food macro: %s",
+		OnOff(profile.useBuffFoodWhenMissing),
 		OnOff(profile.useBuffFoodWhenFed),
-		ns.buffFoodRank == false and "with other food" or tostring(ns.buffFoodRank)
+		ns.buffFoodRank == false and "with other food" or tostring(ns.buffFoodRank),
+		YesNo(ns.buffFoodFirst)
 	)
 
 	-- What keeps buff food out of the Food macro (Scanner-Inventory.lua), as the last scan read it.
@@ -1498,8 +1500,9 @@ local function AppendClassAndRace(lines)
 	end
 	lines[#lines + 1] = "-- Class and race extras --"
 	lines[#lines + 1] = string.format(
-		"Stealth Eating: %s // Stealth name: %s // Shadowmeld name: %s",
-		OnOff(profile.enableStealthEating),
+		"Stealth Eating: Rogue %s, Night Elf %s // Stealth name: %s // Shadowmeld name: %s",
+		OnOff(profile.enableRogueStealthEating),
+		OnOff(profile.enableShadowmeldEating),
 		tostring(ns.stealthSpellName),
 		tostring(ns.shadowmeldSpellName)
 	)
@@ -2300,14 +2303,16 @@ function ns:BuildReadinessDiagnosticReport()
 	--[[
 	    Walking into a dungeon or raid prints the report once, a few seconds
 	    after the loading screen and never on a reload; it stays quiet while
-	    the remembered instance is still the one you're in.
+	    the remembered instance is still the one you're in. Leaving alive
+	    forgets it, so a corpse run back in prints nothing.
 	]]
 	local instanceType = select(2, IsInInstance())
 	lines[#lines + 1] = string.format(
-		"Dungeon or raid entry: in one now %s (instance ID %s) // already printed for instance %s",
+		"Dungeon or raid entry: in one now %s (instance ID %s) // already printed for instance %s // dead or a ghost %s",
 		YesNo(instanceType == "party" or instanceType == "raid"),
 		tostring(select(8, GetInstanceInfo())),
-		ns.ReadinessEnteredInstance and tostring(ns.ReadinessEnteredInstance()) or "not loaded"
+		ns.ReadinessEnteredInstance and tostring(ns.ReadinessEnteredInstance()) or "not loaded",
+		YesNo(UnitIsDeadOrGhost("player"))
 	)
 	-- A ready check can only start in a group; a dungeon or raid entry prints solo too.
 	lines[#lines + 1] = string.format(
@@ -2809,10 +2814,13 @@ local CollectListValues = Collector(function(tbl, add)
 	end
 end)
 
+-- The scroll ladders Restocker-Upgrade.lua adds come from the scroll data, which has a source of its own.
 local CollectUpgradeTierItems = Collector(function(chains, add)
 	for index, chain in ipairs(chains) do
-		for _, tier in ipairs(chain.tiers) do
-			add(tier[2], index, tier)
+		if chain.kind ~= "scroll" then
+			for _, tier in ipairs(chain.tiers) do
+				add(tier[2], index, tier)
+			end
 		end
 	end
 end)

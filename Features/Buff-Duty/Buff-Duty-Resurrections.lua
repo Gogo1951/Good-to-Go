@@ -84,6 +84,8 @@ function BuffDuty.ResurrectionIcon(unit, castUnit, targetName)
 		spellName = resurrection.name,
 		castSpell = resurrection.castText,
 		castIds = resurrection.ids,
+		-- Lets the Buff Key hear that they are out of sight and move on (ns.NoteBuffCastAttempt).
+		buffKey = "resurrection",
 		unit = castUnit,
 		targetName = targetName,
 		isResurrection = true,

@@ -96,12 +96,26 @@ StaticPopupDialogs.GOODTOGO_RESET_MACRO = {
 	preferredIndex = 3,
 }
 
--- The question and what else goes with it, a blank line between; reset runs on Reset.
+-- Asks before a delete that clears what was built by hand or removes a Duplicate; the delete itself is the popup's data.
+StaticPopupDialogs.GOODTOGO_DELETE_MACRO = {
+	text = "%s",
+	button1 = L["MENU_DELETE"],
+	button2 = CANCEL,
+	OnAccept = function(_self, delete)
+		delete()
+	end,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+	preferredIndex = 3,
+}
+
+-- The question and what else goes with it, a blank line between, or the question alone with no note; reset runs on Reset.
 function ns.AskBeforeMacroReset(question, note, reset)
-	StaticPopup_Show("GOODTOGO_RESET_MACRO", question .. "\n\n" .. note, nil, reset)
+	StaticPopup_Show("GOODTOGO_RESET_MACRO", note and question .. "\n\n" .. note or question, nil, reset)
 end
 
--- What a reset clears that the player built by hand, as the popup's note; nil for neither.
+-- What a reset or a delete clears that the player built by hand, as the popup's note; nil for neither.
 local function BuiltByHandNote(macro)
 	local conditionals = #ns.Conditionals(macro) > 0
 	local sequence = #ns.CastSequenceSteps(macro) > 0
@@ -136,6 +150,37 @@ function ns.ResetMacroToDefaults(macro)
 		local target = ns.PageMacroByKey(key)
 		if target then
 			reset(target)
+		end
+	end)
+end
+
+--[[
+	The spell menu's Delete, on page: at once, unless the macro has Conditionals or a Cast Sequence or is a
+	Duplicate, which asks first and is found again on the answer (ns.PageMacroByKey). A delete that can't run now
+	says so instead of asking (ns.IsMacroDeleteRefused).
+]]
+function ns.DeleteMacroFromMenu(macro, page)
+	local function delete(target)
+		ns.DeletePageMacro(target)
+		ns.RefreshSpellbookPage(page)
+	end
+	local note = BuiltByHandNote(macro)
+	if not (note or macro.copy) then
+		delete(macro)
+		return
+	end
+	if ns.IsMacroDeleteRefused() then
+		return
+	end
+	local question = L["POPUP_DELETE_MACRO"]:format(macro.label or macro.name)
+	if note then
+		question = question .. "\n\n" .. note
+	end
+	local key = ns.SettingsKey(macro)
+	StaticPopup_Show("GOODTOGO_DELETE_MACRO", question, nil, function()
+		local target = ns.PageMacroByKey(key)
+		if target then
+			delete(target)
 		end
 	end)
 end
@@ -355,10 +400,13 @@ function ns.MacroGlows(macro, bars)
 		and not ns.IsOnActionBars(macro, bars)
 end
 
--- Whether any macro the page can list glows, on any page, which is when Mark All Spells as Placed has work to do.
+--[[
+	Whether any macro the page can list glows, on any page, which is when Mark All Spells as Placed has work to
+	do. A hidden one (a replaced spell in its group, a folded profession or ranged attack) is on no page.
+]]
 function ns.AnyMacroGlows(bars)
 	for _, macro in ipairs(ns.macros) do
-		if ns.MacroGlows(macro, bars) then
+		if not macro.hidden and ns.MacroGlows(macro, bars) then
 			return true
 		end
 	end

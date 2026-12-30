@@ -7,7 +7,7 @@ local COLUMN_TOP, COLUMN_SIDE = ns.SPELLBOOK_COLUMN_TOP, ns.SPELLBOOK_COLUMN_SID
 local INK = ns.INK_COLOR
 
 local BUTTON_HEIGHT, LINE_GAP = 24, 8
-local TRAIN_ALL_HEIGHT, TRAIN_ALL_GAP = 32, 16 -- the band, and the space between it and the columns
+local TRAIN_ALL_HEIGHT, TRAIN_ALL_GAP = 48, 16 -- the band, its button and the total under it, and the space between it and the columns
 
 local function nop() end
 

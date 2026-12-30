@@ -146,16 +146,16 @@ function ns.ShowMacroMenu(button)
 		end
 
 		--[[
-			acts at once, the red row last under the line; its value says how many bars it comes off. It deletes
-			the WoW macro and resets every option, so the macro starts over (a Duplicate copy leaves the page).
+			the red row last under the line; its value says how many bars it comes off. It deletes the WoW macro and
+			resets every option, so the macro starts over (a Duplicate copy leaves the page): at once, or asking first
+			(ns.DeleteMacroFromMenu).
 		]]
 		local function addDelete()
 			local index = ns.FindMacroIndex(macro)
 			local used = index ~= 0 and ns.MacroBarCount(index) or 0
 			local note = used == 1 and L["MENU_DELETE_USED_ONE"] or used > 1 and L["MENU_DELETE_USED"]:format(used)
 			local element = root:CreateButton(L["MENU_DELETE"], function()
-				ns.DeletePageMacro(macro)
-				ns.RefreshSpellbookPage(page)
+				ns.DeleteMacroFromMenu(macro, page)
 			end)
 			element:SetValue(note)
 			element:SetDestructive()

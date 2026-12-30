@@ -580,6 +580,9 @@ local function AskLines(lines, BW, db, targetClass)
 			end
 			-- Its one rank the one they'd give: a stronger version on you counts as had, a weaker one as missing.
 			local rank = AskBestRank(BW, entry, level)
+			if not state and not rank then
+				state = "you're too low for every rank they'd give"
+			end
 			candidates[#candidates + 1] = {
 				entry = entry,
 				state = state,
@@ -592,6 +595,7 @@ local function AskLines(lines, BW, db, targetClass)
 					ranks = { rank },
 					manaOnly = row.manaOnly,
 					noCasters = row.noCasters,
+					yieldsToImp = row.yieldsToImp,
 				},
 			}
 		end
@@ -1096,6 +1100,42 @@ function ns:BuildBuffDutyContextReport()
 			)
 		end
 	end
+	--[[
+	    Each weapon item you hold two or more of, with the copy a click uses:
+	    the one with the fewest charges, or the game's own pick when they're
+	    equal or one can't be read. In combat, or with a vendor, bank, mail or
+	    trade window open, every click leaves the copy to the game.
+	]]
+	if ns.FewestChargesAim then
+		local copies, seen, windowOpen = {}, {}, nil
+		for _, buff in ipairs(BW.weaponBuffs) do
+			for _, pick in ipairs(buff.picks) do
+				for _, item in ipairs(pick.items or {}) do
+					local count = C_Item.GetItemCount(item.id)
+					if count > 1 and not seen[item.id] then
+						seen[item.id] = true
+						local open, bag, bagSlot = ns.FewestChargesAim(item.id)
+						windowOpen = open
+						copies[#copies + 1] = string.format(
+							"%s x%d uses %s",
+							tostring(C_Item.GetItemNameByID(item.id) or item.id),
+							count,
+							bag and string.format("bag %d slot %d", bag, bagSlot) or "the game's pick"
+						)
+					end
+				end
+			end
+		end
+		lines[#lines + 1] = "  copies by fewest charges: "
+			.. (#copies > 0 and table.concat(copies, " | ") or "(no weapon item held twice)")
+		if #copies > 0 then
+			lines[#lines + 1] = string.format(
+				"    held off now: combat=%s openWindow=%s",
+				tostring(InCombatLockdown()),
+				tostring(windowOpen)
+			)
+		end
+	end
 	-- An imbue picks its own hand: the main, unless it has an imbue and a bare off-hand weapon waits.
 	if hasImbues then
 		local landsOn = BW.ImbueLandsOn(worn)
@@ -1156,6 +1196,23 @@ function ns:BuildBuffDutyContextReport()
 				bestStone,
 				CooldownLeft(C_Container.GetItemCooldown(bestStone))
 			)
+			-- Who it goes on, as Buff-Duty-Self.lua's PickHealer weighs them: the first in range not passed over.
+			local healers = {}
+			for _, member in ipairs(GroupUnits()) do
+				local unit = member.unit
+				if BW.CanBuff(unit) and BW.RoleOf(unit) == "HEALER" then
+					local aim = { unit = unit }
+					healers[#healers + 1] = string.format(
+						"%s (inRange=%s outOfReach=%s pvpFlagged=%s)",
+						unit,
+						PlainText(C_Item.IsItemInRange(bestStone, unit)),
+						tostring(BW.BuffKeyDeferred(aim)),
+						tostring(BW.PvPFlaggedTarget(aim) ~= nil)
+					)
+				end
+			end
+			lines[#lines + 1] = "  healers it can go on: "
+				.. (#healers > 0 and table.concat(healers, " ") or "none, so it goes on you")
 		end
 	end
 
@@ -1760,6 +1817,20 @@ ns.AppendDiagnosticRows(ns.DIAGNOSTIC_API_CHECKS, {
 				and type(GameTooltip.NumLines) == "function"
 		end,
 	},
+	-- The charges left on each copy of a weapon oil (ns.AimAtFewestCharges), by its bag tooltip.
+	{ "C_TooltipInfo.GetBagItem", HasFunction("C_TooltipInfo", "GetBagItem") },
+	{
+		"Hidden bag tooltip (legacy)",
+		function()
+			return type(GameTooltip) == "table" and type(GameTooltip.SetBagItem) == "function"
+		end,
+	},
+	{
+		"ITEM_SPELL_CHARGES",
+		function()
+			return type(ITEM_SPELL_CHARGES) == "string"
+		end,
+	},
 	-- Display Context's screen read, and the taintLog button.
 	{ "GetPhysicalScreenSize", HasGlobalFunction("GetPhysicalScreenSize") },
 	{ "GetCVar", HasGlobalFunction("GetCVar") },
@@ -1922,6 +1993,8 @@ ns.DIAGNOSTIC_MESSAGES = function()
 	local BW = ns.BuffDuty
 	if BW and BW.entries then
 		local longestAsk, longestWhisper
+		-- Set when the longest names don't fit, so the builder sends its shorter form for at least one buff.
+		local askCounts, whisperReplaced
 		local template = ns.GetMessageText("buffAsk")
 		-- As many names as an ask carries, each at the game's 12-letter limit.
 		local longestNames = {}
@@ -1937,10 +2010,14 @@ ns.DIAGNOSTIC_MESSAGES = function()
 				if not longestAsk or #ask > #longestAsk then
 					longestAsk = ask
 				end
+				askCounts = askCounts or not ask:find(longestNames[1], 1, true)
 				local whisper = ns:BuildBuffAskWhisper(template, longestNames, #longestNames, link)
 				if whisper and (not longestWhisper or #whisper > #longestWhisper) then
 					longestWhisper = whisper
 				end
+				whisperReplaced = whisperReplaced
+					or #ns.FillBuffAskWhisper(template or "", longestNames, #longestNames, link)
+						> ns.CHAT_MESSAGE_MAX_LENGTH
 			end
 		end
 		if longestAsk then
@@ -1949,6 +2026,10 @@ ns.DIAGNOSTIC_MESSAGES = function()
 				ceiling = ns.CHAT_MESSAGE_MAX_LENGTH,
 				text = longestAsk,
 			}
+			if askCounts then
+				notes[#notes + 1] =
+					"Said to the group, the longest names don't fit for at least one buff, so that ask counts the players instead."
+			end
 		end
 		if longestWhisper then
 			rows[#rows + 1] = {
@@ -1956,6 +2037,10 @@ ns.DIAGNOSTIC_MESSAGES = function()
 				ceiling = ns.CHAT_MESSAGE_MAX_LENGTH,
 				text = longestWhisper,
 			}
+			if whisperReplaced then
+				notes[#notes + 1] =
+					"Whispered, the longest names don't fit for at least one buff, so that ask uses the default text or counts the players instead."
+			end
 		elseif longestAsk then
 			notes[#notes + 1] = "The whispered ask is emptied on the Buff Duty panel, so nothing is whispered."
 		end
@@ -1971,14 +2056,19 @@ ns.DIAGNOSTIC_MESSAGES = function()
 					families[family] = true
 				end
 				local linkId = entry.ids[#entry.ids]
-				byClass[row.class] = byClass[row.class] or {}
-				table.insert(byClass[row.class], ns.GetSpellLink(linkId) or C_Spell.GetSpellName(linkId) or "")
+				byClass[row.class] = byClass[row.class] or { links = {}, names = {} }
+				local name = C_Spell.GetSpellName(linkId) or ""
+				table.insert(byClass[row.class].links, ns.GetSpellLink(linkId) or name)
+				table.insert(byClass[row.class].names, name)
 			end
 		end
 		local longestTarget, anyClass
-		for _, links in pairs(byClass) do
+		for _, spells in pairs(byClass) do
 			anyClass = true
-			local whisper = ns:BuildBuffAskTargetWhisper(targetTemplate, string.rep("W", 12), links)
+			-- Linked, or by name when the links won't fit, as ns.AskTargetForBuffs sends it.
+			local target = string.rep("W", 12)
+			local whisper = ns:BuildBuffAskTargetWhisper(targetTemplate, target, spells.links)
+				or ns:BuildBuffAskTargetWhisper(targetTemplate, target, spells.names)
 			if whisper and (not longestTarget or #whisper > #longestTarget) then
 				longestTarget = whisper
 			end
@@ -1991,7 +2081,7 @@ ns.DIAGNOSTIC_MESSAGES = function()
 			}
 		elseif anyClass then
 			notes[#notes + 1] =
-				"The ask to your target is emptied on the Buff Duty panel, or too long even linked by name, so nothing is whispered."
+				"The ask to your target is emptied on the Buff Duty panel, or too long even by name, so nothing is whispered."
 		end
 	end
 	if BW and BW.SingleIcon then

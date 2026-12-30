@@ -484,15 +484,16 @@ end
 --[[
     Walking into a dungeon or raid prints the report once for that entry: the
     instance is remembered until you leave it, so a loading screen inside it
-    (a portal, a release and run back) doesn't print it again, and neither
-    does a reload there. It waits ENTRY_DELAY seconds after the loading screen
+    (a portal) doesn't print it again, and neither does a reload there. A
+    released ghost loads outside but hasn't left, so running back in doesn't
+    print it again either. It waits ENTRY_DELAY seconds after the loading screen
     so auras and bags have been read, and prints only if you're still in that
     instance.
 ]]
 local ENTRY_DELAY = 3
 local enteredInstance -- the instance this entry's report was for, until you leave it
 
--- Read-only, for Diagnostics: the dungeon or raid this entry's report was for, nil outside one.
+-- Read-only, for Diagnostics: the dungeon or raid this entry's report was for, nil once you leave it alive.
 function ns.ReadinessEnteredInstance()
 	return enteredInstance
 end
@@ -508,7 +509,7 @@ end
 
 function ns.OnReadinessEnteringWorld(_, isReloadingUi)
 	local instance = CurrentInstance()
-	if instance == enteredInstance then
+	if instance == enteredInstance or (not instance and UnitIsDeadOrGhost("player")) then
 		return
 	end
 	enteredInstance = instance

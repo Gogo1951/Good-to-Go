@@ -2451,7 +2451,9 @@ end
     protected for good, and anything written to the panel taints it. While
     shown it asks host again every SIDE_TAB_RECHECK seconds, since a mail
     add-on can put its window up late or swap it for Blizzard's, and another
-    add-on's tab can arrive, without an event saying so.
+    add-on's tab can arrive, without an event saying so. Until its window
+    closes or changes it only ever moves down, so a frame that comes and goes
+    beside the window can't bounce it.
 ]]
 Kit.SIDE_TAB_SIZE = 40 -- The maintainer's numbers (Style Guide → WINDOWS → Side Tabs)
 Kit.SIDE_TAB_TOP = 48
@@ -2500,26 +2502,35 @@ local function ScreenBox(frame)
 		return nil
 	end
 	local scale = frame:GetEffectiveScale()
+	if issecretvalue and issecretvalue(scale) then
+		return nil
+	end
 	return left * scale, (bottom + height) * scale, width * scale, height * scale
 end
 
 -- Shown tab-sized frames in the column off host's right edge, flush or floating, whichever add-on made them.
+-- Only ones that take the mouse: a tab is clicked, and a cursor ring passing by isn't one.
 local function TabsInColumn(frame, host, edge, scale)
 	local found = {}
 	local columnRight = edge + Kit.SIDE_TAB_SIZE * frame:GetEffectiveScale()
 	for _, parent in ipairs({ UIParent, host }) do
 		for _, child in ipairs({ parent:GetChildren() }) do
 			-- IsForbidden first: any other call on a frame the game locks away is an error.
-			if child ~= frame and not child:IsForbidden() and child:IsShown() and RankedAbove(child, frame) then
-				local left, top, width, height = ScreenBox(child)
-				if
-					left
-					and left >= edge - SIDE_TAB_EDGE_SLOP
-					and left < columnRight
-					and width <= SIDE_TAB_MAX * scale
-					and height <= SIDE_TAB_MAX * scale
-				then
-					found[#found + 1] = { top = top, bottom = top - height }
+			if child ~= frame and not child:IsForbidden() then
+				local shown, mouse = child:IsShown(), child:IsMouseEnabled()
+				-- Then issecretvalue: testing a secret boolean is an error too.
+				local secret = issecretvalue and (issecretvalue(shown) or issecretvalue(mouse))
+				if not secret and shown and mouse and RankedAbove(child, frame) then
+					local left, top, width, height = ScreenBox(child)
+					if
+						left
+						and left >= edge - SIDE_TAB_EDGE_SLOP
+						and left < columnRight
+						and width <= SIDE_TAB_MAX * scale
+						and height <= SIDE_TAB_MAX * scale
+					then
+						found[#found + 1] = { top = top, bottom = top - height }
+					end
 				end
 			end
 		end
@@ -2527,17 +2538,18 @@ local function TabsInColumn(frame, host, edge, scale)
 	return found
 end
 
--- Down from host's top: SIDE_TAB_TOP, or just under the last tab already in the way.
-local function StackTop(frame, host)
+-- Down from host's top: from (SIDE_TAB_TOP when nil), or just under the last tab already in the way.
+local function StackTop(frame, host, from)
+	from = from or Kit.SIDE_TAB_TOP
 	local hostLeft, hostTop, hostWidth = ScreenBox(host)
 	if not hostLeft then
-		return Kit.SIDE_TAB_TOP
+		return from
 	end
 	local scale = host:GetEffectiveScale()
 	local others = TabsInColumn(frame, host, hostLeft + hostWidth, scale)
 	local height = Kit.SIDE_TAB_SIZE * frame:GetEffectiveScale()
 	local gap = SIDE_TAB_GAP * scale
-	local top = hostTop - Kit.SIDE_TAB_TOP * scale
+	local top = hostTop - from * scale
 	local moved = true
 	while moved do
 		moved = false
@@ -2664,7 +2676,8 @@ function SideTab:Sync()
 		return
 	end
 	local appearing = not frame:IsShown()
-	local top = StackTop(frame, host)
+	-- From where it already sits, so it only moves down.
+	local top = StackTop(frame, host, self.anchoredTo == host and self.anchoredTop or nil)
 	if self.anchoredTo ~= host or self.anchoredTop ~= top then
 		frame:ClearAllPoints()
 		frame:SetPoint("TOPLEFT", host, "TOPRIGHT", 0, -top)

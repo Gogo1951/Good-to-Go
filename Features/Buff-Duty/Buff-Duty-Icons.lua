@@ -230,17 +230,20 @@ local function OnIconPreClick(self, button, down)
 	if self.spec.confirmReplace then
 		ns.ExpectReplaceEnchant()
 	end
+	self.aimedAtCharges = ns.AimAtFewestCharges(self, self.spec)
 	ns.NoteBuffCastAttempt(self.spec)
 end
 
 --[[
-    The held food goes back after each half. Right-click on a favor drops that
+    The held food goes back after each half, and so does an oil aimed at one
+    bag slot (ns.AimAtFewestCharges). Right-click on a favor drops that
     stranger from the list. Buttons register both up and down (below), so this
     answers the up half only.
 ]]
 local function OnIconPostClick(self, button, down)
-	if self.heldForMoving and not InCombatLockdown() then
+	if (self.heldForMoving or self.aimedAtCharges) and not InCombatLockdown() then
 		self.heldForMoving = nil
+		self.aimedAtCharges = nil
 		ns.SetBuffButtonAttributes(self, self.spec)
 	end
 	if button == "RightButton" and not down and self.spec and self.spec.favorGUID then

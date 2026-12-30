@@ -29,9 +29,11 @@ local _, ns = ...
 
     Snapshots, then, for everything but the current character's bags, which are
     read live: an alt's counts are as of its last logout, and a bank's as of its
-    last visit. A bank not seen yet, this character's or an alt's, shows a gray
-    "?" and adds 0 to the total until it has been opened once. Mail is as of the last mailbox visit, plus
-    whatever this account's other characters have sent since.
+    last visit. A bank or mailbox not seen yet, this character's or an alt's,
+    shows a gray "?" and adds 0 to the total until it has been opened once. Mail
+    is as of the last mailbox visit, plus whatever this account's other
+    characters have sent since. Items sent to a mailbox never opened show their
+    count, and everything else in it stays "?" (mailSentOnly on its record).
 
     Only characters on the current realm are listed, and only those holding the
     item. Items cannot be mailed across realms, so a count there answers nothing
@@ -138,7 +140,9 @@ local bankIsOpen = false
 
 --[[
     This character's mail: the saved line at login, then each scan while the
-    mailbox is open. nil until there is either, as with the bank.
+    mailbox is open. nil until there is either, as with the bank: the report
+    shows that as "?". A saved line can hold only what this account's other
+    characters sent (record.mailSentOnly), until the first scan.
 ]]
 local mailCounts
 
@@ -179,6 +183,7 @@ local function ScanMail()
 		end
 	end
 	mailCounts = counts
+	record.mailSentOnly = nil
 end
 
 --[[
@@ -258,6 +263,10 @@ local function RecordOutgoing()
 	if not outgoing then
 		return
 	end
+	-- A mailbox never opened: the line about to be written holds only what was sent to it.
+	if not outgoing.record.mail then
+		outgoing.record.mailSentOnly = true
+	end
 	local mail = Unpack(outgoing.record.mail)
 	for itemID, count in pairs(outgoing.counts) do
 		mail[itemID] = (mail[itemID] or 0) + count
@@ -289,12 +298,14 @@ local shutdownListener = {}
     ns.InitializeRestocker.
     Name, realm and class are refreshed every login. A renamed or transferred
     character gets a new key, so its old record, found by the GUID a rename
-    keeps, is dropped here; a record saved before the GUID was stored goes only
-    once its character logs in under the old key again. The name is the whole
+    keeps, is dropped here, and its Currency Replenish record, which holds no
+    GUID, moves to the new key with it, that feature on or off. A record saved
+    before the GUID was stored goes only once its character logs in under the
+    old key again. The name is the whole
     one, a Forever character's surname included (ns.GetPlayerFullName in
     Utilities). A record under this key with another GUID belonged to a
     deleted character of the same name, so its bags, bank and mail are dropped,
-    and its bank shows "?" until this character opens one.
+    and its bank and mail show "?" until this character opens them.
 
     The class is read by the Restock List as well, which colors the characters
     on a list by it (Features/Restocker/Restocker-Saved-Lists.lua).
@@ -316,10 +327,12 @@ function ns.InitializeInventoryReport()
 			record.bags = nil
 			record.bank = nil
 			record.mail = nil
+			record.mailSentOnly = nil
 		end
 		record.guid = guid
 		for otherKey, entry in pairs(inventory) do
 			if otherKey ~= key and entry.guid == guid then
+				ns.CurrencyReplenish.RenameCharacter(otherKey, key)
 				inventory[otherKey] = nil
 			end
 		end

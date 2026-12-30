@@ -382,17 +382,35 @@ local function SendMerchantRun(settings, purchaseOrders)
 end
 
 --[[
-    A one-off buy of an item that isn't on the Restock List: the substitute food
-    the player just said yes to (Restocker-Substitute-Food.lua). It is a run of
-    its own, so it obeys the Gold Reserve and bag space and prints its own summary.
+    A one-off buy of [itemID] = amount: what the player just answered a popup
+    for (Restocker-Ammo-Check.lua, Restocker-Substitute-Food.lua). It is a run
+    of its own, so it obeys the Gold Reserve and bag space and prints its own
+    summary. Several items go in one run, never one each: the purse and bags
+    don't change until the server answers, so a second run would spend the
+    first one's gold again.
 ]]
-function ns.BuyFromMerchant(itemID, amount)
+function ns.BuyItemsFromMerchant(amounts)
 	local settings = ns.restockSettings
-	if not (ns.merchantIsOpen and settings and itemID and amount and amount > 0) then
+	if not (ns.merchantIsOpen and settings) then
+		return
+	end
+	local purchaseOrders = {}
+	for itemID, amount in pairs(amounts) do
+		if amount > 0 then
+			purchaseOrders[itemID] = NewPurchaseOrder(amount, itemID)
+		end
+	end
+	if next(purchaseOrders) == nil then
 		return
 	end
 	ns.ReportPendingMerchantRun()
-	SendMerchantRun(settings, { [itemID] = NewPurchaseOrder(amount, itemID) })
+	SendMerchantRun(settings, purchaseOrders)
+end
+
+function ns.BuyFromMerchant(itemID, amount)
+	if itemID and amount then
+		ns.BuyItemsFromMerchant({ [itemID] = amount })
+	end
 end
 
 function ns.RestockFromMerchant()

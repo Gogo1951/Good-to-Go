@@ -112,7 +112,10 @@ function ns.HandleRestockerCommand(args)
 			-- A Restock List has no undo, so this asks first, with the window's own Delete confirm.
 			ns.ConfirmDeleteRestockList(name)
 		elseif subcommand == "rename" then
-			ns.RenameCurrentRestockList(name)
+			local refusal = ns.RenameCurrentRestockList(name)
+			if refusal then
+				ns:PrintMessage(refusal)
+			end
 		elseif subcommand == "use" then
 			ns.SwitchRestockList(name)
 		elseif subcommand == "copy" then

@@ -343,29 +343,17 @@ local function ShortRows(list)
 end
 
 --[[
-    The rows a catch-up would move now (ns.UpgradeRestockList): Upgrade on, on
-    a ladder, and with a higher-ranked tier at or below the level. A tier's
-    fields are { level, itemID, rank }.
+    The rows a catch-up would move now (ns.UpgradeRestockList): Upgrade on,
+    wanted at all (a Keep above 0, or Extra), and with a later tier at or below
+    the level (ns.CurrentTierItemID, which returns the item itself when none is).
 ]]
 local function RowsDueUpgrade(list, level)
-	local index = {}
-	for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS or {}) do
-		for _, tier in ipairs(chain.tiers) do
-			index[tier[2]] = { chain = chain, rank = tier[3] }
-		end
-	end
 	local due = {}
 	for itemID, row in pairs(list or {}) do
-		local entry = index[itemID]
-		if type(row) == "table" and row.upgrade ~= false and entry then
-			local best
-			for _, tier in ipairs(entry.chain.tiers) do
-				if tier[1] <= level and (best == nil or tier[3] > best[3]) then
-					best = tier
-				end
-			end
-			if best and best[3] > entry.rank then
-				due[#due + 1] = string.format("%s to %s", ItemText(itemID), ItemText(best[2]))
+		if type(row) == "table" and row.upgrade ~= false and ((row.amount or 0) > 0 or row.buyExtra) then
+			local tierID = ns.CurrentTierItemID and ns.CurrentTierItemID(itemID, level) or itemID
+			if tierID ~= itemID then
+				due[#due + 1] = string.format("%s to %s", ItemText(itemID), ItemText(tierID))
 			end
 		end
 	end
@@ -434,17 +422,42 @@ local function SellsAmmo(goldStock)
 end
 
 --[[
-    Each list food short of its Keep, with the food in the bags standing in for
-    it: enough of those, or as many of the food itself as the Offer a
-    Substitute count, and no substitute is offered.
+    [itemID] = { level, itemID, rank } for the plain food on the food ladders,
+    the only food a substitution reads. Buff food is left out, as the feature
+    leaves it out (ns.IsBuffFood in Restocker-Substitute-Food.lua).
+]]
+local function PlainLadderFoods()
+	local foods = {}
+	for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS or {}) do
+		if chain.kind == "food" then
+			for _, tier in ipairs(chain.tiers) do
+				if not (ns.IsBuffFood and ns.IsBuffFood(tier[2])) then
+					foods[tier[2]] = tier
+				end
+			end
+		end
+	end
+	return foods
+end
+
+--[[
+    Each list food short of its Keep, with its rank and the food in the bags
+    standing in for it: enough of those, or as many of the food itself as the
+    Offer a Substitute count, and no substitute is offered.
 ]]
 local function FoodStandIns(shortRows, list)
-	local parts = {}
+	local foods, parts = PlainLadderFoods(), {}
 	for _, row in ipairs(shortRows) do
 		local standIns = ns.SubstituteFoodStandIns and ns.SubstituteFoodStandIns(row.itemID, list)
 		if standIns then
-			parts[#parts + 1] =
-				string.format("%s %d/%d, stand-ins %d", ItemText(row.itemID), row.have, row.wanted, standIns)
+			parts[#parts + 1] = string.format(
+				"%s (rank %s) %d/%d, stand-ins %d",
+				ItemText(row.itemID),
+				tostring(foods[row.itemID] and foods[row.itemID][3]),
+				row.have,
+				row.wanted,
+				standIns
+			)
 		end
 	end
 	return #parts > 0 and table.concat(parts, "; ") or "(none)"
@@ -456,6 +469,12 @@ local function RecordedText(text)
 		return "never seen"
 	end
 	return CountKeys(ns.UnpackInventoryCounts(text)) .. " kinds"
+end
+
+-- A record's mail. Until its mailbox is first opened it holds only what your other characters sent, and the rest shows "?".
+local function RecordedMailText(record)
+	return RecordedText(record.mail)
+		.. (record.mail and record.mailSentOnly and " (sent by your characters only)" or "")
 end
 
 function ns:BuildRestockerContextReport()
@@ -691,7 +710,9 @@ function ns:BuildRestockerContextReport()
 		--[[
 		    A substitution offers only a food on a food ladder that this vendor
 		    sells for gold and you can eat at your level, and only for a list food
-		    it doesn't sell (Restocker-Substitute-Food.lua).
+		    of the same rank that it doesn't sell (Restocker-Substitute-Food.lua).
+		    A rank here that no short food has is weaker or stronger food, never
+		    offered.
 		]]
 		local level = UnitLevel("player") or 1
 		local goldStock = {}
@@ -703,18 +724,15 @@ function ns:BuildRestockerContextReport()
 			end
 		end
 		local ladderFoods = {}
-		for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS or {}) do
-			if chain.kind == "food" then
-				for _, tier in ipairs(chain.tiers) do
-					if goldStock[tier[2]] then
-						ladderFoods[#ladderFoods + 1] = string.format(
-							"%s from level %d%s",
-							ItemText(tier[2]),
-							tier[1],
-							tier[1] > level and " (too high)" or ""
-						)
-					end
-				end
+		for itemID, tier in pairs(PlainLadderFoods()) do
+			if goldStock[itemID] then
+				ladderFoods[#ladderFoods + 1] = string.format(
+					"%s rank %s from level %d%s",
+					ItemText(itemID),
+					tostring(tier[3]),
+					tier[1],
+					tier[1] > level and " (too high)" or ""
+				)
 			end
 		end
 		table.sort(ladderFoods)
@@ -1112,7 +1130,7 @@ function ns:BuildRestockerContextReport()
 		characterKey,
 		YesNo(own and own.bags),
 		YesNo(own and own.bank),
-		YesNo(own and own.mail)
+		own and ns.UnpackInventoryCounts and RecordedMailText(own) or "no"
 	)
 	lines[#lines + 1] = string.format("Characters recorded: %d // on this realm: %d", CountKeys(inventory), onRealm)
 	-- What each of the others on this realm can add to a tooltip, as saved: a bank or mailbox never seen has nothing to add.
@@ -1125,7 +1143,7 @@ function ns:BuildRestockerContextReport()
 					tostring(key),
 					RecordedText(entry.bags),
 					RecordedText(entry.bank),
-					RecordedText(entry.mail)
+					RecordedMailText(entry)
 				)
 			end
 		end

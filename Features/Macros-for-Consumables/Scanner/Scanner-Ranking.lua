@@ -110,12 +110,14 @@ end
 
 local RANKING_PRIORITY = {
 	--[[
-	    Buff food last while Eat Buff Food When Already Well Fed is off
-	    (ns.buffFoodRank "last"): plain food then wins, and buff food is
-	    eaten only when it's all the bags hold, rather than the macro coming
-	    up empty. While it's on, buff food competes on what it restores.
+	    Buff food last while the setting for your Well Fed state is off
+	    (ns.buffFoodRank "last", from BuffFoodPreference below): plain food
+	    then wins, and buff food is eaten only when it's all the bags hold,
+	    rather than the macro coming up empty. While Eat Buff Food When
+	    Already Well Fed is on, buff food competes on what it restores.
 	    Buff Duty ranks with "first" for its own buff food pick, and so does
-	    the Food macro while you're missing Well Fed (BuffFoodRank below).
+	    the Food macro while you're missing Well Fed and Eat Buff Food When
+	    Missing Well Fed is on (BuffFoodRank below).
 	]]
 	{ field = "isBuffFood", kind = "bool", buffFood = "first" },
 	{ field = "isBuffFood", kind = "bool", buffFood = "last", falsyWins = true },
@@ -278,6 +280,22 @@ local function CompareRecords(a, b, buffFood, preferHybrid, allowConjuredFirst, 
 end
 
 --[[
+    What the two buff food settings ask of a scan: whether the Food macro puts
+    buff food first (ns.buffFoodFirst), and how Food and Water rank it
+    otherwise (ns.buffFoodRank): false to compete on what it restores, "last"
+    to be eaten only when it's all the bags hold. useBuffFoodWhenFed is a
+    sub-option of useBuffFoodWhenMissing, hidden while that is off, so it
+    counts only while that is on. missingWellFed is false while auras are
+    hidden, since the buff can't be read then.
+]]
+local function BuffFoodPreference(settings, missingWellFed)
+	if not settings.useBuffFoodWhenMissing then
+		return false, "last"
+	end
+	return missingWellFed, (not settings.useBuffFoodWhenFed) and "last" or false
+end
+
+--[[
     The buff food rank a single-winner definition compares with: "first" for
     the Food macro while you're missing Well Fed (buffFoodFirstWhenUnfed,
     ns.buffFoodFirst), otherwise the scan's ns.buffFoodRank for definitions
@@ -436,6 +454,7 @@ ns.ScanRanking = {
 	ResetBest = ResetBest,
 	BuildSelectionTables = BuildSelectionTables,
 	CompareRecords = CompareRecords,
+	BuffFoodPreference = BuffFoodPreference,
 	BuffFoodRank = BuffFoodRank,
 	FillRecord = FillRecord,
 	IsBetter = IsBetter,

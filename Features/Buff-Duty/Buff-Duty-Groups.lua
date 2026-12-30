@@ -82,11 +82,30 @@ local function ResurrectionRows(rows)
 end
 
 --[[
+    The member a folded icon's cast goes to: the first in range the Buff Key
+    won't pass over, for a cast that just failed on them for line of sight or
+    range or for their PvP flag. With none, the first in range, then the
+    first. Looked up at call time: Buff-Duty-Keys.lua loads after this file.
+]]
+local function PickMember(list)
+	local inRange
+	for _, spec in ipairs(list) do
+		if ns.IsBuffSpecInRange(spec) then
+			if not BuffDuty.BuffKeyDeferred(spec) and not BuffDuty.PvPFlaggedTarget(spec) then
+				return spec
+			end
+			inRange = inRange or spec
+		end
+	end
+	return inRange or list[1]
+end
+
+--[[
     A folded group's header: the group icons the Buff Key would choose, then
     one icon for each other buff a member still needs (Thorns, or a group
-    buff not worth casting), counted like them. That icon is one member's own single cast, in range if any is, so
-    each click buffs the next one and the count drops. Sorted by column, so
-    the Buff Key weighs them in the window's order.
+    buff not worth casting), counted like them. That icon is one member's own
+    single cast (PickMember), so each click buffs the next one and the count
+    drops. Sorted by column, so the Buff Key weighs them in the window's order.
 ]]
 local function FoldedIcons(icons, rows)
 	local grouped, singles, order = {}, {}, {}
@@ -111,13 +130,7 @@ local function FoldedIcons(icons, rows)
 	local folded = { unpack(icons) }
 	for _, column in ipairs(order) do
 		local list = singles[column]
-		local pick = list[1]
-		for _, spec in ipairs(list) do
-			if ns.IsBuffSpecInRange(spec) then
-				pick = spec
-				break
-			end
-		end
+		local pick = PickMember(list)
 		local needs = {}
 		for _, spec in ipairs(list) do
 			needs[#needs + 1] = spec.targetName

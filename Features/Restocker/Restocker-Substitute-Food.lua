@@ -8,8 +8,9 @@ local Kit = ns.MenuKit
 
 --[[
     A food on the Restock List that this vendor doesn't sell, at a vendor that
-    sells another food: the player is asked once whether to buy that one
-    instead. "Food" means an item on one of the food ladders in
+    sells another that heals as much: the player is asked once whether to buy
+    that one instead. A vendor with only weaker or stronger food offers
+    nothing. "Food" means an item on one of the food ladders in
     Data/{Game}/Consumable-Upgrade-Paths-{Game}.lua, so water, buff food and
     anything else hand-added are never part of it.
 
@@ -22,20 +23,30 @@ local Kit = ns.MenuKit
     The buy is one-off. The list keeps the food it holds, so the next vendor
     that sells it goes back to the normal restock. Offer a Substitute,
     on the Restocker's options page, turns the whole thing off; Always Buy
-    Substitutions, under it, buys without asking. The popup carries both
+    Substitutes, under it, buys without asking. The popup carries both
     switches, so either can be set from it.
 ]]
 
--- [itemID] = { minLevel = <level it opens at>, rank = <its tier's rank> }, for every food ladder's tiers.
+-- WoW Forever's fish ladder holds buff food, which no plain food stands in for.
+local function IsBuffFood(itemID)
+	local food = ns.FOOD_AND_WATER[itemID]
+	return food ~= nil and food[1] == 1
+end
+-- The Restock List's Upgrade cell gives buff food a reason of its own (Restocker-Window-Cells.lua).
+ns.IsBuffFood = IsBuffFood
+
+-- [itemID] = { minLevel = <level it opens at>, rank = <its tier's rank> }, for every plain food on a food ladder.
 local FOOD_TIERS = {}
--- [rank] = { itemID, ... }: every ladder's food at that rank, which heals as much as the others there.
+-- [rank] = { itemID, ... }: every ladder's plain food at that rank, which heals as much as the others there.
 local FOODS_BY_RANK = {}
 for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS) do
 	if chain.kind == "food" then
 		for _, tier in ipairs(chain.tiers) do
-			FOOD_TIERS[tier[2]] = { minLevel = tier[1], rank = tier[3] }
-			FOODS_BY_RANK[tier[3]] = FOODS_BY_RANK[tier[3]] or {}
-			table.insert(FOODS_BY_RANK[tier[3]], tier[2])
+			if not IsBuffFood(tier[2]) then
+				FOOD_TIERS[tier[2]] = { minLevel = tier[1], rank = tier[3] }
+				FOODS_BY_RANK[tier[3]] = FOODS_BY_RANK[tier[3]] or {}
+				table.insert(FOODS_BY_RANK[tier[3]], tier[2])
+			end
 		end
 	end
 end
@@ -51,12 +62,12 @@ local askedThisVisit = false
     The question on the menu plate, spaced as Buff Duty is (Style Guide →
     WINDOWS), top to bottom:
 
-      Substitute Food // GtG               the window title (Kit.WindowTitle)
+      Substitute Food // GtG         [x]   the window's header (Kit.AddWindowHeader)
       This merchant doesn't sell ...       a row each, as the locale sets the
       Buy ... instead?                     sentences apart with a blank line
       a separator                          the menu's own line
       [x] Offer a Substitute               the options page's switches, the
-          [ ] Always Buy Substitutions     child under its parent's label
+          [ ] Always Buy Substitutes       child under its parent's label
           Also under Options > AddOns ...  gray, where the same switches live
       [ Buy ]  [ Not Now ]
 
@@ -71,7 +82,7 @@ local askedThisVisit = false
     Each box writes its setting the moment it's clicked and repaints the
     options page (ns.RefreshSettings). Unticking Offer a Substitute
     stops the next vendor asking; this one's question stays up to answer.
-    Escape closes it as Not Now does. Built on the first offer.
+    The X and Escape close it as Not Now does. Built on the first offer.
 ]]
 local POPUP_NAME = "GoodToGoSubstituteFoodPopup"
 local POPUP_WIDTH = 352 -- A multiple of 16 (Kit.WindowWidth), so the question wraps at 320
@@ -82,7 +93,7 @@ local SEPARATOR_ALPHA = 0.35 -- The menu's separators
 -- How a locale sets its sentences apart: each becomes a row of its own.
 local PARAGRAPH_BREAK = "\n\n"
 local LABEL_GAP = 4 -- From a checkbox's art to its label
-local DISABLED_ALPHA = 0.5 -- Always Buy Substitutions while its parent is off
+local DISABLED_ALPHA = 0.5 -- Always Buy Substitutes while its parent is off
 local SCREEN_TOP = 135 -- Where the game's own first popup sits under the screen's top
 
 local popup
@@ -141,10 +152,9 @@ local function BuildPopup()
 	Kit.AddPlate(frame)
 	table.insert(UISpecialFrames, POPUP_NAME)
 
-	local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	title:SetPoint("TOPLEFT", edge, -edge)
-	title:SetHeight(LINE_HEIGHT)
-	title:SetText(Kit.WindowTitle(L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"]))
+	Kit.AddWindowHeader(frame, L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"], function()
+		frame:Hide()
+	end)
 
 	frame.rows = {}
 
@@ -292,23 +302,22 @@ local function MerchantGoldStock()
 end
 
 --[[
-    The vendor's best food for this character: the highest-ranked tier it can
-    eat at its level. A food already on the list wins a tie.
+    The food this vendor sells that stands in for a list food of this rank: one
+    of the same rank, so it heals as much, that the character can eat. Never a
+    weaker or a stronger one. A food already on the list comes first. Nil when
+    the vendor sells none.
 ]]
-local function BestSubstitute(stock, list, level)
-	local bestID, best
-	for itemID in pairs(stock) do
-		local tier = FOOD_TIERS[itemID]
-		if tier and tier.minLevel <= level then
-			local better = best == nil
-				or tier.rank > best.rank
-				or (tier.rank == best.rank and list[itemID] ~= nil and list[bestID] == nil)
-			if better then
-				bestID, best = itemID, tier
+local function SubstituteAtRank(rank, stock, list, level)
+	local substituteID
+	for _, itemID in ipairs(FOODS_BY_RANK[rank]) do
+		if stock[itemID] and FOOD_TIERS[itemID].minLevel <= level then
+			if list[itemID] ~= nil then
+				return itemID
 			end
+			substituteID = substituteID or itemID
 		end
 	end
-	return bestID
+	return substituteID
 end
 
 local function CurrentList()
@@ -365,11 +374,13 @@ end
 --[[
     Called by ns.RestockFromMerchant once its run is sent, with that run's
     orders. A food order still owing everything, for a food this vendor has no
-    slot for, is what gets substituted. Stand-ins already in the bags
-    (StandInsInBags) count toward it, so a substitute bought on an earlier
-    visit isn't bought again: 20 meat wanted, 7 meat and 2 cheese held, offers
-    11. Each rank's stand-ins are counted once, however many of its foods are
-    short; what's left of every short food adds up into one offer. The popup
+    slot for, is what gets substituted, and only by a food of the same rank
+    (SubstituteAtRank). Stand-ins already in the bags (StandInsInBags) count
+    toward it, so a substitute bought on an earlier visit isn't bought again:
+    20 meat wanted, 7 meat and 2 cheese held, offers 11. Each rank's stand-ins
+    are counted once, however many of its foods are short; what's left of a
+    rank's short foods adds up into one offer. With foods of several ranks
+    short, the highest rank this vendor can match is the one offered. The popup
     waits for the run's own summary.
 ]]
 function ns.OfferSubstituteFood(purchaseOrders)
@@ -382,30 +393,39 @@ function ns.OfferSubstituteFood(purchaseOrders)
 	local list = CurrentList() or {}
 	local threshold = settings.substituteFoodThreshold or 0
 	local standIns = {} -- [rank] = stand-ins in the bags not yet set against a short food
-	local missing, amount = {}, 0
+	local short = {} -- [rank] = { missing = { itemID, ... }, amount = <what they still owe> }
 	for itemID, order in pairs(purchaseOrders) do
 		local tier = FOOD_TIERS[itemID]
 		if tier and order.bought == 0 and order.remaining > 0 and not stock[itemID] then
-			standIns[tier.rank] = standIns[tier.rank] or StandInsInBags(tier.rank, list)
-			local held = standIns[tier.rank]
+			local rank = tier.rank
+			standIns[rank] = standIns[rank] or StandInsInBags(rank, list)
+			local held = standIns[rank]
 			local owed = math.max(0, order.remaining - held)
 			if owed > 0 and order.startCount < threshold then
-				missing[#missing + 1] = itemID
-				amount = amount + owed
+				short[rank] = short[rank] or { missing = {}, amount = 0 }
+				table.insert(short[rank].missing, itemID)
+				short[rank].amount = short[rank].amount + owed
 			end
-			standIns[tier.rank] = math.max(0, held - order.remaining)
+			standIns[rank] = math.max(0, held - order.remaining)
 		end
 	end
-	if #missing == 0 then
-		return
-	end
-	table.sort(missing)
 
-	local substituteID = BestSubstitute(stock, list, UnitLevel("player") or 1)
+	local level = UnitLevel("player") or 1
+	local bestRank, substituteID
+	for rank in pairs(short) do
+		if bestRank == nil or rank > bestRank then
+			local itemID = SubstituteAtRank(rank, stock, list, level)
+			if itemID then
+				bestRank, substituteID = rank, itemID
+			end
+		end
+	end
 	if not substituteID then
 		return
 	end
 
+	local missing, amount = short[bestRank].missing, short[bestRank].amount
+	table.sort(missing)
 	ns.AfterMerchantBuysLand(function()
 		ShowOffer(missing, substituteID, amount)
 	end)

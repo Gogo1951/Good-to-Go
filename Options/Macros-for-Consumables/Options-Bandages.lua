@@ -18,10 +18,15 @@ local MacroOptions = ns.MacroOptions
     AceConfig rebuilds it on every open and NotifyChange.
 ]]
 function ns.BuildBandagesOptions()
+	local summary = L["OPTIONS_BANDAGES_SUMMARY"]
+	-- Only WoW Forever's Trolls have the spell.
+	if ns.RAPID_REGENERATION_SPELL_ID then
+		summary = summary .. " " .. L["OPTIONS_BANDAGES_RAPID_REGENERATION"]
+	end
 	local args = {
 		descIntro = Desc(L["OPTIONS_BANDAGES_DESCRIPTION"], 1),
 		spaceIntro = Spacer(2),
-		descWhere = Desc(GetColor("BODY") .. L["OPTIONS_BANDAGES_SUMMARY"] .. "|r", 3),
+		descWhere = Desc(GetColor("BODY") .. summary .. "|r", 3),
 	}
 	MacroOptions.MacroOffLines(args, { { "Bandage", "NOTE_MACRO_BANDAGE" } }, 1.5)
 	return MacroOptions.Page(L["TAB_BANDAGES"], args)

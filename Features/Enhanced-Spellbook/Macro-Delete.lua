@@ -62,7 +62,7 @@ function ns.DeleteAddonMacros(general)
 		return
 	end
 	if ns.IsMacroUIOpen() then
-		ns.ShowUIError(L["ADDON_SHORT_NAME"] .. " // " .. L["ERROR_MACRO_WINDOW_OPEN"])
+		ns.ShowUIError(L["ERROR_MACRO_WINDOW_OPEN"])
 		return
 	end
 	if ns.IsSpellbookEnabled() then
@@ -85,19 +85,27 @@ local function DeleteWowMacro(page)
 	end
 end
 
+-- Macros can't be deleted in combat or while the Blizzard Macro UI is open: says which, and returns true.
+function ns.IsMacroDeleteRefused()
+	if InCombatLockdown() then
+		ns:PrintMessage(L["ERROR_MACRO_COMBAT"])
+		return true
+	end
+	if ns.IsMacroUIOpen() then
+		ns.ShowUIError(L["ERROR_MACRO_WINDOW_OPEN"])
+		return true
+	end
+	return false
+end
+
 --[[
 	The menu's Delete: deletes the page macro's WoW macro, which takes it off the action bars, with its
 	ownership record, and puts the macro back as it started: a spell's options all reset, and a
 	Duplicate copy taken off the page. A spell's macro keeps its tag, so one
-	placed again gets it back. Macros can't be deleted in combat or while the Blizzard Macro UI is open.
+	placed again gets it back. The menu asks first where there is something to lose (ns.DeleteMacroFromMenu).
 ]]
 function ns.DeletePageMacro(macro)
-	if InCombatLockdown() then
-		ns:PrintMessage(L["ERROR_MACRO_COMBAT"])
-		return
-	end
-	if ns.IsMacroUIOpen() then
-		ns.ShowUIError(L["ADDON_SHORT_NAME"] .. " // " .. L["ERROR_MACRO_WINDOW_OPEN"])
+	if ns.IsMacroDeleteRefused() then
 		return
 	end
 	DeleteWowMacro(macro)

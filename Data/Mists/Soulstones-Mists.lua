@@ -12,7 +12,7 @@ ns.SOULSTONE_BUFF_SPELL_IDS = {
 How We Got the Data
 
 Last Validated
-	2026-12-18, wago.tools, Mists of Pandaria Classic 5.5.4.71317
+	2026-12-30, wago.tools, Mists of Pandaria Classic 5.5.4.71317
 
 Notes
 	- ns.SOULSTONES is empty: this client's Soulstone (20707) is cast straight on a target and makes no item.
@@ -42,6 +42,7 @@ wago.tools
 	https://wago.tools/db2/SpellDuration?build=5.5.4.71089
 	https://wago.tools/db2/SpellName?build=5.5.4.71317
 	https://wago.tools/db2/Item?build=5.5.4.71317
+	https://wago.tools/db2/ItemSparse?build=5.5.4.71317
 
 QuestieDB
 	None.

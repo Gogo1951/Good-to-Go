@@ -172,7 +172,7 @@ local function PetFooter(pet)
 	local text = L["WHATS_NEXT_PET_FOOTER"]:format(pet.name or "", pet.level or 0, pet.family or "")
 	local left, total = ns.WhatsNextPetTrainingPoints()
 	if left and total > 0 then
-		text = text .. "   " .. L["WHATS_NEXT_PET_FOOTER_TRAINING_POINTS"]:format(left, total)
+		text = text .. "   " .. L["WHATS_NEXT_PET_FOOTER_TRAINING_POINTS"]:format(TRAINING_POINTS_LABEL, left, total)
 	end
 	return text
 end
@@ -266,7 +266,13 @@ local PET_MODEL = {
 		return { SHOW_KNOWN_TOGGLE }
 	end,
 	sorted = true,
-	empty = "WHATS_NEXT_PET_EMPTY",
+	-- With known abilities hidden, an empty page points at the toggle that lists them, as the class tab's does.
+	empty = function()
+		if ns.WhatsNextPetShowsKnown() then
+			return L["WHATS_NEXT_PET_EMPTY"]
+		end
+		return L["WHATS_NEXT_PET_EMPTY_KNOWN_HIDDEN"]:format(L["WHATS_NEXT_PET_SHOW_KNOWN"])
+	end,
 	addTooltip = function(row, model)
 		AddPair(L["WHATS_NEXT_TOOLTIP_SOURCE"], model.sourceLabel(row.source))
 		-- a demon's rank and WoW Forever's hunter ranks ask for the player's level, Beast Training for the pet's
@@ -276,7 +282,7 @@ local PET_MODEL = {
 			AddPair(L["WHATS_NEXT_PET_TOOLTIP_GRIMOIRE"], GrimoireName(row.item))
 		end
 		if row.tp then
-			AddPair(L["WHATS_NEXT_PET_TOOLTIP_TRAINING_POINTS"], tostring(row.tp))
+			AddPair(TRAINING_POINTS_LABEL, tostring(row.tp))
 		end
 		if row.status == "KNOWN" then
 			return

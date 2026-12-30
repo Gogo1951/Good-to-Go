@@ -241,11 +241,10 @@ L["MINIMAP_BEST_FOOD"] = "현재 음식"
 L["MINIMAP_NO_FOOD"] = "가방에 음식 매크로가 사용할 수 있는 음식이 없습니다."
 
 --[[
-    The Ignore List block: its heading, the row that ignores the current food,
-    the row that clears the list, and the line under each listed item's own tooltip.
+    The Ignore List block: its heading, the note under it and the row that
+    clears the list. MENU_IGNORE is the row under Current Food that ignores it.
 ]]
 L["MINIMAP_IGNORE_LIST"] = "차단 목록"
--- The note under the Ignore List heading.
 L["MINIMAP_IGNORE_LIST_NOTE"] = "아이템을 클릭하면 목록에서 제거합니다."
 L["MENU_IGNORE"] = "차단"
 L["MENU_CLEAR_IGNORE"] = "차단 목록 초기화"
@@ -273,7 +272,7 @@ L["MINIMAP_RESTOCKER_NOTHING_LOW"] = "부족하거나 다 떨어진 것이 없�
 
 --[[
     The mini-map menu's Restocker block: a line saying what the list is
-    for, then its Open row.
+    for, then its Toggle row and, while it's on, Open or Close.
     "Your list" in the description and in MINIMAP_RESTOCKER_EMPTY is this
     list. The Options row is always the menu's last.
 ]]
@@ -292,16 +291,13 @@ L["MENU_BUFF_DUTY_HIDDEN_CLASS"] =
 	"이 직업은 꺼져 있습니다. 버프 당번 전체 설정의 직업에서 체크하세요."
 L["MENU_BUFF_DUTY_HIDDEN_CONTEXT"] =
 	"여기서는 숨겨집니다. 버프 당번 전체 설정의 표시 조건에서 %s 항목이 체크되어 있지 않습니다."
-L["MENU_BUFF_DUTY_HIDDEN_SOLO"] =
-	"여기서는 숨겨집니다. 혼자일 때는 인스턴스 안에서만 표시됩니다."
-L["MENU_BUFF_DUTY_HIDDEN_PARTY"] =
-	"여기서는 숨겨집니다. 파티일 때는 인스턴스 안에서만 표시됩니다."
-L["MENU_BUFF_DUTY_HIDDEN_RAID"] =
-	"여기서는 숨겨집니다. 공격대일 때는 인스턴스 안에서만 표시됩니다."
+-- TRANSLATORS: %s is Solo, Party or Raid; the rest names BUFF_DUTY_WHERE_INSTANCE, BUFF_DUTY_WHEN_HEADER and BUFF_DUTY_MENU_ALL_SETTINGS.
+L["MENU_BUFF_DUTY_HIDDEN_INSTANCE"] =
+	"여기서는 숨겨집니다. 버프 당번 전체 설정의 표시 조건에서 %s 항목이 인스턴스 안으로 설정되어 있습니다."
 
 -- Under the Self-Buffs toggles in the menu's Buff Duty flyout, which has no room for each type's own menu.
 L["MENU_BUFF_DUTY_SELF_TYPES_NOTE"] =
-	"제안 시기와 갱신 기준 시간은 창의 자기 버프 머리글에 있습니다."
+	"제안 시기와 갱신 기준 시간은 버프 당번 전체 설정의 자기 버프 페이지에서 설정하세요."
 
 --------------------------------------------------------------------------------
 -- Class Notes
@@ -398,10 +394,11 @@ L["LABEL_WATER"] = "물"
 -- UI Labels
 --------------------------------------------------------------------------------
 
--- Generic labels used in the mini-map menu: the Toggle and Open rows, and the button clicks rows name on their right.
+-- Generic labels used in the mini-map menu: the Toggle row, a window's Open or Close row, and the button clicks rows name on their right.
 
 L["MENU_TOGGLE"] = "켜기/끄기"
 L["MENU_OPEN"] = "열기"
+L["MENU_CLOSE"] = "닫기"
 L["MENU_CLICK_LEFT"] = "좌클릭"
 L["MENU_CLICK_RIGHT"] = "우클릭"
 L["MENU_CLICK_MIDDLE"] = "휠클릭"
@@ -424,7 +421,7 @@ L["MENU_FEATURE_COUNT_OFF"] = "%d개 꺼짐"
 
 --[[
     The mini-map menu's Enhanced Spellbook block, above the class macros: a line saying what it's for, a Toggle row, then
-    Open (MENU_OPEN) while it's on. MENU_OPEN_SPELLBOOK and MENU_CLOSE_SPELLBOOK are the Open or Close row of
+    Open or Close while it's on. MENU_OPEN_SPELLBOOK and MENU_CLOSE_SPELLBOOK are the Open or Close row of
     the spellbook tab's hover menu.
 ]]
 L["MENU_SPELLBOOK_DESCRIPTION"] = "모든 주문의 원클릭 매크로를 항상 최신 상태로 유지합니다."
@@ -670,8 +667,9 @@ L["OPTIONS_MACRO_TOGGLE_DESCRIPTION"] =
     Food & Drinks, the page under Consumable Macros (Options-Food-Drinks.lua).
     OPTIONS_FOOD_WATER_HEADER is its label in the settings tree and the end of
     its title. Its sections: Which Food Comes First (Use Conjured Food & Water
-    First, Use Restock List Food & Water Last, Eat Buff Food When Already Well
-    Fed), then the class and race options that change how you eat and drink.
+    First, Use Restock List Food & Water Last, Eat Buff Food When Missing Well
+    Fed, Eat Buff Food When Already Well Fed), then the class and race options
+    that change how you eat and drink.
 ]]
 L["OPTIONS_FOOD_WATER_HEADER"] = "음식 및 음료"
 L["OPTIONS_FOOD_DRINKS_DESCRIPTION"] =
@@ -681,13 +679,16 @@ L["OPTIONS_FOOD_ORDER_DESCRIPTION"] =
 	"음식이나 음료 두 가지 중에서는 매크로가 더 많이 회복하는 쪽을 사용합니다. 아래 설정은 그 순서를 바꿉니다."
 
 --[[
-    Eat Buff Food When Already Well Fed, last under Which Food Comes First,
-    and in Buff Duty's Buff Food flyout. %s in its hover text is the client's
-    name for the Well Fed buff.
+    Eat Buff Food When Missing Well Fed and Eat Buff Food When Already Well
+    Fed, last under Which Food Comes First, and in Buff Duty's Buff Food
+    flyout. %s in their hover text is the client's name for the Well Fed buff.
 ]]
+L["OPTIONS_BUFF_FOOD_WHEN_MISSING"] = "포만감이 없을 때 버프 음식 먹기"
+L["OPTIONS_BUFF_FOOD_WHEN_MISSING_DESCRIPTION_FORMAT"] =
+	'"%s"이(가) 없는 동안 음식 매크로가 버프 음식을 가장 먼저 먹으므로, 회복하려고 먹을 때 버프도 함께 얻습니다. 끄면 버프 음식을 아껴 두었다가 버프 당번이 제안합니다. 가진 음식이 버프 음식뿐이면 예외입니다.'
 L["OPTIONS_BUFF_FOOD_WHEN_FED"] = "포만감 상태에서도 버프 음식 먹기"
 L["OPTIONS_BUFF_FOOD_AS_FOOD_DESCRIPTION_FORMAT"] =
-	'음식 및 물 매크로가 버프 음식을 다른 음식과 똑같이 취급하여 가장 많이 회복하는 것을 먹습니다. 끄면 버프 음식을 아껴 두었다가 "%s"이(가) 필요할 때 버프 당번이 제안합니다. 가진 음식이 버프 음식뿐이면 예외입니다.'
+	'"%s"이(가) 있는 동안 음식 및 물 매크로가 버프 음식을 다른 음식과 똑같이 취급하여 가장 많이 회복하는 것을 먹습니다. 끄면 버프가 없어질 때까지 버프 음식을 아껴 둡니다. 가진 음식이 버프 음식뿐이면 예외입니다.'
 
 -- The Protection scroll type's label on Buff Duty's Scrolls page. The other five use the client's stat names (SPELL_STAT1_NAME to SPELL_STAT5_NAME).
 L["OPTIONS_SCROLL_PROTECTION"] = "보호"
@@ -697,7 +698,7 @@ L["OPTIONS_BUFF_TYPE_DESCRIPTION"] = "빠진 버프를 확인할 때 %s 유형�
 -- Use Conjured Food & Water First, the first option under Which Food Comes First.
 L["OPTIONS_CONJURED_FIRST"] = "창조된 음식 및 물 먼저 사용"
 L["OPTIONS_CONJURED_FIRST_DESCRIPTION_FORMAT"] =
-	'창조된 음식과 물은 비용이 들지 않고 접속을 종료하면 곧 사라지므로, 가방에 더 많이 회복하는 아이템이 있더라도 음식 및 물 매크로가 이를 가장 먼저 사용합니다. "%s"이(가) 없는 동안에는 음식 매크로가 버프 음식을 먼저 먹습니다.'
+	'창조된 음식과 물은 비용이 들지 않고 접속을 종료하면 곧 사라지므로, 가방에 더 많이 회복하는 아이템이 있더라도 음식 및 물 매크로가 이를 가장 먼저 사용합니다. "포만감이 없을 때 버프 음식 먹기"를 켜 두면 "%s"이(가) 없는 동안에는 음식 매크로가 버프 음식을 먼저 먹습니다.'
 L["OPTIONS_CONJURED_FIRST_MODE_DESCRIPTION"] =
 	"창조된 음식과 물을 먼저 사용할 레벨을 선택합니다. 모든 레벨, 레벨업 중일 때만, 또는 최고 레벨일 때만 중에서 고르세요. 아래 체크박스로 그룹을 선택합니다."
 
@@ -719,8 +720,10 @@ L["TAB_BANDAGES"] = "붕대"
 L["OPTIONS_BANDAGES_DESCRIPTION"] =
 	"붕대 매크로는 응급치료 숙련도로 쓸 수 있는 붕대 중 가장 많이 치유하는 붕대를 사용합니다."
 -- The Bandages page's line under its description, pointing at the settings that change the Bandage macro.
-L["OPTIONS_BANDAGES_SUMMARY"] =
-	"붕대를 매크로에서 빼려면 차단 목록에 추가하세요. 트롤의 빠른 재생 설정은 음식 및 음료 페이지에 있습니다."
+L["OPTIONS_BANDAGES_SUMMARY"] = "붕대를 매크로에서 빼려면 차단 목록에 추가하세요."
+-- Follows it on WoW Forever, the one game with the spell.
+L["OPTIONS_BANDAGES_RAPID_REGENERATION"] =
+	"트롤의 빠른 재생 설정은 음식 및 음료 페이지에 있습니다."
 L["TAB_HEALTHSTONE"] = "생명석"
 L["OPTIONS_HEALTHSTONE_DESCRIPTION"] =
 	"생명석 매크로는 가장 좋은 생명석을 사용하며, 예비 생명석도 넣어 둡니다. 흑마법사는 우클릭으로 생명석을 만들고, 휠클릭으로 영혼의 샘을 만듭니다(배운 경우). 레벨이 낮은 플레이어를 대상으로 지정하면 그 레벨에 맞는 생명석을 만듭니다."
@@ -755,7 +758,7 @@ L["OPTIONS_COMBINE_HEALTHSTONES_DESCRIPTION"] =
 -- Refresh Food Buffs Under, after the buff food rows on Food & Drinks: "Refresh Under", as Buff Duty names its timing.
 L["OPTIONS_REAPPLY"] = "음식 버프 갱신 기준 시간"
 L["OPTIONS_REAPPLY_DESCRIPTION_FORMAT"] =
-	"%s, 소환수의 음식 버프, 두루마리 버프의 남은 시간이 설정한 기준값보다 적으면 만료된 것으로 간주하여, 전투 전에 매크로가 새 버프를 제안합니다."
+	'"%s" 효과와 소환수의 음식 버프의 남은 시간이 설정한 기준값보다 적으면 만료된 것으로 간주하여, 전투 전에 매크로가 새 버프를 제안합니다.'
 --[[
     Threshold dropdown, beside the Refresh Food Buffs Under toggle, whose label
     carries the "under", so the values are plain durations.
@@ -999,7 +1002,7 @@ L["OPTIONS_RESTOCKER_GOLD_RESERVE_AMOUNT_DESCRIPTION"] =
 ]]
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_HEADER"] = "대체 음식"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_SECTION_DESCRIPTION"] =
-	"상인이 보충 목록의 음식을 팔지 않으면, 그 상인이 파는 다른 음식을 제안합니다."
+	"상인이 보충 목록의 음식을 팔지 않으면, 그 상인이 파는 음식 중 회복량이 같은 다른 음식을 제안합니다."
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD"] = "대체품 제안"
 -- The switch's dropdown: how few of the missing food the bags hold before it asks. %d is the count.
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_UNDER"] = "%d개 미만 남았을 때"
@@ -1010,7 +1013,7 @@ L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_THRESHOLD_DESCRIPTION"] =
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO"] = "대체품 항상 구매"
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_AUTO_DESCRIPTION"] = "묻지 않고 대체 음식을 구매합니다."
 L["OPTIONS_RESTOCKER_SUBSTITUTE_FOOD_DESCRIPTION"] =
-	"상인이 보충 목록의 음식을 팔지 않을 때 다른 음식을 구매할지 묻습니다."
+	"상인이 보충 목록의 음식을 팔지 않을 때 회복량이 같은 다른 음식을 구매할지 묻습니다."
 L["RESTOCKER_SUBSTITUTE_FOOD_QUESTION"] =
 	"이 상인은 %s 음식을 팔지 않습니다.\n\n대신 %s 구매할까요?"
 L["RESTOCKER_SUBSTITUTE_FOOD_BUY"] = "구매"
@@ -1035,8 +1038,8 @@ L["RESTOCKER_AMMO_CHECK_KEEP_BULLETS"] = "탄환 유지"
 L["RESTOCKER_AMMO_CHECK_BUYS_HERE"] = "바꾸면 여기서 %s 구매합니다."
 L["RESTOCKER_AMMO_CHECK_NOT_SOLD_HERE"] =
 	"이 상인은 팔지 않습니다. 바꾸면 파는 다음 상인에게서 구매합니다."
-L["RESTOCKER_AMMO_CHECK_BANK"] = "바꾸면 %s 은행에 넣고 %s 꺼냅니다."
-L["RESTOCKER_AMMO_CHECK_LATER"] = "다음 은행 방문 때 %s 은행에 넣습니다."
+L["RESTOCKER_AMMO_CHECK_BANK"] = "바꾸면 %s을(를) 은행에 넣고, 은행에 %s이(가) 있으면 꺼냅니다."
+L["RESTOCKER_AMMO_CHECK_LATER"] = "바꾸면 다음 은행 방문 때 %s을(를) 은행에 넣습니다."
 
 --[[
     How much each reminder says. Simple is the headline alone; Verbose adds a
@@ -1126,7 +1129,7 @@ L["OPTIONS_READINESS_SOULSTONE_DESCRIPTION"] =
     the moment a Shaman joins reads as a broken switch otherwise.
 ]]
 L["OPTIONS_READINESS_MAIN_HAND_DESCRIPTION"] =
-	"주장비 무기에 일시적인 강화 효과가 없으면 알려 줍니다. 어떤 강화든 인정하며, 그룹에 주술사가 있으면 알리지 않습니다."
+	"주장비 무기에 일시적인 강화 효과가 없으면 알려 줍니다. 어떤 강화든 인정하며, 파티에 주술사가 있으면 알리지 않습니다."
 L["OPTIONS_READINESS_OFF_HAND_DESCRIPTION"] =
 	"보조장비 무기에 일시적인 강화 효과가 없으면 알려 줍니다. 어떤 강화든 인정합니다. 숫돌이나 무게추, 오일, 독, 주술사 무기 버프 모두 됩니다."
 -- WoW Forever, where an imbue sits beside an oil or stone (ns.WEAPON_ENCHANTS_STACK).
@@ -1691,16 +1694,14 @@ L["RESTOCKER_ADD_FROM_BAGS_ALL_LISTED"] = "가방에 있는 모든 아이템이 
     the title of its tooltip.
 ]]
 L["RESTOCKER_PROFILE_LABEL"] = "목록"
-L["RESTOCKER_PROFILE_TOOLTIP"] =
-	"이 캐릭터가 사용할 보충 목록을 다른 목록으로 바꾸거나 새 목록을 시작합니다."
+L["RESTOCKER_PROFILE_TOOLTIP"] = "이 캐릭터가 사용할 보충 목록을 다른 목록으로 바꿉니다."
 L["RESTOCKER_USED_BY"] = "사용 중: %s"
 L["RESTOCKER_MANAGE"] = "목록 관리"
 L["RESTOCKER_MANAGE_TOOLTIP"] =
 	"새 목록을 시작하거나, 이 목록을 복사하거나 이름을 바꾸거나 삭제할 수 있습니다."
 --[[
     The Manage Lists menu, top to bottom. Menu entries take title case and no
-    terminal punctuation, like every title in the window. New List is also the
-    last entry on the selector's own menu.
+    terminal punctuation, like every title in the window.
 ]]
 L["RESTOCKER_NEW_PROFILE"] = "새 목록"
 L["RESTOCKER_MANAGE_COPY"] = "이 목록을 새 목록으로 복사"
@@ -1747,13 +1748,14 @@ L["RESTOCKER_DELETE_LIST_FINAL"] = "되돌릴 수 없습니다."
 
     The categories are exactly the ladder kinds in each flavor folder's
     Consumable-Upgrade-Paths-{Game}.lua: food, water, arrow and bullet, poison,
-    healing and mana potion, and the class reagents. Naming anything else here
+    healing and mana potion, and the class reagents, plus the stat scrolls
+    Restocker-Upgrade.lua adds from Scrolls-{Game}.lua. Naming anything else here
     promises an upgrade that never arrives, since the toggle is disabled on any
     item that is not on a ladder -- which on a real list is most of them.
 ]]
 L["RESTOCKER_UPGRADE_TOOLTIP_TITLE"] = "레벨에 맞춰 업그레이드"
 L["RESTOCKER_UPGRADE_TOOLTIP_BODY"] =
-	"레벨이 오르면 Good to Go가 음식, 물, 탄약, 독, 물약, 직업 재료를 더 좋은 아이템으로 업그레이드하도록 허용합니다."
+	"레벨이 오르면 Good to Go가 음식, 물, 탄약, 독, 물약, 두루마리, 직업 재료를 더 좋은 아이템으로 업그레이드하도록 허용합니다."
 
 --[[
     The Upgrade column's caption. The Bank and Merchant bands over the other
@@ -1915,6 +1917,9 @@ L["RESTOCKER_EXTRA_NOT_APPLICABLE"] =
 L["RESTOCKER_REPUTATION_NOT_APPLICABLE"] =
 	"이 아이템은 구매가 꺼져 있어 평판 단계가 적용되지 않습니다."
 L["RESTOCKER_UPGRADE_NOT_APPLICABLE"] = "이 아이템에는 업그레이드할 상위 등급이 없습니다."
+-- The Upgrade cell on a row of buff food.
+L["RESTOCKER_UPGRADE_BUFF_FOOD"] =
+	"버프 음식은 자동으로 업그레이드되지 않으므로 선택한 버프가 그대로 유지됩니다."
 
 -- The add-ons this one replaces, turned off at login whenever they run (ns.REPLACED_ADDONS).
 L["POPUP_REPLACED_RELOAD"] =
@@ -1974,13 +1979,14 @@ L["BUFF_DUTY_WINDOW_DESCRIPTION"] =
 	"창을 놓아 둔 자리에 두거나, 전투 중에는 방해되지 않게 치워 둡니다."
 L["BUFF_DUTY_LOCK"] = "창 잠금"
 L["BUFF_DUTY_LOCK_DESCRIPTION"] =
-	"창이 움직이지 않도록 고정합니다. 잠금을 해제하면 배경을 끌어서 옮길 수 있습니다."
+	"창이 움직이지 않도록 고정합니다. 잠금을 해제하면 창의 아무 곳이나 끌어서 옮길 수 있습니다."
 L["BUFF_DUTY_HIDE_IN_COMBAT"] = "전투 중 숨기기"
 L["BUFF_DUTY_HIDE_IN_COMBAT_DESCRIPTION"] =
 	"전투 중에는 창을 숨깁니다. 전투 중에는 목록을 갱신할 수 없으므로, 창을 표시해 두면 전투가 끝날 때까지 마지막 상태가 유지됩니다."
 L["BUFF_DUTY_SHOW_HEADER"] = "창에 표시"
 L["BUFF_DUTY_SHOW_DESCRIPTION"] = "자신의 버프를 창에 추가합니다."
-L["BUFF_DUTY_OTHERS_DESCRIPTION"] = "버프를 준 낯선 사람과 대상을 창에 추가합니다."
+L["BUFF_DUTY_OTHERS_DESCRIPTION"] =
+	"그룹에 버프를 요청하고, 대상과 버프를 준 낯선 사람을 창에 추가합니다."
 -- Return the Favor, Your Target and Ask for Buffs each name both their switch and the window row it adds.
 L["BUFF_DUTY_FAVOR_ENABLE"] = "보답하기"
 L["BUFF_DUTY_FAVOR_ENABLE_DESCRIPTION"] =
@@ -2092,8 +2098,9 @@ L["BUFF_DUTY_ROW_WHEN_RAID"] = "공격대"
 L["BUFF_DUTY_ROW_KEY"] = "%s에 사용"
 L["BUFF_DUTY_ROW_KEY_DESCRIPTION"] =
 	"%s 키로도 이것들을 시전합니다. 끄면 창에서 클릭할 때만 사용합니다."
--- The Well Fed page's description.
-L["BUFF_DUTY_FOOD_PAGE_DESCRIPTION"] = "가지고 있는 버프 음식을 버프가 없을 때 창에 표시합니다."
+-- The Well Fed page's description. %s is the client's name for Well Fed.
+L["BUFF_DUTY_FOOD_PAGE_DESCRIPTION_FORMAT"] =
+	"가지고 있는 버프 음식을 버프가 없을 때 창에 표시합니다. 빼고 싶은 음식은 창의 설정에서 %s 아래에서 끄세요."
 --[[
     Hover text on the Well Fed page's Well Fed row, whose buff food is
     whichever the Food macro would eat. %s is the client's name for Well Fed.
@@ -2109,7 +2116,7 @@ L["BUFF_DUTY_SCROLLS"] = "두루마리"
 L["BUFF_DUTY_CONSUMABLES"] = "소모품"
 L["BUFF_DUTY_SCROLL_TYPES"] = "두루마리 종류"
 L["BUFF_DUTY_SCROLLS_PAGE_DESCRIPTION"] =
-	"가지고 있는 두루마리를 버프가 없을 때 창에 표시합니다."
+	"가지고 있는 두루마리를 버프가 없을 때 창에 표시합니다. 빼고 싶은 두루마리는 창의 설정에서 두루마리 아래에서 끄세요."
 L["BUFF_DUTY_SCROLLS_DESCRIPTION"] =
 	"없는 두루마리 버프마다, 해당 두루마리를 가지고 있는 동안 두루마리를 하나씩 표시합니다. 창에서 클릭하면 읽습니다. 감시하는 두루마리 유형은 아래에서 체크한 것입니다."
 -- The Mage Scrolls category (a Mage's, on WoW Forever): its name, its page's description, and its row's hover text.
@@ -2120,7 +2127,7 @@ L["BUFF_DUTY_MAGE_SCROLLS_DESCRIPTION"] =
 	"읽을 수 있는 가방 속 마법사 두루마리를 부여 효과나 사역마 또는 강화 효과가 없는 동안 각각 표시합니다. 창에서 클릭하면 읽습니다."
 -- The Flasks & Elixirs page's description, and its Elixirs row: one icon per elixir in your bags whose buff you're missing.
 L["BUFF_DUTY_ELIXIRS_PAGE_DESCRIPTION"] =
-	"가지고 있는 비약을 버프가 없을 때 창에 표시합니다. 빼고 싶은 비약은 창의 설정에서 영약 및 비약 아래에서 끄세요."
+	"가지고 있는 영약과 비약을 버프가 없을 때 창에 표시합니다. 빼고 싶은 것은 창의 설정에서 영약 및 비약 아래에서 끄세요."
 L["BUFF_DUTY_ELIXIRS"] = "비약"
 L["BUFF_DUTY_ELIXIRS_DESCRIPTION"] =
 	"가방에 있는 비약 중 버프가 없는 것을 하나씩 표시합니다. 이미 걸린 버프가 그 자리를 차지하면 표시하지 않습니다. 창에서 클릭하면 마십니다."
@@ -2161,6 +2168,10 @@ L["BUFF_DUTY_TOOLTIP_USE"] =
 	"아직 파티에 영혼석을 지닌 사람이 없습니다. %s에게 영혼석을 사용합니다."
 L["BUFF_DUTY_TOOLTIP_CREATE"] =
 	"아직 파티에 영혼석을 지닌 사람이 없습니다. 영혼석을 만듭니다."
+-- The same two while the group's Soulstone is running low.
+L["BUFF_DUTY_TOOLTIP_USE_LOW"] =
+	"파티의 영혼석 효과가 곧 끝납니다. %s에게 영혼석을 사용합니다."
+L["BUFF_DUTY_TOOLTIP_CREATE_LOW"] = "파티의 영혼석 효과가 곧 끝납니다. 영혼석을 만듭니다."
 -- A Firestone or Spellstone icon with none in the bags conjures one.
 L["BUFF_DUTY_TOOLTIP_CREATE_WEAPON"] = "가방에 없습니다. 하나 만듭니다."
 -- A Self-Buffs consumable's icon (Winterfall Firewater).
@@ -2168,7 +2179,7 @@ L["BUFF_DUTY_TOOLTIP_USE_ITEM"] = "가방에서 하나를 사용합니다."
 L["BUFF_DUTY_TOOLTIP_READ"] = "가방에서 하나를 읽습니다."
 --[[
     The Options line at the foot of the Buff Duty window, and the menu it opens: the window's switches, its
-    consumables and weapon buffs. %s in the weapon row's hover is the poison, imbue, oil, stone or lure.
+    consumables and weapon buffs.
 ]]
 L["BUFF_DUTY_MENU_OPTIONS"] = "설정"
 L["BUFF_DUTY_MENU_ALL_SETTINGS"] = "버프 당번 전체 설정"
@@ -2185,11 +2196,11 @@ L["BUFF_DUTY_MENU_MACRO_REMINDER"] = "매크로 알림 표시"
     The window's category menus, each opened by its category line's arrow:
     When to Offer (BUFF_DUTY_ROW_WHEN), Refresh Under (BUFF_DUTY_REFRESH), Use
     with Cast Next Buff (BUFF_DUTY_ROW_KEY), Show Missing Inventory, then what
-    the category uses, each On or Off. The Options menu's Show in Window lists
-    every category as a toggle with BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY_DESCRIPTION
-    as its hover.
-    Missing Inventory! is the red line in the window. %s in the item hover is
-    the spell, food, scroll or elixir.
+    the category uses, each On or Off. Every *_DESCRIPTION here is hover text on
+    the category's page in All Buff Duty Settings, which carries the same
+    settings, and BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY is that page's own switch.
+    Missing Inventory! is the red line in the window. %s in
+    BUFF_DUTY_MENU_ITEM_DESCRIPTION_FORMAT is the spell, food, scroll or elixir.
 ]]
 L["BUFF_DUTY_MISSING_INVENTORY"] = "소지품 없음!"
 L["BUFF_DUTY_MENU_SHOW_IN_BUFF_DUTY"] = "버프 당번에 표시"
@@ -2239,7 +2250,7 @@ L["BUFF_DUTY_OTHERS_HINT_ASK"] = "%s에 요청"
 L["BUFF_DUTY_OTHERS_HINT_WHISPER"] = "%s에게 귓속말"
 -- An Ask for Buffs menu's name row, on the right, once that player's buff is gone (the minutes left are the client's own wording).
 L["BUFF_DUTY_OTHERS_MISSING"] = "없음"
--- The whispered ask's {names} past five missing players, when the player has written their own whisper, and the Ask for Buffs menu's whisper row past two players. %d is how many.
+-- BUFF_DUTY_OTHERS_HINT_WHISPER's %s past two players ("Whisper 3 People"). %d is how many. A whisper's own count of players is askPeople in Data/Message-Languages.lua.
 L["BUFF_DUTY_OTHERS_ASK_PEOPLE"] = "%d명"
 -- The window's close button.
 L["BUFF_DUTY_CLOSED"] =
@@ -2267,7 +2278,7 @@ L["BUFF_KEY_OFF"] = "버프 당번이 꺼져 있습니다."
     Duty macro is on a bar; a click picks the macro up to put on a bar. One row that never wraps.
 ]]
 L["BUFF_DUTY_KEY_ROW"] = "버프 당번을 단축바에 배치"
--- Printed when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
+-- Shown in the middle of the screen when that click can't make the macro. %s is the macro's name, "- Buff Duty", which stays as it is.
 L["BUFF_KEY_MACRO_SLOTS_FULL"] =
 	"일반 매크로 칸이 가득 차서 %s 매크로를 만들 수 없습니다. 더 이상 쓰지 않는 매크로를 지운 뒤 다시 클릭하세요."
 
@@ -2352,7 +2363,7 @@ L["MENU_UNIT_MOUSEOVER"] = "마우스오버"
 L["MENU_TARGET_THEN"] = "그다음 %s."
 L["MENU_TARGET_THEN_NEXT"] = ", 그다음 %s"
 L["MENU_OPTIONS_COUNT"] = "옵션 %d개"
--- the Conditionals row's value: how many rows are set
+-- the Conditionals row's value and a tile's note: how many rows are set
 L["MENU_CONDITIONS_COUNT_ONE"] = "조건 %d개"
 L["MENU_CONDITIONS_COUNT"] = "조건 %d개"
 L["MENU_HIGHEST"] = "최고 레벨"
@@ -2430,8 +2441,6 @@ L["CONDITION_COMBAT_BLOCKED"] =
 	"시점이 전투 중 또는 비전투로 설정된 동안에는 사용할 수 없습니다. 매크로가 이미 반대 상황에서는 아무것도 하지 않으므로, 이 조건은 항상 일치하거나 절대 일치하지 않습니다."
 L["CONDITION_RIGHT_CLICK_BLOCKED"] =
 	'묶음 주문에서 "우클릭 시 %s"이(가) 켜져 있어 이미 우클릭을 사용하고 있으므로 사용할 수 없습니다. 여기서 우클릭을 사용하려면 그 설정을 끄세요.'
-L["SUBTEXT_CONDITIONALS_ONE"] = "조건 1개"
-L["SUBTEXT_CONDITIONALS"] = "조건 %d개"
 
 -- Page: Cast Sequence
 L["MENU_GROUP_CAST_SEQUENCE"] = "시전 순서"
@@ -2534,7 +2543,6 @@ L["SUBTEXT_TARGET_PRIORITY"] = "대상"
 L["SUBTEXT_GROUPED_SPELLS"] = "묶음"
 L["SUBTEXT_ONCE_PER_COMBAT"] = "전투당 1회"
 L["SUBTEXT_ONCE_PER_TARGET"] = "대상당 1회"
-L["SUBTEXT_COMBAT_ONLY"] = "전투 중만"
 L["SUBTEXT_NO_COMBAT"] = "비전투"
 L["SUBTEXT_LEAVE_FORM"] = "변신 해제"
 L["SUBTEXT_NO_TOGGLE"] = "끄지 않기"
@@ -2579,6 +2587,8 @@ L["POPUP_RESET_MACRO"] = "%s 매크로의 옵션을 초기화할까요?"
 L["POPUP_RESET_MACRO_BOTH"] = "조건과 시전 순서도 지워집니다."
 L["POPUP_RESET_MACRO_CONDITIONALS"] = "조건도 지워집니다."
 L["POPUP_RESET_MACRO_SEQUENCE"] = "시전 순서도 지워집니다."
+-- The question before a delete, then the same notes; one with neither note asks only when the macro is a Duplicate.
+L["POPUP_DELETE_MACRO"] = "%s 매크로를 삭제할까요?"
 L["POPUP_RESET_CATEGORY"] = "%s의 모든 매크로 옵션을 초기화할까요?"
 L["POPUP_RESET_CATEGORY_NOTE"] = "각 매크로의 조건과 시전 순서도 지워집니다."
 
@@ -2595,6 +2605,9 @@ L["PAGE_EMPTY"] = "아직 매크로가 없습니다. 직업 상급자를 찾아�
 -- TRANSLATORS: %s is the filter's show-everything choice, FILTER_ALL_CATEGORIES or FILTER_ALL_SCHOOLS.
 L["PAGE_NO_MATCHES"] =
 	"일치하는 매크로가 없습니다. 필터 상자를 비우거나 %s 항목을 선택하세요."
+-- TRANSLATORS: the page while FILTER_NOT_ON_BARS is picked and every macro is placed; %s as in PAGE_NO_MATCHES.
+L["PAGE_ALL_ON_BARS"] =
+	"모두 이미 단축바에 있습니다. 모든 주문을 보려면 %s 항목을 선택하세요."
 L["PAGE_FILTER"] = "주문 필터"
 L["FILTER_ALL_SCHOOLS"] = "모든 계열"
 L["FILTER_ALL_CATEGORIES"] = "모든 분류"
@@ -2708,11 +2721,14 @@ L["PET_SPELLBOOK_AUTOCAST_OFF"] = "자동 시전 꺼짐"
 -- Pet What's Next? Tab: a hunter's or warlock's fourth tab and its title before "// GtG"
 L["WHATS_NEXT_PET_TITLE"] = "소환수 다음 배울 기술"
 L["WHATS_NEXT_PET_EMPTY"] = "표시할 소환수 기술이 없습니다."
+-- The same page while Show Known Abilities is off: %s is that toggle's name (WHATS_NEXT_PET_SHOW_KNOWN).
+L["WHATS_NEXT_PET_EMPTY_KNOWN_HIDDEN"] =
+	"지금은 새로 배울 것이 없습니다. 소환수가 배운 기술을 보려면 톱니바퀴 메뉴에서 %s을(를) 체크하세요."
 -- the footer's right: the pet out, or that there's none
 -- TRANSLATORS: the first %s is the pet's name, %d its level, the second %s its family ("Fang, Level 23 Wolf").
 L["WHATS_NEXT_PET_FOOTER"] = "%s, %d레벨 %s"
--- TRANSLATORS: the first %d is the training points the pet has left, the second its total.
-L["WHATS_NEXT_PET_FOOTER_TRAINING_POINTS"] = "훈련 포인트: %d / %d"
+-- TRANSLATORS: %s is the game's own "Training Points", the first %d the points left, the second the total.
+L["WHATS_NEXT_PET_FOOTER_TRAINING_POINTS"] = "%s: %d / %d"
 L["WHATS_NEXT_PET_NO_PET"] = "소환수가 없습니다. 야수 조련으로 배운 기술을 표시합니다."
 L["WHATS_NEXT_PET_NO_PET_SUMMON"] =
 	"소환수가 없습니다. 소환수를 불러내면 이미 아는 기술을 볼 수 있습니다."
@@ -2733,7 +2749,6 @@ L["WHATS_NEXT_PET_SOURCE_DEMON_TRAINER"] = "악마 조련사"
 
 -- Pet What's Next? Tab: a row's tooltip, under the ability's own
 L["WHATS_NEXT_PET_TOOLTIP_LEVEL"] = "요구 소환수 레벨"
-L["WHATS_NEXT_PET_TOOLTIP_TRAINING_POINTS"] = "훈련 포인트"
 L["WHATS_NEXT_PET_TOOLTIP_HOW_TRAINER"] =
 	"야수 조련사에게 배운 다음, 야수 조련으로 소환수에게 가르치세요."
 L["WHATS_NEXT_PET_TOOLTIP_HOW_HUNTER_TRAINER"] =
@@ -2753,7 +2768,7 @@ L["WHATS_NEXT_PET_TOOLTIP_GRIMOIRE_IN_BAGS"] =
 L["WHATS_NEXT_PET_TOOLTIP_OTHER"] = "소환수가 배울 수 없습니다."
 L["WHATS_NEXT_PET_TOOLTIP_BEASTS"] = "이 기술을 아는 야수"
 
--- Pet What's Next? Tab: the sort's tooltip and the settings menu
+-- Pet What's Next? Tab: the settings menu (its sort is the What's Next? tab's)
 L["WHATS_NEXT_PET_SHOW_KNOWN"] = "배운 기술 표시"
 L["WHATS_NEXT_PET_SHOW_OTHER"] = "다른 종류의 기술 표시"
 
@@ -2821,6 +2836,10 @@ L["CHAT_MACRO_TOO_LONG"] =
 	'"%s" 매크로는 옵션을 켠 상태로 %d바이트라서 매크로 최대 길이인 %d바이트를 넘습니다. 옵션을 하나 꺼서 줄이세요.'
 L["CHAT_CONSUMABLE_MACRO_TOO_LONG"] =
 	'"%s" 매크로는 %d바이트로 매크로 최대 길이인 %d바이트를 넘으므로 마지막 줄이 잘립니다.'
+
+--------------------------------------------------------------------------------
+-- Currency Replenish
+--------------------------------------------------------------------------------
 
 --[[
     Currency Replenish: the coins tab on the mailbox and its window

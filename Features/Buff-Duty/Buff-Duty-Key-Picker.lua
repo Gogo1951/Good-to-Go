@@ -125,18 +125,15 @@ end
 --[[
     Whether a spell has a cooldown of its own beyond the global one (Fear
     Ward), ready or not. The key is for buffs you can cast again and again,
-    so one with a cooldown is left to its icon. An item's cooldown is the
-    item's, not its spell's, so an item says so itself (a Soulstone's
-    hasCooldown). A cooldown no longer than the spell's own global cooldown
-    (Shadowform's 1.5 seconds on WoW Forever, by a player's report, issue
-    119) holds nothing up past the next cast, so it doesn't count; Readiness
-    still waits it out.
+    so one with a cooldown is left to its icon. Never an item: the key uses
+    a Soulstone too, by the maintainer's call (issue 134), and Readiness
+    passes over one still on its cooldown. A cooldown no longer than the
+    spell's own global cooldown (Shadowform's 1.5 seconds on WoW Forever, by
+    a player's report, issue 119) holds nothing up past the next cast, so it
+    doesn't count; Readiness still waits it out.
 ]]
 local function HasCooldown(spec)
-	if spec.itemId then
-		return spec.hasCooldown or false
-	end
-	if not spec.spellId or not GetSpellBaseCooldown then
+	if spec.itemId or not spec.spellId or not GetSpellBaseCooldown then
 		return false
 	end
 	local milliseconds, globalMilliseconds = GetSpellBaseCooldown(spec.spellId)
@@ -542,7 +539,7 @@ end
     and the flagged player's name comes back third. Fourth, the ask icon
     whose whisper goes out with the same press, if one can be asked, so one
     press both whispers and casts. Fifth, true when food was passed over
-    because the player is moving. A buff with a cooldown of its own
+    because the player is moving. A spell with a cooldown of its own
     (HasCooldown) is never a candidate, ready or not.
 ]]
 local function PickNext()

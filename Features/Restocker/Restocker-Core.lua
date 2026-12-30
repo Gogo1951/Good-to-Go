@@ -118,5 +118,6 @@ function ns.SetRestockerEnabled(value)
 		ns.EndRestockGuildBankVisit()
 	end
 	ns.EndRestockMerchantVisit()
+	ns.StopAmmoCheck()
 	ns.HideRestockWindow()
 end

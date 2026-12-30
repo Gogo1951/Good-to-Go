@@ -2,11 +2,12 @@ local _, ns = ...
 local L = ns.L
 
 --[[
-    The game can't send mail in a loop: the next waits for MAIL_SUCCESS,
-    MAIL_FAILED or a mail error on screen. No answer in RESULT_TIMEOUT counts as
-    a failure, so a lost answer can't hold the button. Each bank mail marks its
-    gold on its way (GoldMath.AddTransit), so a second Replenish before the alt
-    logs in sends it nothing more.
+    The game can't send mail in a loop: the next waits for MAIL_SEND_SUCCESS,
+    MAIL_FAILED or a mail error on screen (never MAIL_SUCCESS, which taking
+    mail fires too). No answer in RESULT_TIMEOUT counts as a failure, so a lost
+    answer can't hold the button. Each bank mail marks its gold on its way
+    (GoldMath.AddTransit), so a second Replenish before the alt logs in sends it
+    nothing more.
 ]]
 
 local CR = ns.CurrencyReplenish
@@ -100,12 +101,15 @@ function Mailer.Start(jobs, onFinish)
 	SendNext()
 end
 
-CR.On("MAIL_SUCCESS", function()
+CR.On("MAIL_SEND_SUCCESS", function()
 	Result(true)
 end)
 
-CR.On("MAIL_FAILED", function()
-	Result(false)
+-- A failure carrying an item ID is mail being taken from the inbox, not one sent.
+CR.On("MAIL_FAILED", function(itemID)
+	if itemID == nil then
+		Result(false)
+	end
 end)
 
 --[[
@@ -179,7 +183,7 @@ local function PrintShort(short)
 	for index, item in ipairs(short) do
 		parts[index] = L["CURRENCY_REPLENISH_SHORT_BY"]:format(Name(item.record), Money(item.amount))
 	end
-	ns:PrintMessage(L["CURRENCY_REPLENISH_OUT_OF_GOLD"]:format(table.concat(parts, ", ")))
+	ns:PrintMessage(L["CURRENCY_REPLENISH_OUT_OF_GOLD"]:format(table.concat(parts, L["LIST_SEPARATOR"])))
 end
 
 --------------------------------------------------------------------------------

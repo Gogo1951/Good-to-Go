@@ -12,19 +12,19 @@ local _, ns = ...
 local petBuffOverride = false
 
 --[[
-    Stealth Eating's spell and state flag, or nil while the option is off or
-    the character has no stealth to eat in: Stealth for Rogues, Shadowmeld for
-    other Night Elves. One enableStealthEating key serves both.
+    Stealth Eating's spell and state flag, or nil while the character's option
+    is off: Stealth for Rogues (enableRogueStealthEating), Shadowmeld for Night
+    Elves (enableShadowmeldEating). A Night Elf Rogue with both on uses Stealth.
 ]]
 local function StealthEatingSpell()
 	local settings = ns.db and ns.db.profile
-	if not settings or not settings.enableStealthEating then
+	if not settings then
 		return nil
 	end
-	if ns.isRogue and ns.stealthSpellName then
+	if settings.enableRogueStealthEating and ns.isRogue and ns.stealthSpellName then
 		return ns.stealthSpellName, "SE"
 	end
-	if ns.isNightElf and ns.shadowmeldSpellName then
+	if settings.enableShadowmeldEating and ns.isNightElf and ns.shadowmeldSpellName then
 		return ns.shadowmeldSpellName, "SE"
 	end
 	return nil
@@ -43,7 +43,8 @@ ns.RegisterMacroType({
 	    hybrid (which also feeds Water), by raw food value. Buff food always
 	    competes (except while targeting yourself, ns.excludeBuffFood). While
 	    you're missing Well Fed it comes first (buffFoodFirstWhenUnfed,
-	    ns.buffFoodFirst); once you have it, it ranks by ns.buffFoodRank: with
+	    ns.buffFoodFirst), or last with Eat Buff Food When Missing Well Fed
+	    off; once you have it, it ranks by ns.buffFoodRank: with
 	    the rest while Eat Buff Food When Already Well Fed is on, last
 	    otherwise, so a bag of only buff food still feeds you. While Use
 	    Conjured Food & Water First holds (ns.allowConjuredFirst), conjured
@@ -110,7 +111,7 @@ ns.RegisterMacroType({
 
 	--[[
 	    Stealth Eating: appends a stealth cast below the food line -- Stealth
-	    for Rogues, Shadowmeld for other Night Elves -- so the player stealths
+	    for Rogues, Shadowmeld for Night Elves -- so the player stealths
 	    while eating. The "SE" flag keeps the append in the state key so
 	    toggling the option rewrites the macro. Only a body the player eats
 	    from carries it: with no food, or on the move, the press would stealth

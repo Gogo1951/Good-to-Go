@@ -116,6 +116,11 @@ local function ShowOptionsWhenActive()
 	footer:SetShown(show)
 end
 
+-- The macro row has no flyout, so it stays out of the kit's focus rows, whose menus the kit opens on hover.
+local function LightMacroRowWhenActive()
+	keyRow.highlight:SetAlpha(Kit.IsWindowActive(content) and 1 or 0)
+end
+
 --[[
     The held layout only matters under the cursor, so a click's icons don't
     slide away. Once the mouse leaves, the window redraws to fit what it
@@ -663,15 +668,14 @@ function ns.CreateBuffDutyFrame()
 	Kit.AddPlate(content)
 	ns.ApplyBuffDutyOpacity()
 	content:EnableMouse(true)
-	content:RegisterForDrag("LeftButton")
 	-- Set only while a drag really moves the window, so a drag of a locked one saves no position.
 	local moving = false
-	content:SetScript("OnDragStart", function()
+	local function StartDrag()
 		if not ns.db.global.buffWindow.locked and not InCombatLockdown() then
 			moving = true
 			anchor:StartMoving()
 		end
-	end)
+	end
 	--[[
 	    StopMovingOrSizing re-anchors to the nearest screen point (often
 	    CENTER), so a resize would grow from the middle; re-applying the saved
@@ -679,7 +683,7 @@ function ns.CreateBuffDutyFrame()
 	    icons, so a drag let go once combat has begun stops, saves and
 	    re-anchors once it ends (ns.ApplyBuffDutySettings).
 	]]
-	content:SetScript("OnDragStop", function()
+	local function StopDrag()
 		if not moving then
 			return
 		end
@@ -692,7 +696,14 @@ function ns.CreateBuffDutyFrame()
 		anchor:StopMovingOrSizing()
 		ns.SaveBuffDutyPosition(anchor)
 		ns.RestoreBuffDutyPosition(anchor)
-	end)
+	end
+	-- The background, and the two rows that cover it (keyRow and footer below), which still take their clicks.
+	local function MakeDraggable(frame)
+		frame:RegisterForDrag("LeftButton")
+		frame:SetScript("OnDragStart", StartDrag)
+		frame:SetScript("OnDragStop", StopDrag)
+	end
+	MakeDraggable(content)
 
 	--[[
 	    Titled like the other windows, the add-on's name last: "Buff Duty //
@@ -717,8 +728,8 @@ function ns.CreateBuffDutyFrame()
 	    Show Macro Reminder is on (ns.ShowsBuffDutyMacroRow); UPDATE_BINDINGS
 	    asks for a redraw (Features/Key-Bindings.lua), as a bar change does.
 	    Like the window's other lines it lights only while the window is
-	    active (joined to the kit's focus rows below), and a click makes the
-	    window active as it hands over the macro.
+	    active (LightMacroRowWhenActive), and a click makes the window active
+	    as it hands over the macro.
 	]]
 	keyRow = Kit.AddWindowRow(content)
 	keyRow.left:SetText(GetColor("INFO") .. L["BUFF_DUTY_KEY_ROW"] .. "|r")
@@ -729,6 +740,7 @@ function ns.CreateBuffDutyFrame()
 		Kit.FocusWindow(content)
 		ns.PickUpBuffDutyMacro()
 	end)
+	MakeDraggable(keyRow)
 	keyRow:Hide()
 
 	--[[
@@ -750,16 +762,17 @@ function ns.CreateBuffDutyFrame()
 	footer:SetScript("OnClick", function(self)
 		ns.ClickBuffDutyLine(self)
 	end)
+	MakeDraggable(footer)
 	ns.GoldBorderWhenActive(content)
-	-- The kit lights its focus rows only while the window is active; the macro row has no flyout, so it joins them here.
-	local focusRows = content.menuKitFocus.rows
-	focusRows[#focusRows + 1] = keyRow
-	keyRow.highlight:SetAlpha(Kit.IsWindowActive(content) and 1 or 0)
+	LightMacroRowWhenActive()
 	-- The kit shows its edge as the window turns active and hides it as it goes inactive.
 	local edge = content.menuKitFocus.edge
-	edge:HookScript("OnShow", ShowOptionsWhenActive)
+	for _, frame in ipairs({ edge, content }) do
+		frame:HookScript("OnShow", ShowOptionsWhenActive)
+		frame:HookScript("OnShow", LightMacroRowWhenActive)
+	end
 	edge:HookScript("OnHide", ShowOptionsWhenActive)
-	content:HookScript("OnShow", ShowOptionsWhenActive)
+	edge:HookScript("OnHide", LightMacroRowWhenActive)
 	ns.ApplyBuffDutyFont()
 
 	content:Hide()

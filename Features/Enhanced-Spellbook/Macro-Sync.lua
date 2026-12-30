@@ -10,8 +10,8 @@ local NO_INDEXES = {}
 
 --[[
 	Whether the macro's body fits the game's limit, measured in bytes, which a translated name reaches sooner.
-	A longer body would be cut off, so it is never written, and the player is told once per macro, however its
-	length changes.
+	A longer body would be cut off, so a sync never writes it, and the player is told in chat once per macro,
+	however its length changes. A click or drag of one is answered every time (AnswerTooLong).
 ]]
 local function Fits(macro)
 	if #macro.body <= ns.MACRO_BODY_MAX_LENGTH then
@@ -146,6 +146,11 @@ function ns.SyncMacro(macro, indexes)
 	return moved
 end
 
+-- The press did nothing, so it is answered where the player is looking.
+local function AnswerTooLong(macro)
+	ns.ShowUIError(L["TOOLTIP_TOO_LONG"]:format(#macro.body, ns.MACRO_BODY_MAX_LENGTH))
+end
+
 --[[
 	Creates the macro on first use, in the list its Macro Storage names (ns.MacroTab: character specific by default),
 	or the other once that one is full, then puts
@@ -166,23 +171,24 @@ function ns.PickupMacro(macro)
 		return
 	end
 	if ns.MacroBlockReason(macro) then
-		Fits(macro) -- tells the player, once
+		AnswerTooLong(macro)
 		return
 	end
 	local index = ns.FindMacroIndex(macro)
 	if index == 0 then
 		if IsMacroUIOpen() then
-			ns.ShowUIError(L["ADDON_SHORT_NAME"] .. " // " .. L["ERROR_MACRO_WINDOW_OPEN"])
+			ns.ShowUIError(L["ERROR_MACRO_WINDOW_OPEN"])
 			return
 		end
 		local perCharacter = ns.MacroCreatePerCharacter(macro)
 		if perCharacter == nil then
-			ns.ShowUIError(L["ADDON_SHORT_NAME"] .. " // " .. L["ERROR_MACRO_SLOTS_FULL"])
+			ns.ShowUIError(L["ERROR_MACRO_SLOTS_FULL"])
 			return
 		end
 		ns.AssignMacroTag(macro)
 		-- a tag that grows to three characters adds a byte, so the tagged body is measured again
-		if not Fits(macro) then
+		if ns.MacroBlockReason(macro) then
+			AnswerTooLong(macro)
 			return
 		end
 		index = CreateMacro(ns.WowMacroName(macro), ns.WowMacroIcon(macro), macro.body, perCharacter)
@@ -213,6 +219,7 @@ function ns:OnPlayerRegenEnabled()
 	ns.QueueRankRewriteAll()
 	-- new ranks from a trainer that closed in combat go onto the bars now
 	ns.SwapHeldRanks()
+	ns.OpenSpellbookAfterCombat()
 end
 
 --[[

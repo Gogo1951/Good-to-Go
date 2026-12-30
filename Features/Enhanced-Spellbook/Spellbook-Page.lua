@@ -164,10 +164,11 @@ local function Layout(page)
 	local categories = SpellbookPageCategories(page, bars)
 	if #categories == 0 then
 		local text = page.filterText or ""
+		local onlyUnplaced = page.groupFilter == ns.SPELLBOOK_FILTER_NOT_ON_BARS
 		page.empty:SetText(
 			#ns.macros == 0 and L["PAGE_EMPTY"]
 				or text ~= "" and L["PAGE_NO_MATCHES_FOR"]:format(text)
-				or L["PAGE_NO_MATCHES"]:format(ns.SpellbookFilterAllLabel())
+				or L[onlyUnplaced and "PAGE_ALL_ON_BARS" or "PAGE_NO_MATCHES"]:format(ns.SpellbookFilterAllLabel())
 		)
 		page.empty:Show()
 		controls:SetMaxPages(1)
@@ -212,7 +213,7 @@ local function Refresh(page)
 	ns.CollectMacros()
 	ns.SyncAllMacros()
 	ns.UpdateSpellbookMacroCount(page)
-	-- the sort can change outside the dropdown (the options panel, a profile change)
+	-- the sort can change outside the dropdown (a profile change)
 	page.sortButton:SetText(page.sortButton.SortLabel())
 	page.UpdateFilterButton() -- the schools or categories on offer follow the new list
 	Layout(page)

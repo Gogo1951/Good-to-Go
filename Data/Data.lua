@@ -570,13 +570,12 @@ ns.SPELL_RANK_LINE_VALUE_COLOR = "TEXT"
 ns.SPELL_RANK_SELECTED_COLOR = "INFO"
 
 --[[
-    Dark leather beside the parchment, so the docked panels read as part of the window.
+    Dark leather for the docked panels' rows, fields and footer, on the panels' dark plate.
     Raw hex like ns.PALETTE, converted with ns.HexToColorList for both docked panels
     in Features/Enhanced-Spellbook/Macro-Builder/Panel-Widgets.lua.
 ]]
 ns.CONDITIONALS_COLORS = {
 	PANEL_FILL = "2A241C",
-	PANEL_EDGE = "4D4232",
 	ROW_FILL = "1F1B15",
 	ROW_EDGE = "3D3428",
 	FIELD_FILL = "0C0C0E",

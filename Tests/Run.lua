@@ -688,6 +688,49 @@ do
 end
 
 --------------------------------------------------------------------------------
+-- Buff Asks
+--------------------------------------------------------------------------------
+
+-- Announcements.lua's buff asks in Russian, whose letters take two bytes each, against the chat ceiling.
+do
+	local ns = {
+		L = { ADDON_SHORT_NAME = "GtG" },
+		Data = {},
+		TARGET_MARKER = "{rt1}",
+		CHAT_MESSAGE_MAX_LENGTH = 255,
+		db = { global = { messageLanguage = "ruRU" } },
+	}
+	for _, path in ipairs({ "Data/Message-Languages.lua", "Features/Announcements.lua" }) do
+		local chunk = assert(loadstring(ReadFile(path), path))
+		setfenv(chunk, { ipairs = ipairs, pairs = pairs, table = table, string = string, tostring = tostring })
+		chunk("Good-to-Go", ns)
+	end
+
+	local LINK = "|cff71d5ff|Hspell:10938:0|h[Слово силы: Стойкость]|h|r"
+	local LONG_NAME = "Александрина"
+	local LONG = { LONG_NAME, LONG_NAME, LONG_NAME, LONG_NAME, LONG_NAME }
+	local template = ns.GetMessageText("buffAsk")
+
+	local said = ns:BuildBuffRequestMessage(LONG, #LONG, LINK)
+	Check(
+		"a group ask whose names don't fit counts its players",
+		#said <= 255 and said:find("5 чел.", 1, true) ~= nil and not said:find(LONG_NAME, 1, true),
+		said
+	)
+	local whispered = ns:BuildBuffAskWhisper(template, LONG, #LONG, LINK)
+	Check(
+		"a whispered ask whose names don't fit counts its players",
+		whispered ~= nil and #whispered <= 255 and whispered:find("5 чел.", 1, true) ~= nil,
+		whispered
+	)
+	Check(
+		"an ask whose names fit names them",
+		ns:BuildBuffRequestMessage({ "Анна", "Олег" }, 2, LINK):find("Анна", 1, true) ~= nil
+	)
+	Check("an emptied whisper sends nothing", ns:BuildBuffAskWhisper("", LONG, #LONG, LINK) == nil)
+end
+
+--------------------------------------------------------------------------------
 -- Currency Replenish Sums
 --------------------------------------------------------------------------------
 
@@ -815,6 +858,412 @@ do
 	Check("ammo check remembers Keep when the same gun goes back on", not Held())
 	Wear(OTHER_GUN)
 	Check("ammo check forgets Keep when another gun goes on", Held() and ns.db.char.ammoCheckKeptWeapon == 0)
+end
+
+--------------------------------------------------------------------------------
+-- Restocker Upgrades
+--------------------------------------------------------------------------------
+
+--[[
+    Restocker-Upgrade.lua over each flavor's own food and ladders: an upgrade
+    never touches buff food, and never lands on food or water that restores
+    less than what it replaces.
+]]
+local function LoadUpgrades(flavor)
+	-- Season of Discovery's data loads only while its season is on.
+	local ns = { L = {}, IS_DISCOVERY = flavor == "Discovery", SCROLL_CHECK_ORDER = {}, SCROLL_DATA = {} }
+	for _, name in ipairs({ "Food-and-Water", "Consumable-Upgrade-Paths" }) do
+		local path = string.format("Data/%s/%s-%s.lua", flavor, name, flavor)
+		local chunk = assert(loadstring(ReadFile(path), path))
+		setfenv(chunk, {})
+		chunk("Good-to-Go", ns)
+	end
+	local chunk = assert(loadstring(ReadFile("Features/Restocker/Restocker-Upgrade.lua"), "Upgrades"))
+	setfenv(chunk, { ipairs = ipairs, pairs = pairs, table = table, string = string })
+	chunk("Good-to-Go", ns)
+	return ns
+end
+
+for _, flavor in ipairs({ "Camelot", "Discovery", "Mainline", "Mists", "TBC", "Vanilla", "Wrath" }) do
+	local ns = LoadUpgrades(flavor)
+	local problems = {}
+	for _, chain in ipairs(ns.CONSUMABLE_UPGRADE_CHAINS) do
+		local previous
+		for _, tier in ipairs(chain.tiers) do
+			local food = ns.FOOD_AND_WATER[tier[2]]
+			if food and ns.CanUpgradeRestockItem(tier[2]) then
+				if food[1] == 1 then
+					problems[#problems + 1] = string.format("  %d is buff food", tier[2])
+				end
+				if previous and (food[3] < previous[3] or food[5] < previous[5]) then
+					problems[#problems + 1] = string.format("  %d restores less than the tier before it", tier[2])
+				end
+				previous = food
+			end
+		end
+	end
+	Check(
+		"upgrades on " .. flavor .. " never touch buff food or restore less",
+		#problems == 0,
+		table.concat(problems, "\n")
+	)
+end
+
+do
+	local ns = LoadUpgrades("Camelot")
+	local ROCKSCALE_COD, STRIPED_YELLOWTAIL, MULGORE_SPICE_BREAD = 4594, 21552, 4544
+	Check(
+		"WoW Forever's fish never upgrade, bread still does",
+		not ns.CanUpgradeRestockItem(ROCKSCALE_COD)
+			and not ns.CanUpgradeRestockItem(STRIPED_YELLOWTAIL)
+			and ns.CanUpgradeRestockItem(MULGORE_SPICE_BREAD)
+	)
+end
+
+do
+	local ns = LoadUpgrades("Vanilla")
+	local FRESHLY_BAKED_BREAD, LEVEL = 4541, 60
+	ns.L.RESTOCKER_UPGRADED_ITEM = "%s x%d to %s x%d"
+	ns.GetItemData = function(itemID)
+		return { itemName = tostring(itemID) }
+	end
+	ns.GetItemHyperlink = tostring
+	ns.PrintMessage = function() end
+	ns.UpdateRestockList = function() end
+
+	local function Upgraded(row)
+		local list = { [FRESHLY_BAKED_BREAD] = row }
+		ns.restockSettings = { currentList = "list", lists = { list = list } }
+		ns.UpgradeRestockList(LEVEL)
+		return list[FRESHLY_BAKED_BREAD] == nil and list[ns.CurrentTierItemID(FRESHLY_BAKED_BREAD, LEVEL)] == row
+	end
+	Check("a row with an amount upgrades", Upgraded({ amount = 20 }))
+	Check("a row at 0 waits to be stored, never upgraded", not Upgraded({ amount = 0, stashToBank = true }))
+	Check("a row at 0 with Extra on upgrades", Upgraded({ amount = 0, buyExtra = true }))
+end
+
+--------------------------------------------------------------------------------
+-- Substitute Food
+--------------------------------------------------------------------------------
+
+--[[
+    Restocker-Substitute-Food.lua over each flavor's own food and ladders, with
+    a stand-in vendor and bags and Always Buy Substitutes on, so whatever it
+    would offer lands in the bags.
+]]
+local function LoadSubstitutes(flavor, list, level)
+	local world = { bags = {}, sells = {} }
+	local ns = {
+		L = setmetatable({}, {
+			__index = function(_, key)
+				return key
+			end,
+		}),
+		IS_DISCOVERY = flavor == "Discovery",
+		MenuKit = { ROW_HEIGHT = 20 },
+		merchantIsOpen = true,
+		restockSettings = {
+			offerSubstituteFood = true,
+			autoBuySubstituteFood = true,
+			substituteFoodThreshold = 10,
+			currentList = "list",
+			lists = { list = list },
+		},
+	}
+	for _, name in ipairs({ "Food-and-Water", "Consumable-Upgrade-Paths" }) do
+		local path = string.format("Data/%s/%s-%s.lua", flavor, name, flavor)
+		local chunk = assert(loadstring(ReadFile(path), path))
+		setfenv(chunk, {})
+		chunk("Good-to-Go", ns)
+	end
+	ns.GetMerchantItemInfo = function()
+		return "Food", 0, 1, 1, -1, true, true, false
+	end
+	ns.MerchantSlotItemID = function(index)
+		return world.sells[index]
+	end
+	ns.AfterMerchantBuysLand = function(callback)
+		callback()
+	end
+	ns.BuyFromMerchant = function(itemID, amount)
+		world.bags[itemID] = (world.bags[itemID] or 0) + amount
+	end
+	local chunk = assert(loadstring(ReadFile("Features/Restocker/Restocker-Substitute-Food.lua"), "Substitutes"))
+	setfenv(chunk, {
+		ipairs = ipairs,
+		pairs = pairs,
+		table = table,
+		string = string,
+		math = math,
+		type = type,
+		C_Item = {
+			GetItemCount = function(itemID)
+				return world.bags[itemID] or 0
+			end,
+		},
+		GetMerchantNumItems = function()
+			return #world.sells
+		end,
+		UnitLevel = function()
+			return level
+		end,
+	})
+	chunk("Good-to-Go", ns)
+
+	-- One vendor selling these foods, none of them on the list.
+	function world.Visit(...)
+		world.sells = { ... }
+		local orders = {}
+		for itemID, row in pairs(list) do
+			local have = world.bags[itemID] or 0
+			if have < row.amount then
+				orders[itemID] = { remaining = row.amount - have, bought = 0, startCount = have }
+			end
+		end
+		ns.OfferSubstituteFood(orders)
+		ns.EndSubstituteFoodVisit()
+	end
+	world.ns = ns
+	return world
+end
+
+for _, flavor in ipairs({ "Camelot", "Discovery", "Mainline", "Mists", "TBC", "Vanilla", "Wrath" }) do
+	local foods = {}
+	local data = LoadSubstitutes(flavor, {}, 1).ns
+	for _, chain in ipairs(data.CONSUMABLE_UPGRADE_CHAINS) do
+		if chain.kind == "food" then
+			for _, tier in ipairs(chain.tiers) do
+				foods[#foods + 1] = tier[2]
+			end
+		end
+	end
+	local problems = {}
+	for _, wanted in ipairs(foods) do
+		local world = LoadSubstitutes(flavor, { [wanted] = { amount = 20 } }, 100)
+		for _, sold in ipairs(foods) do
+			if sold ~= wanted then
+				world.bags = {}
+				world.Visit(sold)
+				local want, got = data.FOOD_AND_WATER[wanted], data.FOOD_AND_WATER[sold]
+				if world.bags[sold] and (got[2] ~= want[2] or got[3] ~= want[3]) then
+					problems[#problems + 1] = string.format("  %d bought in place of %d", sold, wanted)
+				end
+			end
+		end
+	end
+	Check(
+		"a substitute on " .. flavor .. " always heals as much as the list's food",
+		#problems == 0,
+		table.concat(problems, "\n")
+	)
+end
+
+do
+	local BREAD, MEAT, CHEESE, WEAK_MEAT = 8950, 8952, 8932, 2287
+	local world = LoadSubstitutes("Vanilla", { [BREAD] = { amount = 20 } }, 60)
+	world.bags[BREAD] = 7
+	world.Visit(WEAK_MEAT)
+	Check("7 of 20 bread held, a vendor with weaker meat sells nothing", world.bags[WEAK_MEAT] == nil)
+	world.Visit(WEAK_MEAT, MEAT)
+	Check("the same-level meat fills the 13 still short", world.bags[MEAT] == 13 and world.bags[WEAK_MEAT] == nil)
+	world.Visit(CHEESE)
+	Check("the next vendor's cheese isn't bought on top", world.bags[CHEESE] == nil)
+	world.bags[BREAD] = 2
+	world.Visit(CHEESE)
+	Check("5 bread eaten, the next vendor's cheese fills those 5", world.bags[CHEESE] == 5)
+end
+
+do
+	local BREAD, MID_BREAD, CHEESE, MID_CHEESE = 8950, 4601, 8932, 3927
+	local list = { [BREAD] = { amount = 20 }, [MID_BREAD] = { amount = 10 } }
+	local world = LoadSubstitutes("Vanilla", list, 60)
+	world.Visit(MID_CHEESE)
+	Check("two levels short, a vendor fills only the one it matches", world.bags[MID_CHEESE] == 10)
+	world.bags = {}
+	world.Visit(MID_CHEESE, CHEESE)
+	Check(
+		"two levels short, the better food comes first and the levels never add up",
+		world.bags[CHEESE] == 20 and world.bags[MID_CHEESE] == nil
+	)
+end
+
+--------------------------------------------------------------------------------
+-- Buff Food in the Food Macro
+--------------------------------------------------------------------------------
+
+--[[
+    Scanner-Ranking.lua choosing between a strong plain bread and a weak buff
+    food for the Food macro, under each pair of the two buff food settings.
+]]
+do
+	local ns = { MULTI_USE_MAX_ITEMS = 1 }
+	local chunk = assert(loadstring(ReadFile("Features/Macros-for-Consumables/Scanner/Scanner-Ranking.lua"), "Ranking"))
+	setfenv(chunk, { ipairs = ipairs, pairs = pairs, table = table, math = math })
+	chunk("Good-to-Go", ns)
+	local Ranking = ns.ScanRanking
+	local FOOD = { allowBuffFood = true, buffFoodFirstWhenUnfed = true }
+
+	local function Item(id, health, isBuffFood)
+		return {
+			itemID = id,
+			healthValue = health,
+			manaValue = 0,
+			isBuffFood = isBuffFood,
+			isPercent = false,
+			isConjured = false,
+			isSoulbound = false,
+			price = 1,
+		}
+	end
+	local BREAD, WEAK_BUFF, STRONG_BUFF = Item(1, 1054, false), Item(2, 294, true), Item(3, 2000, true)
+
+	local function Eats(whenMissing, whenFed, missingWellFed, bags)
+		local settings = { useBuffFoodWhenMissing = whenMissing, useBuffFoodWhenFed = whenFed }
+		ns.buffFoodFirst, ns.buffFoodRank = Ranking.BuffFoodPreference(settings, missingWellFed)
+		local winner = {}
+		for _, item in ipairs(bags) do
+			if
+				Ranking.IsBetter(item, 1, 1, winner, item.healthValue, Ranking.BuffFoodRank(FOOD), true, false, false)
+			then
+				Ranking.FillRecord(winner, item, 1, 1, item.healthValue)
+			end
+		end
+		return winner.id
+	end
+
+	local weak, strong = { WEAK_BUFF, BREAD }, { STRONG_BUFF, BREAD }
+	Check(
+		"missing Well Fed, buff food comes first while its box is checked",
+		Eats(true, true, true, weak) == 2 and Eats(true, false, true, weak) == 2
+	)
+	Check(
+		"missing Well Fed, buff food comes last while its box is unchecked",
+		Eats(false, true, true, weak) == 1
+			and Eats(false, true, true, strong) == 1
+			and Eats(false, false, true, strong) == 1
+	)
+	Check(
+		"both boxes unchecked still eat buff food when it's all there is",
+		Eats(false, false, true, { WEAK_BUFF }) == 2
+	)
+	Check(
+		"already Well Fed, the sub-option decides while the first box is checked",
+		Eats(true, true, false, strong) == 3
+			and Eats(true, true, false, weak) == 1
+			and Eats(true, false, false, strong) == 1
+	)
+	Check(
+		"already Well Fed, the hidden sub-option counts for nothing while the first box is unchecked",
+		Eats(false, true, false, strong) == 1 and Eats(false, true, false, { WEAK_BUFF }) == 2
+	)
+end
+
+--------------------------------------------------------------------------------
+-- Fewest Charges
+--------------------------------------------------------------------------------
+
+--[[
+    Buff-Duty-Button-Attributes.lua aiming a weapon oil's button at the copy
+    with the fewest charges, over stand-in bags: each slot holds an item and
+    its tooltip's charges line.
+]]
+do
+	local OIL, OTHER = 20748, 20749
+	local function Aim(bags, options)
+		options = options or {}
+		local written
+		local ns = {
+			CARRIED_BAG_IDS = { 0, 1 },
+			merchantIsOpen = options.merchant,
+			ReadTooltipLines = function(_, _, bag, slot)
+				return { "Brilliant Mana Oil", bags[bag][slot].line }
+			end,
+		}
+		local path = "Features/Buff-Duty/Buff-Duty-Button-Attributes.lua"
+		local chunk = assert(loadstring(ReadFile(path), path))
+		setfenv(chunk, {
+			ipairs = ipairs,
+			pairs = pairs,
+			pcall = pcall,
+			tonumber = tonumber,
+			math = math,
+			ITEM_SPELL_CHARGES = options.format or "%d |4Charge:Charges;",
+			Enum = { PlayerInteractionType = { None = 0, Merchant = 5, MailInfo = 17 } },
+			C_PlayerInteractionManager = {
+				IsInteractingWithNpcOfType = function(kind)
+					return kind == 0 or kind == options.interacting
+				end,
+			},
+			InCombatLockdown = function()
+				return options.combat or false
+			end,
+			C_Item = {
+				GetItemCount = function(itemID)
+					local count = 0
+					for _, slots in pairs(bags) do
+						for _, item in ipairs(slots) do
+							count = count + (item.id == itemID and 1 or 0)
+						end
+					end
+					return count
+				end,
+			},
+			C_Container = {
+				GetContainerNumSlots = function(bag)
+					return #bags[bag]
+				end,
+				GetContainerItemInfo = function(bag, slot)
+					local item = bags[bag][slot]
+					return { itemID = item.id, isLocked = item.locked }
+				end,
+			},
+		})
+		chunk("Good-to-Go", ns)
+		local button = {
+			SetAttribute = function(_, key, value)
+				written = key .. "=" .. value
+			end,
+		}
+		local spec = { item = "item:" .. OIL, itemId = OIL, targetSlot = not options.noHand and 16 or nil }
+		local aimed = ns.AimAtFewestCharges(button, spec)
+		return aimed and written or (written == nil and "game" or "wrote without saying so")
+	end
+	local function Item(line, id, locked)
+		return { id = id or OIL, line = line, locked = locked }
+	end
+
+	local lastIsLowest = { [0] = { Item("5 Charges"), Item("1 Charge", OTHER) }, [1] = { Item("2 Charges") } }
+	Check("the oil with the fewest charges is used from a later bag", Aim(lastIsLowest) == "item=1 1")
+	Check(
+		"the oil with the fewest charges is used from the first slot",
+		Aim({ [0] = { Item("1 Charge"), Item("5 Charges") }, [1] = {} }) == "item=0 1"
+	)
+	Check(
+		"a charges line with its plural unresolved is read",
+		Aim({ [0] = { Item("5 |4Charge:Charges;"), Item("2 |4Charge:Charges;") }, [1] = {} }) == "item=0 2"
+	)
+	Check(
+		"a charges line with three plural forms is read",
+		Aim(
+			{ [0] = { Item("5 зарядов"), Item("2 заряда"), Item("1 заряд") }, [1] = {} },
+			{ format = "%d |4заряд:заряда:зарядов;" }
+		) == "item=0 3"
+	)
+	Check(
+		"one oil, equal oils, a locked slot or an unreadable one leave the pick to the game",
+		Aim({ [0] = { Item("2 Charges") }, [1] = {} }) == "game"
+			and Aim({ [0] = { Item("5 Charges"), Item("5 Charges") }, [1] = {} }) == "game"
+			and Aim({ [0] = { Item("5 Charges"), Item("2 Charges", OIL, true) }, [1] = {} }) == "game"
+			and Aim({ [0] = { Item("5 Charges"), Item("Requires Level 45") }, [1] = {} }) == "game"
+	)
+	Check(
+		"no bag slot is named in combat, at a vendor or a mailbox, or for an item with no weapon to go on",
+		Aim(lastIsLowest, { combat = true }) == "game"
+			and Aim(lastIsLowest, { merchant = true }) == "game"
+			and Aim(lastIsLowest, { interacting = 5 }) == "game"
+			and Aim(lastIsLowest, { interacting = 17 }) == "game"
+			and Aim(lastIsLowest, { noHand = true }) == "game"
+	)
 end
 
 --------------------------------------------------------------------------------

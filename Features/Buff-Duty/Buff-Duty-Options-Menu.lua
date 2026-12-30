@@ -18,6 +18,9 @@ local LSM = LibStub("LibSharedMedia-3.0")
 local BuffDuty = ns.BuffDuty
 local GetItemCount = C_Item.GetItemCount
 
+-- A see-through icon 16 points wide before a sub-option's name: the kit indents every option row alike.
+local SUB_OPTION_PAD = "|TInterface\\Common\\spacer:1:16|t"
+
 local menu
 
 local function Settings()
@@ -197,7 +200,7 @@ local function CategoryLine(label, submenu)
 	return { kind = "value", left = label, leftColor = "TITLE", submenu = submenu }
 end
 
--- Off the window's Self-Buffs heading: each of your class's types, A to Z, on or off.
+-- Off the window's Self-Buffs heading: each of your class's types, A to Z, opening its own menu.
 local function SelfHeadingEntries()
 	local entries = {}
 	local category = BuffDuty.PlayerSelfCategory()
@@ -267,8 +270,10 @@ local HEADING_ENTRIES = {
     (ns.carriedBuffFoods), each on unless turned off (buffFoodOff). The
     window offers the best one left on, so turning one off hands its place
     to the next; a change asks the macros for a bag scan, which picks the
-    food again and redraws the window. Then the Food & Water page's Eat Buff
-    Food When Already Well Fed.
+    food again and redraws the window. Then, under Food Macro, the Food &
+    Drinks page's Eat Buff Food When Missing Well Fed and, under it and only
+    while it's on, Eat Buff Food When Already Well Fed, which change only what
+    the macros eat, never what the window offers.
 ]]
 local function AddFoodRows(entries)
 	SectionHeader(entries, L["BUFF_DUTY_MENU_IN_YOUR_BAGS"])
@@ -284,10 +289,23 @@ local function AddFoodRows(entries)
 	if not foods[1] then
 		NoneInBags(entries)
 	end
-	entries[#entries + 1] = { kind = "spacer" }
-	entries[#entries + 1] = Toggle(L["OPTIONS_BUFF_FOOD_WHEN_FED"], ns.db.profile.useBuffFoodWhenFed, function(value)
-		ns.ToggleMacroSetting("useBuffFoodWhenFed", value)
-	end)
+	SectionHeader(entries, L["NOTE_MACRO_FOOD"])
+	entries[#entries + 1] = Toggle(
+		L["OPTIONS_BUFF_FOOD_WHEN_MISSING"],
+		ns.db.profile.useBuffFoodWhenMissing,
+		function(value)
+			ns.ToggleMacroSetting("useBuffFoodWhenMissing", value)
+		end
+	)
+	if ns.db.profile.useBuffFoodWhenMissing then
+		entries[#entries + 1] = Toggle(
+			SUB_OPTION_PAD .. L["OPTIONS_BUFF_FOOD_WHEN_FED"],
+			ns.db.profile.useBuffFoodWhenFed,
+			function(value)
+				ns.ToggleMacroSetting("useBuffFoodWhenFed", value)
+			end
+		)
+	end
 end
 
 --[[

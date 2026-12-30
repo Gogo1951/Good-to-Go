@@ -167,13 +167,15 @@ end
 
 --[[
     A cell's tooltip: its column's title and explanation, or -- on a row where the
-    cell cannot be set -- the title and the reason why not.
+    cell cannot be set -- the title and the reason why not. Buff food's Upgrade
+    has its own reason: a better one can exist, but its buff would differ.
 ]]
 local function SetupCellTooltip(cell, column)
 	local reason = NOT_APPLICABLE_REASON[column.key]
 	cell:SetScript("OnEnter", function(self)
 		if reason and not self.isActive then
-			ns.ShowRestockerTooltip(self, L[column.title], L[reason])
+			local isBuffFood = column.key == "upgrade" and self.item and ns.IsBuffFood(self.item.itemID)
+			ns.ShowRestockerTooltip(self, L[column.title], L[isBuffFood and "RESTOCKER_UPGRADE_BUFF_FOOD" or reason])
 		else
 			ns.ShowRestockerTooltip(self, L[column.title], unpack(TooltipBody(column)))
 		end

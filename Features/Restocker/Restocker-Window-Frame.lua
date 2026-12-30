@@ -143,6 +143,59 @@ function ns.GateRestockHighlight(button)
 	button:HookScript("OnLeave", OnGatedLeave)
 end
 
+-- A row under the cursor: gold at this strength across it (Style Guide → WINDOWS → Tables).
+ns.RESTOCK_ROW_HOVER_ALPHA = 0.16
+
+--[[
+    An item row lights across its whole width (row.hoverLight) while the
+    cursor is anywhere on it, its controls included, and only while the window
+    is active, as the buttons above do. One plain frame follows the row under
+    the cursor. The row itself hears the cursor in the gaps between its
+    controls, but takes no clicks, so a click or a dropped item there still
+    reaches the window under it.
+]]
+local rowLight = CreateFrame("Frame")
+rowLight:Hide()
+
+local function DarkenRow()
+	if rowLight.row then
+		rowLight.row.hoverLight:Hide()
+		rowLight.row = nil
+	end
+	rowLight:Hide()
+end
+
+local function MatchRowLight(row)
+	row.hoverLight:SetShown(Kit.IsWindowActive(ns.restockWindow))
+end
+
+rowLight:SetScript("OnUpdate", function(self)
+	local row = self.row
+	if not (row and row:IsVisible() and row:IsMouseOver()) then
+		DarkenRow()
+		return
+	end
+	MatchRowLight(row)
+end)
+
+-- Call once the row's controls, and their own OnEnter, are set.
+function ns.LightRestockRowOnHover(row, controls)
+	local function OnRowEnter()
+		if rowLight.row ~= row then
+			DarkenRow()
+			rowLight.row = row
+		end
+		MatchRowLight(row)
+		rowLight:Show()
+	end
+	row:SetMouseMotionEnabled(true)
+	row:SetMouseClickEnabled(false)
+	row:SetScript("OnEnter", OnRowEnter)
+	for _, control in ipairs(controls) do
+		control:HookScript("OnEnter", OnRowEnter)
+	end
+end
+
 -- noControls (Staples) puts the body straight under the title's band.
 function ns.CreateRestockerBodyInset(frame, noControls)
 	local inset = CreateFrame("Frame", nil, frame)
